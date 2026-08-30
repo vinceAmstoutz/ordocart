@@ -2,5 +2,6 @@
 /// ports the outer layers implement.
 library;
 
+export 'src/shared/id.dart';
 export 'src/shopping/item_label.dart';
 export 'src/shopping/quantity.dart';
