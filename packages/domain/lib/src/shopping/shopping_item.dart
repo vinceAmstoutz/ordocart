@@ -54,6 +54,15 @@ class ShoppingItem {
   /// Returns this item marked as being in the basket.
   ShoppingItem pickedUp() => _withStatus(ItemStatus.inBasket);
 
+  /// Returns this item marked as not stocked by the shop today.
+  ShoppingItem notStocked() => _withStatus(ItemStatus.unavailable);
+
+  /// Returns this item back among those still to be found.
+  ///
+  /// Marking something unavailable in one aisle and finding it two aisles
+  /// later is ordinary, so the decision has to be reversible.
+  ShoppingItem reconsidered() => _withStatus(ItemStatus.pending);
+
   ShoppingItem _withStatus(ItemStatus next) => ShoppingItem._(
         id: id,
         label: label,

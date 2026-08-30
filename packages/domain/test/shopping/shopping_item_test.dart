@@ -26,5 +26,13 @@ void main() {
       expect(picked.label, ItemLabel('milk'));
       expect(picked.quantity, Quantity.single);
     });
+
+    test('is unavailable when the shop does not have it', () {
+      expect(_item().notStocked().status, ItemStatus.unavailable);
+    });
+
+    test('goes back to being pending when reconsidered', () {
+      expect(_item().notStocked().reconsidered().status, ItemStatus.pending);
+    });
   });
 }
