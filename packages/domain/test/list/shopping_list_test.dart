@@ -81,5 +81,18 @@ void main() {
         throwsA(isA<ItemNotOnList>()),
       );
     });
+
+    test('refuses a new item once it has been closed', () {
+      final ShoppingList closed = _openList().close().list;
+
+      expect(
+        () => closed.add(_item('i1', 'milk')),
+        throwsA(isA<ListAlreadyClosed>()),
+      );
+    });
+
+    test('is closed after closing', () {
+      expect(_openList().close().list.status, ListStatus.closed);
+    });
   });
 }

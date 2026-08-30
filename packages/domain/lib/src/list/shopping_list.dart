@@ -61,6 +61,10 @@ class ShoppingList {
   /// milk and five hundred grams of milk are different purchases, and merging
   /// them would need a conversion nobody supplied.
   ShoppingList add(ShoppingItem item) {
+    if (status == ListStatus.closed) {
+      throw ListAlreadyClosed(id);
+    }
+
     final int existing = items.indexWhere(
       (ShoppingItem candidate) =>
           candidate.label == item.label &&
@@ -121,12 +125,52 @@ class ShoppingList {
     return _with(next);
   }
 
+  /// Finishes the trip.
+  ///
+  /// Returns the closed list together with what the shop did not stock, so the
+  /// caller can seed the next list from it. The domain hands back the items
+  /// rather than creating the next list itself: allocating identities is not
+  /// its job.
+  ListClosure close() => ListClosure(
+        list: ShoppingList._(
+          id: id,
+          name: name,
+          status: ListStatus.closed,
+          items: items,
+        ),
+        notStocked: items
+            .where((ShoppingItem item) => item.status == ItemStatus.unavailable)
+            .toList(growable: false),
+      );
+
   ShoppingList _with(List<ShoppingItem> next) => ShoppingList._(
         id: id,
         name: name,
         status: status,
         items: next,
       );
+}
+
+/// The outcome of closing a list.
+@immutable
+class ListClosure {
+  /// Creates the outcome.
+  const ListClosure({required this.list, required this.notStocked});
+
+  /// The list, now closed.
+  final ShoppingList list;
+
+  /// What the shop did not have, for the next list to start from.
+  final List<ShoppingItem> notStocked;
+}
+
+/// Raised when a closed list is asked to take another item.
+class ListAlreadyClosed implements Exception {
+  /// Creates the failure.
+  const ListAlreadyClosed(this.listId);
+
+  /// The list that is already closed.
+  final Id<ShoppingList> listId;
 }
 
 /// Raised when a list is asked to change an item it does not have.
