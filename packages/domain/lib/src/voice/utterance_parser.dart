@@ -18,7 +18,7 @@ class UtteranceParser {
 
     return <ParsedItem>[
       for (final String fragment in _fragments(utterance.text, lexicon))
-        if (_item(fragment) case final ParsedItem item) item,
+        if (_item(fragment, lexicon) case final ParsedItem item) item,
     ];
   }
 
@@ -30,11 +30,34 @@ class UtteranceParser {
     }
   }
 
-  ParsedItem? _item(String fragment) {
-    final String trimmed = fragment.trim();
-    if (trimmed.isEmpty) {
+  ParsedItem? _item(String fragment, Lexicon lexicon) {
+    final List<String> tokens = _tokens(fragment);
+    if (tokens.isEmpty) {
       return null;
     }
-    return ParsedItem(label: ItemLabel(trimmed), quantity: Quantity.single);
+
+    var index = 0;
+    final double? amount = double.tryParse(tokens.first.replaceAll(',', '.'));
+    if (amount != null) {
+      index += 1;
+    }
+
+    final List<String> words = tokens.sublist(index);
+    if (words.isEmpty) {
+      return null;
+    }
+
+    return ParsedItem(
+      label: ItemLabel(words.join(' ')),
+      quantity: amount == null
+          ? Quantity.single
+          : Quantity(amount, MeasurementUnit.piece),
+    );
   }
+
+  List<String> _tokens(String fragment) => fragment
+      .split(RegExp(r'\s+'))
+      .map((String token) => token.replaceAll(RegExp(r'[.!?]+$'), ''))
+      .where((String token) => token.isNotEmpty)
+      .toList(growable: false);
 }

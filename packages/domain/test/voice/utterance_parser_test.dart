@@ -34,5 +34,12 @@ void main() {
 
       expect(items, hasLength(3));
     });
+
+    test('takes a leading figure as the amount', () {
+      final ParsedItem item = _parse('3 apples').single;
+
+      expect(item.quantity, Quantity(3, MeasurementUnit.piece));
+      expect(item.label, ItemLabel('apples'));
+    });
   });
 }
