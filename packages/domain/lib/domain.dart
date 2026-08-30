@@ -11,4 +11,8 @@ export 'src/shopping/shopping_item.dart';
 export 'src/store/section_name.dart';
 export 'src/store/store_layout.dart';
 export 'src/store/store_section.dart';
+export 'src/voice/parsed_item.dart';
+export 'src/voice/spoken_language.dart';
+export 'src/voice/utterance.dart';
+export 'src/voice/utterance_parser.dart';
 export 'src/walking/walking_order.dart';
