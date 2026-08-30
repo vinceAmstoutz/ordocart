@@ -16,5 +16,29 @@ void main() {
         throwsA(isA<MonthOutOfRange>()),
       );
     });
+
+    test('equals another name for the same month and year', () {
+      expect(
+        PeriodListName(month: 8, year: 2026),
+        equals(PeriodListName(month: 8, year: 2026)),
+      );
+    });
+
+    test('differs from the same month in another year', () {
+      expect(
+        PeriodListName(month: 8, year: 2026),
+        isNot(equals(PeriodListName(month: 8, year: 2025))),
+      );
+    });
+  });
+
+  group('CustomListName', () {
+    test('rejects a name that is only whitespace', () {
+      expect(() => CustomListName('  '), throwsA(isA<BlankListName>()));
+    });
+
+    test('normalises its whitespace', () {
+      expect(CustomListName('  party   food ').value, 'party food');
+    });
   });
 }
