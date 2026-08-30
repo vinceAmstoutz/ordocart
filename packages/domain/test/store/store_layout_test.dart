@@ -23,5 +23,28 @@ void main() {
         <String>['produce', 'bakery'],
       );
     });
+
+    test('reports where a section falls in the walk', () {
+      final StoreLayout layout = StoreLayout(
+        id: Id<StoreLayout>('l1'),
+        name: SectionName('Corner shop'),
+        sections: <StoreSection>[
+          _section('s1', 'produce'),
+          _section('s2', 'bakery'),
+        ],
+      );
+
+      expect(layout.positionOf(Id<StoreSection>('s2')), 1);
+    });
+
+    test('reports no position for a section it does not contain', () {
+      final StoreLayout layout = StoreLayout(
+        id: Id<StoreLayout>('l1'),
+        name: SectionName('Corner shop'),
+        sections: <StoreSection>[_section('s1', 'produce')],
+      );
+
+      expect(layout.positionOf(Id<StoreSection>('other')), isNull);
+    });
   });
 }

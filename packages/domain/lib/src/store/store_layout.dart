@@ -22,4 +22,13 @@ class StoreLayout {
 
   /// The sections, in walking order.
   final List<StoreSection> sections;
+
+  /// How far into the walk [sectionId] falls, or null when this layout has no
+  /// such section.
+  int? positionOf(Id<StoreSection> sectionId) {
+    final int index = sections.indexWhere(
+      (StoreSection section) => section.id == sectionId,
+    );
+    return index == -1 ? null : index;
+  }
 }
