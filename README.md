@@ -1,0 +1,91 @@
+# voice-shopping-list
+
+A shopping list you fill by talking to it, and walk in the order the shop is
+actually laid out. Android and iOS, one Flutter codebase.
+
+> **Status: scaffolding.** This repository currently contains the quality
+> harness and no product behaviour. That is deliberate — see
+> [ADR-0006](docs/adr/0006-quality-gates.md) for why the gates land before the
+> first feature does.
+
+## What it will do
+
+- **Speak items onto the list.** Items go onto the pending list; if there is
+  none, one is created.
+- **Four languages.** French, English, Spanish and German, from static
+  translation files. Picked from the device at first launch, changeable after.
+- **Three things to do with an item in the aisle.** Tick it into the basket,
+  delete it (it was a mistake), or push it to the next list (the shop does not
+  have it today).
+- **Walk the shop in order.** Define the sections of your shop and the order you
+  pass them, and the list sorts itself into that walking order.
+
+## Architecture
+
+Four layers, each a separate package. The dependency direction is enforced by
+the workspace itself: `domain` does not declare Flutter as a dependency, so a
+widget import inside it is a compile error, not a review comment.
+
+```
+apps/mobile          presentation + composition root
+   ├──────────────►  packages/infrastructure   adapters: storage, speech, platform
+   ├──────────────►  packages/application      use cases
+   └──────────────►  packages/domain           entities, value objects, ports
+                          ▲
+   packages/infrastructure ┘   (implements the ports, depends on nothing above)
+```
+
+What pub cannot catch — a forbidden third-party import inside an allowed
+package, or service-locator access outside the composition root — is caught by
+[`architecture.yaml`](architecture.yaml), enforced on every build by
+`packages/architecture_guard`. It is the Deptrac equivalent for this workspace.
+
+| Decision | ADR |
+| --- | --- |
+| Package-per-layer boundaries | [0002](docs/adr/0002-layer-boundaries.md) |
+| Bloc for state | [0003](docs/adr/0003-state-management.md) |
+| injectable, locator confined to the root | [0004](docs/adr/0004-dependency-injection.md) |
+| Drift for persistence | [0005](docs/adr/0005-persistence.md) |
+| The gates and their thresholds | [0006](docs/adr/0006-quality-gates.md) |
+
+## Getting started
+
+Everything runs in a pinned container, so no local Flutter install is needed and
+a green run here means the same as a green run in CI.
+
+```sh
+make build        # build the toolchain image
+make verify       # every gate, in CI order
+make test         # the inner loop
+make help         # everything else
+```
+
+Working without Docker requires Flutter 3.47.0 and Melos 7.1.0 on the host,
+then `melos bootstrap && melos run verify`.
+
+## Quality gates
+
+Every one of these blocks a merge. None is advisory.
+
+| Gate | Threshold |
+| --- | --- |
+| Formatting | zero deviation from `dart format` |
+| Static analysis | zero infos, warnings or errors, with strict casts, inference and raw types |
+| Architecture | zero violations of `architecture.yaml` |
+| Coverage | 100% domain and application, 85% infrastructure, 70% presentation |
+| Mutation | 100% MSI on the domain |
+| Dependency freshness | no direct dependency behind its latest release |
+| Gate self-check | each gate is proven to reject a deliberate violation |
+
+That last one is the unusual one. A gate nobody has watched fail is a gate
+nobody knows works — a mis-scoped exclusion glob or a threshold read from a
+missing key produces a green build and a false sense of safety.
+[`tool/verify_gates.sh`](tool/verify_gates.sh) injects a real violation of each
+rule and asserts the gate rejects it.
+
+## How work happens here
+
+Test first, one behaviour at a time, and the red is observed before the code is
+written. The protocol, and the reasoning behind it, is in
+[CONTRIBUTING.md](CONTRIBUTING.md). It is enforced by review, not by CI, because
+no tool can tell whether you watched your test fail.
