@@ -14,3 +14,4 @@ export 'src/usecases/mark_item_not_stocked.dart';
 export 'src/usecases/pick_up_item.dart';
 export 'src/usecases/reconsider_item.dart';
 export 'src/usecases/remove_item.dart';
+export 'src/usecases/walk_the_list.dart';
