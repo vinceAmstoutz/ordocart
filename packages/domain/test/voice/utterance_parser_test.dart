@@ -82,5 +82,13 @@ void main() {
       expect(item.quantity, Quantity(2, MeasurementUnit.piece));
       expect(item.label, ItemLabel('apples'));
     });
+
+    test('drops words that carry no meaning on a list', () {
+      expect(_parse('two litres of milk').single.label, ItemLabel('milk'));
+    });
+
+    test('understands nothing from a fragment of only filler', () {
+      expect(_parse('milk and some of the'), hasLength(1));
+    });
   });
 }

@@ -53,7 +53,12 @@ class UtteranceParser {
       }
     }
 
-    final List<String> words = tokens.sublist(index);
+    final List<String> words = tokens
+        .sublist(index)
+        .where(
+          (String token) => !lexicon.fillers.contains(token.toLowerCase()),
+        )
+        .toList(growable: false);
     if (words.isEmpty) {
       return null;
     }
