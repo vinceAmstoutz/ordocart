@@ -1,0 +1,42 @@
+import 'package:domain/domain.dart';
+import 'package:test/test.dart';
+
+StoreSection _section(String id, String name) =>
+    StoreSection(id: Id<StoreSection>(id), name: SectionName(name));
+
+StoreLayout _layout() => StoreLayout(
+      id: Id<StoreLayout>('l1'),
+      name: SectionName('Corner shop'),
+      sections: <StoreSection>[
+        _section('produce', 'produce'),
+        _section('bakery', 'bakery'),
+        _section('frozen', 'frozen'),
+      ],
+    );
+
+ShoppingItem _item(String id, String label, {String? section}) {
+  final ShoppingItem item = ShoppingItem.pending(
+    id: Id<ShoppingItem>(id),
+    label: ItemLabel(label),
+  );
+  return section == null ? item : item.filedUnder(Id<StoreSection>(section));
+}
+
+List<String> _labels(List<ShoppingItem> items) =>
+    items.map((ShoppingItem item) => item.label.value).toList();
+
+void main() {
+  group('WalkingOrder', () {
+    test('sorts items into the order the sections are walked', () {
+      final List<ShoppingItem> sorted = WalkingOrder(_layout()).sort(
+        <ShoppingItem>[
+          _item('i1', 'peas', section: 'frozen'),
+          _item('i2', 'apples', section: 'produce'),
+          _item('i3', 'baguette', section: 'bakery'),
+        ],
+      );
+
+      expect(_labels(sorted), <String>['apples', 'baguette', 'peas']);
+    });
+  });
+}
