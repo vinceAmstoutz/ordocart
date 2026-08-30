@@ -9,16 +9,19 @@ class BlankItemLabel implements Exception {
 /// The human-readable name of something to buy.
 @immutable
 class ItemLabel {
-  /// Creates a label from [raw].
+  /// Creates a label from [raw], normalising its whitespace.
   factory ItemLabel(String raw) {
-    if (raw.trim().isEmpty) {
+    final String normalised = raw.trim().replaceAll(_whitespaceRun, ' ');
+    if (normalised.isEmpty) {
       throw const BlankItemLabel();
     }
-    return ItemLabel._(raw.trim());
+    return ItemLabel._(normalised);
   }
 
   const ItemLabel._(this.value);
 
-  /// The label text.
+  static final RegExp _whitespaceRun = RegExp(r'\s+');
+
+  /// The normalised label text.
   final String value;
 }

@@ -10,5 +10,9 @@ void main() {
     test('trims surrounding whitespace', () {
       expect(ItemLabel('  milk  ').value, 'milk');
     });
+
+    test('collapses runs of whitespace inside the label', () {
+      expect(ItemLabel('olive   oil').value, 'olive oil');
+    });
   });
 }
