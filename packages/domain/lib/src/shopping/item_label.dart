@@ -14,7 +14,7 @@ class ItemLabel {
     if (raw.trim().isEmpty) {
       throw const BlankItemLabel();
     }
-    return ItemLabel._(raw);
+    return ItemLabel._(raw.trim());
   }
 
   const ItemLabel._(this.value);
