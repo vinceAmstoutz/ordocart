@@ -1,0 +1,53 @@
+import 'package:meta/meta.dart';
+
+import '../shared/id.dart';
+import 'item_label.dart';
+import 'quantity.dart';
+
+/// Where an item has got to during a shopping trip.
+enum ItemStatus {
+  /// Still to be found.
+  pending,
+
+  /// In the basket.
+  inBasket,
+
+  /// The shop did not have it today.
+  unavailable,
+}
+
+/// One line on a shopping list.
+@immutable
+class ShoppingItem {
+  const ShoppingItem._({
+    required this.id,
+    required this.label,
+    required this.quantity,
+    required this.status,
+  });
+
+  /// Creates an item that has still to be found.
+  factory ShoppingItem.pending({
+    required Id<ShoppingItem> id,
+    required ItemLabel label,
+    Quantity quantity = Quantity.single,
+  }) =>
+      ShoppingItem._(
+        id: id,
+        label: label,
+        quantity: quantity,
+        status: ItemStatus.pending,
+      );
+
+  /// Identity.
+  final Id<ShoppingItem> id;
+
+  /// What to buy.
+  final ItemLabel label;
+
+  /// How much of it.
+  final Quantity quantity;
+
+  /// Where it has got to.
+  final ItemStatus status;
+}

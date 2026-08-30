@@ -5,3 +5,4 @@ library;
 export 'src/shared/id.dart';
 export 'src/shopping/item_label.dart';
 export 'src/shopping/quantity.dart';
+export 'src/shopping/shopping_item.dart';
