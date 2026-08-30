@@ -1,0 +1,95 @@
+# Architecture ruleset — the single source of truth for layering.
+#
+# This file is data. `architecture_guard` reads it and fails the build on any
+# violation, so the rules below are executable, not documentation. Changing a
+# rule is a reviewable diff in this file, never a quiet exception in code.
+#
+# Two mechanisms enforce it, deliberately overlapping:
+#   1. pub workspace dependencies — an undeclared package cannot be imported at
+#      all, so most violations are already compile errors.
+#   2. this ruleset — catches what pub cannot: forbidden third-party imports
+#      inside an allowed package, and symbol-level boundaries.
+
+version: 1
+
+layers:
+  - name: domain
+    package: domain
+    path: packages/domain
+    description: Enterprise rules. Depends on nothing.
+    mayDependOn: []
+
+  - name: application
+    package: application
+    path: packages/application
+    description: Use cases. Orchestrates the domain, knows no adapter.
+    mayDependOn:
+      - domain
+
+  - name: infrastructure
+    package: infrastructure
+    path: packages/infrastructure
+    description: Adapters implementing domain interfaces.
+    mayDependOn:
+      - domain
+      - application
+
+  - name: presentation
+    package: mobile
+    path: apps/mobile
+    description: Flutter UI and the composition root.
+    mayDependOn:
+      - domain
+      - application
+      - infrastructure
+
+# Imports that must never appear inside a layer, even though the package it
+# comes from may legitimately be a transitive dependency. Prefix match on the
+# import URI.
+forbiddenImports:
+  domain:
+    - "dart:io"
+    - "dart:ui"
+    - "dart:html"
+    - "dart:js_interop"
+    - "package:flutter/"
+    - "package:flutter_test/"
+    - "package:drift/"
+    - "package:bloc/"
+    - "package:get_it/"
+    - "package:injectable/"
+  application:
+    - "dart:io"
+    - "dart:ui"
+    - "dart:html"
+    - "package:flutter/"
+    - "package:drift/"
+    - "package:get_it/"
+  infrastructure:
+    - "package:flutter_bloc/"
+    - "package:get_it/"
+  presentation:
+    - "package:drift/"
+
+# Symbol-level boundaries. The service locator is a compiled container, exactly
+# as a Symfony kernel is — and like a Symfony kernel, nothing outside the
+# composition root is allowed to pull from it. Everything else receives its
+# collaborators through its constructor.
+symbolBoundaries:
+  - symbol: getIt
+    reason: >-
+      Service-locator access outside the composition root hides a class's
+      dependencies from its constructor and breaks the D in SOLID.
+    allowedPaths:
+      - apps/mobile/lib/bootstrap/injection.dart
+      - apps/mobile/lib/bootstrap/injection.config.dart
+
+# Files excluded from source scanning. Generated output is the build system's
+# responsibility, not the architect's.
+excludedPatterns:
+  - "**/*.g.dart"
+  - "**/*.freezed.dart"
+  - "**/*.mocks.dart"
+  - "**/*.config.dart"
+  - "**/generated_plugin_registrant.dart"
+  - "**/l10n/generated/**"
