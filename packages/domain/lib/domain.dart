@@ -1,0 +1,5 @@
+/// Enterprise rules for the shopping list: entities, value objects and the
+/// ports the outer layers implement.
+library;
+
+export 'src/shopping/item_label.dart';
