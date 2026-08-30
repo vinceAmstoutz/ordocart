@@ -1,0 +1,8 @@
+/// Use cases orchestrating the domain, and the ports they need from the world.
+library;
+
+export 'src/ports/clock.dart';
+export 'src/ports/id_factory.dart';
+export 'src/ports/section_memory.dart';
+export 'src/ports/shopping_list_repository.dart';
+export 'src/ports/store_layout_repository.dart';
