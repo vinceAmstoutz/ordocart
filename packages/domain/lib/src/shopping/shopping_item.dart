@@ -1,6 +1,7 @@
 import 'package:meta/meta.dart';
 
 import '../shared/id.dart';
+import '../store/store_section.dart';
 import 'item_label.dart';
 import 'quantity.dart';
 
@@ -24,6 +25,7 @@ class ShoppingItem {
     required this.label,
     required this.quantity,
     required this.status,
+    required this.sectionId,
   });
 
   /// Creates an item that has still to be found.
@@ -31,12 +33,14 @@ class ShoppingItem {
     required Id<ShoppingItem> id,
     required ItemLabel label,
     Quantity quantity = Quantity.single,
+    Id<StoreSection>? sectionId,
   }) =>
       ShoppingItem._(
         id: id,
         label: label,
         quantity: quantity,
         status: ItemStatus.pending,
+        sectionId: sectionId,
       );
 
   /// Identity.
@@ -50,6 +54,18 @@ class ShoppingItem {
 
   /// Where it has got to.
   final ItemStatus status;
+
+  /// Which part of the shop it is found in, once that is known.
+  final Id<StoreSection>? sectionId;
+
+  /// Returns this item filed under [sectionId].
+  ShoppingItem filedUnder(Id<StoreSection> sectionId) => ShoppingItem._(
+        id: id,
+        label: label,
+        quantity: quantity,
+        status: status,
+        sectionId: sectionId,
+      );
 
   /// Returns this item marked as being in the basket.
   ShoppingItem pickedUp() => _withStatus(ItemStatus.inBasket);
@@ -69,6 +85,7 @@ class ShoppingItem {
         label: label,
         quantity: quantity.plus(extra),
         status: status,
+        sectionId: sectionId,
       );
 
   ShoppingItem _withStatus(ItemStatus next) => ShoppingItem._(
@@ -76,5 +93,6 @@ class ShoppingItem {
         label: label,
         quantity: quantity,
         status: next,
+        sectionId: sectionId,
       );
 }

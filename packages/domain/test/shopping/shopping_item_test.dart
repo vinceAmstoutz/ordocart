@@ -42,5 +42,15 @@ void main() {
 
       expect(more.quantity, Quantity(3, MeasurementUnit.piece));
     });
+
+    test('belongs to no section until one is chosen', () {
+      expect(_item().sectionId, isNull);
+    });
+
+    test('remembers the section it was filed under', () {
+      final ShoppingItem filed = _item().filedUnder(Id<StoreSection>('frozen'));
+
+      expect(filed.sectionId, Id<StoreSection>('frozen'));
+    });
   });
 }
