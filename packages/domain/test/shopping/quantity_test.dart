@@ -21,5 +21,13 @@ void main() {
         throwsA(isA<NonPositiveQuantity>()),
       );
     });
+
+    test('adds another amount measured in the same unit', () {
+      final Quantity total =
+          Quantity(2, MeasurementUnit.litre).plus(Quantity(3, MeasurementUnit.litre));
+
+      expect(total.amount, 5);
+      expect(total.unit, MeasurementUnit.litre);
+    });
   });
 }

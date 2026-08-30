@@ -51,4 +51,8 @@ class Quantity {
 
   /// The unit [amount] is expressed in.
   final MeasurementUnit unit;
+
+  /// Returns this quantity increased by [other].
+  Quantity plus(Quantity other) =>
+      Quantity._(amount + other.amount, unit);
 }
