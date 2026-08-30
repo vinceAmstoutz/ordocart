@@ -50,4 +50,14 @@ class ShoppingItem {
 
   /// Where it has got to.
   final ItemStatus status;
+
+  /// Returns this item marked as being in the basket.
+  ShoppingItem pickedUp() => _withStatus(ItemStatus.inBasket);
+
+  ShoppingItem _withStatus(ItemStatus next) => ShoppingItem._(
+        id: id,
+        label: label,
+        quantity: quantity,
+        status: next,
+      );
 }

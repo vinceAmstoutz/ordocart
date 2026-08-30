@@ -15,5 +15,16 @@ void main() {
     test('starts out at a single piece when no quantity is given', () {
       expect(_item().quantity, Quantity.single);
     });
+
+    test('is in the basket once picked up', () {
+      expect(_item().pickedUp().status, ItemStatus.inBasket);
+    });
+
+    test('keeps its label and quantity when picked up', () {
+      final ShoppingItem picked = _item().pickedUp();
+
+      expect(picked.label, ItemLabel('milk'));
+      expect(picked.quantity, Quantity.single);
+    });
   });
 }
