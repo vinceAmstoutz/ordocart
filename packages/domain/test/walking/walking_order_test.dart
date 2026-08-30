@@ -60,5 +60,17 @@ void main() {
 
       expect(_labels(sorted), <String>['apples', 'screws']);
     });
+
+    test('keeps the order things were added within one section', () {
+      final List<ShoppingItem> sorted = WalkingOrder(_layout()).sort(
+        <ShoppingItem>[
+          _item('i1', 'apples', section: 'produce'),
+          _item('i2', 'pears', section: 'produce'),
+          _item('i3', 'plums', section: 'produce'),
+        ],
+      );
+
+      expect(_labels(sorted), <String>['apples', 'pears', 'plums']);
+    });
   });
 }
