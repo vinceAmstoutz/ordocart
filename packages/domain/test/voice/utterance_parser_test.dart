@@ -61,5 +61,26 @@ void main() {
 
       expect(item.quantity, Quantity(5, MeasurementUnit.piece));
     });
+
+    test('takes the word after the amount as its unit', () {
+      final ParsedItem item = _parse('two litres milk').single;
+
+      expect(item.quantity, Quantity(2, MeasurementUnit.litre));
+      expect(item.label, ItemLabel('milk'));
+    });
+
+    test('reads an abbreviated unit', () {
+      expect(
+        _parse('500 g flour').single.quantity,
+        Quantity(500, MeasurementUnit.gram),
+      );
+    });
+
+    test('does not mistake the thing itself for a unit', () {
+      final ParsedItem item = _parse('two apples').single;
+
+      expect(item.quantity, Quantity(2, MeasurementUnit.piece));
+      expect(item.label, ItemLabel('apples'));
+    });
   });
 }

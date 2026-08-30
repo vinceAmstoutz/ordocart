@@ -42,6 +42,17 @@ class UtteranceParser {
       index += 1;
     }
 
+    // A unit is only read directly after an amount. "two litres milk" has one;
+    // "two apples" does not, and treating the thing itself as a unit would
+    // leave the line with nothing to buy.
+    MeasurementUnit? unit;
+    if (amount != null && index < tokens.length) {
+      unit = lexicon.units[tokens[index].toLowerCase()];
+      if (unit != null) {
+        index += 1;
+      }
+    }
+
     final List<String> words = tokens.sublist(index);
     if (words.isEmpty) {
       return null;
@@ -51,7 +62,7 @@ class UtteranceParser {
       label: ItemLabel(words.join(' ')),
       quantity: amount == null
           ? Quantity.single
-          : Quantity(amount, MeasurementUnit.piece),
+          : Quantity(amount, unit ?? MeasurementUnit.piece),
     );
   }
 
