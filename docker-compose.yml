@@ -1,0 +1,37 @@
+x-toolchain: &defaults
+  build:
+    context: .
+    dockerfile: Dockerfile
+    args:
+      UID: ${UID:-1000}
+      GID: ${GID:-1000}
+  working_dir: /workspace
+  volumes:
+    - .:/workspace:cached
+    # Named volumes, so a `pub get` survives container recreation and the host
+    # tree stays free of build artefacts.
+    - pub-cache:/home/flutter/.pub-cache
+    - dart-tool:/workspace/.dart_tool
+
+services:
+  # Interactive shell: `docker compose run --rm toolchain`
+  toolchain:
+    <<: *defaults
+    stdin_open: true
+    tty: true
+
+  # Every gate, in CI order: `docker compose run --rm verify`
+  verify:
+    <<: *defaults
+    command: >-
+      bash -lc "melos bootstrap && melos run verify"
+
+  # Fast inner loop while writing a red test: `docker compose run --rm test`
+  test:
+    <<: *defaults
+    command: >-
+      bash -lc "melos bootstrap && melos run test"
+
+volumes:
+  pub-cache:
+  dart-tool:
