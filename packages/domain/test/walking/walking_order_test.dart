@@ -38,5 +38,27 @@ void main() {
 
       expect(_labels(sorted), <String>['apples', 'baguette', 'peas']);
     });
+
+    test('puts items with no section at the end', () {
+      final List<ShoppingItem> sorted = WalkingOrder(_layout()).sort(
+        <ShoppingItem>[
+          _item('i1', 'batteries'),
+          _item('i2', 'apples', section: 'produce'),
+        ],
+      );
+
+      expect(_labels(sorted), <String>['apples', 'batteries']);
+    });
+
+    test('puts items filed under another shop at the end', () {
+      final List<ShoppingItem> sorted = WalkingOrder(_layout()).sort(
+        <ShoppingItem>[
+          _item('i1', 'screws', section: 'hardware'),
+          _item('i2', 'apples', section: 'produce'),
+        ],
+      );
+
+      expect(_labels(sorted), <String>['apples', 'screws']);
+    });
   });
 }
