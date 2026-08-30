@@ -41,6 +41,27 @@ class AddSpokenItems {
       return _lists.findOpen();
     }
 
-    return _lists.findOpen();
+    var list = await _lists.findOpen() ?? _openList();
+
+    for (final ParsedItem item in spoken) {
+      list = list.add(
+        ShoppingItem.pending(
+          id: _ids.create<ShoppingItem>(),
+          label: item.label,
+          quantity: item.quantity,
+        ),
+      );
+    }
+
+    await _lists.save(list);
+    return list;
+  }
+
+  ShoppingList _openList() {
+    final DateTime now = _clock.now();
+    return ShoppingList.opened(
+      id: _ids.create<ShoppingList>(),
+      name: PeriodListName(month: now.month, year: now.year),
+    );
   }
 }

@@ -32,5 +32,22 @@ void main() {
 
       expect(await lists.findOpen(), isNull);
     });
+
+    test('opens a list named for the month when none is being shopped',
+        () async {
+      await addSpokenItems(said('milk'));
+
+      final ShoppingList? open = await lists.findOpen();
+
+      expect(open!.name, PeriodListName(month: 8, year: 2026));
+    });
+
+    test('puts what was said on that list', () async {
+      await addSpokenItems(said('milk'));
+
+      final ShoppingList open = (await lists.findOpen())!;
+
+      expect(open.items.single.label, ItemLabel('milk'));
+    });
   });
 }
