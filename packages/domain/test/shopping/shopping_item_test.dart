@@ -34,5 +34,13 @@ void main() {
     test('goes back to being pending when reconsidered', () {
       expect(_item().notStocked().reconsidered().status, ItemStatus.pending);
     });
+
+    test('accumulates a further quantity of the same unit', () {
+      final ShoppingItem more = _item().alsoWanting(
+        Quantity(2, MeasurementUnit.piece),
+      );
+
+      expect(more.quantity, Quantity(3, MeasurementUnit.piece));
+    });
   });
 }

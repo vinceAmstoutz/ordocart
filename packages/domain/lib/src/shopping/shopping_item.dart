@@ -63,6 +63,14 @@ class ShoppingItem {
   /// later is ordinary, so the decision has to be reversible.
   ShoppingItem reconsidered() => _withStatus(ItemStatus.pending);
 
+  /// Returns this item wanting [extra] more of the same thing.
+  ShoppingItem alsoWanting(Quantity extra) => ShoppingItem._(
+        id: id,
+        label: label,
+        quantity: quantity.plus(extra),
+        status: status,
+      );
+
   ShoppingItem _withStatus(ItemStatus next) => ShoppingItem._(
         id: id,
         label: label,
