@@ -1,5 +1,7 @@
 import 'package:meta/meta.dart';
 
+import '../shared/normalised_text.dart';
+
 /// Raised when a label carries no readable text.
 class BlankItemLabel implements Exception {
   /// Creates the failure.
@@ -11,8 +13,8 @@ class BlankItemLabel implements Exception {
 class ItemLabel {
   /// Creates a label from [raw], normalising its whitespace.
   factory ItemLabel(String raw) {
-    final String normalised = raw.trim().replaceAll(_whitespaceRun, ' ');
-    if (normalised.isEmpty) {
+    final String? normalised = normaliseText(raw);
+    if (normalised == null) {
       throw const BlankItemLabel();
     }
     return ItemLabel._(normalised);
@@ -20,14 +22,11 @@ class ItemLabel {
 
   const ItemLabel._(this.value);
 
-  static final RegExp _whitespaceRun = RegExp(r'\s+');
-
   /// The normalised label text.
   final String value;
 
   @override
-  bool operator ==(Object other) =>
-      other is ItemLabel && other.value == value;
+  bool operator ==(Object other) => other is ItemLabel && other.value == value;
 
   @override
   int get hashCode => value.hashCode;
