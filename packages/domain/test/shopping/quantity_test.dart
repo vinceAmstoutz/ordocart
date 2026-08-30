@@ -37,5 +37,26 @@ void main() {
         throwsA(isA<MismatchedUnits>()),
       );
     });
+
+    test('equals another quantity with the same amount and unit', () {
+      expect(
+        Quantity(2, MeasurementUnit.litre),
+        equals(Quantity(2, MeasurementUnit.litre)),
+      );
+    });
+
+    test('differs from the same amount in another unit', () {
+      expect(
+        Quantity(2, MeasurementUnit.litre),
+        isNot(equals(Quantity(2, MeasurementUnit.gram))),
+      );
+    });
+
+    test('differs from another amount in the same unit', () {
+      expect(
+        Quantity(2, MeasurementUnit.litre),
+        isNot(equals(Quantity(3, MeasurementUnit.litre))),
+      );
+    });
   });
 }

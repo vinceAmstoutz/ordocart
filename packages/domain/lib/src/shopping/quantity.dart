@@ -76,4 +76,14 @@ class Quantity {
     }
     return Quantity._(amount + other.amount, unit);
   }
+
+  @override
+  bool operator ==(Object other) =>
+      other is Quantity && other.amount == amount && other.unit == unit;
+
+  @override
+  int get hashCode => Object.hash(amount, unit);
+
+  @override
+  String toString() => '$amount ${unit.name}';
 }
