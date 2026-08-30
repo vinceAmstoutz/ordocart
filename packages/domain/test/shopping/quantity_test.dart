@@ -29,5 +29,13 @@ void main() {
       expect(total.amount, 5);
       expect(total.unit, MeasurementUnit.litre);
     });
+
+    test('refuses to add an amount measured in a different unit', () {
+      expect(
+        () => Quantity(2, MeasurementUnit.litre)
+            .plus(Quantity(3, MeasurementUnit.gram)),
+        throwsA(isA<MismatchedUnits>()),
+      );
+    });
   });
 }

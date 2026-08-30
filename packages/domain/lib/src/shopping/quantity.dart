@@ -30,6 +30,18 @@ class NonPositiveQuantity implements Exception {
   final double amount;
 }
 
+/// Raised when two amounts measured differently are combined.
+class MismatchedUnits implements Exception {
+  /// Creates the failure for [left] and [right].
+  const MismatchedUnits(this.left, this.right);
+
+  /// The unit of the quantity being added to.
+  final MeasurementUnit left;
+
+  /// The unit of the quantity being added.
+  final MeasurementUnit right;
+}
+
 /// How much of something to buy.
 @immutable
 class Quantity {
@@ -53,6 +65,15 @@ class Quantity {
   final MeasurementUnit unit;
 
   /// Returns this quantity increased by [other].
-  Quantity plus(Quantity other) =>
-      Quantity._(amount + other.amount, unit);
+  ///
+  /// Throws [MismatchedUnits] when [other] is measured differently. Converting
+  /// between units is deliberately not attempted: two litres of milk and three
+  /// hundred grams of milk are two different purchases, and guessing which one
+  /// was meant would silently corrupt the list.
+  Quantity plus(Quantity other) {
+    if (other.unit != unit) {
+      throw MismatchedUnits(unit, other.unit);
+    }
+    return Quantity._(amount + other.amount, unit);
+  }
 }
