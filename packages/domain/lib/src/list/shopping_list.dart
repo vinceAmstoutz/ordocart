@@ -52,7 +52,23 @@ class ShoppingList {
   final List<ShoppingItem> items;
 
   /// Returns this list with [item] on it.
-  ShoppingList add(ShoppingItem item) => _with(<ShoppingItem>[...items, item]);
+  ///
+  /// An item whose label is already present has its quantity added to the
+  /// existing line instead of producing a second line that reads the same in
+  /// the aisle.
+  ShoppingList add(ShoppingItem item) {
+    final int existing = items.indexWhere(
+      (ShoppingItem candidate) => candidate.label == item.label,
+    );
+
+    if (existing == -1) {
+      return _with(<ShoppingItem>[...items, item]);
+    }
+
+    final List<ShoppingItem> merged = List<ShoppingItem>.of(items);
+    merged[existing] = merged[existing].alsoWanting(item.quantity);
+    return _with(merged);
+  }
 
   ShoppingList _with(List<ShoppingItem> next) => ShoppingList._(
         id: id,

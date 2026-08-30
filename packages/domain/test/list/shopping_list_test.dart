@@ -32,5 +32,15 @@ void main() {
 
       expect(list.items.single.label, ItemLabel('milk'));
     });
+
+    test('accumulates an item already on the list rather than repeating it',
+        () {
+      final ShoppingList list = _openList()
+          .add(_item('i1', 'milk', quantity: Quantity(1, MeasurementUnit.litre)))
+          .add(_item('i2', 'milk', quantity: Quantity(2, MeasurementUnit.litre)));
+
+      expect(list.items, hasLength(1));
+      expect(list.items.single.quantity, Quantity(3, MeasurementUnit.litre));
+    });
   });
 }
