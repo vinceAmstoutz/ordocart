@@ -1,0 +1,11 @@
+# Everything needs an owner's review.
+*                       @vinceAmstoutz
+
+# The rules that hold the rest together. A change here changes what "green"
+# means, so it warrants a deliberate second look even when self-merging.
+/architecture.yaml      @vinceAmstoutz
+/quality_gates.yaml     @vinceAmstoutz
+/analysis_options.yaml  @vinceAmstoutz
+/.github/workflows/     @vinceAmstoutz
+/tool/                  @vinceAmstoutz
+/docs/adr/              @vinceAmstoutz

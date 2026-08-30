@@ -1,0 +1,41 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    ":dependencyDashboard",
+    ":semanticCommits",
+    "helpers:pinGitHubActionDigests"
+  ],
+  "timezone": "Europe/Paris",
+  "schedule": ["before 6am on monday"],
+  "labels": ["dependencies"],
+  "commitMessagePrefix": "",
+  "semanticCommitType": "build",
+  "semanticCommitScope": "deps",
+  "prConcurrentLimit": 5,
+  "rangeStrategy": "bump",
+  "lockFileMaintenance": { "enabled": true },
+  "packageRules": [
+    {
+      "description": "Patch and minor updates ride together; the gates decide whether they land.",
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "non-major dependencies"
+    },
+    {
+      "description": "Major bumps get their own PR and their own reading of the changelog.",
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": false,
+      "addLabels": ["major"]
+    },
+    {
+      "description": "The toolchain version is duplicated across Dockerfile and CI; keep them in step.",
+      "matchPackageNames": ["ghcr.io/cirruslabs/flutter"],
+      "groupName": "flutter toolchain",
+      "semanticCommitType": "build"
+    }
+  ],
+  "vulnerabilityAlerts": {
+    "labels": ["security"],
+    "schedule": ["at any time"]
+  }
+}
