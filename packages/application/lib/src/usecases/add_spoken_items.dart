@@ -42,6 +42,7 @@ class AddSpokenItems {
     }
 
     var list = await _lists.findOpen() ?? _openList();
+    final StoreLayout? shop = await _layouts.findActive();
 
     for (final ParsedItem item in spoken) {
       list = list.add(
@@ -49,12 +50,23 @@ class AddSpokenItems {
           id: _ids.create<ShoppingItem>(),
           label: item.label,
           quantity: item.quantity,
+          sectionId: await _sectionFor(item.label, shop),
         ),
       );
     }
 
     await _lists.save(list);
     return list;
+  }
+
+  /// The aisle this was last found in, when a shop is being walked and the
+  /// shopper has filed it before. Unknown things stay unfiled and sort to the
+  /// end of the walk rather than guessing an aisle.
+  Future<Id<StoreSection>?> _sectionFor(ItemLabel label, StoreLayout? shop) async {
+    if (shop == null) {
+      return null;
+    }
+    return _memory.recall(label, shop.id);
   }
 
   ShoppingList _openList() {

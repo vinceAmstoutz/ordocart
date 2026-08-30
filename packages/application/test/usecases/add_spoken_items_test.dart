@@ -49,5 +49,48 @@ void main() {
 
       expect(open.items.single.label, ItemLabel('milk'));
     });
+
+    test('adds to the list already being shopped rather than opening another',
+        () async {
+      await addSpokenItems(said('milk'));
+      await addSpokenItems(said('bread'));
+
+      expect(await lists.findAll(), hasLength(1));
+      expect((await lists.findOpen())!.items, hasLength(2));
+    });
+
+    test('files a new item under the section it was last found in', () async {
+      final StoreLayout layout = StoreLayout(
+        id: Id<StoreLayout>('shop'),
+        name: SectionName('Corner shop'),
+        sections: <StoreSection>[
+          StoreSection(
+            id: Id<StoreSection>('dairy'),
+            name: SectionName('dairy'),
+          ),
+        ],
+      );
+      await layouts.save(layout);
+      await layouts.activate(layout.id);
+      await memory.remember(
+        ItemLabel('milk'),
+        Id<StoreSection>('dairy'),
+        layout.id,
+      );
+
+      await addSpokenItems(said('milk'));
+
+      expect(
+        (await lists.findOpen())!.items.single.sectionId,
+        Id<StoreSection>('dairy'),
+      );
+    });
+
+    test('leaves an item unfiled when nothing is remembered about it',
+        () async {
+      await addSpokenItems(said('kumquats'));
+
+      expect((await lists.findOpen())!.items.single.sectionId, isNull);
+    });
   });
 }
