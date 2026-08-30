@@ -7,3 +7,5 @@ export 'src/ports/section_memory.dart';
 export 'src/ports/shopping_list_repository.dart';
 export 'src/ports/store_layout_repository.dart';
 export 'src/usecases/add_spoken_items.dart';
+export 'src/usecases/item_action.dart';
+export 'src/usecases/pick_up_item.dart';
