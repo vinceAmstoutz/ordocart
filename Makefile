@@ -61,6 +61,10 @@ deps: ## Fail if any direct dependency is behind its latest release
 gates: ## Prove each gate actually fails on a deliberate violation
 	$(RUN) "bash tool/verify_gates.sh"
 
+.PHONY: tdd
+tdd: ## Replay every cycle without its implementation and assert it was red
+	$(RUN) "bash tool/verify_tdd_history.sh origin/main"
+
 .PHONY: platforms
 platforms: ## Generate the android/ and ios/ trees (run once, then commit)
 	$(RUN) "cd apps/mobile && flutter create --platforms=android,ios --project-name=mobile --org=com.example ."

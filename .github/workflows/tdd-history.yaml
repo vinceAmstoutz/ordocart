@@ -1,0 +1,30 @@
+name: TDD history
+
+# Replays every cycle in the branch with its tests but without its
+# implementation, and asserts the tests fail. Run on demand and nightly rather
+# than on every push: each cycle needs its own dependency resolution, so this
+# takes minutes, not seconds.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    name: Every cycle was red first
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.0
+          channel: stable
+          cache: true
+      - name: Replay the cycles
+        run: bash tool/verify_tdd_history.sh origin/main
