@@ -37,7 +37,7 @@ class UtteranceParser {
     }
 
     var index = 0;
-    final double? amount = double.tryParse(tokens.first.replaceAll(',', '.'));
+    final double? amount = _amount(tokens.first, lexicon);
     if (amount != null) {
       index += 1;
     }
@@ -54,6 +54,10 @@ class UtteranceParser {
           : Quantity(amount, MeasurementUnit.piece),
     );
   }
+
+  double? _amount(String token, Lexicon lexicon) =>
+      double.tryParse(token.replaceAll(',', '.')) ??
+      lexicon.numbers[token.toLowerCase()];
 
   List<String> _tokens(String fragment) => fragment
       .split(RegExp(r'\s+'))

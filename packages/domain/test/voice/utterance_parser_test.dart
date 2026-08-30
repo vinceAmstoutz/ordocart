@@ -41,5 +41,25 @@ void main() {
       expect(item.quantity, Quantity(3, MeasurementUnit.piece));
       expect(item.label, ItemLabel('apples'));
     });
+
+    test('takes a spelled-out number as the amount', () {
+      final ParsedItem item = _parse('three apples').single;
+
+      expect(item.quantity, Quantity(3, MeasurementUnit.piece));
+      expect(item.label, ItemLabel('apples'));
+    });
+
+    test('takes a spelled-out number in the spoken language', () {
+      final ParsedItem item = _parse('trois pommes', SpokenLanguage.french).single;
+
+      expect(item.quantity, Quantity(3, MeasurementUnit.piece));
+      expect(item.label, ItemLabel('pommes'));
+    });
+
+    test('reads a number written with its accents', () {
+      final ParsedItem item = _parse('fünf Äpfel', SpokenLanguage.german).single;
+
+      expect(item.quantity, Quantity(5, MeasurementUnit.piece));
+    });
   });
 }
