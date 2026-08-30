@@ -3,3 +3,4 @@
 library;
 
 export 'src/shopping/item_label.dart';
+export 'src/shopping/quantity.dart';
