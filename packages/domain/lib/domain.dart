@@ -3,6 +3,7 @@
 library;
 
 export 'src/list/list_name.dart';
+export 'src/list/shopping_list.dart';
 export 'src/shared/id.dart';
 export 'src/shopping/item_label.dart';
 export 'src/shopping/quantity.dart';

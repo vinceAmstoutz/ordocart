@@ -1,0 +1,53 @@
+import 'package:meta/meta.dart';
+
+import '../shared/id.dart';
+import '../shopping/shopping_item.dart';
+import 'list_name.dart';
+
+/// Whether a list is still being shopped.
+enum ListStatus {
+  /// Still being added to and shopped.
+  open,
+
+  /// Finished. Nothing more goes on it.
+  closed,
+}
+
+/// A shopping list: the aggregate that owns its items.
+///
+/// Items are reached through this list rather than handled separately, so the
+/// rules about duplicates, closing and carrying over live in one place instead
+/// of being re-implemented by every caller.
+@immutable
+class ShoppingList {
+  ShoppingList._({
+    required this.id,
+    required this.name,
+    required this.status,
+    required List<ShoppingItem> items,
+  }) : items = List<ShoppingItem>.unmodifiable(items);
+
+  /// Opens a new, empty list.
+  factory ShoppingList.opened({
+    required Id<ShoppingList> id,
+    required ListName name,
+  }) =>
+      ShoppingList._(
+        id: id,
+        name: name,
+        status: ListStatus.open,
+        items: const <ShoppingItem>[],
+      );
+
+  /// Identity.
+  final Id<ShoppingList> id;
+
+  /// What this list is called.
+  final ListName name;
+
+  /// Whether it is still being shopped.
+  final ListStatus status;
+
+  /// What is on it, in the order it was added.
+  final List<ShoppingItem> items;
+}
