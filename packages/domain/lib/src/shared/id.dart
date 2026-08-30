@@ -25,4 +25,13 @@ class Id<T> {
 
   /// The underlying value.
   final String value;
+
+  @override
+  bool operator ==(Object other) => other is Id<T> && other.value == value;
+
+  @override
+  int get hashCode => Object.hash(T, value);
+
+  @override
+  String toString() => value;
 }
