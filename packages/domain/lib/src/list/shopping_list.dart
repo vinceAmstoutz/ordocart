@@ -75,6 +75,16 @@ class ShoppingList {
     return _with(merged);
   }
 
+  /// Returns this list without the item identified by [itemId].
+  ///
+  /// Removal is for mistakes. Something the shop did not stock is marked, not
+  /// removed, or it would be lost from the carry-over.
+  ShoppingList remove(Id<ShoppingItem> itemId) => _with(
+        items
+            .where((ShoppingItem item) => item.id != itemId)
+            .toList(growable: false),
+      );
+
   ShoppingList _with(List<ShoppingItem> next) => ShoppingList._(
         id: id,
         name: name,

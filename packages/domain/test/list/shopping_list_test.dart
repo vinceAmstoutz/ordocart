@@ -50,5 +50,14 @@ void main() {
 
       expect(list.items, hasLength(2));
     });
+
+    test('takes an item off the list when it was a mistake', () {
+      final ShoppingList list = _openList()
+          .add(_item('i1', 'milk'))
+          .add(_item('i2', 'bread'))
+          .remove(Id<ShoppingItem>('i1'));
+
+      expect(list.items.single.label, ItemLabel('bread'));
+    });
   });
 }
