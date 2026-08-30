@@ -94,5 +94,28 @@ void main() {
     test('is closed after closing', () {
       expect(_openList().close().list.status, ListStatus.closed);
     });
+
+    test('hands back what the shop did not stock when closing', () {
+      final ListClosure closure = _openList()
+          .add(_item('i1', 'milk'))
+          .add(_item('i2', 'capers'))
+          .pickUp(Id<ShoppingItem>('i1'))
+          .markNotStocked(Id<ShoppingItem>('i2'))
+          .close();
+
+      expect(
+        closure.notStocked.map((ShoppingItem i) => i.label),
+        <ItemLabel>[ItemLabel('capers')],
+      );
+    });
+
+    test('hands back nothing when everything was found', () {
+      final ListClosure closure = _openList()
+          .add(_item('i1', 'milk'))
+          .pickUp(Id<ShoppingItem>('i1'))
+          .close();
+
+      expect(closure.notStocked, isEmpty);
+    });
   });
 }
