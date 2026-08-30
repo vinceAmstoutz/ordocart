@@ -59,5 +59,27 @@ void main() {
 
       expect(list.items.single.label, ItemLabel('bread'));
     });
+
+    test('puts an item in the basket', () {
+      final ShoppingList list =
+          _openList().add(_item('i1', 'milk')).pickUp(Id<ShoppingItem>('i1'));
+
+      expect(list.items.single.status, ItemStatus.inBasket);
+    });
+
+    test('flags an item the shop did not stock', () {
+      final ShoppingList list = _openList()
+          .add(_item('i1', 'milk'))
+          .markNotStocked(Id<ShoppingItem>('i1'));
+
+      expect(list.items.single.status, ItemStatus.unavailable);
+    });
+
+    test('refuses to act on an item it does not have', () {
+      expect(
+        () => _openList().pickUp(Id<ShoppingItem>('missing')),
+        throwsA(isA<ItemNotOnList>()),
+      );
+    });
   });
 }

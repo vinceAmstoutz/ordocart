@@ -2,6 +2,7 @@ import 'package:meta/meta.dart';
 
 import '../shared/id.dart';
 import '../shopping/shopping_item.dart';
+import '../store/store_section.dart';
 import 'list_name.dart';
 
 /// Whether a list is still being shopped.
@@ -85,10 +86,57 @@ class ShoppingList {
             .toList(growable: false),
       );
 
+  /// Returns this list with the item identified by [itemId] in the basket.
+  ShoppingList pickUp(Id<ShoppingItem> itemId) =>
+      _mapItem(itemId, (ShoppingItem item) => item.pickedUp());
+
+  /// Returns this list with [itemId] flagged as not stocked today.
+  ShoppingList markNotStocked(Id<ShoppingItem> itemId) =>
+      _mapItem(itemId, (ShoppingItem item) => item.notStocked());
+
+  /// Returns this list with [itemId] back among those still to be found.
+  ShoppingList reconsider(Id<ShoppingItem> itemId) =>
+      _mapItem(itemId, (ShoppingItem item) => item.reconsidered());
+
+  /// Returns this list with [itemId] filed under [sectionId].
+  ShoppingList fileUnder(
+    Id<ShoppingItem> itemId,
+    Id<StoreSection> sectionId,
+  ) =>
+      _mapItem(itemId, (ShoppingItem item) => item.filedUnder(sectionId));
+
+  ShoppingList _mapItem(
+    Id<ShoppingItem> itemId,
+    ShoppingItem Function(ShoppingItem item) change,
+  ) {
+    final int index = items.indexWhere(
+      (ShoppingItem item) => item.id == itemId,
+    );
+    if (index == -1) {
+      throw ItemNotOnList(id, itemId);
+    }
+
+    final List<ShoppingItem> next = List<ShoppingItem>.of(items);
+    next[index] = change(next[index]);
+    return _with(next);
+  }
+
   ShoppingList _with(List<ShoppingItem> next) => ShoppingList._(
         id: id,
         name: name,
         status: status,
         items: next,
       );
+}
+
+/// Raised when a list is asked to change an item it does not have.
+class ItemNotOnList implements Exception {
+  /// Creates the failure.
+  const ItemNotOnList(this.listId, this.itemId);
+
+  /// The list asked.
+  final Id<ShoppingList> listId;
+
+  /// The item it does not have.
+  final Id<ShoppingItem> itemId;
 }
