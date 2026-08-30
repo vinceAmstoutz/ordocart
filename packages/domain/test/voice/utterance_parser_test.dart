@@ -15,5 +15,9 @@ void main() {
     test('assumes a single piece when no amount was spoken', () {
       expect(_parse('bread').single.quantity, Quantity.single);
     });
+
+    test('understands nothing from silence', () {
+      expect(_parse('   '), isEmpty);
+    });
   });
 }
