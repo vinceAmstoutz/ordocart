@@ -19,5 +19,20 @@ void main() {
     test('understands nothing from silence', () {
       expect(_parse('   '), isEmpty);
     });
+
+    test('splits two things joined by the spoken conjunction', () {
+      final List<ParsedItem> items = _parse('milk and bread');
+
+      expect(
+        items.map((ParsedItem i) => i.label.value),
+        <String>['milk', 'bread'],
+      );
+    });
+
+    test('splits on a comma', () {
+      final List<ParsedItem> items = _parse('milk, bread, cheese');
+
+      expect(items, hasLength(3));
+    });
   });
 }
