@@ -21,9 +21,26 @@ enum MeasurementUnit {
   pack,
 }
 
+/// Raised when an amount is zero or below.
+class NonPositiveQuantity implements Exception {
+  /// Creates the failure for [amount].
+  const NonPositiveQuantity(this.amount);
+
+  /// The rejected amount.
+  final double amount;
+}
+
 /// How much of something to buy.
 @immutable
 class Quantity {
+  /// Creates a quantity of [amount] measured in [unit].
+  factory Quantity(double amount, MeasurementUnit unit) {
+    if (amount <= 0) {
+      throw NonPositiveQuantity(amount);
+    }
+    return Quantity._(amount, unit);
+  }
+
   const Quantity._(this.amount, this.unit);
 
   /// One of something, the assumption when nothing was said.
