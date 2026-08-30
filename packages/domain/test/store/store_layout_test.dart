@@ -67,4 +67,20 @@ void main() {
       );
     });
   });
+
+  group('StoreSection', () {
+    test('carries no seed key when the shopper named it', () {
+      expect(_section('s1', 'my corner').seededFrom, isNull);
+    });
+
+    test('carries the key it was seeded from', () {
+      final StoreSection seeded = StoreSection(
+        id: Id<StoreSection>('frozen'),
+        name: SectionName('frozen'),
+        seededFrom: SeededSection.frozen,
+      );
+
+      expect(seeded.seededFrom, SeededSection.frozen);
+    });
+  });
 }
