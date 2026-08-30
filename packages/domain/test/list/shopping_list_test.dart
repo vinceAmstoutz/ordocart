@@ -26,5 +26,11 @@ void main() {
     test('opens ready to be shopped', () {
       expect(_openList().status, ListStatus.open);
     });
+
+    test('puts an added item on the list', () {
+      final ShoppingList list = _openList().add(_item('i1', 'milk'));
+
+      expect(list.items.single.label, ItemLabel('milk'));
+    });
   });
 }

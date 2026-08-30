@@ -50,4 +50,14 @@ class ShoppingList {
 
   /// What is on it, in the order it was added.
   final List<ShoppingItem> items;
+
+  /// Returns this list with [item] on it.
+  ShoppingList add(ShoppingItem item) => _with(<ShoppingItem>[...items, item]);
+
+  ShoppingList _with(List<ShoppingItem> next) => ShoppingList._(
+        id: id,
+        name: name,
+        status: status,
+        items: next,
+      );
 }
