@@ -1,0 +1,100 @@
+/// In-memory implementations of the ports.
+///
+/// Real implementations rather than mocks: they behave like the thing they
+/// stand in for, so a test that passes against them is evidence about the use
+/// case rather than evidence about how the test was configured.
+library;
+
+import 'package:application/application.dart';
+import 'package:domain/domain.dart';
+
+/// Shopping lists held in memory.
+class InMemoryShoppingLists implements ShoppingListRepository {
+  final Map<String, ShoppingList> _byId = <String, ShoppingList>{};
+
+  @override
+  Future<List<ShoppingList>> findAll() async =>
+      _byId.values.toList(growable: false);
+
+  @override
+  Future<ShoppingList?> findOpen() async {
+    for (final ShoppingList list in _byId.values) {
+      if (list.status == ListStatus.open) {
+        return list;
+      }
+    }
+    return null;
+  }
+
+  @override
+  Future<void> save(ShoppingList list) async {
+    _byId[list.id.value] = list;
+  }
+}
+
+/// Store layouts held in memory.
+class InMemoryStoreLayouts implements StoreLayoutRepository {
+  final Map<String, StoreLayout> _byId = <String, StoreLayout>{};
+  String? _activeId;
+
+  @override
+  Future<void> activate(Id<StoreLayout> layoutId) async {
+    _activeId = layoutId.value;
+  }
+
+  @override
+  Future<List<StoreLayout>> findAll() async =>
+      _byId.values.toList(growable: false);
+
+  @override
+  Future<StoreLayout?> findActive() async =>
+      _activeId == null ? null : _byId[_activeId];
+
+  @override
+  Future<void> save(StoreLayout layout) async {
+    _byId[layout.id.value] = layout;
+  }
+}
+
+/// Remembered sections held in memory.
+class InMemorySectionMemory implements SectionMemory {
+  final Map<String, Id<StoreSection>> _byKey = <String, Id<StoreSection>>{};
+
+  @override
+  Future<Id<StoreSection>?> recall(
+    ItemLabel label,
+    Id<StoreLayout> layoutId,
+  ) async =>
+      _byKey[_key(label, layoutId)];
+
+  @override
+  Future<void> remember(
+    ItemLabel label,
+    Id<StoreSection> sectionId,
+    Id<StoreLayout> layoutId,
+  ) async {
+    _byKey[_key(label, layoutId)] = sectionId;
+  }
+
+  String _key(ItemLabel label, Id<StoreLayout> layoutId) =>
+      '${layoutId.value}::${label.value.toLowerCase()}';
+}
+
+/// A clock stopped at a chosen moment.
+class FixedClock implements Clock {
+  /// Creates a clock reading [_moment].
+  const FixedClock(this._moment);
+
+  final DateTime _moment;
+
+  @override
+  DateTime now() => _moment;
+}
+
+/// Identifiers handed out in order, so assertions can name them.
+class SequentialIds implements IdFactory {
+  int _next = 0;
+
+  @override
+  Id<T> create<T>() => Id<T>('id-${++_next}');
+}
