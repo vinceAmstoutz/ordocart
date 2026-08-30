@@ -23,6 +23,7 @@ dev_dependencies:
   # Used by the gate scripts under tool/. They stay in the root package rather
   # than in a package of their own: they are build tooling, not a library.
   path: ^1.9.0
+  very_good_analysis: ^9.0.0
   yaml: ^3.1.2
 
 melos:
