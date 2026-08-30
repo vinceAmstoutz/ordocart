@@ -56,9 +56,14 @@ class ShoppingList {
   /// An item whose label is already present has its quantity added to the
   /// existing line instead of producing a second line that reads the same in
   /// the aisle.
+  /// A line measured in a different unit stays its own line: two litres of
+  /// milk and five hundred grams of milk are different purchases, and merging
+  /// them would need a conversion nobody supplied.
   ShoppingList add(ShoppingItem item) {
     final int existing = items.indexWhere(
-      (ShoppingItem candidate) => candidate.label == item.label,
+      (ShoppingItem candidate) =>
+          candidate.label == item.label &&
+          candidate.quantity.unit == item.quantity.unit,
     );
 
     if (existing == -1) {

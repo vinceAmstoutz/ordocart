@@ -42,5 +42,13 @@ void main() {
       expect(list.items, hasLength(1));
       expect(list.items.single.quantity, Quantity(3, MeasurementUnit.litre));
     });
+
+    test('keeps the same label measured differently as its own line', () {
+      final ShoppingList list = _openList()
+          .add(_item('i1', 'milk', quantity: Quantity(1, MeasurementUnit.litre)))
+          .add(_item('i2', 'milk', quantity: Quantity(500, MeasurementUnit.gram)));
+
+      expect(list.items, hasLength(2));
+    });
   });
 }
