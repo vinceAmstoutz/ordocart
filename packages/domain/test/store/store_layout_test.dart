@@ -46,5 +46,25 @@ void main() {
 
       expect(layout.positionOf(Id<StoreSection>('other')), isNull);
     });
+
+    test('moves a section to another point in the walk', () {
+      final StoreLayout layout = StoreLayout(
+        id: Id<StoreLayout>('l1'),
+        name: SectionName('Corner shop'),
+        sections: <StoreSection>[
+          _section('s1', 'produce'),
+          _section('s2', 'bakery'),
+          _section('s3', 'frozen'),
+        ],
+      );
+
+      final StoreLayout reordered =
+          layout.moveSection(Id<StoreSection>('s3'), to: 0);
+
+      expect(
+        reordered.sections.map((StoreSection s) => s.name.value),
+        <String>['frozen', 'produce', 'bakery'],
+      );
+    });
   });
 }
