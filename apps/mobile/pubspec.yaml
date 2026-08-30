@@ -1,0 +1,27 @@
+name: mobile
+description: >-
+  The Flutter application: presentation layer plus the composition root. This is
+  the only package permitted to know every other package exists, and the only
+  place the service locator may be touched.
+publish_to: none
+version: 0.1.0+1
+resolution: workspace
+
+environment:
+  sdk: ^3.11.0
+  flutter: ">=3.47.0"
+
+dependencies:
+  application: ^0.1.0
+  domain: ^0.1.0
+  flutter:
+    sdk: flutter
+  infrastructure: ^0.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  very_good_analysis: ^9.0.0
+
+flutter:
+  uses-material-design: true

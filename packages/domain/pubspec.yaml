@@ -1,0 +1,21 @@
+name: domain
+description: >-
+  Enterprise rules: entities, value objects, domain services and the repository
+  interfaces the outer layers implement. Pure Dart on purpose — there is no
+  Flutter dependency here, so a UI or persistence import is a compile error
+  rather than a code-review comment.
+publish_to: none
+version: 0.1.0
+resolution: workspace
+
+environment:
+  sdk: ^3.11.0
+
+dependencies:
+  meta: ^1.16.0
+
+dev_dependencies:
+  # Converts `dart test --coverage` output into the lcov trace the gate reads.
+  coverage: ^1.11.0
+  test: ^1.25.0
+  very_good_analysis: ^9.0.0
