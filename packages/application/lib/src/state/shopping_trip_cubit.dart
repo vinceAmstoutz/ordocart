@@ -47,7 +47,9 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   Future<void> listen(SpokenLanguage language) async {
     emit(state.listening());
     final heard = await _speech.listen(language);
-    await _addSpokenItems(Utterance(text: heard!, language: language));
+    if (heard != null) {
+      await _addSpokenItems(Utterance(text: heard, language: language));
+    }
     await load();
   }
 }

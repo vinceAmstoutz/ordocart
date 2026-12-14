@@ -55,5 +55,17 @@ void main() {
         ),
       ],
     );
+
+    blocTest<ShoppingTripCubit, TripState>(
+      'stops listening without a list when nothing was heard',
+      build: trip,
+      act: (cubit) => cubit.listen(SpokenLanguage.english),
+      skip: 1,
+      expect: () => <Matcher>[
+        isA<TripState>()
+            .having((state) => state.isListening, 'listening', isFalse)
+            .having((state) => state.list, 'list', isNull),
+      ],
+    );
   });
 }
