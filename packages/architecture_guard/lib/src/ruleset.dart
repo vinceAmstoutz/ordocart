@@ -6,7 +6,7 @@ import 'package:yaml/yaml.dart';
 /// The layering rules, as declared in `architecture.yaml`.
 final class Ruleset {
   new _(
-    this._layers,
+    this.layers,
     this._forbiddenImports,
     this.symbolBoundaries,
     this._excluded,
@@ -42,7 +42,8 @@ final class Ruleset {
     );
   }
 
-  final List<Layer> _layers;
+  /// The layers, in declaration order.
+  final List<Layer> layers;
   final Map<String, List<String>> _forbiddenImports;
 
   final List<Glob> _excluded;
@@ -79,9 +80,9 @@ final class Ruleset {
 
   /// The layer implemented by the pub package named [package], if any.
   Layer? layerOfPackage(String package) =>
-      _layers.where((layer) => layer.package == package).firstOrNull;
+      layers.where((layer) => layer.package == package).firstOrNull;
 
   /// The layer the file at [relativePath] belongs to, if any.
   Layer? layerOf(String relativePath) =>
-      _layers.where((layer) => layer.contains(relativePath)).firstOrNull;
+      layers.where((layer) => layer.contains(relativePath)).firstOrNull;
 }
