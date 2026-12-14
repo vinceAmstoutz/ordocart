@@ -40,5 +40,14 @@ void main() {
       ]);
       expect(shop.sections.first.seededFrom, SeededSection.frozen);
     });
+
+    test('walks the shop it was told to activate', () async {
+      await layouts.save(_shop('s1'));
+      await layouts.save(_shop('s2'));
+
+      await layouts.activate(Id<StoreLayout>('s2'));
+
+      expect((await layouts.findActive())?.id, Id<StoreLayout>('s2'));
+    });
   });
 }

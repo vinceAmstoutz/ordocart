@@ -11,20 +11,18 @@ final class DriftStoreLayouts implements StoreLayoutRepository {
   final AppDatabase _database;
 
   @override
-  Future<StoreLayout?> findActive() async => null;
+  Future<StoreLayout?> findActive() async {
+    final query = _database.select(_database.storeLayouts)
+      ..where((layout) => layout.isActive.equals(true));
+    final row = await query.getSingleOrNull();
+    return row == null ? null : _toLayout(row, await _sectionsByLayout());
+  }
 
   @override
   Future<List<StoreLayout>> findAll() async {
     final rows = await _database.select(_database.storeLayouts).get();
     final sections = await _sectionsByLayout();
-    return <StoreLayout>[
-      for (final row in rows)
-        StoreLayout(
-          id: Id<StoreLayout>(row.id),
-          name: SectionName(row.name),
-          sections: sections[row.id] ?? const <StoreSection>[],
-        ),
-    ];
+    return <StoreLayout>[for (final row in rows) _toLayout(row, sections)];
   }
 
   @override
@@ -56,7 +54,22 @@ final class DriftStoreLayouts implements StoreLayoutRepository {
   });
 
   @override
-  Future<void> activate(Id<StoreLayout> layoutId) async {}
+  Future<void> activate(Id<StoreLayout> layoutId) => _database
+      .update(_database.storeLayouts)
+      .write(
+        StoreLayoutsCompanion.custom(
+          isActive: _database.storeLayouts.id.equals(layoutId.value),
+        ),
+      );
+
+  StoreLayout _toLayout(
+    StoreLayoutRow row,
+    Map<String, List<StoreSection>> sections,
+  ) => StoreLayout(
+    id: Id<StoreLayout>(row.id),
+    name: SectionName(row.name),
+    sections: sections[row.id] ?? const <StoreSection>[],
+  );
 
   Future<Map<String, List<StoreSection>>> _sectionsByLayout() async {
     final query = _database.select(_database.storeSections)
