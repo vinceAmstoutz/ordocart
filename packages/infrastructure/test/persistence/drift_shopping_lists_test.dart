@@ -1,0 +1,36 @@
+import 'package:domain/domain.dart';
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:infrastructure/infrastructure.dart';
+
+void main() {
+  late AppDatabase database;
+  late DriftShoppingLists lists;
+
+  setUp(() {
+    database = AppDatabase(NativeDatabase.memory());
+    lists = DriftShoppingLists(database);
+  });
+
+  tearDown(() => database.close());
+
+  group('DriftShoppingLists', () {
+    test('finds no open list when nothing was saved', () async {
+      expect(await lists.findOpen(), isNull);
+    });
+
+    test('finds the open list it saved', () async {
+      await lists.save(
+        ShoppingList.opened(
+          id: Id<ShoppingList>('l1'),
+          name: PeriodListName(month: 12, year: 2026),
+        ),
+      );
+
+      final found = await lists.findOpen();
+
+      expect(found?.id, Id<ShoppingList>('l1'));
+      expect(found?.name, PeriodListName(month: 12, year: 2026));
+    });
+  });
+}
