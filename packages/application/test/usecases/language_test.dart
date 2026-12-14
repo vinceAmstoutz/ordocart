@@ -25,5 +25,12 @@ void main() {
         SpokenLanguage.german,
       );
     });
+
+    test('falls back to English on a device in another language', () async {
+      expect(
+        await ResolveLanguage(settings: settings)(deviceLanguageCode: 'it'),
+        SpokenLanguage.english,
+      );
+    });
   });
 }
