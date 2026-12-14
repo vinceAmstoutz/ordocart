@@ -71,5 +71,96 @@ void main() {
         'pan',
       );
     });
+
+    test('takes ten as 10 in English', () {
+      expect(
+        _parse('ten eggs', SpokenLanguage.english).single.quantity.amount,
+        10,
+      );
+    });
+
+    test('takes eleven as 11 in English', () {
+      expect(
+        _parse('eleven eggs', SpokenLanguage.english).single.quantity.amount,
+        11,
+      );
+    });
+
+    test('takes twelve as 12 in English', () {
+      expect(
+        _parse('twelve eggs', SpokenLanguage.english).single.quantity.amount,
+        12,
+      );
+    });
+
+    test('takes dix as 10 in French', () {
+      expect(
+        _parse('dix œufs', SpokenLanguage.french).single.quantity.amount,
+        10,
+      );
+    });
+
+    test('takes onze as 11 in French', () {
+      expect(
+        _parse('onze œufs', SpokenLanguage.french).single.quantity.amount,
+        11,
+      );
+    });
+
+    test('takes douze as 12 in French', () {
+      expect(
+        _parse('douze œufs', SpokenLanguage.french).single.quantity.amount,
+        12,
+      );
+    });
+
+    test('takes diez as 10 in Spanish', () {
+      expect(
+        _parse('diez huevos', SpokenLanguage.spanish).single.quantity.amount,
+        10,
+      );
+    });
+
+    test('takes once as 11 in Spanish', () {
+      expect(
+        _parse('once huevos', SpokenLanguage.spanish).single.quantity.amount,
+        11,
+      );
+    });
+
+    test('takes doce as 12 in Spanish', () {
+      expect(
+        _parse('doce huevos', SpokenLanguage.spanish).single.quantity.amount,
+        12,
+      );
+    });
+
+    test('takes zehn as 10 in German', () {
+      expect(
+        _parse('zehn Eier', SpokenLanguage.german).single.quantity.amount,
+        10,
+      );
+    });
+
+    test('takes elf as 11 in German', () {
+      expect(
+        _parse('elf Eier', SpokenLanguage.german).single.quantity.amount,
+        11,
+      );
+    });
+
+    test('takes zwölf as 12 in German', () {
+      expect(
+        _parse('zwölf Eier', SpokenLanguage.german).single.quantity.amount,
+        12,
+      );
+    });
+
+    test('takes zwoelf as 12 in German', () {
+      expect(
+        _parse('zwoelf Eier', SpokenLanguage.german).single.quantity.amount,
+        12,
+      );
+    });
   });
 }

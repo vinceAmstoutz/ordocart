@@ -93,5 +93,13 @@ void main() {
     test('understands nothing from a fragment of only filler', () {
       expect(_parse('milk and some of the'), hasLength(1));
     });
+
+    test('ignores the full stop a recogniser puts at the end', () {
+      expect(_parse('milk.').single.label.value, 'milk');
+    });
+
+    test('keeps a unit word that no amount comes before', () {
+      expect(_parse('packet soup').single.label.value, 'packet soup');
+    });
   });
 }
