@@ -9,5 +9,12 @@ void main() {
         equals('package:flutter/material.dart'),
       );
     });
+
+    test('extracts the uri of an export line', () {
+      expect(
+        ImportDirective.parse("export 'src/thing.dart';"),
+        equals('src/thing.dart'),
+      );
+    });
   });
 }
