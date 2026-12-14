@@ -103,5 +103,19 @@ void main() {
       },
       expect: () => <Matcher>[milkIs(ItemStatus.unavailable)],
     );
+
+    blocTest<ShoppingTripCubit, TripState>(
+      'puts a ticked item back among those to find',
+      build: trip,
+      setUp: seedMilk,
+      act: (cubit) async {
+        await cubit.pickUp(Id<ShoppingItem>('milk'));
+        await cubit.reconsider(Id<ShoppingItem>('milk'));
+      },
+      expect: () => <Matcher>[
+        milkIs(ItemStatus.inBasket),
+        milkIs(ItemStatus.pending),
+      ],
+    );
   });
 }
