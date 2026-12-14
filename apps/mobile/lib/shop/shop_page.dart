@@ -3,8 +3,8 @@ import 'package:domain/domain.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/l10n/generated/app_localizations.dart';
+import 'package:mobile/shop/aisle_list.dart';
 import 'package:mobile/shop/new_shop_dialog.dart';
-import 'package:mobile/shop/section_title.dart';
 
 /// The map of the shop being walked: its aisles in walking order.
 class ShopPage extends StatelessWidget {
@@ -19,22 +19,24 @@ class ShopPage extends StatelessWidget {
       body: BlocBuilder<ShopCubit, ShopState>(
         builder: (context, shop) => switch (shop.active) {
           null => Center(child: Text(strings.noShop)),
-          final StoreLayout active => ReorderableListView(
-            buildDefaultDragHandles: false,
-            onReorderItem: (from, to) => context.read<ShopCubit>().move(
-              active.sections[from].id,
-              to: to,
-            ),
+          final StoreLayout active => Column(
             children: [
-              for (final (index, section) in active.sections.indexed)
-                ListTile(
-                  key: ValueKey(section.id),
-                  title: Text(strings.sectionTitle(section)),
-                  trailing: ReorderableDragStartListener(
-                    index: index,
-                    child: const Icon(Icons.drag_handle),
-                  ),
+              ListTile(
+                title: Text(strings.activeShop),
+                trailing: DropdownButton<Id<StoreLayout>>(
+                  value: active.id,
+                  onChanged: (chosen) =>
+                      context.read<ShopCubit>().choose(chosen!),
+                  items: [
+                    for (final layout in shop.shops)
+                      DropdownMenuItem(
+                        value: layout.id,
+                        child: Text(layout.name.value),
+                      ),
+                  ],
                 ),
+              ),
+              Expanded(child: AisleList(active)),
             ],
           ),
         },

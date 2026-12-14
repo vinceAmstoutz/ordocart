@@ -46,5 +46,16 @@ void main() {
 
       expect(find.byType(AlertDialog), findsOneWidget);
     });
+
+    testWidgets('walks the shop the shopper picks', (tester) async {
+      await pumpShoppingApp(tester);
+      await mapShop(tester);
+      await createShop(tester, 'Hypermarket');
+
+      await tester.tapAndSettle(find.text('Corner market'));
+      await tester.tapAndSettle(find.text('Hypermarket').last);
+
+      expect(find.text('Corner market'), findsNothing);
+    });
   });
 }

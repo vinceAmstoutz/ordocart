@@ -41,10 +41,18 @@ extension Shopper on WidgetTester {
 }
 
 /// Maps a shop with the usual aisles from the trip page.
-Future<void> mapShop(WidgetTester tester) async {
+Future<void> mapShop(
+  WidgetTester tester, {
+  String name = 'Corner market',
+}) async {
   await tester.tapAndSettle(find.byTooltip('Shop map'));
+  await createShop(tester, name);
+}
+
+/// Creates a shop called [name] from the shop map.
+Future<void> createShop(WidgetTester tester, String name) async {
   await tester.tapAndSettle(find.text('New shop'));
-  await tester.enterText(find.byType(TextField), 'Corner market');
+  await tester.enterText(find.byType(TextField), name);
   await tester.pump();
   await tester.tapAndSettle(find.text('Create'));
 }
