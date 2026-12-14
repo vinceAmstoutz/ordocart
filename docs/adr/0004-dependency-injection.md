@@ -1,6 +1,6 @@
 # 4. Compiled container, locator confined to the composition root
 
-- **Status:** accepted
+- **Status:** superseded by [ADR-0008](0008-manual-composition-root.md)
 - **Date:** 2026-08-30
 
 ## Context

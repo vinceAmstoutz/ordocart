@@ -44,7 +44,7 @@ package, or service-locator access outside the composition root — is caught by
 | --- | --- |
 | Package-per-layer boundaries | [0002](docs/adr/0002-layer-boundaries.md) |
 | Bloc for state | [0003](docs/adr/0003-state-management.md) |
-| injectable, locator confined to the root | [0004](docs/adr/0004-dependency-injection.md) |
+| Hand-written composition root, no locator | [0008](docs/adr/0008-manual-composition-root.md) |
 | Drift for persistence | [0005](docs/adr/0005-persistence.md) |
 | The gates and their thresholds | [0006](docs/adr/0006-quality-gates.md) |
 
