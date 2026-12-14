@@ -7,6 +7,10 @@ layers:
     package: domain
     path: packages/domain
     mayDependOn: []
+  - name: application
+    package: application
+    path: packages/application
+    mayDependOn: [domain]
 forbiddenImports:
   domain:
     - "package:flutter/"
@@ -45,6 +49,24 @@ void main() {
       );
 
       expect(guard.inspect(source), isEmpty);
+    });
+
+    test('reports a dependency on a layer it may not depend on', () {
+      const manifest = SourceFile(
+        path: 'packages/domain/pubspec.yaml',
+        content: 'name: domain\ndependencies:\n  application: ^0.1.0\n',
+      );
+
+      expect(
+        guard.inspectManifest(manifest),
+        equals(<Violation>[
+          const Violation(
+            path: 'packages/domain/pubspec.yaml',
+            line: 3,
+            message: 'domain must not depend on application',
+          ),
+        ]),
+      );
     });
   });
 }

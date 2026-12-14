@@ -15,6 +15,9 @@ final class Ruleset {
             name: layer['name'] as String,
             package: layer['package'] as String,
             path: layer['path'] as String,
+            mayDependOn: ((layer['mayDependOn'] as YamlList?) ?? YamlList())
+                .cast<String>()
+                .toSet(),
           ),
         )
         .toList(growable: false);
@@ -31,6 +34,10 @@ final class Ruleset {
   /// The import prefixes the layer holding [relativePath] must not use.
   List<String> forbiddenImportsFor(String relativePath) =>
       _forbiddenImports[layerOf(relativePath)?.name] ?? const <String>[];
+
+  /// The layer implemented by the pub package named [package], if any.
+  Layer? layerOfPackage(String package) =>
+      _layers.where((layer) => layer.package == package).firstOrNull;
 
   /// The layer the file at [relativePath] belongs to, if any.
   Layer? layerOf(String relativePath) =>
