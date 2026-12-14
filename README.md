@@ -3,22 +3,27 @@
 A shopping list you fill by talking to it, and walk in the order the shop is
 actually laid out. Android and iOS, one Flutter codebase.
 
-> **Status: scaffolding.** This repository currently contains the quality
-> harness and no product behaviour. That is deliberate — see
-> [ADR-0006](docs/adr/0006-quality-gates.md) for why the gates land before the
-> first feature does.
+> **Status: first release candidate.** Every feature below works end to end
+> on the device's own storage and speech recognition. Store identifiers are
+> still placeholders (see `tool/check_app_id.sh`).
 
-## What it will do
+## What it does
 
-- **Speak items onto the list.** Items go onto the pending list; if there is
-  none, one is created.
+- **Speak items onto the list.** Tap the microphone and say "two kilos of
+  potatoes and milk": each item lands on the open list, with its quantity. When
+  no list is open, one is created and named after the month, e.g.
+  "List - December - 2026".
 - **Four languages.** French, English, Spanish and German, from static
-  translation files. Picked from the device at first launch, changeable after.
+  translation files (`apps/mobile/lib/l10n`). The device language is
+  preselected at first launch; Settings changes it, for the screens and for
+  what the microphone understands.
 - **Three things to do with an item in the aisle.** Tick it into the basket,
-  delete it (it was a mistake), or push it to the next list (the shop does not
-  have it today).
-- **Walk the shop in order.** Define the sections of your shop and the order you
-  pass them, and the list sorts itself into that walking order.
+  delete it (it was a mistake), or flag it as not in the shop today. Finishing
+  the trip carries the flagged items to a fresh list.
+- **Walk the shop in order.** Map a shop: it starts with the usual aisles
+  (frozen, dairy, bakery...), which you drag into the order you walk them. File
+  an item under its aisle once, and the list sorts itself into walking order;
+  the shop remembers where that item lives next time.
 
 ## Architecture
 
@@ -29,8 +34,8 @@ widget import inside it is a compile error, not a review comment.
 ```
 apps/mobile          presentation + composition root
    ├──────────────►  packages/infrastructure   adapters: storage, speech, platform
-   ├──────────────►  packages/application      use cases
-   └──────────────►  packages/domain           entities, value objects, ports
+   ├──────────────►  packages/application      use cases, state, ports
+   └──────────────►  packages/domain           entities, value objects, parsing
                           ▲
    packages/infrastructure ┘   (implements the ports, depends on nothing above)
 ```
