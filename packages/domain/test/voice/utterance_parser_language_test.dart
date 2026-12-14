@@ -64,5 +64,12 @@ void main() {
         ItemLabel('Milch'),
       );
     });
+
+    test('drops a spoken please in Spanish', () {
+      expect(
+        _parse('pan por favor', SpokenLanguage.spanish).single.label.value,
+        'pan',
+      );
+    });
   });
 }

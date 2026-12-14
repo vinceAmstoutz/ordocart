@@ -119,7 +119,16 @@ class Lexicon {
         ),
         SpokenLanguage.spanish: Lexicon(
           conjunctions: <String>{'y', 'e'},
-          fillers: <String>{'de', 'del', 'la', 'el', 'los', 'las', 'por favor'},
+          fillers: <String>{
+            'de',
+            'del',
+            'la',
+            'el',
+            'los',
+            'las',
+            'por',
+            'favor',
+          },
           numbers: <String, double>{
             'un': 1,
             'uno': 1,
