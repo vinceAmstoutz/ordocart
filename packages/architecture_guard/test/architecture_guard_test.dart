@@ -14,6 +14,10 @@ layers:
 forbiddenImports:
   domain:
     - "package:flutter/"
+symbolBoundaries:
+  - symbol: getIt
+    allowedPaths:
+      - packages/application/lib/injection.dart
 ''';
 
 void main() {
@@ -64,6 +68,26 @@ void main() {
             path: 'packages/domain/pubspec.yaml',
             line: 3,
             message: 'domain must not depend on application',
+          ),
+        ]),
+      );
+    });
+
+    test('reports a restricted symbol used outside its allowed paths', () {
+      const source = SourceFile(
+        path: 'packages/domain/lib/src/thing.dart',
+        content: 'Object probe() => getIt<Object>();\n',
+      );
+
+      expect(
+        guard.inspect(source),
+        equals(<Violation>[
+          const Violation(
+            path: 'packages/domain/lib/src/thing.dart',
+            line: 1,
+            message:
+                'getIt is only allowed in '
+                'packages/application/lib/injection.dart',
           ),
         ]),
       );

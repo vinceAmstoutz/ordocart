@@ -6,4 +6,5 @@ export 'src/import_directive.dart';
 export 'src/layer.dart';
 export 'src/ruleset.dart';
 export 'src/source_file.dart';
+export 'src/symbol_boundary.dart';
 export 'src/violation.dart';

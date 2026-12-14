@@ -14,23 +14,24 @@ final class ArchitectureGuard {
 
   /// Every breach of the ruleset found in [source].
   List<Violation> inspect(SourceFile source) {
-    final layer = _ruleset.layerOf(source.path);
-    final forbidden = _ruleset.forbiddenImportsFor(source.path);
     final lines = source.content.split('\n');
-    final violations = <Violation>[];
-    for (var index = 0; index < lines.length; index++) {
-      final uri = ImportDirective.parse(lines[index]);
-      if (uri != null && forbidden.any(uri.startsWith)) {
-        violations.add(
-          Violation(
-            path: source.path,
-            line: index + 1,
-            message: '${layer?.name} must not import $uri',
-          ),
-        );
+    return <Violation>[
+      for (var index = 0; index < lines.length; index++)
+        for (final rule in _rulesBrokenBy(source.path, lines[index]))
+          Violation(path: source.path, line: index + 1, message: rule),
+    ];
+  }
+
+  Iterable<String> _rulesBrokenBy(String path, String line) sync* {
+    final uri = ImportDirective.parse(line);
+    if (uri != null && _ruleset.forbiddenImportsFor(path).any(uri.startsWith)) {
+      yield '${_ruleset.layerOf(path)?.name} must not import $uri';
+    }
+    for (final boundary in _ruleset.symbolBoundaries) {
+      if (boundary.isBreachedBy(path, line)) {
+        yield boundary.rule;
       }
     }
-    return violations;
   }
 
   /// Every dependency the pubspec [manifest] declares on a layer it may not

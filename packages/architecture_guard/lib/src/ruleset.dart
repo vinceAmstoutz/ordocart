@@ -1,9 +1,10 @@
 import 'package:architecture_guard/src/layer.dart';
+import 'package:architecture_guard/src/symbol_boundary.dart';
 import 'package:yaml/yaml.dart';
 
 /// The layering rules, as declared in `architecture.yaml`.
 final class Ruleset {
-  new _(this._layers, this._forbiddenImports);
+  new _(this._layers, this._forbiddenImports, this.symbolBoundaries);
 
   /// Reads a ruleset from the YAML document [source].
   factory fromYaml(String source) {
@@ -25,11 +26,27 @@ final class Ruleset {
     return Ruleset._(layers, <String, List<String>>{
       for (final entry in forbidden.entries)
         entry.key as String: (entry.value as YamlList).cast<String>().toList(),
-    });
+    }, _symbolBoundaries(document));
   }
 
   final List<Layer> _layers;
   final Map<String, List<String>> _forbiddenImports;
+
+  /// The identifiers confined to specific files.
+  final List<SymbolBoundary> symbolBoundaries;
+
+  static List<SymbolBoundary> _symbolBoundaries(YamlMap document) =>
+      ((document['symbolBoundaries'] as YamlList?) ?? YamlList())
+          .cast<YamlMap>()
+          .map(
+            (boundary) => SymbolBoundary(
+              symbol: boundary['symbol'] as String,
+              allowedPaths: (boundary['allowedPaths'] as YamlList)
+                  .cast<String>()
+                  .toList(),
+            ),
+          )
+          .toList(growable: false);
 
   /// The import prefixes the layer holding [relativePath] must not use.
   List<String> forbiddenImportsFor(String relativePath) =>
