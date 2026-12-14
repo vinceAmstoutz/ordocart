@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/harness.dart';
+import '../support/scripted_speech.dart';
 
 void main() {
   group('Language', () {
@@ -21,6 +22,18 @@ void main() {
       await tester.tapAndSettle(find.text('Español').last);
 
       expect(find.text('Ajustes'), findsOneWidget);
+    });
+
+    testWidgets('understands the shopper in their language', (tester) async {
+      await pumpShoppingApp(
+        tester,
+        deviceLanguageCode: 'fr',
+        speech: ScriptedSpeech()..heard = 'deux pommes',
+      );
+
+      await tapMicrophone(tester);
+
+      expect(find.text('pommes'), findsOneWidget);
     });
   });
 }
