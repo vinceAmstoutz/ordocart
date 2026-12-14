@@ -30,7 +30,9 @@ class UtteranceParser {
   }
 
   ParsedItem? _item(String fragment, Lexicon lexicon) {
-    final tokens = _tokens(fragment);
+    final tokens = _tokens(fragment)
+        .where((token) => !lexicon.fillers.contains(token.toLowerCase()))
+        .toList(growable: false);
     if (tokens.isEmpty) {
       return null;
     }
@@ -52,10 +54,7 @@ class UtteranceParser {
       }
     }
 
-    final words = tokens
-        .sublist(index)
-        .where((token) => !lexicon.fillers.contains(token.toLowerCase()))
-        .toList(growable: false);
+    final words = tokens.sublist(index);
     if (words.isEmpty) {
       return null;
     }

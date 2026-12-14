@@ -61,6 +61,10 @@ void main() {
       expect(item.quantity, Quantity(5, MeasurementUnit.piece));
     });
 
+    test('takes a dozen as twelve', () {
+      expect(_parse('a dozen eggs').single.quantity.amount, 12);
+    });
+
     test('takes the word after the amount as its unit', () {
       final item = _parse('two litres milk').single;
 

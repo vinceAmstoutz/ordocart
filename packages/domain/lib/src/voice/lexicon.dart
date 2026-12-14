@@ -55,7 +55,7 @@ class Lexicon {
             'ten': 10,
             'eleven': 11,
             'twelve': 12,
-            'a dozen': 12,
+            'dozen': 12,
           },
           units: <String, MeasurementUnit>{
             'l': MeasurementUnit.litre,
