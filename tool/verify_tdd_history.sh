@@ -41,6 +41,26 @@ trap cleanup EXIT
 
 git worktree add --detach --quiet "$WORKTREE" HEAD
 
+# Runs the suite of the package in $1 the way CI does: generated sources are
+# not committed, so they are rebuilt first, and Flutter packages need the
+# Flutter harness. A generation failure is a compile failure: red.
+run_suite() {
+  (
+    cd "$1" || exit 1
+    if grep -q "build_runner" pubspec.yaml; then
+      dart run build_runner build --delete-conflicting-outputs || exit 1
+    fi
+    if [[ -f l10n.yaml ]]; then
+      flutter gen-l10n || exit 1
+    fi
+    if grep -q "sdk: flutter" pubspec.yaml; then
+      flutter test
+    else
+      dart test
+    fi
+  ) >/dev/null 2>&1
+}
+
 echo
 echo "Replaying every cycle in ${BASE}..HEAD without its implementation:"
 echo
@@ -94,7 +114,7 @@ for commit in $(git rev-list --reverse "${BASE}..HEAD"); do
       break
     fi
 
-    if ! (cd "${WORKTREE}/${package}" && dart test >/dev/null 2>&1); then
+    if ! run_suite "${WORKTREE}/${package}"; then
       red=true
       break
     fi
