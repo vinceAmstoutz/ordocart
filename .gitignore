@@ -36,3 +36,6 @@ apps/mobile/ios/Flutter/flutter_export_environment.sh
 .idea/
 .vscode/
 .DS_Store
+
+# Localisations are generated from the ARB files
+apps/mobile/lib/l10n/generated/

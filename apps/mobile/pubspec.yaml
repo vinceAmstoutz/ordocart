@@ -13,16 +13,21 @@ environment:
 
 dependencies:
   application: ^0.1.0
+  cupertino_ui: ^1.1.8
   domain: ^0.1.0
   flutter:
     sdk: flutter
+  flutter_bloc: ^9.1.3
+  flutter_localizations:
+    sdk: flutter
   infrastructure: ^0.1.0
-
-  material_ui: any
+  intl: ^0.20.3
+  material_ui: ^1.14.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
   very_good_analysis: ^11.1.0
 
 flutter:
+  generate: true
   uses-material-design: true
