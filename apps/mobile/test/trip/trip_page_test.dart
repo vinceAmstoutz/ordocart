@@ -126,6 +126,26 @@ void main() {
         lessThan(tester.getTopLeft(find.text('milk')).dy),
       );
     });
+
+    testWidgets('follows the aisles once they are rearranged', (tester) async {
+      final speech = ScriptedSpeech();
+      await pumpShoppingApp(tester, speech: speech);
+      await mapShop(tester);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await sayAndFile(tester, speech, 'milk', aisle: 'Dairy');
+      await sayAndFile(tester, speech, 'bread', aisle: 'Bakery');
+
+      await tester.tapAndSettle(find.byTooltip('Shop map'));
+      await moveAisle(tester, 'Bakery', below: 'Frozen');
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.getTopLeft(find.text('milk')).dy,
+        lessThan(tester.getTopLeft(find.text('bread')).dy),
+      );
+    });
   });
 }
 

@@ -46,12 +46,17 @@ class TripPage extends StatelessWidget {
           ),
         ],
       ),
-      body: BlocBuilder<ShoppingTripCubit, TripState>(
-        builder: (context, trip) => trip.items.isEmpty
-            ? Center(child: Text(strings.emptyTrip))
-            : ListView(
-                children: [for (final item in trip.items) ItemTile(item)],
-              ),
+      body: BlocListener<ShopCubit, ShopState>(
+        // The walking order follows the shop map, so re-walk the list
+        // whenever the map changes.
+        listener: (context, _) => context.read<ShoppingTripCubit>().load(),
+        child: BlocBuilder<ShoppingTripCubit, TripState>(
+          builder: (context, trip) => trip.items.isEmpty
+              ? Center(child: Text(strings.emptyTrip))
+              : ListView(
+                  children: [for (final item in trip.items) ItemTile(item)],
+                ),
+        ),
       ),
       floatingActionButton: FloatingActionButton(
         tooltip: strings.speak,

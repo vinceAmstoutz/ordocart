@@ -48,3 +48,22 @@ Future<void> mapShop(WidgetTester tester) async {
   await tester.pump();
   await tester.tapAndSettle(find.text('Create'));
 }
+
+/// Drags the aisle [name] of the shop map down until it sits [below] another.
+Future<void> moveAisle(
+  WidgetTester tester,
+  String name, {
+  required String below,
+}) async {
+  final from = tester.getCenter(find.text(name)).dy;
+  final to = tester.getCenter(find.text(below)).dy;
+  await tester.timedDrag(
+    find.descendant(
+      of: find.widgetWithText(ListTile, name),
+      matching: find.byIcon(Icons.drag_handle),
+    ),
+    Offset(0, to - from + 1),
+    const Duration(milliseconds: 300),
+  );
+  await tester.pumpAndSettle();
+}
