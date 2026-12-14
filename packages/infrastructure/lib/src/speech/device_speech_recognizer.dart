@@ -11,6 +11,13 @@ final class DeviceSpeechRecognizer implements SpeechRecognizer {
 
   final SpeechToText _speech;
 
+  static const Map<SpokenLanguage, String> _locales = <SpokenLanguage, String>{
+    SpokenLanguage.english: 'en_US',
+    SpokenLanguage.french: 'fr_FR',
+    SpokenLanguage.spanish: 'es_ES',
+    SpokenLanguage.german: 'de_DE',
+  };
+
   @override
   Future<String?> listen(SpokenLanguage language) async {
     if (!await _speech.initialize()) {
@@ -23,6 +30,11 @@ final class DeviceSpeechRecognizer implements SpeechRecognizer {
           heard.complete(result.recognizedWords);
         }
       },
+      listenOptions: SpeechListenOptions(
+        localeId: _locales[language],
+        partialResults: false,
+        listenMode: ListenMode.dictation,
+      ),
     );
     return await heard.future;
   }

@@ -13,6 +13,7 @@ class _FakeSpeechPlatform extends SpeechToTextPlatform
     with MockPlatformInterfaceMixin {
   bool available = true;
   String? heard;
+  String? listenedIn;
 
   @override
   Future<bool> initialize({
@@ -29,6 +30,7 @@ class _FakeSpeechPlatform extends SpeechToTextPlatform
     Object? sampleRate = 0,
     SpeechListenOptions? options,
   }) async {
+    listenedIn = options?.localeId ?? localeId;
     unawaited(
       Future<void>.microtask(() {
         onTextRecognition?.call(
@@ -69,6 +71,14 @@ void main() {
       platform.available = false;
 
       expect(await recognizer.listen(SpokenLanguage.english), isNull);
+    });
+
+    test('listens in the language the shopper speaks', () async {
+      platform.heard = 'du lait';
+
+      await recognizer.listen(SpokenLanguage.french);
+
+      expect(platform.listenedIn, 'fr_FR');
     });
   });
 }
