@@ -33,34 +33,38 @@ void main() {
       expect(await lists.findOpen(), isNull);
     });
 
-    test('opens a list named for the month when none is being shopped',
-        () async {
-      await addSpokenItems(said('milk'));
+    test(
+      'opens a list named for the month when none is being shopped',
+      () async {
+        await addSpokenItems(said('milk'));
 
-      final ShoppingList? open = await lists.findOpen();
+        final open = await lists.findOpen();
 
-      expect(open!.name, PeriodListName(month: 8, year: 2026));
-    });
+        expect(open!.name, PeriodListName(month: 8, year: 2026));
+      },
+    );
 
     test('puts what was said on that list', () async {
       await addSpokenItems(said('milk'));
 
-      final ShoppingList open = (await lists.findOpen())!;
+      final open = (await lists.findOpen())!;
 
       expect(open.items.single.label, ItemLabel('milk'));
     });
 
-    test('adds to the list already being shopped rather than opening another',
-        () async {
-      await addSpokenItems(said('milk'));
-      await addSpokenItems(said('bread'));
+    test(
+      'adds to the list already being shopped rather than opening another',
+      () async {
+        await addSpokenItems(said('milk'));
+        await addSpokenItems(said('bread'));
 
-      expect(await lists.findAll(), hasLength(1));
-      expect((await lists.findOpen())!.items, hasLength(2));
-    });
+        expect(await lists.findAll(), hasLength(1));
+        expect((await lists.findOpen())!.items, hasLength(2));
+      },
+    );
 
     test('files a new item under the section it was last found in', () async {
-      final StoreLayout layout = StoreLayout(
+      final layout = StoreLayout(
         id: Id<StoreLayout>('shop'),
         name: SectionName('Corner shop'),
         sections: <StoreSection>[
@@ -86,11 +90,13 @@ void main() {
       );
     });
 
-    test('leaves an item unfiled when nothing is remembered about it',
-        () async {
-      await addSpokenItems(said('kumquats'));
+    test(
+      'leaves an item unfiled when nothing is remembered about it',
+      () async {
+        await addSpokenItems(said('kumquats'));
 
-      expect((await lists.findOpen())!.items.single.sectionId, isNull);
-    });
+        expect((await lists.findOpen())!.items.single.sectionId, isNull);
+      },
+    );
   });
 }

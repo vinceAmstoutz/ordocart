@@ -14,55 +14,56 @@ import 'src/lcov.dart';
 import 'src/workspace.dart';
 
 Future<void> main(List<String> args) async {
-  final Directory root = Directory.current;
-  final YamlMap gates = loadYaml(
+  final root = Directory.current;
+  final gates = loadYaml(
     File(p.join(root.path, 'quality_gates.yaml')).readAsStringSync(),
   ) as YamlMap;
 
-  final YamlMap coverage = gates['coverage'] as YamlMap;
-  final int defaultThreshold = coverage['default'] as int;
-  final YamlMap perPackage = coverage['packages'] as YamlMap;
-  final List<String> excluded = (coverage['exclude'] as YamlList)
-      .map((Object? e) => e! as String)
+  final coverage = gates['coverage'] as YamlMap;
+  final defaultThreshold = coverage['default'] as int;
+  final perPackage = coverage['packages'] as YamlMap;
+  final excluded = (coverage['exclude'] as YamlList)
+      .map((e) => e! as String)
       .toList();
 
-  final List<WorkspacePackage> packages = readWorkspacePackages(root.path);
+  final packages = readWorkspacePackages(root.path);
 
   var failed = false;
-  final StringBuffer report = StringBuffer()
-    ..writeln('')
+  final report = StringBuffer()
+    ..writeln()
     ..writeln('  Package               Covered    Total    Actual   Required')
     ..writeln('  ${'-' * 62}');
 
-  for (final WorkspacePackage package in packages) {
-    final File trace = File(p.join(package.path, 'coverage', 'lcov.info'));
+  for (final package in packages) {
+    final trace = File(p.join(package.path, 'coverage', 'lcov.info'));
     if (!trace.existsSync()) {
       // A package with no test directory produces no trace. That is only
       // acceptable when it genuinely has no source to cover.
-      final int sources = countDartSources(package.path, excluded);
+      final sources = countDartSources(package.path, excluded);
       if (sources == 0) {
         continue;
       }
       report.writeln(
-        '  ${package.name.padRight(22)}no coverage trace for $sources source file(s)',
+        '  ${package.name.padRight(22)}'
+        'no coverage trace for $sources source file(s)',
       );
       failed = true;
       continue;
     }
 
-    final LcovSummary summary = summariseLcov(
+    final summary = summariseLcov(
       trace.readAsStringSync(),
-      isExcluded: (String path) => matchesAnyGlob(path, excluded),
+      isExcluded: (path) => matchesAnyGlob(path, excluded),
     );
 
-    final int required = (perPackage[package.name] as int?) ?? defaultThreshold;
+    final required = (perPackage[package.name] as int?) ?? defaultThreshold;
 
     if (summary.totalLines == 0) {
       continue;
     }
 
-    final double actual = summary.percentage;
-    final bool ok = actual >= required;
+    final actual = summary.percentage;
+    final ok = actual >= required;
     failed = failed || !ok;
 
     report.writeln(
@@ -75,7 +76,7 @@ Future<void> main(List<String> args) async {
     );
   }
 
-  report.writeln('');
+  report.writeln();
   stdout.write(report.toString());
 
   if (failed) {

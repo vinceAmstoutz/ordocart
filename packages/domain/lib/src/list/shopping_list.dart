@@ -1,9 +1,8 @@
+import 'package:domain/src/list/list_name.dart';
+import 'package:domain/src/shared/id.dart';
+import 'package:domain/src/shopping/shopping_item.dart';
+import 'package:domain/src/store/store_section.dart';
 import 'package:meta/meta.dart';
-
-import '../shared/id.dart';
-import '../shopping/shopping_item.dart';
-import '../store/store_section.dart';
-import 'list_name.dart';
 
 /// Whether a list is still being shopped.
 enum ListStatus {
@@ -21,7 +20,7 @@ enum ListStatus {
 /// of being re-implemented by every caller.
 @immutable
 class ShoppingList {
-  ShoppingList._({
+  new _({
     required this.id,
     required this.name,
     required this.status,
@@ -29,10 +28,7 @@ class ShoppingList {
   }) : items = List<ShoppingItem>.unmodifiable(items);
 
   /// Opens a new, empty list.
-  factory ShoppingList.opened({
-    required Id<ShoppingList> id,
-    required ListName name,
-  }) =>
+  factory opened({required Id<ShoppingList> id, required ListName name}) =>
       ShoppingList._(
         id: id,
         name: name,
@@ -65,8 +61,8 @@ class ShoppingList {
       throw ListAlreadyClosed(id);
     }
 
-    final int existing = items.indexWhere(
-      (ShoppingItem candidate) =>
+    final existing = items.indexWhere(
+      (candidate) =>
           candidate.label == item.label &&
           candidate.quantity.unit == item.quantity.unit,
     );
@@ -75,7 +71,7 @@ class ShoppingList {
       return _with(<ShoppingItem>[...items, item]);
     }
 
-    final List<ShoppingItem> merged = List<ShoppingItem>.of(items);
+    final merged = List<ShoppingItem>.of(items);
     merged[existing] = merged[existing].alsoWanting(item.quantity);
     return _with(merged);
   }
@@ -84,43 +80,35 @@ class ShoppingList {
   ///
   /// Removal is for mistakes. Something the shop did not stock is marked, not
   /// removed, or it would be lost from the carry-over.
-  ShoppingList remove(Id<ShoppingItem> itemId) => _with(
-        items
-            .where((ShoppingItem item) => item.id != itemId)
-            .toList(growable: false),
-      );
+  ShoppingList remove(Id<ShoppingItem> itemId) =>
+      _with(items.where((item) => item.id != itemId).toList(growable: false));
 
   /// Returns this list with the item identified by [itemId] in the basket.
   ShoppingList pickUp(Id<ShoppingItem> itemId) =>
-      _mapItem(itemId, (ShoppingItem item) => item.pickedUp());
+      _mapItem(itemId, (item) => item.pickedUp());
 
   /// Returns this list with [itemId] flagged as not stocked today.
   ShoppingList markNotStocked(Id<ShoppingItem> itemId) =>
-      _mapItem(itemId, (ShoppingItem item) => item.notStocked());
+      _mapItem(itemId, (item) => item.notStocked());
 
   /// Returns this list with [itemId] back among those still to be found.
   ShoppingList reconsider(Id<ShoppingItem> itemId) =>
-      _mapItem(itemId, (ShoppingItem item) => item.reconsidered());
+      _mapItem(itemId, (item) => item.reconsidered());
 
   /// Returns this list with [itemId] filed under [sectionId].
-  ShoppingList fileUnder(
-    Id<ShoppingItem> itemId,
-    Id<StoreSection> sectionId,
-  ) =>
-      _mapItem(itemId, (ShoppingItem item) => item.filedUnder(sectionId));
+  ShoppingList fileUnder(Id<ShoppingItem> itemId, Id<StoreSection> sectionId) =>
+      _mapItem(itemId, (item) => item.filedUnder(sectionId));
 
   ShoppingList _mapItem(
     Id<ShoppingItem> itemId,
     ShoppingItem Function(ShoppingItem item) change,
   ) {
-    final int index = items.indexWhere(
-      (ShoppingItem item) => item.id == itemId,
-    );
+    final index = items.indexWhere((item) => item.id == itemId);
     if (index == -1) {
       throw ItemNotOnList(id, itemId);
     }
 
-    final List<ShoppingItem> next = List<ShoppingItem>.of(items);
+    final next = List<ShoppingItem>.of(items);
     next[index] = change(next[index]);
     return _with(next);
   }
@@ -132,30 +120,26 @@ class ShoppingList {
   /// rather than creating the next list itself: allocating identities is not
   /// its job.
   ListClosure close() => ListClosure(
-        list: ShoppingList._(
-          id: id,
-          name: name,
-          status: ListStatus.closed,
-          items: items,
-        ),
-        notStocked: items
-            .where((ShoppingItem item) => item.status == ItemStatus.unavailable)
-            .toList(growable: false),
-      );
+    list: ShoppingList._(
+      id: id,
+      name: name,
+      status: ListStatus.closed,
+      items: items,
+    ),
+    notStocked: items
+        .where((item) => item.status == ItemStatus.unavailable)
+        .toList(growable: false),
+  );
 
-  ShoppingList _with(List<ShoppingItem> next) => ShoppingList._(
-        id: id,
-        name: name,
-        status: status,
-        items: next,
-      );
+  ShoppingList _with(List<ShoppingItem> next) =>
+      ShoppingList._(id: id, name: name, status: status, items: next);
 }
 
 /// The outcome of closing a list.
 @immutable
 class ListClosure {
   /// Creates the outcome.
-  const ListClosure({required this.list, required this.notStocked});
+  const new({required this.list, required this.notStocked});
 
   /// The list, now closed.
   final ShoppingList list;
@@ -167,7 +151,7 @@ class ListClosure {
 /// Raised when a closed list is asked to take another item.
 class ListAlreadyClosed implements Exception {
   /// Creates the failure.
-  const ListAlreadyClosed(this.listId);
+  const new(this.listId);
 
   /// The list that is already closed.
   final Id<ShoppingList> listId;
@@ -176,7 +160,7 @@ class ListAlreadyClosed implements Exception {
 /// Raised when a list is asked to change an item it does not have.
 class ItemNotOnList implements Exception {
   /// Creates the failure.
-  const ItemNotOnList(this.listId, this.itemId);
+  const new(this.listId, this.itemId);
 
   /// The list asked.
   final Id<ShoppingList> listId;

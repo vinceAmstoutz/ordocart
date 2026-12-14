@@ -1,9 +1,8 @@
+import 'package:application/src/ports/section_memory.dart';
+import 'package:application/src/ports/shopping_list_repository.dart';
+import 'package:application/src/ports/store_layout_repository.dart';
+import 'package:application/src/usecases/item_action.dart';
 import 'package:domain/domain.dart';
-
-import '../ports/section_memory.dart';
-import '../ports/shopping_list_repository.dart';
-import '../ports/store_layout_repository.dart';
-import 'item_action.dart';
 
 /// Files an item under a part of the shop, and remembers it for next time.
 ///
@@ -11,13 +10,11 @@ import 'item_action.dart';
 /// time that thing has to be filed by hand.
 class FileItemUnderSection {
   /// Creates the use case.
-  const FileItemUnderSection({
-    required ShoppingListRepository lists,
-    required StoreLayoutRepository layouts,
-    required SectionMemory memory,
-  })  : _lists = lists,
-        _layouts = layouts,
-        _memory = memory;
+  const new({
+    required this._lists,
+    required this._layouts,
+    required this._memory,
+  });
 
   final ShoppingListRepository _lists;
   final StoreLayoutRepository _layouts;
@@ -28,18 +25,18 @@ class FileItemUnderSection {
     Id<ShoppingItem> itemId,
     Id<StoreSection> sectionId,
   ) async {
-    final ShoppingList? list = await _lists.findOpen();
+    final list = await _lists.findOpen();
     if (list == null) {
       throw const NoListBeingShopped();
     }
 
-    final ShoppingList filed = list.fileUnder(itemId, sectionId);
+    final filed = list.fileUnder(itemId, sectionId);
     await _lists.save(filed);
 
-    final StoreLayout? shop = await _layouts.findActive();
+    final shop = await _layouts.findActive();
     if (shop != null) {
-      final ShoppingItem item = filed.items.firstWhere(
-        (ShoppingItem candidate) => candidate.id == itemId,
+      final item = filed.items.firstWhere(
+        (candidate) => candidate.id == itemId,
       );
       await _memory.remember(item.label, sectionId, shop.id);
     }

@@ -1,7 +1,6 @@
+import 'package:domain/src/shared/id.dart';
+import 'package:domain/src/store/section_name.dart';
 import 'package:meta/meta.dart';
-
-import '../shared/id.dart';
-import 'section_name.dart';
 
 /// The aisles a shop is seeded with on first run.
 ///
@@ -48,11 +47,7 @@ enum SeededSection {
 @immutable
 class StoreSection {
   /// Creates a section.
-  const StoreSection({
-    required this.id,
-    required this.name,
-    this.seededFrom,
-  });
+  const new({required this.id, required this.name, this.seededFrom});
 
   /// Identity.
   final Id<StoreSection> id;

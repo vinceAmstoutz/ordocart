@@ -5,17 +5,17 @@ StoreSection _section(String id, String name) =>
     StoreSection(id: Id<StoreSection>(id), name: SectionName(name));
 
 StoreLayout _layout() => StoreLayout(
-      id: Id<StoreLayout>('l1'),
-      name: SectionName('Corner shop'),
-      sections: <StoreSection>[
-        _section('produce', 'produce'),
-        _section('bakery', 'bakery'),
-        _section('frozen', 'frozen'),
-      ],
-    );
+  id: Id<StoreLayout>('l1'),
+  name: SectionName('Corner shop'),
+  sections: <StoreSection>[
+    _section('produce', 'produce'),
+    _section('bakery', 'bakery'),
+    _section('frozen', 'frozen'),
+  ],
+);
 
 ShoppingItem _item(String id, String label, {String? section}) {
-  final ShoppingItem item = ShoppingItem.pending(
+  final item = ShoppingItem.pending(
     id: Id<ShoppingItem>(id),
     label: ItemLabel(label),
   );
@@ -23,52 +23,44 @@ ShoppingItem _item(String id, String label, {String? section}) {
 }
 
 List<String> _labels(List<ShoppingItem> items) =>
-    items.map((ShoppingItem item) => item.label.value).toList();
+    items.map((item) => item.label.value).toList();
 
 void main() {
   group('WalkingOrder', () {
     test('sorts items into the order the sections are walked', () {
-      final List<ShoppingItem> sorted = WalkingOrder(_layout()).sort(
-        <ShoppingItem>[
-          _item('i1', 'peas', section: 'frozen'),
-          _item('i2', 'apples', section: 'produce'),
-          _item('i3', 'baguette', section: 'bakery'),
-        ],
-      );
+      final sorted = WalkingOrder(_layout()).sort(<ShoppingItem>[
+        _item('i1', 'peas', section: 'frozen'),
+        _item('i2', 'apples', section: 'produce'),
+        _item('i3', 'baguette', section: 'bakery'),
+      ]);
 
       expect(_labels(sorted), <String>['apples', 'baguette', 'peas']);
     });
 
     test('puts items with no section at the end', () {
-      final List<ShoppingItem> sorted = WalkingOrder(_layout()).sort(
-        <ShoppingItem>[
-          _item('i1', 'batteries'),
-          _item('i2', 'apples', section: 'produce'),
-        ],
-      );
+      final sorted = WalkingOrder(_layout()).sort(<ShoppingItem>[
+        _item('i1', 'batteries'),
+        _item('i2', 'apples', section: 'produce'),
+      ]);
 
       expect(_labels(sorted), <String>['apples', 'batteries']);
     });
 
     test('puts items filed under another shop at the end', () {
-      final List<ShoppingItem> sorted = WalkingOrder(_layout()).sort(
-        <ShoppingItem>[
-          _item('i1', 'screws', section: 'hardware'),
-          _item('i2', 'apples', section: 'produce'),
-        ],
-      );
+      final sorted = WalkingOrder(_layout()).sort(<ShoppingItem>[
+        _item('i1', 'screws', section: 'hardware'),
+        _item('i2', 'apples', section: 'produce'),
+      ]);
 
       expect(_labels(sorted), <String>['apples', 'screws']);
     });
 
     test('keeps the order things were added within one section', () {
-      final List<ShoppingItem> sorted = WalkingOrder(_layout()).sort(
-        <ShoppingItem>[
-          _item('i1', 'apples', section: 'produce'),
-          _item('i2', 'pears', section: 'produce'),
-          _item('i3', 'plums', section: 'produce'),
-        ],
-      );
+      final sorted = WalkingOrder(_layout()).sort(<ShoppingItem>[
+        _item('i1', 'apples', section: 'produce'),
+        _item('i2', 'pears', section: 'produce'),
+        _item('i3', 'plums', section: 'produce'),
+      ]);
 
       expect(_labels(sorted), <String>['apples', 'pears', 'plums']);
     });

@@ -10,7 +10,7 @@ void main() {
   late InMemorySectionMemory memory;
   late FileItemUnderSection fileItem;
 
-  final StoreLayout shop = StoreLayout(
+  final shop = StoreLayout(
     id: Id<StoreLayout>('shop'),
     name: SectionName('Corner shop'),
     sections: <StoreSection>[

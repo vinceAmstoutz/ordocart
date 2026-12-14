@@ -20,17 +20,18 @@ import 'src/workspace.dart';
 const Map<String, String> _allowedToLag = <String, String>{};
 
 Future<void> main(List<String> args) async {
-  final String root = Directory.current.path;
-  final List<WorkspacePackage> packages = readWorkspacePackages(root);
+  final root = Directory.current.path;
+  final packages = readWorkspacePackages(root);
 
   var stale = false;
 
-  for (final WorkspacePackage package in packages) {
-    final ProcessResult result = await Process.run(
-      'dart',
-      <String>['pub', 'outdated', '--json', '--no-dev-dependencies'],
-      workingDirectory: package.path,
-    );
+  for (final package in packages) {
+    final result = await Process.run('dart', <String>[
+      'pub',
+      'outdated',
+      '--json',
+      '--no-dev-dependencies',
+    ], workingDirectory: package.path);
 
     if (result.exitCode != 0) {
       stderr
@@ -40,29 +41,28 @@ Future<void> main(List<String> args) async {
       return;
     }
 
-    final Map<String, dynamic> report =
-        jsonDecode(result.stdout as String) as Map<String, dynamic>;
-    final List<dynamic> dependencies =
-        (report['packages'] as List<dynamic>?) ?? <dynamic>[];
+    final report = jsonDecode(result.stdout as String) as Map<String, dynamic>;
+    final dependencies = (report['packages'] as List<dynamic>?) ?? <dynamic>[];
 
     for (final dynamic entry in dependencies) {
-      final Map<String, dynamic> dependency = entry as Map<String, dynamic>;
-      final String name = dependency['name'] as String;
+      final dependency = entry as Map<String, dynamic>;
+      final name = dependency['name'] as String;
 
       // Workspace-internal packages have no upstream to be behind.
-      if (packages.any((WorkspacePackage other) => other.name == name)) {
+      if (packages.any((other) => other.name == name)) {
         continue;
       }
 
-      final String? current = _version(dependency['current']);
-      final String? latest = _version(dependency['latest']);
+      final current = _version(dependency['current']);
+      final latest = _version(dependency['latest']);
       if (current == null || latest == null || current == latest) {
         continue;
       }
 
       if (_allowedToLag.containsKey(name)) {
         stdout.writeln(
-          '  ~ $name $current (latest $latest) — pinned: ${_allowedToLag[name]}',
+          '  ~ $name $current (latest $latest), '
+          'pinned: ${_allowedToLag[name]}',
         );
         continue;
       }

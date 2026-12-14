@@ -1,15 +1,13 @@
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
 
-StoreSection _section(String id, String name) => StoreSection(
-      id: Id<StoreSection>(id),
-      name: SectionName(name),
-    );
+StoreSection _section(String id, String name) =>
+    StoreSection(id: Id<StoreSection>(id), name: SectionName(name));
 
 void main() {
   group('StoreLayout', () {
     test('keeps its sections in the order they were declared', () {
-      final StoreLayout layout = StoreLayout(
+      final layout = StoreLayout(
         id: Id<StoreLayout>('l1'),
         name: SectionName('Corner shop'),
         sections: <StoreSection>[
@@ -18,14 +16,14 @@ void main() {
         ],
       );
 
-      expect(
-        layout.sections.map((StoreSection s) => s.name.value),
-        <String>['produce', 'bakery'],
-      );
+      expect(layout.sections.map((s) => s.name.value), <String>[
+        'produce',
+        'bakery',
+      ]);
     });
 
     test('reports where a section falls in the walk', () {
-      final StoreLayout layout = StoreLayout(
+      final layout = StoreLayout(
         id: Id<StoreLayout>('l1'),
         name: SectionName('Corner shop'),
         sections: <StoreSection>[
@@ -38,7 +36,7 @@ void main() {
     });
 
     test('reports no position for a section it does not contain', () {
-      final StoreLayout layout = StoreLayout(
+      final layout = StoreLayout(
         id: Id<StoreLayout>('l1'),
         name: SectionName('Corner shop'),
         sections: <StoreSection>[_section('s1', 'produce')],
@@ -48,7 +46,7 @@ void main() {
     });
 
     test('moves a section to another point in the walk', () {
-      final StoreLayout layout = StoreLayout(
+      final layout = StoreLayout(
         id: Id<StoreLayout>('l1'),
         name: SectionName('Corner shop'),
         sections: <StoreSection>[
@@ -58,13 +56,13 @@ void main() {
         ],
       );
 
-      final StoreLayout reordered =
-          layout.moveSection(Id<StoreSection>('s3'), to: 0);
+      final reordered = layout.moveSection(Id<StoreSection>('s3'), to: 0);
 
-      expect(
-        reordered.sections.map((StoreSection s) => s.name.value),
-        <String>['frozen', 'produce', 'bakery'],
-      );
+      expect(reordered.sections.map((s) => s.name.value), <String>[
+        'frozen',
+        'produce',
+        'bakery',
+      ]);
     });
   });
 
@@ -74,7 +72,7 @@ void main() {
     });
 
     test('carries the key it was seeded from', () {
-      final StoreSection seeded = StoreSection(
+      final seeded = StoreSection(
         id: Id<StoreSection>('frozen'),
         name: SectionName('frozen'),
         seededFrom: SeededSection.frozen,

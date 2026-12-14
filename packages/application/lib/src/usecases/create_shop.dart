@@ -1,7 +1,6 @@
+import 'package:application/src/ports/id_factory.dart';
+import 'package:application/src/ports/store_layout_repository.dart';
 import 'package:domain/domain.dart';
-
-import '../ports/id_factory.dart';
-import '../ports/store_layout_repository.dart';
 
 /// Defines a shop, seeded with the aisles most supermarkets have.
 ///
@@ -10,11 +9,7 @@ import '../ports/store_layout_repository.dart';
 /// people abandon. Every seeded aisle can be renamed, reordered or deleted.
 class CreateShop {
   /// Creates the use case.
-  const CreateShop({
-    required StoreLayoutRepository layouts,
-    required IdFactory ids,
-  })  : _layouts = layouts,
-        _ids = ids;
+  const new({required this._layouts, required this._ids});
 
   /// The order the seeded aisles are walked in: roughly the perimeter of a
   /// supermarket first, then the middle. It is a starting point, not a claim
@@ -26,7 +21,7 @@ class CreateShop {
 
   /// Creates a shop called [name].
   Future<StoreLayout> call(SectionName name) async {
-    final StoreLayout shop = StoreLayout(
+    final shop = StoreLayout(
       id: _ids.create<StoreLayout>(),
       name: name,
       sections: <StoreSection>[

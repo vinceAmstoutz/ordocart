@@ -60,7 +60,7 @@ make test         # the inner loop
 make help         # everything else
 ```
 
-Working without Docker requires Flutter 3.47.0 and Melos 7.1.0 on the host,
+Working without Docker requires Flutter 3.50.3 and Melos 8.11.0 on the host,
 then `melos bootstrap && melos run verify`.
 
 ## Quality gates

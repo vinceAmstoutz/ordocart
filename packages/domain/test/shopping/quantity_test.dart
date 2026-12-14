@@ -23,8 +23,10 @@ void main() {
     });
 
     test('adds another amount measured in the same unit', () {
-      final Quantity total =
-          Quantity(2, MeasurementUnit.litre).plus(Quantity(3, MeasurementUnit.litre));
+      final total = Quantity(
+        2,
+        MeasurementUnit.litre,
+      ).plus(Quantity(3, MeasurementUnit.litre));
 
       expect(total.amount, 5);
       expect(total.unit, MeasurementUnit.litre);
@@ -32,8 +34,10 @@ void main() {
 
     test('refuses to add an amount measured in a different unit', () {
       expect(
-        () => Quantity(2, MeasurementUnit.litre)
-            .plus(Quantity(3, MeasurementUnit.gram)),
+        () => Quantity(
+          2,
+          MeasurementUnit.litre,
+        ).plus(Quantity(3, MeasurementUnit.gram)),
         throwsA(isA<MismatchedUnits>()),
       );
     });

@@ -12,39 +12,37 @@ bool matchesGlob(String path, String pattern) =>
 
 /// Whether [path] matches any pattern in [patterns].
 bool matchesAnyGlob(String path, Iterable<String> patterns) =>
-    patterns.any((String pattern) => matchesGlob(path, pattern));
+    patterns.any((pattern) => matchesGlob(path, pattern));
 
 final Map<String, RegExp> _cache = <String, RegExp>{};
 
 RegExp _compile(String pattern) => _cache.putIfAbsent(pattern, () {
-      final StringBuffer out = StringBuffer('^');
-      var i = 0;
-      while (i < pattern.length) {
-        final String char = pattern[i];
-        if (char == '*') {
-          final bool isDoubleStar =
-              i + 1 < pattern.length && pattern[i + 1] == '*';
-          if (isDoubleStar) {
-            // `**/` should also match zero directories, so that `**/*.g.dart`
-            // matches a generated file sitting at the root.
-            final bool followedBySlash =
-                i + 2 < pattern.length && pattern[i + 2] == '/';
-            if (followedBySlash) {
-              out.write('(?:.*/)?');
-              i += 3;
-            } else {
-              out.write('.*');
-              i += 2;
-            }
-          } else {
-            out.write('[^/]*');
-            i += 1;
-          }
-          continue;
+  final out = StringBuffer('^');
+  var i = 0;
+  while (i < pattern.length) {
+    final char = pattern[i];
+    if (char == '*') {
+      final isDoubleStar = i + 1 < pattern.length && pattern[i + 1] == '*';
+      if (isDoubleStar) {
+        // `**/` should also match zero directories, so that `**/*.g.dart`
+        // matches a generated file sitting at the root.
+        final followedBySlash = i + 2 < pattern.length && pattern[i + 2] == '/';
+        if (followedBySlash) {
+          out.write('(?:.*/)?');
+          i += 3;
+        } else {
+          out.write('.*');
+          i += 2;
         }
-        out.write(RegExp.escape(char));
+      } else {
+        out.write('[^/]*');
         i += 1;
       }
-      out.write(r'$');
-      return RegExp(out.toString());
-    });
+      continue;
+    }
+    out.write(RegExp.escape(char));
+    i += 1;
+  }
+  out.write(r'$');
+  return RegExp(out.toString());
+});

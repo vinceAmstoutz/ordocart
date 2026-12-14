@@ -16,9 +16,9 @@ void main() {
 
     await lists.save(
       ShoppingList.opened(
-        id: Id<ShoppingList>('l1'),
-        name: PeriodListName(month: 8, year: 2026),
-      )
+            id: Id<ShoppingList>('l1'),
+            name: PeriodListName(month: 8, year: 2026),
+          )
           .add(
             ShoppingItem.pending(
               id: Id<ShoppingItem>('i1'),
@@ -35,11 +35,11 @@ void main() {
   });
 
   List<String> labelsOf(List<ShoppingItem> items) =>
-      items.map((ShoppingItem item) => item.label.value).toList();
+      items.map((item) => item.label.value).toList();
 
   group('WalkTheList', () {
     test('orders the list by the shop being walked', () async {
-      final StoreLayout shop = StoreLayout(
+      final shop = StoreLayout(
         id: Id<StoreLayout>('shop'),
         name: SectionName('Corner shop'),
         sections: <StoreSection>[
@@ -59,13 +59,15 @@ void main() {
       expect(labelsOf(await walkTheList()), <String>['apples', 'peas']);
     });
 
-    test('keeps the order things were thought of when no shop is chosen',
-        () async {
-      expect(labelsOf(await walkTheList()), <String>['peas', 'apples']);
-    });
+    test(
+      'keeps the order things were thought of when no shop is chosen',
+      () async {
+        expect(labelsOf(await walkTheList()), <String>['peas', 'apples']);
+      },
+    );
 
     test('has nothing to walk when no list is open', () async {
-      final WalkTheList empty = WalkTheList(
+      final empty = WalkTheList(
         lists: InMemoryShoppingLists(),
         layouts: layouts,
       );

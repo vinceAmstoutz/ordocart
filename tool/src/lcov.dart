@@ -7,7 +7,7 @@ library;
 /// Aggregate line coverage for one trace.
 class LcovSummary {
   /// Creates a summary from raw line counts.
-  const LcovSummary({required this.coveredLines, required this.totalLines});
+  const new({required this.coveredLines, required this.totalLines});
 
   /// Lines executed at least once.
   final int coveredLines;
@@ -29,8 +29,8 @@ LcovSummary summariseLcov(
   var total = 0;
   var skipping = false;
 
-  for (final String line in trace.split('\n')) {
-    final String record = line.trim();
+  for (final line in trace.split('\n')) {
+    final record = line.trim();
     if (record.startsWith('SF:')) {
       skipping = isExcluded(record.substring(3));
       continue;
@@ -43,11 +43,11 @@ LcovSummary summariseLcov(
       continue;
     }
 
-    final List<String> parts = record.substring(3).split(',');
+    final parts = record.substring(3).split(',');
     if (parts.length < 2) {
       continue;
     }
-    final int? hits = int.tryParse(parts[1]);
+    final hits = int.tryParse(parts[1]);
     if (hits == null) {
       continue;
     }

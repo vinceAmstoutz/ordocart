@@ -5,7 +5,7 @@
 /// docs/adr/0006-quality-gates.md for why the harness lands first.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   runApp(const VoiceShoppingListApp());
@@ -14,16 +14,14 @@ void main() {
 /// The application shell.
 class VoiceShoppingListApp extends StatelessWidget {
   /// Creates the application shell.
-  const VoiceShoppingListApp({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Voice Shopping List',
       theme: ThemeData(useMaterial3: true),
-      home: const Scaffold(
-        body: Center(child: Text('Scaffolding')),
-      ),
+      home: const Scaffold(body: Center(child: Text('Scaffolding'))),
     );
   }
 }

@@ -1,10 +1,9 @@
+import 'package:application/src/ports/clock.dart';
+import 'package:application/src/ports/id_factory.dart';
+import 'package:application/src/ports/section_memory.dart';
+import 'package:application/src/ports/shopping_list_repository.dart';
+import 'package:application/src/ports/store_layout_repository.dart';
 import 'package:domain/domain.dart';
-
-import '../ports/clock.dart';
-import '../ports/id_factory.dart';
-import '../ports/section_memory.dart';
-import '../ports/shopping_list_repository.dart';
-import '../ports/store_layout_repository.dart';
 
 /// Puts what was just said onto the list being shopped.
 ///
@@ -12,19 +11,14 @@ import '../ports/store_layout_repository.dart';
 /// trip: nothing has to be created first.
 class AddSpokenItems {
   /// Creates the use case.
-  const AddSpokenItems({
-    required ShoppingListRepository lists,
-    required StoreLayoutRepository layouts,
-    required SectionMemory memory,
-    required Clock clock,
-    required IdFactory ids,
-    UtteranceParser parser = const UtteranceParser(),
-  })  : _lists = lists,
-        _layouts = layouts,
-        _memory = memory,
-        _clock = clock,
-        _ids = ids,
-        _parser = parser;
+  const new({
+    required this._lists,
+    required this._layouts,
+    required this._memory,
+    required this._clock,
+    required this._ids,
+    this._parser = const UtteranceParser(),
+  });
 
   final ShoppingListRepository _lists;
   final StoreLayoutRepository _layouts;
@@ -36,15 +30,15 @@ class AddSpokenItems {
   /// Adds everything understood from [utterance] and returns the list it
   /// landed on, or null when nothing was understood and no list was open.
   Future<ShoppingList?> call(Utterance utterance) async {
-    final List<ParsedItem> spoken = _parser.parse(utterance);
+    final spoken = _parser.parse(utterance);
     if (spoken.isEmpty) {
-      return _lists.findOpen();
+      return await _lists.findOpen();
     }
 
     var list = await _lists.findOpen() ?? _openList();
-    final StoreLayout? shop = await _layouts.findActive();
+    final shop = await _layouts.findActive();
 
-    for (final ParsedItem item in spoken) {
+    for (final item in spoken) {
       list = list.add(
         ShoppingItem.pending(
           id: _ids.create<ShoppingItem>(),
@@ -62,15 +56,18 @@ class AddSpokenItems {
   /// The aisle this was last found in, when a shop is being walked and the
   /// shopper has filed it before. Unknown things stay unfiled and sort to the
   /// end of the walk rather than guessing an aisle.
-  Future<Id<StoreSection>?> _sectionFor(ItemLabel label, StoreLayout? shop) async {
+  Future<Id<StoreSection>?> _sectionFor(
+    ItemLabel label,
+    StoreLayout? shop,
+  ) async {
     if (shop == null) {
       return null;
     }
-    return _memory.recall(label, shop.id);
+    return await _memory.recall(label, shop.id);
   }
 
   ShoppingList _openList() {
-    final DateTime now = _clock.now();
+    final now = _clock.now();
     return ShoppingList.opened(
       id: _ids.create<ShoppingList>(),
       name: PeriodListName(month: now.month, year: now.year),

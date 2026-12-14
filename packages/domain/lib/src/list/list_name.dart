@@ -1,11 +1,10 @@
+import 'package:domain/src/shared/normalised_text.dart';
 import 'package:meta/meta.dart';
-
-import '../shared/normalised_text.dart';
 
 /// Raised when a month falls outside the calendar.
 class MonthOutOfRange implements Exception {
   /// Creates the failure for [month].
-  const MonthOutOfRange(this.month);
+  const new(this.month);
 
   /// The rejected month.
   final int month;
@@ -14,7 +13,7 @@ class MonthOutOfRange implements Exception {
 /// Raised when a chosen list name carries no readable text.
 class BlankListName implements Exception {
   /// Creates the failure.
-  const BlankListName();
+  const new();
 }
 
 /// What a shopping list is called.
@@ -26,21 +25,21 @@ class BlankListName implements Exception {
 /// that knows about translations, and the domain keeps the facts.
 @immutable
 sealed class ListName {
-  const ListName();
+  const new();
 }
 
 /// A name generated from the month and year the list was opened.
 @immutable
 final class PeriodListName extends ListName {
   /// Creates a name standing for [month] of [year].
-  factory PeriodListName({required int month, required int year}) {
+  factory({required int month, required int year}) {
     if (month < 1 || month > 12) {
       throw MonthOutOfRange(month);
     }
     return PeriodListName._(month: month, year: year);
   }
 
-  const PeriodListName._({required this.month, required this.year});
+  const new _({required this.month, required this.year});
 
   /// The month, 1 through 12.
   final int month;
@@ -60,15 +59,15 @@ final class PeriodListName extends ListName {
 @immutable
 final class CustomListName extends ListName {
   /// Creates a name from [raw], normalising its whitespace.
-  factory CustomListName(String raw) {
-    final String? normalised = normaliseText(raw);
+  factory(String raw) {
+    final normalised = normaliseText(raw);
     if (normalised == null) {
       throw const BlankListName();
     }
     return CustomListName._(normalised);
   }
 
-  const CustomListName._(this.value);
+  const new _(this.value);
 
   /// The normalised name.
   final String value;

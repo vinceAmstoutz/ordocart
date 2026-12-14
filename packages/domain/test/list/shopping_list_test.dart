@@ -2,20 +2,19 @@ import 'package:domain/domain.dart';
 import 'package:test/test.dart';
 
 ShoppingList _openList() => ShoppingList.opened(
-      id: Id<ShoppingList>('l1'),
-      name: PeriodListName(month: 8, year: 2026),
-    );
+  id: Id<ShoppingList>('l1'),
+  name: PeriodListName(month: 8, year: 2026),
+);
 
 ShoppingItem _item(
   String id,
   String label, {
   Quantity quantity = Quantity.single,
-}) =>
-    ShoppingItem.pending(
-      id: Id<ShoppingItem>(id),
-      label: ItemLabel(label),
-      quantity: quantity,
-    );
+}) => ShoppingItem.pending(
+  id: Id<ShoppingItem>(id),
+  label: ItemLabel(label),
+  quantity: quantity,
+);
 
 void main() {
   group('ShoppingList', () {
@@ -28,31 +27,41 @@ void main() {
     });
 
     test('puts an added item on the list', () {
-      final ShoppingList list = _openList().add(_item('i1', 'milk'));
+      final list = _openList().add(_item('i1', 'milk'));
 
       expect(list.items.single.label, ItemLabel('milk'));
     });
 
-    test('accumulates an item already on the list rather than repeating it',
-        () {
-      final ShoppingList list = _openList()
-          .add(_item('i1', 'milk', quantity: Quantity(1, MeasurementUnit.litre)))
-          .add(_item('i2', 'milk', quantity: Quantity(2, MeasurementUnit.litre)));
+    test(
+      'accumulates an item already on the list rather than repeating it',
+      () {
+        final list = _openList()
+            .add(
+              _item('i1', 'milk', quantity: Quantity(1, MeasurementUnit.litre)),
+            )
+            .add(
+              _item('i2', 'milk', quantity: Quantity(2, MeasurementUnit.litre)),
+            );
 
-      expect(list.items, hasLength(1));
-      expect(list.items.single.quantity, Quantity(3, MeasurementUnit.litre));
-    });
+        expect(list.items, hasLength(1));
+        expect(list.items.single.quantity, Quantity(3, MeasurementUnit.litre));
+      },
+    );
 
     test('keeps the same label measured differently as its own line', () {
-      final ShoppingList list = _openList()
-          .add(_item('i1', 'milk', quantity: Quantity(1, MeasurementUnit.litre)))
-          .add(_item('i2', 'milk', quantity: Quantity(500, MeasurementUnit.gram)));
+      final list = _openList()
+          .add(
+            _item('i1', 'milk', quantity: Quantity(1, MeasurementUnit.litre)),
+          )
+          .add(
+            _item('i2', 'milk', quantity: Quantity(500, MeasurementUnit.gram)),
+          );
 
       expect(list.items, hasLength(2));
     });
 
     test('takes an item off the list when it was a mistake', () {
-      final ShoppingList list = _openList()
+      final list = _openList()
           .add(_item('i1', 'milk'))
           .add(_item('i2', 'bread'))
           .remove(Id<ShoppingItem>('i1'));
@@ -61,14 +70,15 @@ void main() {
     });
 
     test('puts an item in the basket', () {
-      final ShoppingList list =
-          _openList().add(_item('i1', 'milk')).pickUp(Id<ShoppingItem>('i1'));
+      final list = _openList()
+          .add(_item('i1', 'milk'))
+          .pickUp(Id<ShoppingItem>('i1'));
 
       expect(list.items.single.status, ItemStatus.inBasket);
     });
 
     test('flags an item the shop did not stock', () {
-      final ShoppingList list = _openList()
+      final list = _openList()
           .add(_item('i1', 'milk'))
           .markNotStocked(Id<ShoppingItem>('i1'));
 
@@ -83,7 +93,7 @@ void main() {
     });
 
     test('refuses a new item once it has been closed', () {
-      final ShoppingList closed = _openList().close().list;
+      final closed = _openList().close().list;
 
       expect(
         () => closed.add(_item('i1', 'milk')),
@@ -96,21 +106,20 @@ void main() {
     });
 
     test('hands back what the shop did not stock when closing', () {
-      final ListClosure closure = _openList()
+      final closure = _openList()
           .add(_item('i1', 'milk'))
           .add(_item('i2', 'capers'))
           .pickUp(Id<ShoppingItem>('i1'))
           .markNotStocked(Id<ShoppingItem>('i2'))
           .close();
 
-      expect(
-        closure.notStocked.map((ShoppingItem i) => i.label),
-        <ItemLabel>[ItemLabel('capers')],
-      );
+      expect(closure.notStocked.map((i) => i.label), <ItemLabel>[
+        ItemLabel('capers'),
+      ]);
     });
 
     test('hands back nothing when everything was found', () {
-      final ListClosure closure = _openList()
+      final closure = _openList()
           .add(_item('i1', 'milk'))
           .pickUp(Id<ShoppingItem>('i1'))
           .close();

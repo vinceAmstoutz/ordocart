@@ -10,15 +10,16 @@ void main() {
   setUp(() => lists = InMemoryShoppingLists());
 
   Future<ShoppingList> givenAnOpenListWith(String label) async {
-    final ShoppingList list = ShoppingList.opened(
-      id: Id<ShoppingList>('l1'),
-      name: PeriodListName(month: 8, year: 2026),
-    ).add(
-      ShoppingItem.pending(
-        id: Id<ShoppingItem>('i1'),
-        label: ItemLabel(label),
-      ),
-    );
+    final list =
+        ShoppingList.opened(
+          id: Id<ShoppingList>('l1'),
+          name: PeriodListName(month: 8, year: 2026),
+        ).add(
+          ShoppingItem.pending(
+            id: Id<ShoppingItem>('i1'),
+            label: ItemLabel(label),
+          ),
+        );
     await lists.save(list);
     return list;
   }
@@ -67,10 +68,7 @@ void main() {
 
       await ReconsiderItem(lists: lists)(Id<ShoppingItem>('i1'));
 
-      expect(
-        (await lists.findOpen())!.items.single.status,
-        ItemStatus.pending,
-      );
+      expect((await lists.findOpen())!.items.single.status, ItemStatus.pending);
     });
   });
 }

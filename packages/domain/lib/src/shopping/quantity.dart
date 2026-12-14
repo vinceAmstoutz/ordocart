@@ -24,7 +24,7 @@ enum MeasurementUnit {
 /// Raised when an amount is zero or below.
 class NonPositiveQuantity implements Exception {
   /// Creates the failure for [amount].
-  const NonPositiveQuantity(this.amount);
+  const new(this.amount);
 
   /// The rejected amount.
   final double amount;
@@ -33,7 +33,7 @@ class NonPositiveQuantity implements Exception {
 /// Raised when two amounts measured differently are combined.
 class MismatchedUnits implements Exception {
   /// Creates the failure for [left] and [right].
-  const MismatchedUnits(this.left, this.right);
+  const new(this.left, this.right);
 
   /// The unit of the quantity being added to.
   final MeasurementUnit left;
@@ -46,14 +46,14 @@ class MismatchedUnits implements Exception {
 @immutable
 class Quantity {
   /// Creates a quantity of [amount] measured in [unit].
-  factory Quantity(double amount, MeasurementUnit unit) {
+  factory(double amount, MeasurementUnit unit) {
     if (amount <= 0) {
       throw NonPositiveQuantity(amount);
     }
     return Quantity._(amount, unit);
   }
 
-  const Quantity._(this.amount, this.unit);
+  const new _(this.amount, this.unit);
 
   /// One of something, the assumption when nothing was said.
   static const Quantity single = Quantity._(1, MeasurementUnit.piece);

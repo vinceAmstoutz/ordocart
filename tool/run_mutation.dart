@@ -17,23 +17,23 @@ import 'package:path/path.dart' as p;
 import 'package:yaml/yaml.dart';
 
 Future<void> main(List<String> args) async {
-  final YamlMap gates = loadYaml(
-    File(p.join(Directory.current.path, 'quality_gates.yaml')).readAsStringSync(),
+  final gates = loadYaml(
+    File(p.join(Directory.current.path, 'quality_gates.yaml'))
+        .readAsStringSync(),
   ) as YamlMap;
 
-  final YamlMap packages =
-      (gates['mutation'] as YamlMap)['packages'] as YamlMap;
+  final packages = (gates['mutation'] as YamlMap)['packages'] as YamlMap;
 
   stderr
     ..writeln('Mutation gate is declared but not yet implemented.')
-    ..writeln('')
+    ..writeln()
     ..writeln('Configured thresholds:');
-  for (final MapEntry<dynamic, dynamic> entry in packages.entries) {
-    final YamlMap config = entry.value as YamlMap;
+  for (final entry in packages.entries) {
+    final config = entry.value as YamlMap;
     stderr.writeln('  ${entry.key}: minMsi ${config['minMsi']}%');
   }
   stderr
-    ..writeln('')
+    ..writeln()
     ..writeln('This step fails deliberately so the gap stays visible on every')
     ..writeln('pull request. Removing this check without implementing the gate')
     ..writeln('is not an acceptable resolution.');

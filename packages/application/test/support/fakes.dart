@@ -18,7 +18,7 @@ class InMemoryShoppingLists implements ShoppingListRepository {
 
   @override
   Future<ShoppingList?> findOpen() async {
-    for (final ShoppingList list in _byId.values) {
+    for (final list in _byId.values) {
       if (list.status == ListStatus.open) {
         return list;
       }
@@ -64,8 +64,7 @@ class InMemorySectionMemory implements SectionMemory {
   Future<Id<StoreSection>?> recall(
     ItemLabel label,
     Id<StoreLayout> layoutId,
-  ) async =>
-      _byKey[_key(label, layoutId)];
+  ) async => _byKey[_key(label, layoutId)];
 
   @override
   Future<void> remember(
@@ -83,7 +82,7 @@ class InMemorySectionMemory implements SectionMemory {
 /// A clock stopped at a chosen moment.
 class FixedClock implements Clock {
   /// Creates a clock reading [_moment].
-  const FixedClock(this._moment);
+  const new(this._moment);
 
   final DateTime _moment;
 

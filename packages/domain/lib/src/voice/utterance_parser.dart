@@ -1,20 +1,19 @@
+import 'package:domain/src/shopping/item_label.dart';
+import 'package:domain/src/shopping/quantity.dart';
+import 'package:domain/src/voice/lexicon.dart';
+import 'package:domain/src/voice/parsed_item.dart';
+import 'package:domain/src/voice/utterance.dart';
 import 'package:meta/meta.dart';
-
-import '../shopping/item_label.dart';
-import '../shopping/quantity.dart';
-import 'lexicon.dart';
-import 'parsed_item.dart';
-import 'utterance.dart';
 
 /// Turns what was said into things to buy.
 @immutable
 class UtteranceParser {
   /// Creates a parser.
-  const UtteranceParser();
+  const new();
 
   /// Returns the items understood from [utterance].
   List<ParsedItem> parse(Utterance utterance) {
-    final Lexicon lexicon = Lexicon.of(utterance.language);
+    final lexicon = Lexicon.of(utterance.language);
 
     return <ParsedItem>[
       for (final String fragment in _fragments(utterance.text, lexicon))
@@ -25,19 +24,19 @@ class UtteranceParser {
   /// Splits on commas and on the language's conjunction, which is how people
   /// dictate more than one thing in a breath.
   Iterable<String> _fragments(String text, Lexicon lexicon) sync* {
-    for (final String piece in text.split(RegExp(r'[,;]'))) {
+    for (final piece in text.split(RegExp('[,;]'))) {
       yield* piece.split(lexicon.conjunctionPattern);
     }
   }
 
   ParsedItem? _item(String fragment, Lexicon lexicon) {
-    final List<String> tokens = _tokens(fragment);
+    final tokens = _tokens(fragment);
     if (tokens.isEmpty) {
       return null;
     }
 
     var index = 0;
-    final double? amount = _amount(tokens.first, lexicon);
+    final amount = _amount(tokens.first, lexicon);
     if (amount != null) {
       index += 1;
     }
@@ -53,11 +52,9 @@ class UtteranceParser {
       }
     }
 
-    final List<String> words = tokens
+    final words = tokens
         .sublist(index)
-        .where(
-          (String token) => !lexicon.fillers.contains(token.toLowerCase()),
-        )
+        .where((token) => !lexicon.fillers.contains(token.toLowerCase()))
         .toList(growable: false);
     if (words.isEmpty) {
       return null;
@@ -77,7 +74,7 @@ class UtteranceParser {
 
   List<String> _tokens(String fragment) => fragment
       .split(RegExp(r'\s+'))
-      .map((String token) => token.replaceAll(RegExp(r'[.!?]+$'), ''))
-      .where((String token) => token.isNotEmpty)
+      .map((token) => token.replaceAll(RegExp(r'[.!?]+$'), ''))
+      .where((token) => token.isNotEmpty)
       .toList(growable: false);
 }

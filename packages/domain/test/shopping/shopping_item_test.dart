@@ -1,10 +1,8 @@
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
 
-ShoppingItem _item() => ShoppingItem.pending(
-      id: Id<ShoppingItem>('i1'),
-      label: ItemLabel('milk'),
-    );
+ShoppingItem _item() =>
+    ShoppingItem.pending(id: Id<ShoppingItem>('i1'), label: ItemLabel('milk'));
 
 void main() {
   group('ShoppingItem', () {
@@ -21,7 +19,7 @@ void main() {
     });
 
     test('keeps its label and quantity when picked up', () {
-      final ShoppingItem picked = _item().pickedUp();
+      final picked = _item().pickedUp();
 
       expect(picked.label, ItemLabel('milk'));
       expect(picked.quantity, Quantity.single);
@@ -36,9 +34,7 @@ void main() {
     });
 
     test('accumulates a further quantity of the same unit', () {
-      final ShoppingItem more = _item().alsoWanting(
-        Quantity(2, MeasurementUnit.piece),
-      );
+      final more = _item().alsoWanting(Quantity(2, MeasurementUnit.piece));
 
       expect(more.quantity, Quantity(3, MeasurementUnit.piece));
     });
@@ -48,7 +44,7 @@ void main() {
     });
 
     test('remembers the section it was filed under', () {
-      final ShoppingItem filed = _item().filedUnder(Id<StoreSection>('frozen'));
+      final filed = _item().filedUnder(Id<StoreSection>('frozen'));
 
       expect(filed.sectionId, Id<StoreSection>('frozen'));
     });

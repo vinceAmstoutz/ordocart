@@ -1,12 +1,10 @@
+import 'package:application/src/ports/store_layout_repository.dart';
 import 'package:domain/domain.dart';
-
-import '../ports/store_layout_repository.dart';
 
 /// Chooses which shop is being walked.
 class ChooseShop {
   /// Creates the use case.
-  const ChooseShop({required StoreLayoutRepository layouts})
-      : _layouts = layouts;
+  const new({required this._layouts});
 
   final StoreLayoutRepository _layouts;
 

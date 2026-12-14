@@ -1,7 +1,7 @@
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
 
-class _Thing {}
+class _Thing;
 
 void main() {
   group('Id', () {

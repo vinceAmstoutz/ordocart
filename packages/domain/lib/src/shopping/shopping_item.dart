@@ -1,9 +1,8 @@
+import 'package:domain/src/shared/id.dart';
+import 'package:domain/src/shopping/item_label.dart';
+import 'package:domain/src/shopping/quantity.dart';
+import 'package:domain/src/store/store_section.dart';
 import 'package:meta/meta.dart';
-
-import '../shared/id.dart';
-import '../store/store_section.dart';
-import 'item_label.dart';
-import 'quantity.dart';
 
 /// Where an item has got to during a shopping trip.
 enum ItemStatus {
@@ -20,7 +19,7 @@ enum ItemStatus {
 /// One line on a shopping list.
 @immutable
 class ShoppingItem {
-  const ShoppingItem._({
+  const new _({
     required this.id,
     required this.label,
     required this.quantity,
@@ -29,19 +28,18 @@ class ShoppingItem {
   });
 
   /// Creates an item that has still to be found.
-  factory ShoppingItem.pending({
+  factory pending({
     required Id<ShoppingItem> id,
     required ItemLabel label,
     Quantity quantity = Quantity.single,
     Id<StoreSection>? sectionId,
-  }) =>
-      ShoppingItem._(
-        id: id,
-        label: label,
-        quantity: quantity,
-        status: ItemStatus.pending,
-        sectionId: sectionId,
-      );
+  }) => ShoppingItem._(
+    id: id,
+    label: label,
+    quantity: quantity,
+    status: ItemStatus.pending,
+    sectionId: sectionId,
+  );
 
   /// Identity.
   final Id<ShoppingItem> id;
@@ -60,12 +58,12 @@ class ShoppingItem {
 
   /// Returns this item filed under [sectionId].
   ShoppingItem filedUnder(Id<StoreSection> sectionId) => ShoppingItem._(
-        id: id,
-        label: label,
-        quantity: quantity,
-        status: status,
-        sectionId: sectionId,
-      );
+    id: id,
+    label: label,
+    quantity: quantity,
+    status: status,
+    sectionId: sectionId,
+  );
 
   /// Returns this item marked as being in the basket.
   ShoppingItem pickedUp() => _withStatus(ItemStatus.inBasket);
@@ -81,18 +79,18 @@ class ShoppingItem {
 
   /// Returns this item wanting [extra] more of the same thing.
   ShoppingItem alsoWanting(Quantity extra) => ShoppingItem._(
-        id: id,
-        label: label,
-        quantity: quantity.plus(extra),
-        status: status,
-        sectionId: sectionId,
-      );
+    id: id,
+    label: label,
+    quantity: quantity.plus(extra),
+    status: status,
+    sectionId: sectionId,
+  );
 
   ShoppingItem _withStatus(ItemStatus next) => ShoppingItem._(
-        id: id,
-        label: label,
-        quantity: quantity,
-        status: next,
-        sectionId: sectionId,
-      );
+    id: id,
+    label: label,
+    quantity: quantity,
+    status: next,
+    sectionId: sectionId,
+  );
 }

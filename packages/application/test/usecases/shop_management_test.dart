@@ -15,18 +15,17 @@ void main() {
 
   group('CreateShop', () {
     test('seeds a new shop with the usual aisles', () async {
-      final StoreLayout shop =
-          await CreateShop(layouts: layouts, ids: ids)(SectionName('Lidl'));
-
-      expect(
-        shop.sections.map((StoreSection s) => s.seededFrom),
-        SeededSection.values,
+      final shop = await CreateShop(layouts: layouts, ids: ids)(
+        SectionName('Lidl'),
       );
+
+      expect(shop.sections.map((s) => s.seededFrom), SeededSection.values);
     });
 
     test('seeds them in the order a supermarket is usually walked', () async {
-      final StoreLayout shop =
-          await CreateShop(layouts: layouts, ids: ids)(SectionName('Lidl'));
+      final shop = await CreateShop(layouts: layouts, ids: ids)(
+        SectionName('Lidl'),
+      );
 
       expect(shop.sections.first.seededFrom, SeededSection.produce);
       expect(shop.sections.last.seededFrom, SeededSection.pets);
@@ -38,27 +37,29 @@ void main() {
       expect(await layouts.findActive(), isNotNull);
     });
 
-    test('leaves the shop being walked alone when there already is one',
-        () async {
-      final CreateShop createShop = CreateShop(layouts: layouts, ids: ids);
-      final StoreLayout first = await createShop(SectionName('Lidl'));
+    test(
+      'leaves the shop being walked alone when there already is one',
+      () async {
+        final createShop = CreateShop(layouts: layouts, ids: ids);
+        final first = await createShop(SectionName('Lidl'));
 
-      await createShop(SectionName('Aldi'));
+        await createShop(SectionName('Aldi'));
 
-      expect((await layouts.findActive())!.id, first.id);
-    });
+        expect((await layouts.findActive())!.id, first.id);
+      },
+    );
   });
 
   group('MoveSection', () {
     test('moves an aisle within the shop being walked', () async {
-      final StoreLayout shop =
-          await CreateShop(layouts: layouts, ids: ids)(SectionName('Lidl'));
-      final Id<StoreSection> frozen = shop.sections
-          .firstWhere((StoreSection s) => s.seededFrom == SeededSection.frozen)
+      final shop = await CreateShop(layouts: layouts, ids: ids)(
+        SectionName('Lidl'),
+      );
+      final frozen = shop.sections
+          .firstWhere((s) => s.seededFrom == SeededSection.frozen)
           .id;
 
-      final StoreLayout moved =
-          await MoveSection(layouts: layouts)(shop.id, frozen, to: 0);
+      final moved = await MoveSection(layouts: layouts)(shop.id, frozen, to: 0);
 
       expect(moved.sections.first.id, frozen);
     });
@@ -66,9 +67,9 @@ void main() {
 
   group('ChooseShop', () {
     test('changes which shop is being walked', () async {
-      final CreateShop createShop = CreateShop(layouts: layouts, ids: ids);
+      final createShop = CreateShop(layouts: layouts, ids: ids);
       await createShop(SectionName('Lidl'));
-      final StoreLayout second = await createShop(SectionName('Aldi'));
+      final second = await createShop(SectionName('Aldi'));
 
       await ChooseShop(layouts: layouts)(second.id);
 

@@ -1,20 +1,13 @@
+import 'package:application/src/ports/clock.dart';
+import 'package:application/src/ports/id_factory.dart';
+import 'package:application/src/ports/shopping_list_repository.dart';
+import 'package:application/src/usecases/item_action.dart';
 import 'package:domain/domain.dart';
-
-import '../ports/clock.dart';
-import '../ports/id_factory.dart';
-import '../ports/shopping_list_repository.dart';
-import 'item_action.dart';
 
 /// Finishes the trip and carries what the shop lacked to a fresh list.
 class CloseTrip {
   /// Creates the use case.
-  const CloseTrip({
-    required ShoppingListRepository lists,
-    required Clock clock,
-    required IdFactory ids,
-  })  : _lists = lists,
-        _clock = clock,
-        _ids = ids;
+  const new({required this._lists, required this._clock, required this._ids});
 
   final ShoppingListRepository _lists;
   final Clock _clock;
@@ -23,19 +16,19 @@ class CloseTrip {
   /// Closes the open list and returns the list carrying the leftovers, or null
   /// when nothing was left over.
   Future<ShoppingList?> call() async {
-    final ShoppingList? open = await _lists.findOpen();
+    final open = await _lists.findOpen();
     if (open == null) {
       throw const NoListBeingShopped();
     }
 
-    final ListClosure closure = open.close();
+    final closure = open.close();
     await _lists.save(closure.list);
 
     if (closure.notStocked.isEmpty) {
       return null;
     }
 
-    final DateTime now = _clock.now();
+    final now = _clock.now();
     var next = ShoppingList.opened(
       id: _ids.create<ShoppingList>(),
       name: PeriodListName(month: now.month, year: now.year),
@@ -43,7 +36,7 @@ class CloseTrip {
 
     // Carried items get fresh identities: they are new lines on a new trip,
     // and reusing the old ones would tie two lists to the same item.
-    for (final ShoppingItem missing in closure.notStocked) {
+    for (final missing in closure.notStocked) {
       next = next.add(
         ShoppingItem.pending(
           id: _ids.create<ShoppingItem>(),

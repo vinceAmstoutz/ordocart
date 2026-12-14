@@ -8,8 +8,8 @@ version: 0.1.0+1
 resolution: workspace
 
 environment:
-  sdk: ^3.11.0
-  flutter: ">=3.47.0"
+  sdk: ^3.14.0
+  flutter: ">=3.50.3"
 
 dependencies:
   application: ^0.1.0
@@ -18,10 +18,11 @@ dependencies:
     sdk: flutter
   infrastructure: ^0.1.0
 
+  material_ui: any
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  very_good_analysis: ^9.0.0
+  very_good_analysis: ^11.1.0
 
 flutter:
   uses-material-design: true

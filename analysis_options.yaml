@@ -26,6 +26,7 @@ analyzer:
     unused_field: error
     dead_code: error
     invalid_annotation_target: error
+    must_be_immutable: error
 
   exclude:
     - "**/*.g.dart"
@@ -34,8 +35,6 @@ analyzer:
     - "**/generated_plugin_registrant.dart"
     - "**/l10n/generated/**"
 
-  plugins:
-    - custom_lint
 
 linter:
   rules:
@@ -46,7 +45,6 @@ linter:
     prefer_final_locals: true
     prefer_final_in_for_each: true
     avoid_setters_without_getters: true
-    must_be_immutable: true
 
     # --- Explicitness ----------------------------------------------------
     always_declare_return_types: true
@@ -62,7 +60,6 @@ linter:
     use_rethrow_when_possible: true
 
     # --- Structure -------------------------------------------------------
-    one_member_abstracts: false # interfaces with one method are legitimate here
     prefer_single_quotes: true
     sort_constructors_first: true
     unnecessary_lambdas: true

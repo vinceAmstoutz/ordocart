@@ -18,15 +18,16 @@ void main() {
   });
 
   Future<void> givenAnOpenListWhere({required bool somethingWasMissing}) async {
-    var list = ShoppingList.opened(
-      id: Id<ShoppingList>('l1'),
-      name: PeriodListName(month: 8, year: 2026),
-    ).add(
-      ShoppingItem.pending(
-        id: Id<ShoppingItem>('i1'),
-        label: ItemLabel('capers'),
-      ),
-    );
+    var list =
+        ShoppingList.opened(
+          id: Id<ShoppingList>('l1'),
+          name: PeriodListName(month: 8, year: 2026),
+        ).add(
+          ShoppingItem.pending(
+            id: Id<ShoppingItem>('i1'),
+            label: ItemLabel('capers'),
+          ),
+        );
     list = somethingWasMissing
         ? list.markNotStocked(Id<ShoppingItem>('i1'))
         : list.pickUp(Id<ShoppingItem>('i1'));
@@ -39,7 +40,7 @@ void main() {
 
       await closeTrip();
 
-      final ShoppingList next = (await lists.findOpen())!;
+      final next = (await lists.findOpen())!;
       expect(next.items.single.label, ItemLabel('capers'));
       expect(next.items.single.status, ItemStatus.pending);
     });

@@ -6,7 +6,7 @@ description: >-
 publish_to: none
 
 environment:
-  sdk: ^3.11.0
+  sdk: ^3.14.0
 
 # Native Dart pub workspace (Dart >= 3.6). A single pubspec.lock is resolved for
 # every member below, so two packages can never silently disagree on a version.
@@ -19,12 +19,12 @@ workspace:
   - apps/mobile
 
 dev_dependencies:
-  melos: ^7.1.0
+  melos: ^8.11.0
   # Used by the gate scripts under tool/. They stay in the root package rather
   # than in a package of their own: they are build tooling, not a library.
-  path: ^1.9.0
-  very_good_analysis: ^9.0.0
-  yaml: ^3.1.2
+  path: ^1.9.1
+  very_good_analysis: ^11.1.0
+  yaml: ^3.1.4
 
 melos:
   name: voice_shopping_list
