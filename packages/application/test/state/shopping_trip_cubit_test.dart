@@ -129,5 +129,29 @@ void main() {
         isA<TripState>().having((state) => state.items, 'items', isEmpty),
       ],
     );
+
+    blocTest<ShoppingTripCubit, TripState>(
+      'finishes the trip and carries what the shop lacked to a new list',
+      build: trip,
+      setUp: seedMilk,
+      act: (cubit) async {
+        await cubit.markNotStocked(Id<ShoppingItem>('milk'));
+        await cubit.finish();
+      },
+      skip: 1,
+      expect: () => <Matcher>[
+        isA<TripState>()
+            .having(
+              (state) => state.list?.id,
+              'list',
+              isNot(Id<ShoppingList>('l1')),
+            )
+            .having(
+              (state) => state.items.single.status,
+              'milk',
+              ItemStatus.pending,
+            ),
+      ],
+    );
   });
 }

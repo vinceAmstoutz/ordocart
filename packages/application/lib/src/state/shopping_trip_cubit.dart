@@ -6,6 +6,7 @@ import 'package:application/src/ports/speech_recognizer.dart';
 import 'package:application/src/ports/store_layout_repository.dart';
 import 'package:application/src/state/trip_state.dart';
 import 'package:application/src/usecases/add_spoken_items.dart';
+import 'package:application/src/usecases/close_trip.dart';
 import 'package:application/src/usecases/item_action.dart';
 import 'package:application/src/usecases/mark_item_not_stocked.dart';
 import 'package:application/src/usecases/pick_up_item.dart';
@@ -27,6 +28,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     required IdFactory ids,
     required this._speech,
   }) : _lists = lists,
+       _closeTrip = CloseTrip(lists: lists, clock: clock, ids: ids),
        _pickUp = PickUpItem(lists: lists),
        _remove = RemoveItem(lists: lists),
        _reconsider = ReconsiderItem(lists: lists),
@@ -46,6 +48,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   final WalkTheList _walk;
   final AddSpokenItems _addSpokenItems;
   final PickUpItem _pickUp;
+  final CloseTrip _closeTrip;
   final RemoveItem _remove;
   final ReconsiderItem _reconsider;
   final MarkItemNotStocked _markNotStocked;
@@ -78,6 +81,13 @@ final class ShoppingTripCubit extends Cubit<TripState> {
 
   /// Takes [itemId] off the list: it was a mistake.
   Future<void> remove(Id<ShoppingItem> itemId) => _act(_remove, itemId);
+
+  /// Ends the trip: the list is closed and whatever the shop lacked is
+  /// carried to a new one.
+  Future<void> finish() async {
+    await _closeTrip();
+    await load();
+  }
 
   Future<void> _act(ItemAction action, Id<ShoppingItem> itemId) async {
     await action(itemId);
