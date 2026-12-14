@@ -27,5 +27,20 @@ void main() {
 
       expect(find.text('milk'), findsOneWidget);
     });
+
+    testWidgets('names a new list after the month it was opened in', (
+      tester,
+    ) async {
+      await pumpShoppingApp(
+        tester,
+        speech: ScriptedSpeech()..heard = 'milk',
+        today: DateTime(2026, 12, 14),
+      );
+
+      await tester.tap(find.byIcon(Icons.mic));
+      await tester.pumpAndSettle();
+
+      expect(find.text('List - December - 2026'), findsOneWidget);
+    });
   });
 }

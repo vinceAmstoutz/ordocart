@@ -3,6 +3,7 @@ import 'package:domain/domain.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/l10n/generated/app_localizations.dart';
+import 'package:mobile/trip/list_title.dart';
 
 /// The list being shopped, in the order the shop is walked.
 class TripPage extends StatelessWidget {
@@ -13,7 +14,14 @@ class TripPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(strings.appTitle)),
+      appBar: AppBar(
+        title: BlocSelector<ShoppingTripCubit, TripState, ShoppingList?>(
+          selector: (trip) => trip.list,
+          builder: (context, list) => Text(
+            list == null ? strings.appTitle : strings.listTitle(list.name),
+          ),
+        ),
+      ),
       body: BlocBuilder<ShoppingTripCubit, TripState>(
         builder: (context, trip) => trip.items.isEmpty
             ? Center(child: Text(strings.emptyTrip))

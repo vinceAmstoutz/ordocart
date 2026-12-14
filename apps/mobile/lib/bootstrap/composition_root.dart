@@ -6,22 +6,32 @@ import 'package:infrastructure/infrastructure.dart';
 /// The one place that knows every package exists (ADR-0008). Everything else
 /// receives its collaborators through its constructor.
 final class CompositionRoot {
-  /// Wires the app over [_database] and the microphone [speech].
-  new({required AppDatabase database, required this.speech})
-    : _database = database,
-      lists = DriftShoppingLists(database),
-      layouts = DriftStoreLayouts(database),
-      memory = DriftSectionMemory(database),
-      languageSettings = DriftLanguageSettings(database);
+  /// Wires the app over [_database], the microphone [speech] and [clock].
+  new({
+    required AppDatabase database,
+    required this.speech,
+    required this.clock,
+  }) : _database = database,
+       lists = DriftShoppingLists(database),
+       layouts = DriftStoreLayouts(database),
+       memory = DriftSectionMemory(database),
+       languageSettings = DriftLanguageSettings(database);
 
   /// Wires the app over the device's own store and microphone.
   new onDevice()
-    : this(database: AppDatabase.onDevice(), speech: DeviceSpeechRecognizer());
+    : this(
+        database: AppDatabase.onDevice(),
+        speech: DeviceSpeechRecognizer(),
+        clock: SystemClock(),
+      );
 
   final AppDatabase _database;
 
   /// The microphone.
   final SpeechRecognizer speech;
+
+  /// The time of day.
+  final Clock clock;
 
   /// The stored shopping lists.
   final ShoppingListRepository lists;
@@ -40,7 +50,7 @@ final class CompositionRoot {
     lists: lists,
     layouts: layouts,
     memory: memory,
-    clock: SystemClock(),
+    clock: clock,
     ids: UuidIdFactory(),
     speech: speech,
   );
