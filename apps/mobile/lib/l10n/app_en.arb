@@ -14,6 +14,19 @@
     }
   },
   "emptyTrip": "Tap the microphone and say what you need.",
+  "itemInPacks": "{count, plural, =1{1 pack of {label}} other{{count} packs of {label}}}",
+  "@itemInPacks": {
+    "description": "An item bought by the pack, after how many packs.",
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "speak": "Add by voice",
   "listening": "Listening…",
   "pickUp": "In the basket",

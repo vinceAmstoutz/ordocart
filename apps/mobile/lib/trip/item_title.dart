@@ -17,6 +17,9 @@ extension ItemTitle on AppLocalizations {
     final label = item.label.value;
     final quantity = item.quantity;
     if (quantity == Quantity.single) return label;
+    if (quantity.unit == MeasurementUnit.pack) {
+      return itemInPacks(quantity.amount, label);
+    }
     final amount = NumberFormat.decimalPattern(localeName)
         .format(quantity.amount);
     final symbol = _symbols[quantity.unit];

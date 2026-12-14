@@ -62,6 +62,17 @@ void main() {
       expect(find.text('2 kg potatoes'), findsOneWidget);
     });
 
+    testWidgets('counts packs as packs', (tester) async {
+      await pumpShoppingApp(
+        tester,
+        speech: ScriptedSpeech()..heard = 'three packs of crisps',
+      );
+
+      await tapMicrophone(tester);
+
+      expect(find.text('3 packs of crisps'), findsOneWidget);
+    });
+
     testWidgets('names a new list after the month it was opened in', (
       tester,
     ) async {
