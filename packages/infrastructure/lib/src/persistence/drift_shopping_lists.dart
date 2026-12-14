@@ -39,8 +39,15 @@ final class DriftShoppingLists implements ShoppingListRepository {
 
   ShoppingList _toList(ShoppingListRow row) => ShoppingList.restored(
     id: Id<ShoppingList>(row.id),
-    name: PeriodListName(month: row.periodMonth!, year: row.periodYear!),
+    name: _toName(row),
     status: ListStatus.values.byName(row.status),
     items: const <ShoppingItem>[],
   );
+
+  /// A row carries either a custom name or a month and year; save() never
+  /// writes one without the other.
+  ListName _toName(ShoppingListRow row) => switch (row.customName) {
+    final String custom => CustomListName(custom),
+    null => PeriodListName(month: row.periodMonth!, year: row.periodYear!),
+  };
 }

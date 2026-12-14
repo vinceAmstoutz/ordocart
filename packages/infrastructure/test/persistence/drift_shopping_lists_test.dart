@@ -32,5 +32,16 @@ void main() {
       expect(found?.id, Id<ShoppingList>('l1'));
       expect(found?.name, PeriodListName(month: 12, year: 2026));
     });
+
+    test('keeps the name the shopper typed', () async {
+      await lists.save(
+        ShoppingList.opened(
+          id: Id<ShoppingList>('l1'),
+          name: CustomListName('party food'),
+        ),
+      );
+
+      expect((await lists.findOpen())?.name, CustomListName('party food'));
+    });
   });
 }
