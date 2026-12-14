@@ -41,13 +41,13 @@ extension Shopper on WidgetTester {
 }
 
 /// Maps a shop with the usual aisles from the trip page.
-Future<void> mapShop(
-  WidgetTester tester, {
-  String name = 'Corner market',
-}) async {
+Future<void> mapShop(WidgetTester tester) async {
   await tester.tapAndSettle(find.byTooltip('Shop map'));
-  await createShop(tester, name);
+  await createShop(tester, mappedShop);
 }
+
+/// The name of the shop [mapShop] creates.
+const String mappedShop = 'Corner market';
 
 /// Creates a shop called [name] from the shop map.
 Future<void> createShop(WidgetTester tester, String name) async {

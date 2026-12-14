@@ -52,10 +52,10 @@ void main() {
       await mapShop(tester);
       await createShop(tester, 'Hypermarket');
 
-      await tester.tapAndSettle(find.text('Corner market'));
+      await tester.tapAndSettle(find.text(mappedShop));
       await tester.tapAndSettle(find.text('Hypermarket').last);
 
-      expect(find.text('Corner market'), findsNothing);
+      expect(find.text(mappedShop), findsNothing);
     });
   });
 }
