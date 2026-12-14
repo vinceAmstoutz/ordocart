@@ -22,6 +22,13 @@ class TripPage extends StatelessWidget {
             list == null ? strings.appTitle : strings.listTitle(list.name),
           ),
         ),
+        actions: [
+          IconButton(
+            tooltip: strings.finishTrip,
+            icon: const Icon(Icons.done_all),
+            onPressed: () => context.read<ShoppingTripCubit>().finish(),
+          ),
+        ],
       ),
       body: BlocBuilder<ShoppingTripCubit, TripState>(
         builder: (context, trip) => trip.items.isEmpty

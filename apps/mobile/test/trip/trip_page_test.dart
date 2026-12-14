@@ -82,5 +82,19 @@ void main() {
         findsOneWidget,
       );
     });
+
+    testWidgets('carries what the shop lacked to the next list', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      await tapMicrophone(tester);
+      await tester.tapAndSettle(find.byIcon(Icons.more_vert));
+      await tester.tapAndSettle(find.text('Not in the shop today'));
+
+      await tester.tapAndSettle(find.byTooltip('Finish shopping'));
+
+      expect(find.widgetWithText(ListTile, 'milk'), findsOneWidget);
+      expect(find.text('Not in the shop today'), findsNothing);
+    });
   });
 }
