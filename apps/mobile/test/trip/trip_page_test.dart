@@ -110,5 +110,39 @@ void main() {
 
       expect(find.widgetWithText(ListTile, 'Dairy'), findsOneWidget);
     });
+
+    testWidgets('lists items in the order the shop is walked', (tester) async {
+      final speech = ScriptedSpeech();
+      await pumpShoppingApp(tester, speech: speech);
+      await mapShop(tester);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await sayAndFile(tester, speech, 'milk', aisle: 'Dairy');
+
+      await sayAndFile(tester, speech, 'bread', aisle: 'Bakery');
+
+      expect(
+        tester.getTopLeft(find.text('bread')).dy,
+        lessThan(tester.getTopLeft(find.text('milk')).dy),
+      );
+    });
   });
+}
+
+Future<void> sayAndFile(
+  WidgetTester tester,
+  ScriptedSpeech speech,
+  String heard, {
+  required String aisle,
+}) async {
+  speech.heard = heard;
+  await tapMicrophone(tester);
+  await tester.tapAndSettle(
+    find.descendant(
+      of: find.widgetWithText(ListTile, heard),
+      matching: find.byIcon(Icons.more_vert),
+    ),
+  );
+  await tester.tapAndSettle(find.text('Aisle'));
+  await tester.tapAndSettle(find.text(aisle));
 }
