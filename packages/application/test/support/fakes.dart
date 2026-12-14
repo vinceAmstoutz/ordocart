@@ -97,3 +97,13 @@ class SequentialIds implements IdFactory {
   @override
   Id<T> create<T>() => Id<T>('id-${++_next}');
 }
+
+class InMemoryLanguageSettings implements LanguageSettings {
+  SpokenLanguage? _chosen;
+
+  @override
+  Future<SpokenLanguage?> chosen() async => _chosen;
+
+  @override
+  Future<void> choose(SpokenLanguage language) async => _chosen = language;
+}
