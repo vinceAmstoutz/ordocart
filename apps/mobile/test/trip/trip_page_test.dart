@@ -173,6 +173,21 @@ void main() {
       );
     });
 
+    testWidgets('remembers the aisle an item was filed under', (tester) async {
+      final speech = ScriptedSpeech();
+      await pumpShoppingApp(tester, speech: speech);
+      await mapShop(tester);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await sayAndFile(tester, speech, 'milk', aisle: 'Dairy');
+      await tester.tapAndSettle(find.byIcon(Icons.more_vert));
+      await tester.tapAndSettle(find.text('Delete (mistake)'));
+
+      await tapMicrophone(tester);
+
+      expect(find.widgetWithText(ListTile, 'Dairy'), findsOneWidget);
+    });
+
     testWidgets('follows the aisles once they are rearranged', (tester) async {
       final speech = ScriptedSpeech();
       await pumpShoppingApp(tester, speech: speech);
