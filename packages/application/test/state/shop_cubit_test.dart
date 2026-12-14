@@ -27,5 +27,25 @@ void main() {
             .having((state) => state.shops, 'shops', hasLength(1)),
       ],
     );
+
+    blocTest<ShopCubit, ShopState>(
+      'moves an aisle to where it falls in the walk',
+      build: shops,
+      act: (cubit) async {
+        await cubit.create(SectionName('Lidl'));
+        final frozen = cubit.state.active!.sections.firstWhere(
+          (section) => section.seededFrom == SeededSection.frozen,
+        );
+        await cubit.move(frozen.id, to: 0);
+      },
+      skip: 1,
+      expect: () => <Matcher>[
+        isA<ShopState>().having(
+          (state) => state.active?.sections.first.seededFrom,
+          'first aisle',
+          SeededSection.frozen,
+        ),
+      ],
+    );
   });
 }
