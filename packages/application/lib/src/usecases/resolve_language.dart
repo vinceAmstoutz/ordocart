@@ -11,16 +11,9 @@ class ResolveLanguage {
 
   final LanguageSettings _settings;
 
-  static const Map<String, SpokenLanguage> _byCode = <String, SpokenLanguage>{
-    'en': SpokenLanguage.english,
-    'fr': SpokenLanguage.french,
-    'es': SpokenLanguage.spanish,
-    'de': SpokenLanguage.german,
-  };
-
   /// The language to use on a device set to [deviceLanguageCode].
   Future<SpokenLanguage> call({required String deviceLanguageCode}) async =>
       await _settings.chosen() ??
-      _byCode[deviceLanguageCode] ??
+      SpokenLanguage.byCode(deviceLanguageCode) ??
       SpokenLanguage.english;
 }
