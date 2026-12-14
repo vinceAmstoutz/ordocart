@@ -19,6 +19,7 @@ dependencies:
   flutter:
     sdk: flutter
   meta: ^1.19.0
+  speech_to_text: ^7.5.0
   uuid: ^4.7.0
 
 dev_dependencies:
@@ -26,4 +27,6 @@ dev_dependencies:
   drift_dev: ^2.36.0
   flutter_test:
     sdk: flutter
+  plugin_platform_interface: ^2.1.8
+  speech_to_text_platform_interface: ^2.5.0
   very_good_analysis: ^11.1.0

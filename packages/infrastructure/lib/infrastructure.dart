@@ -6,5 +6,6 @@ export 'src/persistence/drift_language_settings.dart';
 export 'src/persistence/drift_section_memory.dart';
 export 'src/persistence/drift_shopping_lists.dart';
 export 'src/persistence/drift_store_layouts.dart';
+export 'src/speech/device_speech_recognizer.dart';
 export 'src/system_clock.dart';
 export 'src/uuid_id_factory.dart';

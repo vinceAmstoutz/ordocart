@@ -1,0 +1,68 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:domain/domain.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:infrastructure/infrastructure.dart';
+import 'package:plugin_platform_interface/plugin_platform_interface.dart';
+import 'package:speech_to_text/speech_to_text.dart';
+import 'package:speech_to_text_platform_interface/speech_to_text_platform_interface.dart';
+
+/// The device side of the speech plugin, scripted by each test.
+class _FakeSpeechPlatform extends SpeechToTextPlatform
+    with MockPlatformInterfaceMixin {
+  bool available = true;
+  String? heard;
+
+  @override
+  Future<bool> initialize({
+    Object? debugLogging = false,
+    List<SpeechConfigOption>? options,
+  }) async => available;
+
+  @override
+  Future<bool> listen({
+    String? localeId,
+    Object? partialResults = true,
+    Object? onDevice = false,
+    int listenMode = 0,
+    Object? sampleRate = 0,
+    SpeechListenOptions? options,
+  }) async {
+    unawaited(
+      Future<void>.microtask(() {
+        onTextRecognition?.call(
+          jsonEncode(<String, Object>{
+            'alternates': <Object>[
+              <String, Object>{'recognizedWords': heard!, 'confidence': 0.9},
+            ],
+            'resultType': 2,
+          }),
+        );
+      }),
+    );
+    return true;
+  }
+}
+
+void main() {
+  late _FakeSpeechPlatform platform;
+  late DeviceSpeechRecognizer recognizer;
+
+  setUp(() {
+    platform = _FakeSpeechPlatform();
+    SpeechToTextPlatform.instance = platform;
+    recognizer = DeviceSpeechRecognizer(SpeechToText.withMethodChannel());
+  });
+
+  group('DeviceSpeechRecognizer', () {
+    test('hears what the shopper said', () async {
+      platform.heard = 'two litres of milk';
+
+      expect(
+        await recognizer.listen(SpokenLanguage.english),
+        'two litres of milk',
+      );
+    });
+  });
+}
