@@ -22,5 +22,9 @@ void main() {
     test('differs from a label with different text', () {
       expect(ItemLabel('milk'), isNot(equals(ItemLabel('bread'))));
     });
+
+    test('hashes alike when equal, so it can key a map', () {
+      expect(<ItemLabel>{ItemLabel('milk'), ItemLabel(' milk ')}, hasLength(1));
+    });
   });
 }

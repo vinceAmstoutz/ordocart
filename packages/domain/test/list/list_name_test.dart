@@ -30,6 +30,13 @@ void main() {
         isNot(equals(PeriodListName(month: 8, year: 2025))),
       );
     });
+
+    test('hashes alike when equal, so it can key a map', () {
+      expect(<ListName>{
+        PeriodListName(month: 8, year: 2026),
+        PeriodListName(month: 8, year: 2026),
+      }, hasLength(1));
+    });
   });
 
   group('CustomListName', () {
@@ -39,6 +46,20 @@ void main() {
 
     test('normalises its whitespace', () {
       expect(CustomListName('  party   food ').value, 'party food');
+    });
+
+    test('equals another name with the same text', () {
+      expect(
+        CustomListName('party food'),
+        equals(CustomListName(' party food')),
+      );
+    });
+
+    test('hashes alike when equal, so it can key a map', () {
+      expect(<ListName>{
+        CustomListName('party food'),
+        CustomListName('party food'),
+      }, hasLength(1));
     });
   });
 }

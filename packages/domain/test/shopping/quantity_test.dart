@@ -62,5 +62,12 @@ void main() {
         isNot(equals(Quantity(3, MeasurementUnit.litre))),
       );
     });
+
+    test('hashes alike when equal, so it can key a map', () {
+      expect(<Quantity>{
+        Quantity(2, MeasurementUnit.litre),
+        Quantity(2, MeasurementUnit.litre),
+      }, hasLength(1));
+    });
   });
 }

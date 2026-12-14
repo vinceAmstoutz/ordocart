@@ -14,5 +14,12 @@ void main() {
     test('equals another name that normalises to the same text', () {
       expect(SectionName(' Frozen '), equals(SectionName('Frozen')));
     });
+
+    test('hashes alike when equal whatever the case', () {
+      expect(<SectionName>{
+        SectionName('Dairy'),
+        SectionName('dairy'),
+      }, hasLength(1));
+    });
   });
 }

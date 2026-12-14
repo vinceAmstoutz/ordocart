@@ -16,5 +16,9 @@ void main() {
     test('differs from another value', () {
       expect(Id<_Thing>('a'), isNot(equals(Id<_Thing>('b'))));
     });
+
+    test('hashes alike when equal, so it can key a map', () {
+      expect(<Id<_Thing>>{Id<_Thing>('a'), Id<_Thing>('a')}, hasLength(1));
+    });
   });
 }

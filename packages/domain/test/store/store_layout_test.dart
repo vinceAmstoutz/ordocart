@@ -93,5 +93,16 @@ void main() {
 
       expect(seeded.seededFrom, SeededSection.frozen);
     });
+
+    test('is the same section whatever it is called', () {
+      expect(_section('s1', 'dairy'), equals(_section('s1', 'milk and eggs')));
+    });
+
+    test('hashes alike when equal, so it can key a map', () {
+      expect(<StoreSection>{
+        _section('s1', 'dairy'),
+        _section('s1', 'milk and eggs'),
+      }, hasLength(1));
+    });
   });
 }
