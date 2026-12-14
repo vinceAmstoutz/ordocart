@@ -49,5 +49,17 @@ void main() {
 
       expect((await layouts.findActive())?.id, Id<StoreLayout>('s2'));
     });
+
+    test('keeps walking a shop after its aisles are rearranged', () async {
+      await layouts.save(_shop('s1'));
+      await layouts.activate(Id<StoreLayout>('s1'));
+
+      await layouts.save(
+        _shop('s1').moveSection(Id<StoreSection>('s1-tea'), to: 0),
+      );
+
+      final active = await layouts.findActive();
+      expect(active?.sections.first.name, SectionName('Tea'));
+    });
   });
 }
