@@ -42,6 +42,20 @@ void main() {
       );
     });
 
+    test('names the units it could not add, in the order given', () {
+      expect(
+        () => Quantity(
+          2,
+          MeasurementUnit.litre,
+        ).plus(Quantity(3, MeasurementUnit.gram)),
+        throwsA(
+          isA<MismatchedUnits>()
+              .having((e) => e.left, 'left', MeasurementUnit.litre)
+              .having((e) => e.right, 'right', MeasurementUnit.gram),
+        ),
+      );
+    });
+
     test('equals another quantity with the same amount and unit', () {
       expect(
         Quantity(2, MeasurementUnit.litre),
