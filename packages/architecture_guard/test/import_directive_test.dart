@@ -16,5 +16,12 @@ void main() {
         equals('src/thing.dart'),
       );
     });
+
+    test('ignores an import that is commented out', () {
+      expect(
+        ImportDirective.parse("// import 'package:flutter/material.dart';"),
+        isNull,
+      );
+    });
   });
 }
