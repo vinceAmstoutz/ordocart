@@ -33,7 +33,21 @@ dev_dependencies:
 melos:
   name: voice_shopping_list
 
+  # Generated sources (drift, localisations) are not committed: every
+  # bootstrap regenerates them, so a fresh clone is ready to analyse and test.
+  command:
+    bootstrap:
+      hooks:
+        post: melos run generate
+
   scripts:
+    # -------------------------------------------------------------- generate
+    generate:
+      description: Generate the drift database code and the localisations.
+      run: |
+        melos exec --scope=infrastructure -- dart run build_runner build --delete-conflicting-outputs
+        melos exec --scope=mobile -- flutter gen-l10n
+
     # ---------------------------------------------------------------- format
     format:
       description: Rewrite every Dart file in canonical format.
