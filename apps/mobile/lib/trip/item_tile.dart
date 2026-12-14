@@ -17,7 +17,8 @@ class ItemTile extends StatelessWidget {
     return ListTile(
       leading: Checkbox(
         value: item.status == ItemStatus.inBasket,
-        onChanged: (_) => trip.pickUp(item.id),
+        onChanged: (ticked) =>
+            ticked! ? trip.pickUp(item.id) : trip.reconsider(item.id),
       ),
       title: Text(item.label.value),
     );

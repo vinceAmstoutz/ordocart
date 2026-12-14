@@ -53,5 +53,18 @@ void main() {
 
       expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
     });
+
+    testWidgets('puts an item back on the list when unticked', (tester) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      await tester.tap(find.byIcon(Icons.mic));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(Checkbox));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(Checkbox));
+      await tester.pumpAndSettle();
+
+      expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isFalse);
+    });
   });
 }
