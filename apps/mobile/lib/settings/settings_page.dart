@@ -1,0 +1,39 @@
+import 'package:application/application.dart';
+import 'package:domain/domain.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mobile/l10n/generated/app_localizations.dart';
+
+/// Where the shopper tunes the app.
+class SettingsPage extends StatelessWidget {
+  /// Creates the page.
+  const new({super.key});
+
+  /// Each language, named in itself so anyone can find their own.
+  static const Map<SpokenLanguage, String> _endonyms = {
+    SpokenLanguage.english: 'English',
+    SpokenLanguage.french: 'Français',
+    SpokenLanguage.spanish: 'Español',
+    SpokenLanguage.german: 'Deutsch',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final language = context.watch<LanguageCubit>();
+    return Scaffold(
+      appBar: AppBar(title: Text(strings.settings)),
+      body: ListTile(
+        title: Text(strings.language),
+        trailing: DropdownButton<SpokenLanguage>(
+          value: language.state,
+          onChanged: (chosen) => language.choose(chosen!),
+          items: [
+            for (final MapEntry(key: value, value: name) in _endonyms.entries)
+              DropdownMenuItem(value: value, child: Text(name)),
+          ],
+        ),
+      ),
+    );
+  }
+}

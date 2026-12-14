@@ -12,5 +12,15 @@ void main() {
         findsOneWidget,
       );
     });
+
+    testWidgets('switches to the language the shopper picks', (tester) async {
+      await pumpShoppingApp(tester);
+
+      await tester.tapAndSettle(find.byTooltip('Settings'));
+      await tester.tapAndSettle(find.text('English'));
+      await tester.tapAndSettle(find.text('Español').last);
+
+      expect(find.text('Ajustes'), findsOneWidget);
+    });
   });
 }

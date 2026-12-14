@@ -3,6 +3,7 @@ import 'package:domain/domain.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/l10n/generated/app_localizations.dart';
+import 'package:mobile/settings/settings_page.dart';
 import 'package:mobile/trip/item_tile.dart';
 import 'package:mobile/trip/list_title.dart';
 
@@ -23,6 +24,13 @@ class TripPage extends StatelessWidget {
           ),
         ),
         actions: [
+          IconButton(
+            tooltip: strings.settings,
+            icon: const Icon(Icons.settings),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const SettingsPage()),
+            ),
+          ),
           IconButton(
             tooltip: strings.finishTrip,
             icon: const Icon(Icons.done_all),
