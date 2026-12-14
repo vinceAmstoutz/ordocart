@@ -15,25 +15,20 @@ The Deptrac equivalent for this workspace.
    `getIt` outside the composition root (see
    [ADR-0004](../../docs/adr/0004-dependency-injection.md)).
 
-## Status
+## Usage
 
-Not yet implemented. This is the first test-driven deliverable of the project,
-and it will be built one behaviour at a time under the protocol in
-[CONTRIBUTING.md](../../CONTRIBUTING.md). Until then `melos run architecture`
-fails, which is the correct signal.
+From the workspace root:
 
-The behaviours to specify, in order:
+```sh
+dart run architecture_guard:verify   # or: melos run architecture
+```
 
-- [ ] an import directive is extracted from a source line
-- [ ] a commented-out import is not extracted
-- [ ] a layer is resolved from a file path
-- [ ] a forbidden import in a layer is reported as a violation
-- [ ] an allowed import in the same layer is not reported
-- [ ] a dependency edge absent from `mayDependOn` is reported
-- [ ] a restricted symbol outside its allowed paths is reported
-- [ ] a restricted symbol inside its allowed paths is not reported
-- [ ] excluded patterns are skipped
-- [ ] the exit code is non-zero when any violation is reported
+Each violation is printed as `path:line  rule`, and the exit code is non-zero
+when there is at least one. `tool/verify_gates.sh` proves the gate rejects a
+forbidden import and a stray `getIt`.
+
+Files inside hidden directories (`.dart_tool/` and the like) are never scanned,
+and anything matching `excludedPatterns` is skipped.
 
 ## A deliberate assumption
 
