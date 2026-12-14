@@ -33,7 +33,7 @@ void main() {
 
       await tapMicrophone(tester);
 
-      expect(find.text('pommes'), findsOneWidget);
+      expect(find.text('2 pommes'), findsOneWidget);
     });
   });
 }

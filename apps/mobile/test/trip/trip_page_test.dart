@@ -40,6 +40,17 @@ void main() {
       speech.pending!.complete(null);
     });
 
+    testWidgets('shows how many the shopper asked for', (tester) async {
+      await pumpShoppingApp(
+        tester,
+        speech: ScriptedSpeech()..heard = 'two apples',
+      );
+
+      await tapMicrophone(tester);
+
+      expect(find.text('2 apples'), findsOneWidget);
+    });
+
     testWidgets('names a new list after the month it was opened in', (
       tester,
     ) async {

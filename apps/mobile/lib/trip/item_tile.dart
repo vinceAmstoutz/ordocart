@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile/l10n/generated/app_localizations.dart';
 import 'package:mobile/shop/aisle_picker.dart';
 import 'package:mobile/shop/section_title.dart';
+import 'package:mobile/trip/item_title.dart';
 
 /// One thing to buy, with what the shopper can do about it.
 class ItemTile extends StatelessWidget {
@@ -25,7 +26,7 @@ class ItemTile extends StatelessWidget {
         onChanged: (ticked) =>
             ticked! ? trip.pickUp(item.id) : trip.reconsider(item.id),
       ),
-      title: Text(item.label.value),
+      title: Text(strings.itemTitle(item)),
       subtitle: switch (_note(strings, shop)) {
         final String note => Text(note),
         null => null,
