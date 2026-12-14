@@ -93,9 +93,31 @@ class StoreSections extends Table {
   Set<Column<Object>> get primaryKey => <Column<Object>>{id};
 }
 
+/// Which aisle each thing was last found in, per shop.
+@DataClassName('SectionMemoryRow')
+class SectionMemories extends Table {
+  /// The normalised label of the thing.
+  TextColumn get label => text()();
+
+  /// The shop it was found in.
+  TextColumn get layoutId => text()();
+
+  /// The aisle it was found in.
+  TextColumn get sectionId => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => <Column<Object>>{label, layoutId};
+}
+
 /// The local SQLite store.
 @DriftDatabase(
-  tables: <Type>[ShoppingLists, ShoppingItems, StoreLayouts, StoreSections],
+  tables: <Type>[
+    ShoppingLists,
+    ShoppingItems,
+    StoreLayouts,
+    StoreSections,
+    SectionMemories,
+  ],
 )
 final class AppDatabase extends _$AppDatabase {
   /// Opens the store over the query executor `e`.
