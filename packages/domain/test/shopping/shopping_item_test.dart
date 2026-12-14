@@ -48,5 +48,18 @@ void main() {
 
       expect(filed.sectionId, Id<StoreSection>('frozen'));
     });
+
+    test('is restored exactly as it was stored', () {
+      final restored = ShoppingItem.restored(
+        id: Id<ShoppingItem>('i1'),
+        label: ItemLabel('milk'),
+        quantity: Quantity(2, MeasurementUnit.litre),
+        status: ItemStatus.unavailable,
+        sectionId: Id<StoreSection>('dairy'),
+      );
+
+      expect(restored.status, ItemStatus.unavailable);
+      expect(restored.sectionId, Id<StoreSection>('dairy'));
+    });
   });
 }

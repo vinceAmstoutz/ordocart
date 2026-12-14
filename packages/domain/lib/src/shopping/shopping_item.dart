@@ -19,27 +19,28 @@ enum ItemStatus {
 /// One line on a shopping list.
 @immutable
 class ShoppingItem {
-  const new _({
-    required this.id,
-    required this.label,
-    required this.quantity,
-    required this.status,
-    required this.sectionId,
-  });
-
   /// Creates an item that has still to be found.
   factory pending({
     required Id<ShoppingItem> id,
     required ItemLabel label,
     Quantity quantity = Quantity.single,
     Id<StoreSection>? sectionId,
-  }) => ShoppingItem._(
+  }) => ShoppingItem.restored(
     id: id,
     label: label,
     quantity: quantity,
     status: ItemStatus.pending,
     sectionId: sectionId,
   );
+
+  /// Rebuilds an item exactly as it was stored, whatever its state.
+  const new restored({
+    required this.id,
+    required this.label,
+    required this.quantity,
+    required this.status,
+    required this.sectionId,
+  });
 
   /// Identity.
   final Id<ShoppingItem> id;
@@ -57,7 +58,7 @@ class ShoppingItem {
   final Id<StoreSection>? sectionId;
 
   /// Returns this item filed under [sectionId].
-  ShoppingItem filedUnder(Id<StoreSection> sectionId) => ShoppingItem._(
+  ShoppingItem filedUnder(Id<StoreSection> sectionId) => ShoppingItem.restored(
     id: id,
     label: label,
     quantity: quantity,
@@ -78,7 +79,7 @@ class ShoppingItem {
   ShoppingItem reconsidered() => _withStatus(ItemStatus.pending);
 
   /// Returns this item wanting [extra] more of the same thing.
-  ShoppingItem alsoWanting(Quantity extra) => ShoppingItem._(
+  ShoppingItem alsoWanting(Quantity extra) => ShoppingItem.restored(
     id: id,
     label: label,
     quantity: quantity.plus(extra),
@@ -86,7 +87,7 @@ class ShoppingItem {
     sectionId: sectionId,
   );
 
-  ShoppingItem _withStatus(ItemStatus next) => ShoppingItem._(
+  ShoppingItem _withStatus(ItemStatus next) => ShoppingItem.restored(
     id: id,
     label: label,
     quantity: quantity,
