@@ -107,3 +107,19 @@ class InMemoryLanguageSettings implements LanguageSettings {
   @override
   Future<void> choose(SpokenLanguage language) async => _chosen = language;
 }
+
+/// A microphone that hears whatever the test says it heard.
+class ScriptedSpeech implements SpeechRecognizer {
+  String? heard;
+  SpokenLanguage? listenedIn;
+  bool stopped = false;
+
+  @override
+  Future<String?> listen(SpokenLanguage language) async {
+    listenedIn = language;
+    return heard;
+  }
+
+  @override
+  Future<void> stop() async => stopped = true;
+}

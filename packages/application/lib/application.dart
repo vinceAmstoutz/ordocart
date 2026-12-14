@@ -8,6 +8,8 @@ export 'src/ports/section_memory.dart';
 export 'src/ports/shopping_list_repository.dart';
 export 'src/ports/speech_recognizer.dart';
 export 'src/ports/store_layout_repository.dart';
+export 'src/state/shopping_trip_cubit.dart';
+export 'src/state/trip_state.dart';
 export 'src/usecases/add_spoken_items.dart';
 export 'src/usecases/choose_language.dart';
 export 'src/usecases/choose_shop.dart';
