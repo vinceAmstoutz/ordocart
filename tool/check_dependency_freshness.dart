@@ -46,7 +46,12 @@ Future<void> main(List<String> args) async {
 
     for (final dynamic entry in dependencies) {
       final dependency = entry as Map<String, dynamic>;
-      final name = dependency['name'] as String;
+      final name = dependency['package'] as String;
+
+      // Transitive versions are chosen by the packages that pull them in.
+      if (dependency['kind'] != 'direct') {
+        continue;
+      }
 
       // Workspace-internal packages have no upstream to be behind.
       if (packages.any((other) => other.name == name)) {
