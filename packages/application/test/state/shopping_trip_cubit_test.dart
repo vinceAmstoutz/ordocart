@@ -153,5 +153,20 @@ void main() {
             ),
       ],
     );
+
+    blocTest<ShoppingTripCubit, TripState>(
+      'files an item under an aisle of the shop',
+      build: trip,
+      setUp: seedMilk,
+      act: (cubit) =>
+          cubit.fileUnder(Id<ShoppingItem>('milk'), Id<StoreSection>('dairy')),
+      expect: () => <Matcher>[
+        isA<TripState>().having(
+          (state) => state.items.single.sectionId,
+          'section',
+          Id<StoreSection>('dairy'),
+        ),
+      ],
+    );
   });
 }
