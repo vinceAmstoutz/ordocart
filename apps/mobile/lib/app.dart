@@ -1,7 +1,9 @@
 import 'dart:async';
 
+import 'package:application/application.dart';
 import 'package:cupertino_ui/cupertino_ui.dart'
     show GlobalCupertinoLocalizations;
+import 'package:domain/domain.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
@@ -32,17 +34,20 @@ class ShoppingApp extends StatelessWidget {
       ),
       BlocProvider(create: (_) => _started(root.trip(), (trip) => trip.load())),
     ],
-    child: MaterialApp(
-      onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-      theme: ThemeData(colorSchemeSeed: Colors.green),
-      localizationsDelegates: const <LocalizationsDelegate<Object>>[
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: const TripPage(),
+    child: BlocBuilder<LanguageCubit, SpokenLanguage?>(
+      builder: (context, language) => MaterialApp(
+        locale: language == null ? null : Locale(language.code),
+        onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+        theme: ThemeData(colorSchemeSeed: Colors.green),
+        localizationsDelegates: const <LocalizationsDelegate<Object>>[
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const TripPage(),
+      ),
     ),
   );
 }
