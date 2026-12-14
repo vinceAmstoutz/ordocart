@@ -2,6 +2,7 @@ import 'package:application/application.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mobile/l10n/generated/app_localizations.dart';
 
 /// One thing to buy, with what the shopper can do about it.
 class ItemTile extends StatelessWidget {
@@ -21,6 +22,15 @@ class ItemTile extends StatelessWidget {
             ticked! ? trip.pickUp(item.id) : trip.reconsider(item.id),
       ),
       title: Text(item.label.value),
+      trailing: PopupMenuButton<VoidCallback>(
+        onSelected: (action) => action(),
+        itemBuilder: (context) => [
+          PopupMenuItem(
+            value: () => trip.remove(item.id),
+            child: Text(AppLocalizations.of(context).remove),
+          ),
+        ],
+      ),
     );
   }
 }

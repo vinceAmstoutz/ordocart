@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:infrastructure/infrastructure.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mobile/app.dart';
 import 'package:mobile/bootstrap/composition_root.dart';
 
@@ -24,4 +25,17 @@ Future<CompositionRoot> pumpShoppingApp(
   );
   await tester.pumpAndSettle();
   return root;
+}
+
+/// Asks the app to listen, then waits for what it heard to be listed.
+Future<void> tapMicrophone(WidgetTester tester) =>
+    tester.tapAndSettle(find.byIcon(Icons.mic));
+
+/// Shortcuts for driving the app like a shopper.
+extension Shopper on WidgetTester {
+  /// Taps [finder], then waits for the app to settle.
+  Future<void> tapAndSettle(Finder finder) async {
+    await tap(finder);
+    await pumpAndSettle();
+  }
 }

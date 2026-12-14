@@ -22,8 +22,7 @@ void main() {
     ) async {
       await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
 
-      await tester.tap(find.byIcon(Icons.mic));
-      await tester.pumpAndSettle();
+      await tapMicrophone(tester);
 
       expect(find.text('milk'), findsOneWidget);
     });
@@ -37,34 +36,38 @@ void main() {
         today: DateTime(2026, 12, 14),
       );
 
-      await tester.tap(find.byIcon(Icons.mic));
-      await tester.pumpAndSettle();
+      await tapMicrophone(tester);
 
       expect(find.text('List - December - 2026'), findsOneWidget);
     });
 
     testWidgets('ticks an item off once it is in the basket', (tester) async {
       await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
-      await tester.tap(find.byIcon(Icons.mic));
-      await tester.pumpAndSettle();
+      await tapMicrophone(tester);
 
-      await tester.tap(find.byType(Checkbox));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.byType(Checkbox));
 
       expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
     });
 
     testWidgets('puts an item back on the list when unticked', (tester) async {
       await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
-      await tester.tap(find.byIcon(Icons.mic));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byType(Checkbox));
-      await tester.pumpAndSettle();
+      await tapMicrophone(tester);
+      await tester.tapAndSettle(find.byType(Checkbox));
 
-      await tester.tap(find.byType(Checkbox));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.byType(Checkbox));
 
       expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isFalse);
+    });
+
+    testWidgets('deletes an item listed by mistake', (tester) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      await tapMicrophone(tester);
+
+      await tester.tapAndSettle(find.byIcon(Icons.more_vert));
+      await tester.tapAndSettle(find.text('Delete (mistake)'));
+
+      expect(find.text('milk'), findsNothing);
     });
   });
 }
