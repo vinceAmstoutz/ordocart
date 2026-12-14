@@ -73,7 +73,7 @@ final class DriftStoreLayouts implements StoreLayoutRepository {
 
   Future<Map<String, List<StoreSection>>> _sectionsByLayout() async {
     final query = _database.select(_database.storeSections)
-      ..orderBy(<OrderClauseGenerator<$StoreSectionsTable>>[
+      ..orderBy(<OrderClauseGenerator<StoreSections>>[
         (section) => OrderingTerm.asc(section.position),
       ]);
     final byLayout = <String, List<StoreSection>>{};

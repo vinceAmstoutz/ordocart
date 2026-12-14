@@ -1,0 +1,54 @@
+-- The local schema. Each statement is checked by drift_dev at build time.
+
+-- Shopping lists. A list is named either after its period (month and year) or
+-- with a name the shopper typed, never both.
+CREATE TABLE shopping_lists (
+  id TEXT NOT NULL PRIMARY KEY,
+  status TEXT NOT NULL,
+  period_month INTEGER,
+  period_year INTEGER,
+  custom_name TEXT,
+  CHECK ((custom_name IS NULL) <> (period_month IS NULL AND period_year IS NULL))
+) AS ShoppingListRow;
+
+-- The lines of each list, in the order they were added.
+CREATE TABLE shopping_items (
+  id TEXT NOT NULL PRIMARY KEY,
+  list_id TEXT NOT NULL REFERENCES shopping_lists (id),
+  position INTEGER NOT NULL,
+  label TEXT NOT NULL,
+  amount REAL NOT NULL,
+  unit TEXT NOT NULL,
+  status TEXT NOT NULL,
+  section_id TEXT
+) AS ShoppingItemRow;
+
+-- The shops the shopper walks; at most one is being walked.
+CREATE TABLE store_layouts (
+  id TEXT NOT NULL PRIMARY KEY,
+  name TEXT NOT NULL,
+  is_active BOOLEAN NOT NULL DEFAULT FALSE
+) AS StoreLayoutRow;
+
+-- The aisles of each shop, in walking order.
+CREATE TABLE store_sections (
+  id TEXT NOT NULL PRIMARY KEY,
+  layout_id TEXT NOT NULL REFERENCES store_layouts (id),
+  position INTEGER NOT NULL,
+  name TEXT NOT NULL,
+  seeded_from TEXT
+) AS StoreSectionRow;
+
+-- Which aisle each thing was last found in, per shop.
+CREATE TABLE section_memories (
+  label TEXT NOT NULL,
+  layout_id TEXT NOT NULL,
+  section_id TEXT NOT NULL,
+  PRIMARY KEY (label, layout_id)
+) AS SectionMemoryRow;
+
+-- The shopper's settings.
+CREATE TABLE preferences (
+  "key" TEXT NOT NULL PRIMARY KEY,
+  value TEXT NOT NULL
+) AS PreferenceRow;

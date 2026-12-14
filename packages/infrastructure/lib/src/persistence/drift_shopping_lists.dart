@@ -21,7 +21,7 @@ final class DriftShoppingLists implements ShoppingListRepository {
   @override
   Future<List<ShoppingList>> findAll() async {
     final query = _database.select(_database.shoppingLists)
-      ..orderBy(<OrderClauseGenerator<$ShoppingListsTable>>[
+      ..orderBy(<OrderClauseGenerator<ShoppingLists>>[
         (list) => OrderingTerm.desc(list.rowId),
       ]);
     final rows = await query.get();
@@ -51,7 +51,7 @@ final class DriftShoppingLists implements ShoppingListRepository {
 
   Future<Map<String, List<ShoppingItem>>> _itemsByList() async {
     final query = _database.select(_database.shoppingItems)
-      ..orderBy(<OrderClauseGenerator<$ShoppingItemsTable>>[
+      ..orderBy(<OrderClauseGenerator<ShoppingItems>>[
         (item) => OrderingTerm.asc(item.position),
       ]);
     final byList = <String, List<ShoppingItem>>{};
@@ -64,7 +64,7 @@ final class DriftShoppingLists implements ShoppingListRepository {
   Future<List<ShoppingItem>> _itemsOf(String listId) async {
     final query = _database.select(_database.shoppingItems)
       ..where((item) => item.listId.equals(listId))
-      ..orderBy(<OrderClauseGenerator<$ShoppingItemsTable>>[
+      ..orderBy(<OrderClauseGenerator<ShoppingItems>>[
         (item) => OrderingTerm.asc(item.position),
       ]);
     return (await query.get()).map(_toItem).toList(growable: false);
