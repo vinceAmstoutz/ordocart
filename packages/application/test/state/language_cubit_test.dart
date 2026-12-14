@@ -17,5 +17,14 @@ void main() {
       act: (cubit) => cubit.start(deviceLanguageCode: 'de'),
       expect: () => <SpokenLanguage>[SpokenLanguage.german],
     );
+
+    blocTest<LanguageCubit, SpokenLanguage?>(
+      'switches to the language the shopper chose, and keeps it',
+      build: () => LanguageCubit(settings: settings),
+      act: (cubit) => cubit.choose(SpokenLanguage.spanish),
+      expect: () => <SpokenLanguage>[SpokenLanguage.spanish],
+      verify: (_) async =>
+          expect(await settings.chosen(), SpokenLanguage.spanish),
+    );
   });
 }
