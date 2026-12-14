@@ -48,6 +48,16 @@ void main() {
 
       expect(Verification(workspace.path, report).run(), equals(0));
     });
+
+    test('ignores tool output inside hidden directories', () {
+      _write(
+        workspace,
+        'packages/domain/.dart_tool/build/a.dart',
+        "import 'dart:io';\n",
+      );
+
+      expect(Verification(workspace.path, report).run(), equals(0));
+    });
   });
 }
 

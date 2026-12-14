@@ -38,7 +38,10 @@ final class Verification {
             (file) =>
                 p.posix.joinAll(p.split(p.relative(file.path, from: _root))),
           )
-          .where((path) => path.endsWith('.dart'));
+          .where((path) => path.endsWith('.dart'))
+          .where((path) => !path.split('/').any(_isHidden));
+
+  static bool _isHidden(String segment) => segment.startsWith('.');
 
   SourceFile _source(String relativePath) =>
       SourceFile(path: relativePath, content: _read(relativePath));
