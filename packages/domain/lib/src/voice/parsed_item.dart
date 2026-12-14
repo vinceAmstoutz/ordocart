@@ -22,5 +22,5 @@ class ParsedItem {
       other is ParsedItem && other.label == label && other.quantity == quantity;
 
   @override
-  int get hashCode => Object.hash(label, quantity);
+  int get hashCode => label.hashCode;
 }

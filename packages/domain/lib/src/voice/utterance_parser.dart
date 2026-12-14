@@ -37,11 +37,8 @@ class UtteranceParser {
       return null;
     }
 
-    var index = 0;
     final amount = _amount(tokens.first, lexicon);
-    if (amount != null) {
-      index += 1;
-    }
+    var index = amount == null ? 0 : 1;
 
     // A unit is only read directly after an amount. "two litres milk" has one;
     // "two apples" does not, and treating the thing itself as a unit would

@@ -52,7 +52,7 @@ final class PeriodListName extends ListName {
       other is PeriodListName && other.month == month && other.year == year;
 
   @override
-  int get hashCode => Object.hash(month, year);
+  int get hashCode => year.hashCode;
 }
 
 /// A name the shopper typed.

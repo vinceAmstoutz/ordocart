@@ -82,5 +82,5 @@ class Quantity {
       other is Quantity && other.amount == amount && other.unit == unit;
 
   @override
-  int get hashCode => Object.hash(amount, unit);
+  int get hashCode => amount.hashCode;
 }

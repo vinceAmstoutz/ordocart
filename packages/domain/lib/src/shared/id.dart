@@ -30,5 +30,5 @@ class Id<T> {
   bool operator ==(Object other) => other is Id<T> && other.value == value;
 
   @override
-  int get hashCode => Object.hash(T, value);
+  int get hashCode => value.hashCode;
 }
