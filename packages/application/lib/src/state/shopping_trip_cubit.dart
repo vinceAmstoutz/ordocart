@@ -1,8 +1,14 @@
+import 'package:application/src/ports/clock.dart';
+import 'package:application/src/ports/id_factory.dart';
+import 'package:application/src/ports/section_memory.dart';
 import 'package:application/src/ports/shopping_list_repository.dart';
+import 'package:application/src/ports/speech_recognizer.dart';
 import 'package:application/src/ports/store_layout_repository.dart';
 import 'package:application/src/state/trip_state.dart';
+import 'package:application/src/usecases/add_spoken_items.dart';
 import 'package:application/src/usecases/walk_the_list.dart';
 import 'package:bloc/bloc.dart';
+import 'package:domain/domain.dart';
 
 /// The shopping trip as the shopper drives it: talking items onto the list
 /// and dealing with each one in the aisle.
@@ -11,15 +17,37 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   new({
     required ShoppingListRepository lists,
     required StoreLayoutRepository layouts,
+    required SectionMemory memory,
+    required Clock clock,
+    required IdFactory ids,
+    required this._speech,
   }) : _lists = lists,
        _walk = WalkTheList(lists: lists, layouts: layouts),
+       _addSpokenItems = AddSpokenItems(
+         lists: lists,
+         layouts: layouts,
+         memory: memory,
+         clock: clock,
+         ids: ids,
+       ),
        super(const TripState.loading());
 
   final ShoppingListRepository _lists;
+  final SpeechRecognizer _speech;
   final WalkTheList _walk;
+  final AddSpokenItems _addSpokenItems;
 
   /// Reads the list being shopped.
   Future<void> load() async {
     emit(TripState(list: await _lists.findOpen(), items: await _walk()));
+  }
+
+  /// Listens to the shopper in [language] and puts what they said on the
+  /// list, opening one when none is being shopped.
+  Future<void> listen(SpokenLanguage language) async {
+    emit(state.listening());
+    final heard = await _speech.listen(language);
+    await _addSpokenItems(Utterance(text: heard!, language: language));
+    await load();
   }
 }
