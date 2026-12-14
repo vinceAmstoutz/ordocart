@@ -96,5 +96,19 @@ void main() {
       expect(find.widgetWithText(ListTile, 'milk'), findsOneWidget);
       expect(find.text('Not in the shop today'), findsNothing);
     });
+
+    testWidgets('files an item under the aisle it is found in', (tester) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      await mapShop(tester);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tapMicrophone(tester);
+
+      await tester.tapAndSettle(find.byIcon(Icons.more_vert));
+      await tester.tapAndSettle(find.text('Aisle'));
+      await tester.tapAndSettle(find.text('Dairy'));
+
+      expect(find.widgetWithText(ListTile, 'Dairy'), findsOneWidget);
+    });
   });
 }

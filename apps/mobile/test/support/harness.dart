@@ -39,3 +39,12 @@ extension Shopper on WidgetTester {
     await pumpAndSettle();
   }
 }
+
+/// Maps a shop with the usual aisles from the trip page.
+Future<void> mapShop(WidgetTester tester) async {
+  await tester.tapAndSettle(find.byTooltip('Shop map'));
+  await tester.tapAndSettle(find.text('New shop'));
+  await tester.enterText(find.byType(TextField), 'Corner market');
+  await tester.pump();
+  await tester.tapAndSettle(find.text('Create'));
+}

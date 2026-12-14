@@ -48,11 +48,3 @@ void main() {
     });
   });
 }
-
-Future<void> mapShop(WidgetTester tester) async {
-  await tester.tapAndSettle(find.byTooltip('Shop map'));
-  await tester.tapAndSettle(find.text('New shop'));
-  await tester.enterText(find.byType(TextField), 'Corner market');
-  await tester.pump();
-  await tester.tapAndSettle(find.text('Create'));
-}
