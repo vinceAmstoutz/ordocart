@@ -55,8 +55,48 @@ class ShoppingItems extends Table {
   Set<Column<Object>> get primaryKey => <Column<Object>>{id};
 }
 
+/// The shops the shopper walks, one row per shop.
+@DataClassName('StoreLayoutRow')
+class StoreLayouts extends Table {
+  /// Identity.
+  TextColumn get id => text()();
+
+  /// What the shop is called.
+  TextColumn get name => text()();
+
+  /// Whether this is the shop currently being walked.
+  BoolColumn get isActive => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column<Object>> get primaryKey => <Column<Object>>{id};
+}
+
+/// The aisles of each shop, one row per aisle.
+@DataClassName('StoreSectionRow')
+class StoreSections extends Table {
+  /// Identity.
+  TextColumn get id => text()();
+
+  /// The shop the aisle belongs to.
+  TextColumn get layoutId => text().references(StoreLayouts, #id)();
+
+  /// Where the aisle falls in the walk, from zero.
+  IntColumn get position => integer()();
+
+  /// What the aisle is called.
+  TextColumn get name => text()();
+
+  /// The seed it came from, as `SeededSection.name`, or null.
+  TextColumn get seededFrom => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => <Column<Object>>{id};
+}
+
 /// The local SQLite store.
-@DriftDatabase(tables: <Type>[ShoppingLists, ShoppingItems])
+@DriftDatabase(
+  tables: <Type>[ShoppingLists, ShoppingItems, StoreLayouts, StoreSections],
+)
 final class AppDatabase extends _$AppDatabase {
   /// Opens the store over the query executor `e`.
   new(super.e);

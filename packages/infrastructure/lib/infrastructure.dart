@@ -3,5 +3,6 @@ library;
 
 export 'src/persistence/app_database.dart';
 export 'src/persistence/drift_shopping_lists.dart';
+export 'src/persistence/drift_store_layouts.dart';
 export 'src/system_clock.dart';
 export 'src/uuid_id_factory.dart';

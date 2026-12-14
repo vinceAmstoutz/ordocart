@@ -1,0 +1,44 @@
+import 'package:domain/domain.dart';
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:infrastructure/infrastructure.dart';
+
+StoreLayout _shop(String id) => StoreLayout(
+  id: Id<StoreLayout>(id),
+  name: SectionName('Corner shop'),
+  sections: <StoreSection>[
+    StoreSection(
+      id: Id<StoreSection>('$id-frozen'),
+      name: SectionName('Frozen'),
+      seededFrom: SeededSection.frozen,
+    ),
+    StoreSection(id: Id<StoreSection>('$id-tea'), name: SectionName('Tea')),
+  ],
+);
+
+void main() {
+  late AppDatabase database;
+  late DriftStoreLayouts layouts;
+
+  setUp(() {
+    database = AppDatabase(NativeDatabase.memory());
+    layouts = DriftStoreLayouts(database);
+  });
+
+  tearDown(() => database.close());
+
+  group('DriftStoreLayouts', () {
+    test('keeps a shop with its aisles in walking order', () async {
+      await layouts.save(_shop('s1'));
+
+      final shop = (await layouts.findAll()).single;
+
+      expect(shop.name, SectionName('Corner shop'));
+      expect(shop.sections.map((section) => section.name.value), <String>[
+        'Frozen',
+        'Tea',
+      ]);
+      expect(shop.sections.first.seededFrom, SeededSection.frozen);
+    });
+  });
+}
