@@ -47,5 +47,27 @@ void main() {
         ),
       ],
     );
+
+    blocTest<ShopCubit, ShopState>(
+      'walks the shop the shopper picked',
+      build: shops,
+      act: (cubit) async {
+        await cubit.create(SectionName('Lidl'));
+        await cubit.create(SectionName('Aldi'));
+        await cubit.choose(
+          cubit.state.shops
+              .firstWhere((shop) => shop.name == SectionName('Aldi'))
+              .id,
+        );
+      },
+      skip: 2,
+      expect: () => <Matcher>[
+        isA<ShopState>().having(
+          (state) => state.active?.name,
+          'active',
+          SectionName('Aldi'),
+        ),
+      ],
+    );
   });
 }
