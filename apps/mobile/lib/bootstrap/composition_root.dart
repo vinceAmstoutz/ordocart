@@ -45,6 +45,9 @@ final class CompositionRoot {
     speech: speech,
   );
 
+  /// The language the app speaks and listens in.
+  LanguageCubit language() => LanguageCubit(settings: languageSettings);
+
   /// Releases the store.
   Future<void> dispose() => _database.close();
 }

@@ -22,8 +22,16 @@ class ShoppingApp extends StatelessWidget {
   final String deviceLanguageCode;
 
   @override
-  Widget build(BuildContext context) => BlocProvider(
-    create: (_) => _started(root.trip(), (trip) => trip.load()),
+  Widget build(BuildContext context) => MultiBlocProvider(
+    providers: [
+      BlocProvider(
+        create: (_) => _started(
+          root.language(),
+          (language) => language.start(deviceLanguageCode: deviceLanguageCode),
+        ),
+      ),
+      BlocProvider(create: (_) => _started(root.trip(), (trip) => trip.load())),
+    ],
     child: MaterialApp(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       theme: ThemeData(colorSchemeSeed: Colors.green),

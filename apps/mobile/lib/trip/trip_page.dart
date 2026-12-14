@@ -1,4 +1,5 @@
 import 'package:application/application.dart';
+import 'package:domain/domain.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/l10n/generated/app_localizations.dart';
@@ -14,8 +15,24 @@ class TripPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(strings.appTitle)),
       body: BlocBuilder<ShoppingTripCubit, TripState>(
-        builder: (context, trip) => Center(child: Text(strings.emptyTrip)),
+        builder: (context, trip) => trip.items.isEmpty
+            ? Center(child: Text(strings.emptyTrip))
+            : ListView(
+                children: [
+                  for (final item in trip.items)
+                    ListTile(title: Text(item.label.value)),
+                ],
+              ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        tooltip: strings.speak,
+        onPressed: () => _listen(context),
+        child: const Icon(Icons.mic),
       ),
     );
   }
+
+  Future<void> _listen(BuildContext context) => context
+      .read<ShoppingTripCubit>()
+      .listen(context.read<LanguageCubit>().state ?? SpokenLanguage.english);
 }
