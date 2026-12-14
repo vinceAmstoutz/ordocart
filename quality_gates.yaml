@@ -26,6 +26,9 @@ coverage:
     - "**/*.config.dart"
     - "**/generated_plugin_registrant.dart"
     - "**/l10n/generated/**"
+    # The app entry point binds the real device to `ShoppingApp`: it cannot
+    # run without one, and the widget tests drive `ShoppingApp` directly.
+    - "**/lib/main.dart"
 
 mutation:
   # Mutation Score Indicator: the share of injected faults the suite detects.

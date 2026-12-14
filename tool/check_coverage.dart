@@ -56,6 +56,22 @@ Future<void> main(List<String> args) async {
       isExcluded: (path) => matchesAnyGlob(path, excluded),
     );
 
+    // A file no test even imports is missing from the trace altogether, so
+    // it would never lower the percentage: name it instead.
+    final traced = trace.readAsStringSync();
+    final unloaded = dartSources(package.path, excluded).where(
+      (file) =>
+          !traced.contains(p.relative(file.path, from: package.path)) &&
+          hasExecutableCode(file.readAsStringSync()),
+    );
+    for (final file in unloaded) {
+      report.writeln(
+        '  ${package.name.padRight(22)}'
+        'never loaded by a test: ${p.relative(file.path, from: package.path)}',
+      );
+      failed = true;
+    }
+
     final required = (perPackage[package.name] as int?) ?? defaultThreshold;
 
     if (summary.totalLines == 0) {

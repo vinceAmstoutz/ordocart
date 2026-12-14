@@ -52,10 +52,14 @@ List<WorkspacePackage> readWorkspacePackages(String rootPath) {
 
 /// Counts the Dart source files under `lib/` in [packagePath], ignoring
 /// anything matching [excluded].
-int countDartSources(String packagePath, List<String> excluded) {
+int countDartSources(String packagePath, List<String> excluded) =>
+    dartSources(packagePath, excluded).length;
+
+/// The Dart files under [packagePath]/lib that are not [excluded].
+List<File> dartSources(String packagePath, List<String> excluded) {
   final lib = Directory(p.join(packagePath, 'lib'));
   if (!lib.existsSync()) {
-    return 0;
+    return const <File>[];
   }
 
   return lib
@@ -66,5 +70,16 @@ int countDartSources(String packagePath, List<String> excluded) {
         (file) =>
             !matchesAnyGlob(p.posix.joinAll(p.split(file.path)), excluded),
       )
-      .length;
+      .toList();
+}
+
+/// Whether [source] holds code that runs: a function or method body.
+///
+/// Barrels and abstract ports declare without executing, so the coverage
+/// trace legitimately leaves them out.
+bool hasExecutableCode(String source) {
+  final code = source
+      .replaceAll(RegExp(r'/\*[\s\S]*?\*/'), '')
+      .replaceAll(RegExp('//.*'), '');
+  return RegExp(r'\)\s*(async\*?\s*|sync\*\s*)?(\{|=>)').hasMatch(code);
 }
