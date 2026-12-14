@@ -104,5 +104,21 @@ void main() {
         'older',
       ]);
     });
+
+    test('lists every list with its own items', () async {
+      await lists.save(
+        _list('l1').add(
+          ShoppingItem.pending(
+            id: Id<ShoppingItem>('i1'),
+            label: ItemLabel('milk'),
+          ),
+        ),
+      );
+
+      expect(
+        (await lists.findAll()).single.items.single.label,
+        ItemLabel('milk'),
+      );
+    });
   });
 }

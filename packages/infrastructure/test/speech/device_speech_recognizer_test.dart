@@ -14,6 +14,10 @@ class _FakeSpeechPlatform extends SpeechToTextPlatform
   bool available = true;
   String? heard;
   String? listenedIn;
+  bool stopped = false;
+
+  @override
+  Future<void> stop() async => stopped = true;
 
   @override
   Future<bool> initialize({
@@ -92,6 +96,15 @@ void main() {
             .timeout(const Duration(seconds: 1)),
         isNull,
       );
+    });
+
+    test('stops listening when the shopper is done', () async {
+      platform.heard = 'milk';
+      await recognizer.listen(SpokenLanguage.english);
+
+      await recognizer.stop();
+
+      expect(platform.stopped, isTrue);
     });
   });
 }

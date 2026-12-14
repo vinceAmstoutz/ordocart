@@ -6,7 +6,7 @@ void main() {
     test('reads the current time', () {
       final before = DateTime.now();
 
-      final now = const SystemClock().now();
+      final now = SystemClock().now();
 
       expect(now.isBefore(before), isFalse);
       expect(now.isAfter(DateTime.now()), isFalse);
