@@ -42,6 +42,12 @@ void main() {
         ),
       );
     });
+
+    test('passes when every layer keeps to the ruleset', () {
+      _write(workspace, 'packages/domain/lib/a.dart', "import 'dart:math';\n");
+
+      expect(Verification(workspace.path, report).run(), equals(0));
+    });
   });
 }
 
