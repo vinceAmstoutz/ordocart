@@ -22,6 +22,8 @@ dev_dependencies:
   # Runs `architecture_guard:verify` from the root, where architecture.yaml is.
   architecture_guard: ^0.1.0
   melos: ^8.11.0
+  # Mutation engine behind tool/run_mutation.dart.
+  mutation_test: ^1.8.1
   # Used by the gate scripts under tool/. They stay in the root package rather
   # than in a package of their own: they are build tooling, not a library.
   path: ^1.9.1

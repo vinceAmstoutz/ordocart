@@ -1,42 +1,73 @@
-// Mutation testing gate for the domain package.
+// Mutation testing gate.
 //
-// STATUS: not yet wired. This script fails on purpose.
+// Coverage says a line ran; mutation testing says a test would notice if that
+// line were wrong. For every package listed under `mutation` in
+// quality_gates.yaml, this mutates its lib/ with mutation_test's builtin
+// operators, runs the package suite against each mutant, and fails when the
+// Mutation Score Indicator falls below the package's minMsi.
 //
-// Dart has no equivalent of Infection with a comparable track record, and the
-// candidate tooling has not been evaluated against this workspace yet. Rather
-// than ship a step that exits zero and looks like a gate, this exits non-zero
-// until the real thing is in place — a red check is honest, a green no-op is
-// not.
-//
-// Wiring it up is tracked as a blocking issue on the repository. When the tool
-// is chosen, this script must: run it over packages/domain, parse the reported
-// Mutation Score Indicator, and fail below the minMsi in quality_gates.yaml.
+// The thresholds stay in quality_gates.yaml; the XML mutation_test needs is
+// generated from them, so there is exactly one place to raise a bar.
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
 import 'package:yaml/yaml.dart';
 
-Future<void> main(List<String> args) async {
-  final gates = loadYaml(
-    File(p.join(Directory.current.path, 'quality_gates.yaml'))
-        .readAsStringSync(),
-  ) as YamlMap;
+const _reportRoot = 'build/mutation';
 
+Future<void> main(List<String> args) async {
+  final gates =
+      loadYaml(File('quality_gates.yaml').readAsStringSync()) as YamlMap;
   final packages = (gates['mutation'] as YamlMap)['packages'] as YamlMap;
 
-  stderr
-    ..writeln('Mutation gate is declared but not yet implemented.')
-    ..writeln()
-    ..writeln('Configured thresholds:');
+  var failed = false;
   for (final entry in packages.entries) {
-    final config = entry.value as YamlMap;
-    stderr.writeln('  ${entry.key}: minMsi ${config['minMsi']}%');
+    final name = entry.key as String;
+    final minMsi = (entry.value as YamlMap)['minMsi'] as num;
+    failed = !await _mutate(name, minMsi) || failed;
   }
-  stderr
-    ..writeln()
-    ..writeln('This step fails deliberately so the gap stays visible on every')
-    ..writeln('pull request. Removing this check without implementing the gate')
-    ..writeln('is not an acceptable resolution.');
 
-  exitCode = 1;
+  if (failed) {
+    stderr.writeln('Mutation gate failed. Reports are under $_reportRoot/.');
+    exitCode = 1;
+  }
 }
+
+Future<bool> _mutate(String package, num minMsi) async {
+  final packagePath = p.join('packages', package);
+  final reportDir = p.join(_reportRoot, package);
+  final config = File(p.join(_reportRoot, '$package.xml'))
+    ..createSync(recursive: true)
+    ..writeAsStringSync(_configFor(packagePath, minMsi));
+
+  stdout.writeln('Mutating $packagePath (minimum MSI $minMsi%)...');
+  final process = await Process.start('dart', <String>[
+    'run',
+    'mutation_test',
+    config.path,
+    '--output',
+    reportDir,
+    '--format',
+    'all',
+  ], mode: ProcessStartMode.inheritStdio);
+  return await process.exitCode == 0;
+}
+
+String _configFor(String packagePath, num minMsi) =>
+    '''
+<?xml version="1.0" encoding="UTF-8"?>
+<mutations version="1.2">
+  <directories>
+    <directory recursive="true">$packagePath/lib
+      <matching pattern="\\.dart\$"/>
+    </directory>
+  </directories>
+  <commands>
+    <command group="test" expected-return="0" working-directory="$packagePath" timeout="300">dart test</command>
+  </commands>
+  <threshold failure="$minMsi">
+    <rating over="99" name="A"/>
+    <rating over="0" name="F"/>
+  </threshold>
+</mutations>
+''';
