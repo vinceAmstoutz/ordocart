@@ -13,7 +13,9 @@ final class DeviceSpeechRecognizer implements SpeechRecognizer {
 
   @override
   Future<String?> listen(SpokenLanguage language) async {
-    await _speech.initialize();
+    if (!await _speech.initialize()) {
+      return null;
+    }
     final heard = Completer<String?>();
     await _speech.listen(
       onResult: (result) {

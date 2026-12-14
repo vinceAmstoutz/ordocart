@@ -64,5 +64,11 @@ void main() {
         'two litres of milk',
       );
     });
+
+    test('hears nothing when the microphone is unavailable', () async {
+      platform.available = false;
+
+      expect(await recognizer.listen(SpokenLanguage.english), isNull);
+    });
   });
 }
