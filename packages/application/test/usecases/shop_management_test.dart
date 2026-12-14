@@ -63,6 +63,17 @@ void main() {
 
       expect(moved.sections.first.id, frozen);
     });
+
+    test('refuses to move an aisle in a shop that does not exist', () async {
+      expect(
+        () => MoveSection(layouts: layouts)(
+          Id<StoreLayout>('nowhere'),
+          Id<StoreSection>('frozen'),
+          to: 0,
+        ),
+        throwsA(isA<NoSuchShop>()),
+      );
+    });
   });
 
   group('ChooseShop', () {
