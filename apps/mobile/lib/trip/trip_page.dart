@@ -3,6 +3,7 @@ import 'package:domain/domain.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/l10n/generated/app_localizations.dart';
+import 'package:mobile/trip/item_tile.dart';
 import 'package:mobile/trip/list_title.dart';
 
 /// The list being shopped, in the order the shop is walked.
@@ -26,10 +27,7 @@ class TripPage extends StatelessWidget {
         builder: (context, trip) => trip.items.isEmpty
             ? Center(child: Text(strings.emptyTrip))
             : ListView(
-                children: [
-                  for (final item in trip.items)
-                    ListTile(title: Text(item.label.value)),
-                ],
+                children: [for (final item in trip.items) ItemTile(item)],
               ),
       ),
       floatingActionButton: FloatingActionButton(

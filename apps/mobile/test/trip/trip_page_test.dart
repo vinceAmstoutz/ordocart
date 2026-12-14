@@ -42,5 +42,16 @@ void main() {
 
       expect(find.text('List - December - 2026'), findsOneWidget);
     });
+
+    testWidgets('ticks an item off once it is in the basket', (tester) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      await tester.tap(find.byIcon(Icons.mic));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(Checkbox));
+      await tester.pumpAndSettle();
+
+      expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
+    });
   });
 }
