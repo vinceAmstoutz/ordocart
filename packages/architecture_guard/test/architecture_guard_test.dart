@@ -92,5 +92,14 @@ void main() {
         ]),
       );
     });
+
+    test('accepts a restricted symbol inside its allowed paths', () {
+      const source = SourceFile(
+        path: 'packages/application/lib/injection.dart',
+        content: 'Object probe() => getIt<Object>();\n',
+      );
+
+      expect(guard.inspect(source), isEmpty);
+    });
   });
 }
