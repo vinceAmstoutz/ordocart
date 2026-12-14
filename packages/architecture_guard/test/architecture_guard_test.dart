@@ -37,5 +37,14 @@ void main() {
         ]),
       );
     });
+
+    test('accepts an import the layer does not forbid', () {
+      const source = SourceFile(
+        path: 'packages/domain/lib/src/thing.dart',
+        content: "import 'package:meta/meta.dart';\n",
+      );
+
+      expect(guard.inspect(source), isEmpty);
+    });
   });
 }
