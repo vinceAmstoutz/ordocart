@@ -9,6 +9,7 @@ import 'package:application/src/usecases/add_spoken_items.dart';
 import 'package:application/src/usecases/mark_item_not_stocked.dart';
 import 'package:application/src/usecases/pick_up_item.dart';
 import 'package:application/src/usecases/reconsider_item.dart';
+import 'package:application/src/usecases/remove_item.dart';
 import 'package:application/src/usecases/walk_the_list.dart';
 import 'package:bloc/bloc.dart';
 import 'package:domain/domain.dart';
@@ -26,6 +27,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     required this._speech,
   }) : _lists = lists,
        _pickUp = PickUpItem(lists: lists),
+       _remove = RemoveItem(lists: lists),
        _reconsider = ReconsiderItem(lists: lists),
        _markNotStocked = MarkItemNotStocked(lists: lists),
        _walk = WalkTheList(lists: lists, layouts: layouts),
@@ -43,6 +45,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   final WalkTheList _walk;
   final AddSpokenItems _addSpokenItems;
   final PickUpItem _pickUp;
+  final RemoveItem _remove;
   final ReconsiderItem _reconsider;
   final MarkItemNotStocked _markNotStocked;
 
@@ -77,6 +80,12 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   /// Puts [itemId] back among the things still to find.
   Future<void> reconsider(Id<ShoppingItem> itemId) async {
     await _reconsider(itemId);
+    await load();
+  }
+
+  /// Takes [itemId] off the list: it was a mistake.
+  Future<void> remove(Id<ShoppingItem> itemId) async {
+    await _remove(itemId);
     await load();
   }
 }

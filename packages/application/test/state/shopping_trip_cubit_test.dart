@@ -117,5 +117,17 @@ void main() {
         milkIs(ItemStatus.pending),
       ],
     );
+
+    blocTest<ShoppingTripCubit, TripState>(
+      'takes a mistaken item off the list',
+      build: trip,
+      setUp: seedMilk,
+      act: (cubit) async {
+        await cubit.remove(Id<ShoppingItem>('milk'));
+      },
+      expect: () => <Matcher>[
+        isA<TripState>().having((state) => state.items, 'items', isEmpty),
+      ],
+    );
   });
 }
