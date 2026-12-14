@@ -3,6 +3,11 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:infrastructure/infrastructure.dart';
 
+ShoppingList _list(String id) => ShoppingList.opened(
+  id: Id<ShoppingList>(id),
+  name: PeriodListName(month: 12, year: 2026),
+);
+
 void main() {
   late AppDatabase database;
   late DriftShoppingLists lists;
@@ -73,6 +78,20 @@ void main() {
       expect(items.first.quantity, Quantity(2, MeasurementUnit.litre));
       expect(items.first.sectionId, Id<StoreSection>('dairy'));
       expect(items.last.status, ItemStatus.inBasket);
+    });
+
+    test('forgets an item taken off the list', () async {
+      final list = _list('l1').add(
+        ShoppingItem.pending(
+          id: Id<ShoppingItem>('i1'),
+          label: ItemLabel('milk'),
+        ),
+      );
+      await lists.save(list);
+
+      await lists.save(list.remove(Id<ShoppingItem>('i1')));
+
+      expect((await lists.findOpen())!.items, isEmpty);
     });
   });
 }
