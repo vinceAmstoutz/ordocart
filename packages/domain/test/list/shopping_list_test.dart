@@ -143,5 +143,17 @@ void main() {
 
       expect(closure.notStocked, isEmpty);
     });
+
+    test('is restored exactly as it was stored', () {
+      final restored = ShoppingList.restored(
+        id: Id<ShoppingList>('l1'),
+        name: PeriodListName(month: 8, year: 2026),
+        status: ListStatus.closed,
+        items: <ShoppingItem>[_item('i1', 'milk')],
+      );
+
+      expect(restored.status, ListStatus.closed);
+      expect(restored.items.single.id, Id<ShoppingItem>('i1'));
+    });
   });
 }

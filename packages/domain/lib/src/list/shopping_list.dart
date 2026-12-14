@@ -20,7 +20,8 @@ enum ListStatus {
 /// of being re-implemented by every caller.
 @immutable
 class ShoppingList {
-  new _({
+  /// Rebuilds a list exactly as it was stored, whatever its state.
+  new restored({
     required this.id,
     required this.name,
     required this.status,
@@ -29,7 +30,7 @@ class ShoppingList {
 
   /// Opens a new, empty list.
   factory opened({required Id<ShoppingList> id, required ListName name}) =>
-      ShoppingList._(
+      ShoppingList.restored(
         id: id,
         name: name,
         status: ListStatus.open,
@@ -120,7 +121,7 @@ class ShoppingList {
   /// rather than creating the next list itself: allocating identities is not
   /// its job.
   ListClosure close() => ListClosure(
-    list: ShoppingList._(
+    list: ShoppingList.restored(
       id: id,
       name: name,
       status: ListStatus.closed,
@@ -132,7 +133,7 @@ class ShoppingList {
   );
 
   ShoppingList _with(List<ShoppingItem> next) =>
-      ShoppingList._(id: id, name: name, status: status, items: next);
+      ShoppingList.restored(id: id, name: name, status: status, items: next);
 }
 
 /// The outcome of closing a list.
