@@ -35,11 +35,28 @@ class _NewShopDialogState extends State<NewShopDialog> {
           onPressed: () => Navigator.of(context).pop(),
           child: Text(strings.cancel),
         ),
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop(SectionName(_name.text)),
-          child: Text(strings.create),
+        ListenableBuilder(
+          listenable: _name,
+          builder: (context, _) {
+            final name = _parsedName();
+            return FilledButton(
+              onPressed: name == null
+                  ? null
+                  : () => Navigator.of(context).pop(name),
+              child: Text(strings.create),
+            );
+          },
         ),
       ],
     );
+  }
+
+  /// The name typed so far, or null while it is blank.
+  SectionName? _parsedName() {
+    try {
+      return SectionName(_name.text);
+    } on BlankSectionName {
+      return null;
+    }
   }
 }
