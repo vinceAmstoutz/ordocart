@@ -20,5 +20,7 @@ final class SymbolBoundary {
       _usage.hasMatch(line) && !allowedPaths.contains(path);
 
   /// The rule, in a sentence.
-  String get rule => '$symbol is only allowed in ${allowedPaths.join(', ')}';
+  String get rule => allowedPaths.isEmpty
+      ? '$symbol must not be used anywhere'
+      : '$symbol is only allowed in ${allowedPaths.join(', ')}';
 }
