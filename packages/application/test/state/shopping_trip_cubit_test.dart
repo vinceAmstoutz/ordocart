@@ -93,5 +93,15 @@ void main() {
       act: (cubit) => cubit.pickUp(Id<ShoppingItem>('milk')),
       expect: () => <Matcher>[milkIs(ItemStatus.inBasket)],
     );
+
+    blocTest<ShoppingTripCubit, TripState>(
+      'flags an item the shop does not have today',
+      build: trip,
+      setUp: seedMilk,
+      act: (cubit) async {
+        await cubit.markNotStocked(Id<ShoppingItem>('milk'));
+      },
+      expect: () => <Matcher>[milkIs(ItemStatus.unavailable)],
+    );
   });
 }
