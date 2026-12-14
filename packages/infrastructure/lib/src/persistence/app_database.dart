@@ -109,6 +109,19 @@ class SectionMemories extends Table {
   Set<Column<Object>> get primaryKey => <Column<Object>>{label, layoutId};
 }
 
+/// The shopper's settings, one row per setting.
+@DataClassName('PreferenceRow')
+class Preferences extends Table {
+  /// What the setting is.
+  TextColumn get key => text()();
+
+  /// Its value.
+  TextColumn get value => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => <Column<Object>>{key};
+}
+
 /// The local SQLite store.
 @DriftDatabase(
   tables: <Type>[
@@ -117,6 +130,7 @@ class SectionMemories extends Table {
     StoreLayouts,
     StoreSections,
     SectionMemories,
+    Preferences,
   ],
 )
 final class AppDatabase extends _$AppDatabase {
