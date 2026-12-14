@@ -6,6 +6,7 @@ import 'package:application/src/ports/speech_recognizer.dart';
 import 'package:application/src/ports/store_layout_repository.dart';
 import 'package:application/src/state/trip_state.dart';
 import 'package:application/src/usecases/add_spoken_items.dart';
+import 'package:application/src/usecases/pick_up_item.dart';
 import 'package:application/src/usecases/walk_the_list.dart';
 import 'package:bloc/bloc.dart';
 import 'package:domain/domain.dart';
@@ -22,6 +23,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     required IdFactory ids,
     required this._speech,
   }) : _lists = lists,
+       _pickUp = PickUpItem(lists: lists),
        _walk = WalkTheList(lists: lists, layouts: layouts),
        _addSpokenItems = AddSpokenItems(
          lists: lists,
@@ -36,6 +38,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   final SpeechRecognizer _speech;
   final WalkTheList _walk;
   final AddSpokenItems _addSpokenItems;
+  final PickUpItem _pickUp;
 
   /// Reads the list being shopped.
   Future<void> load() async {
@@ -50,6 +53,12 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     if (heard != null) {
       await _addSpokenItems(Utterance(text: heard, language: language));
     }
+    await load();
+  }
+
+  /// Ticks [itemId] off: it is in the basket.
+  Future<void> pickUp(Id<ShoppingItem> itemId) async {
+    await _pickUp(itemId);
     await load();
   }
 }

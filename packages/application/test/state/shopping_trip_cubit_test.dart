@@ -25,6 +25,24 @@ void main() {
     speech: speech,
   );
 
+  Future<void> seedMilk() => lists.save(
+    ShoppingList.opened(
+      id: Id<ShoppingList>('l1'),
+      name: PeriodListName(month: 12, year: 2026),
+    ).add(
+      ShoppingItem.pending(
+        id: Id<ShoppingItem>('milk'),
+        label: ItemLabel('milk'),
+      ),
+    ),
+  );
+
+  Matcher milkIs(ItemStatus status) => isA<TripState>().having(
+    (state) => state.items.single.status,
+    'milk',
+    status,
+  );
+
   group('ShoppingTripCubit', () {
     blocTest<ShoppingTripCubit, TripState>(
       'shows that no list is being shopped yet',
@@ -66,6 +84,14 @@ void main() {
             .having((state) => state.isListening, 'listening', isFalse)
             .having((state) => state.list, 'list', isNull),
       ],
+    );
+
+    blocTest<ShoppingTripCubit, TripState>(
+      'puts an item in the basket',
+      build: trip,
+      setUp: seedMilk,
+      act: (cubit) => cubit.pickUp(Id<ShoppingItem>('milk')),
+      expect: () => <Matcher>[milkIs(ItemStatus.inBasket)],
     );
   });
 }
