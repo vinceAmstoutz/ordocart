@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -25,6 +27,17 @@ void main() {
       await tapMicrophone(tester);
 
       expect(find.text('milk'), findsOneWidget);
+    });
+
+    testWidgets('shows that it is listening', (tester) async {
+      final speech = ScriptedSpeech()..pending = Completer();
+      await pumpShoppingApp(tester, speech: speech);
+
+      await tester.tap(find.byIcon(Icons.mic));
+      await tester.pump();
+
+      expect(find.text('Listening…'), findsOneWidget);
+      speech.pending!.complete(null);
     });
 
     testWidgets('names a new list after the month it was opened in', (

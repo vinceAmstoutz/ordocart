@@ -58,10 +58,13 @@ class TripPage extends StatelessWidget {
                 ),
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        tooltip: strings.speak,
-        onPressed: () => _listen(context),
-        child: const Icon(Icons.mic),
+      floatingActionButton: BlocSelector<ShoppingTripCubit, TripState, bool>(
+        selector: (trip) => trip.isListening,
+        builder: (context, isListening) => FloatingActionButton.extended(
+          onPressed: isListening ? null : () => _listen(context),
+          icon: const Icon(Icons.mic),
+          label: Text(isListening ? strings.listening : strings.speak),
+        ),
       ),
     );
   }
