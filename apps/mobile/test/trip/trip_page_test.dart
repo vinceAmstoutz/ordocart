@@ -69,5 +69,18 @@ void main() {
 
       expect(find.text('milk'), findsNothing);
     });
+
+    testWidgets('flags an item the shop does not have today', (tester) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      await tapMicrophone(tester);
+
+      await tester.tapAndSettle(find.byIcon(Icons.more_vert));
+      await tester.tapAndSettle(find.text('Not in the shop today'));
+
+      expect(
+        find.widgetWithText(ListTile, 'Not in the shop today'),
+        findsOneWidget,
+      );
+    });
   });
 }

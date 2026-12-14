@@ -15,6 +15,7 @@ class ItemTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final trip = context.read<ShoppingTripCubit>();
+    final strings = AppLocalizations.of(context);
     return ListTile(
       leading: Checkbox(
         value: item.status == ItemStatus.inBasket,
@@ -22,12 +23,19 @@ class ItemTile extends StatelessWidget {
             ticked! ? trip.pickUp(item.id) : trip.reconsider(item.id),
       ),
       title: Text(item.label.value),
+      subtitle: item.status == ItemStatus.unavailable
+          ? Text(strings.notStocked)
+          : null,
       trailing: PopupMenuButton<VoidCallback>(
         onSelected: (action) => action(),
         itemBuilder: (context) => [
           PopupMenuItem(
+            value: () => trip.markNotStocked(item.id),
+            child: Text(strings.notStocked),
+          ),
+          PopupMenuItem(
             value: () => trip.remove(item.id),
-            child: Text(AppLocalizations.of(context).remove),
+            child: Text(strings.remove),
           ),
         ],
       ),
