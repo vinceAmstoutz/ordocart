@@ -15,16 +15,63 @@ final class DriftShoppingLists implements ShoppingListRepository {
     final query = _database.select(_database.shoppingLists)
       ..where((list) => list.status.equals(ListStatus.open.name));
     final row = await query.getSingleOrNull();
-    return row == null ? null : _toList(row);
+    return row == null ? null : _toList(row, await _itemsOf(row.id));
   }
 
   @override
   Future<List<ShoppingList>> findAll() async => const <ShoppingList>[];
 
   @override
-  Future<void> save(ShoppingList list) => _database
-      .into(_database.shoppingLists)
-      .insertOnConflictUpdate(_toRow(list));
+  Future<void> save(ShoppingList list) => _database.transaction(() async {
+    await _database
+        .into(_database.shoppingLists)
+        .insertOnConflictUpdate(_toRow(list));
+    await (_database.delete(
+      _database.shoppingItems,
+    )..where((item) => item.listId.equals(list.id.value))).go();
+    await _database.batch(
+      (batch) =>
+          batch.insertAll(_database.shoppingItems, <ShoppingItemsCompanion>[
+            for (final (position, item) in list.items.indexed)
+              _toItemRow(list.id, position, item),
+          ]),
+    );
+  });
+
+  Future<List<ShoppingItem>> _itemsOf(String listId) async {
+    final query = _database.select(_database.shoppingItems)
+      ..where((item) => item.listId.equals(listId))
+      ..orderBy(<OrderClauseGenerator<$ShoppingItemsTable>>[
+        (item) => OrderingTerm.asc(item.position),
+      ]);
+    return (await query.get()).map(_toItem).toList(growable: false);
+  }
+
+  ShoppingItemsCompanion _toItemRow(
+    Id<ShoppingList> listId,
+    int position,
+    ShoppingItem item,
+  ) => ShoppingItemsCompanion.insert(
+    id: item.id.value,
+    listId: listId.value,
+    position: position,
+    label: item.label.value,
+    amount: item.quantity.amount,
+    unit: item.quantity.unit.name,
+    status: item.status.name,
+    sectionId: Value(item.sectionId?.value),
+  );
+
+  ShoppingItem _toItem(ShoppingItemRow row) => ShoppingItem.restored(
+    id: Id<ShoppingItem>(row.id),
+    label: ItemLabel(row.label),
+    quantity: Quantity(row.amount, MeasurementUnit.values.byName(row.unit)),
+    status: ItemStatus.values.byName(row.status),
+    sectionId: switch (row.sectionId) {
+      final String section => Id<StoreSection>(section),
+      null => null,
+    },
+  );
 
   ShoppingListsCompanion _toRow(ShoppingList list) {
     final name = list.name;
@@ -37,12 +84,13 @@ final class DriftShoppingLists implements ShoppingListRepository {
     );
   }
 
-  ShoppingList _toList(ShoppingListRow row) => ShoppingList.restored(
-    id: Id<ShoppingList>(row.id),
-    name: _toName(row),
-    status: ListStatus.values.byName(row.status),
-    items: const <ShoppingItem>[],
-  );
+  ShoppingList _toList(ShoppingListRow row, List<ShoppingItem> items) =>
+      ShoppingList.restored(
+        id: Id<ShoppingList>(row.id),
+        name: _toName(row),
+        status: ListStatus.values.byName(row.status),
+        items: items,
+      );
 
   /// A row carries either a custom name or a month and year; save() never
   /// writes one without the other.

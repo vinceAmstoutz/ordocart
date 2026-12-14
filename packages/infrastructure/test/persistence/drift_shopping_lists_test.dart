@@ -43,5 +43,36 @@ void main() {
 
       expect((await lists.findOpen())?.name, CustomListName('party food'));
     });
+
+    test('keeps the items on a list, in order and as they stand', () async {
+      final list =
+          ShoppingList.opened(
+                id: Id<ShoppingList>('l1'),
+                name: PeriodListName(month: 12, year: 2026),
+              )
+              .add(
+                ShoppingItem.pending(
+                  id: Id<ShoppingItem>('i1'),
+                  label: ItemLabel('milk'),
+                  quantity: Quantity(2, MeasurementUnit.litre),
+                  sectionId: Id<StoreSection>('dairy'),
+                ),
+              )
+              .add(
+                ShoppingItem.pending(
+                  id: Id<ShoppingItem>('i2'),
+                  label: ItemLabel('bread'),
+                ),
+              )
+              .pickUp(Id<ShoppingItem>('i2'));
+      await lists.save(list);
+
+      final items = (await lists.findOpen())!.items;
+
+      expect(items.map((item) => item.label.value), <String>['milk', 'bread']);
+      expect(items.first.quantity, Quantity(2, MeasurementUnit.litre));
+      expect(items.first.sectionId, Id<StoreSection>('dairy'));
+      expect(items.last.status, ItemStatus.inBasket);
+    });
   });
 }
