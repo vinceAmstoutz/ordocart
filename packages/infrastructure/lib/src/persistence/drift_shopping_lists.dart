@@ -19,7 +19,18 @@ final class DriftShoppingLists implements ShoppingListRepository {
   }
 
   @override
-  Future<List<ShoppingList>> findAll() async => const <ShoppingList>[];
+  Future<List<ShoppingList>> findAll() async {
+    final query = _database.select(_database.shoppingLists)
+      ..orderBy(<OrderClauseGenerator<$ShoppingListsTable>>[
+        (list) => OrderingTerm.desc(list.rowId),
+      ]);
+    final rows = await query.get();
+    final items = await _itemsByList();
+    return <ShoppingList>[
+      for (final row in rows)
+        _toList(row, items[row.id] ?? const <ShoppingItem>[]),
+    ];
+  }
 
   @override
   Future<void> save(ShoppingList list) => _database.transaction(() async {
@@ -37,6 +48,18 @@ final class DriftShoppingLists implements ShoppingListRepository {
           ]),
     );
   });
+
+  Future<Map<String, List<ShoppingItem>>> _itemsByList() async {
+    final query = _database.select(_database.shoppingItems)
+      ..orderBy(<OrderClauseGenerator<$ShoppingItemsTable>>[
+        (item) => OrderingTerm.asc(item.position),
+      ]);
+    final byList = <String, List<ShoppingItem>>{};
+    for (final row in await query.get()) {
+      (byList[row.listId] ??= <ShoppingItem>[]).add(_toItem(row));
+    }
+    return byList;
+  }
 
   Future<List<ShoppingItem>> _itemsOf(String listId) async {
     final query = _database.select(_database.shoppingItems)

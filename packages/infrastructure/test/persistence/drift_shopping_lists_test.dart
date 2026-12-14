@@ -93,5 +93,16 @@ void main() {
 
       expect((await lists.findOpen())!.items, isEmpty);
     });
+
+    test('lists every list, newest first', () async {
+      await lists.save(_list('older').close().list);
+      await lists.save(_list('newer'));
+      await lists.save(_list('older').close().list);
+
+      expect((await lists.findAll()).map((list) => list.id.value), <String>[
+        'newer',
+        'older',
+      ]);
+    });
   });
 }
