@@ -2,3 +2,5 @@
 library;
 
 export 'src/import_directive.dart';
+export 'src/layer.dart';
+export 'src/ruleset.dart';
