@@ -17,6 +17,26 @@ void main() {
       expect(find.text('Frozen'), findsOneWidget);
     });
 
+    testWidgets('moves an aisle to where it is walked', (tester) async {
+      await pumpShoppingApp(tester);
+      await mapShop(tester);
+
+      await tester.timedDrag(
+        find.descendant(
+          of: find.widgetWithText(ListTile, 'Bakery'),
+          matching: find.byIcon(Icons.drag_handle),
+        ),
+        Offset(0, tester.getSize(find.byType(ListTile).first).height * 1.5),
+        const Duration(milliseconds: 300),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.getTopLeft(find.text('Bakery')).dy,
+        greaterThan(tester.getTopLeft(find.text('Butcher')).dy),
+      );
+    });
+
     testWidgets('waits for a name before mapping a shop', (tester) async {
       await pumpShoppingApp(tester);
       await tester.tapAndSettle(find.byTooltip('Shop map'));
@@ -27,4 +47,12 @@ void main() {
       expect(find.byType(AlertDialog), findsOneWidget);
     });
   });
+}
+
+Future<void> mapShop(WidgetTester tester) async {
+  await tester.tapAndSettle(find.byTooltip('Shop map'));
+  await tester.tapAndSettle(find.text('New shop'));
+  await tester.enterText(find.byType(TextField), 'Corner market');
+  await tester.pump();
+  await tester.tapAndSettle(find.text('Create'));
 }

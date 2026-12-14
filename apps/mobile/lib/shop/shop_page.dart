@@ -19,10 +19,22 @@ class ShopPage extends StatelessWidget {
       body: BlocBuilder<ShopCubit, ShopState>(
         builder: (context, shop) => switch (shop.active) {
           null => Center(child: Text(strings.noShop)),
-          final StoreLayout active => ListView(
+          final StoreLayout active => ReorderableListView(
+            buildDefaultDragHandles: false,
+            onReorderItem: (from, to) => context.read<ShopCubit>().move(
+              active.sections[from].id,
+              to: to,
+            ),
             children: [
-              for (final section in active.sections)
-                ListTile(title: Text(strings.sectionTitle(section))),
+              for (final (index, section) in active.sections.indexed)
+                ListTile(
+                  key: ValueKey(section.id),
+                  title: Text(strings.sectionTitle(section)),
+                  trailing: ReorderableDragStartListener(
+                    index: index,
+                    child: const Icon(Icons.drag_handle),
+                  ),
+                ),
             ],
           ),
         },
