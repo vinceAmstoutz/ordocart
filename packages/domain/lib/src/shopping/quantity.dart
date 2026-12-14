@@ -83,7 +83,4 @@ class Quantity {
 
   @override
   int get hashCode => Object.hash(amount, unit);
-
-  @override
-  String toString() => '$amount ${unit.name}';
 }

@@ -23,7 +23,4 @@ class ParsedItem {
 
   @override
   int get hashCode => Object.hash(label, quantity);
-
-  @override
-  String toString() => '$quantity $label';
 }

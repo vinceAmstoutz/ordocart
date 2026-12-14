@@ -61,10 +61,6 @@ class StoreSection {
   /// The seed this section came from, or null when the shopper named it.
   final SeededSection? seededFrom;
 
-  /// Returns this section renamed to [newName], no longer tracking its seed.
-  StoreSection renamedTo(SectionName newName) =>
-      StoreSection(id: id, name: newName);
-
   @override
   bool operator ==(Object other) => other is StoreSection && other.id == id;
 

@@ -30,7 +30,4 @@ class SectionName {
 
   @override
   int get hashCode => value.toLowerCase().hashCode;
-
-  @override
-  String toString() => value;
 }

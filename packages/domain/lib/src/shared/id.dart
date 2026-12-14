@@ -31,7 +31,4 @@ class Id<T> {
 
   @override
   int get hashCode => Object.hash(T, value);
-
-  @override
-  String toString() => value;
 }
