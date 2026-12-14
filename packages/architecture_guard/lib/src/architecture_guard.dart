@@ -14,6 +14,9 @@ final class ArchitectureGuard {
 
   /// Every breach of the ruleset found in [source].
   List<Violation> inspect(SourceFile source) {
+    if (_ruleset.isExcluded(source.path)) {
+      return const <Violation>[];
+    }
     final lines = source.content.split('\n');
     return <Violation>[
       for (var index = 0; index < lines.length; index++)

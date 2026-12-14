@@ -18,6 +18,8 @@ symbolBoundaries:
   - symbol: getIt
     allowedPaths:
       - packages/application/lib/injection.dart
+excludedPatterns:
+  - "**/*.g.dart"
 ''';
 
 void main() {
@@ -97,6 +99,15 @@ void main() {
       const source = SourceFile(
         path: 'packages/application/lib/injection.dart',
         content: 'Object probe() => getIt<Object>();\n',
+      );
+
+      expect(guard.inspect(source), isEmpty);
+    });
+
+    test('skips a file matching an excluded pattern', () {
+      const source = SourceFile(
+        path: 'packages/domain/lib/src/thing.g.dart',
+        content: "import 'package:flutter/material.dart';\n",
       );
 
       expect(guard.inspect(source), isEmpty);
