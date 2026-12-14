@@ -6,6 +6,7 @@ import 'package:application/src/ports/speech_recognizer.dart';
 import 'package:application/src/ports/store_layout_repository.dart';
 import 'package:application/src/state/trip_state.dart';
 import 'package:application/src/usecases/add_spoken_items.dart';
+import 'package:application/src/usecases/item_action.dart';
 import 'package:application/src/usecases/mark_item_not_stocked.dart';
 import 'package:application/src/usecases/pick_up_item.dart';
 import 'package:application/src/usecases/reconsider_item.dart';
@@ -66,26 +67,20 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   }
 
   /// Ticks [itemId] off: it is in the basket.
-  Future<void> pickUp(Id<ShoppingItem> itemId) async {
-    await _pickUp(itemId);
-    await load();
-  }
+  Future<void> pickUp(Id<ShoppingItem> itemId) => _act(_pickUp, itemId);
 
   /// Flags [itemId] as missing from the shop, to carry it to the next list.
-  Future<void> markNotStocked(Id<ShoppingItem> itemId) async {
-    await _markNotStocked(itemId);
-    await load();
-  }
+  Future<void> markNotStocked(Id<ShoppingItem> itemId) =>
+      _act(_markNotStocked, itemId);
 
   /// Puts [itemId] back among the things still to find.
-  Future<void> reconsider(Id<ShoppingItem> itemId) async {
-    await _reconsider(itemId);
-    await load();
-  }
+  Future<void> reconsider(Id<ShoppingItem> itemId) => _act(_reconsider, itemId);
 
   /// Takes [itemId] off the list: it was a mistake.
-  Future<void> remove(Id<ShoppingItem> itemId) async {
-    await _remove(itemId);
+  Future<void> remove(Id<ShoppingItem> itemId) => _act(_remove, itemId);
+
+  Future<void> _act(ItemAction action, Id<ShoppingItem> itemId) async {
+    await action(itemId);
     await load();
   }
 }
