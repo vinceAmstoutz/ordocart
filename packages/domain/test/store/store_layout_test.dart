@@ -64,6 +64,19 @@ void main() {
         'bakery',
       ]);
     });
+
+    test('refuses to move a section it does not contain', () {
+      final layout = StoreLayout(
+        id: Id<StoreLayout>('l1'),
+        name: SectionName('Corner shop'),
+        sections: <StoreSection>[_section('s1', 'produce')],
+      );
+
+      expect(
+        () => layout.moveSection(Id<StoreSection>('other'), to: 0),
+        throwsA(isA<SectionNotInLayout>()),
+      );
+    });
   });
 
   group('StoreSection', () {

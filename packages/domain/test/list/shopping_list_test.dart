@@ -85,6 +85,23 @@ void main() {
       expect(list.items.single.status, ItemStatus.unavailable);
     });
 
+    test('puts a found item back among those still to find', () {
+      final list = _openList()
+          .add(_item('i1', 'milk'))
+          .pickUp(Id<ShoppingItem>('i1'))
+          .reconsider(Id<ShoppingItem>('i1'));
+
+      expect(list.items.single.status, ItemStatus.pending);
+    });
+
+    test('files an item under a section of the shop', () {
+      final list = _openList()
+          .add(_item('i1', 'milk'))
+          .fileUnder(Id<ShoppingItem>('i1'), Id<StoreSection>('dairy'));
+
+      expect(list.items.single.sectionId, Id<StoreSection>('dairy'));
+    });
+
     test('refuses to act on an item it does not have', () {
       expect(
         () => _openList().pickUp(Id<ShoppingItem>('missing')),
