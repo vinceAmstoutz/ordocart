@@ -64,5 +64,17 @@ void main() {
 
       expect(_labels(sorted), <String>['apples', 'pears', 'plums']);
     });
+
+    test('keeps the order things were added on lists too long to sort '
+        'by insertion', () {
+      final labels = <String>[for (var n = 0; n < 100; n++) 'item $n'];
+
+      final sorted = WalkingOrder(_layout()).sort(<ShoppingItem>[
+        for (final (index, label) in labels.indexed)
+          _item('i$index', label, section: 'produce'),
+      ]);
+
+      expect(_labels(sorted), labels);
+    });
   });
 }
