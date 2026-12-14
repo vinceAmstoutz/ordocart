@@ -33,6 +33,7 @@ class ShoppingApp extends StatelessWidget {
         ),
       ),
       BlocProvider(create: (_) => _started(root.trip(), (trip) => trip.load())),
+      BlocProvider(create: (_) => _started(root.shop(), (shop) => shop.load())),
     ],
     child: BlocBuilder<LanguageCubit, SpokenLanguage?>(
       builder: (context, language) => MaterialApp(

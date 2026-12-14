@@ -55,6 +55,9 @@ final class CompositionRoot {
     speech: speech,
   );
 
+  /// The shops the shopper has mapped.
+  ShopCubit shop() => ShopCubit(layouts: layouts, ids: UuidIdFactory());
+
   /// The language the app speaks and listens in.
   LanguageCubit language() => LanguageCubit(settings: languageSettings);
 
