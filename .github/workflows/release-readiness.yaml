@@ -18,6 +18,6 @@ jobs:
     name: Store identifiers
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Reject placeholder application identifiers
         run: bash tool/check_app_id.sh
