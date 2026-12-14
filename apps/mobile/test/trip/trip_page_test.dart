@@ -51,6 +51,17 @@ void main() {
       expect(find.text('2 apples'), findsOneWidget);
     });
 
+    testWidgets('shows the unit the shopper asked in', (tester) async {
+      await pumpShoppingApp(
+        tester,
+        speech: ScriptedSpeech()..heard = 'two kilos of potatoes',
+      );
+
+      await tapMicrophone(tester);
+
+      expect(find.text('2 kg potatoes'), findsOneWidget);
+    });
+
     testWidgets('names a new list after the month it was opened in', (
       tester,
     ) async {
