@@ -33,4 +33,15 @@ void main() {
       );
     });
   });
+
+  group('ChooseLanguage', () {
+    test('makes the app speak the chosen language from then on', () async {
+      await ChooseLanguage(settings: settings)(SpokenLanguage.spanish);
+
+      expect(
+        await ResolveLanguage(settings: settings)(deviceLanguageCode: 'fr'),
+        SpokenLanguage.spanish,
+      );
+    });
+  });
 }

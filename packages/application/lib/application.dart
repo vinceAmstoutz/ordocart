@@ -8,6 +8,7 @@ export 'src/ports/section_memory.dart';
 export 'src/ports/shopping_list_repository.dart';
 export 'src/ports/store_layout_repository.dart';
 export 'src/usecases/add_spoken_items.dart';
+export 'src/usecases/choose_language.dart';
 export 'src/usecases/choose_shop.dart';
 export 'src/usecases/close_trip.dart';
 export 'src/usecases/create_shop.dart';
