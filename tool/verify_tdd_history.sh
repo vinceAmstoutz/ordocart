@@ -41,6 +41,8 @@ trap cleanup EXIT
 
 git worktree add --detach --quiet "$WORKTREE" HEAD
 
+BEHAVIOUR_CHANGE='^(feat|fix)(\([^)]*\))?!?: '
+
 # Runs the suite of the package in $1 the way CI does: generated sources are
 # not committed, so they are rebuilt first, and Flutter packages need the
 # Flutter harness. A generation failure is a compile failure: red.
@@ -82,6 +84,11 @@ for commit in $(git rev-list --reverse "${BASE}..HEAD"); do
   fi
 
   [[ -z "$tests" || -z "$sources" ]] && continue
+
+  # Only behaviour changes are cycles. Under Conventional Commits those are
+  # feat and fix; a build, refactor or test commit that touches both sides is
+  # mechanical (a dependency bump, a lint fix) and has no red phase to replay.
+  [[ "$subject" =~ $BEHAVIOUR_CHANGE ]] || continue
 
   CYCLES=$((CYCLES + 1))
 
