@@ -18,16 +18,20 @@ final class DeviceSpeechRecognizer implements SpeechRecognizer {
     SpokenLanguage.german: 'de_DE',
   };
 
+  Completer<String?>? _heard;
+
   @override
   Future<String?> listen(SpokenLanguage language) async {
-    if (!await _speech.initialize()) {
+    // The plugin only takes its status listener on the first initialisation,
+    // so the listener reports to whichever listen is in progress.
+    if (!await _speech.initialize(onStatus: _onStatus)) {
       return null;
     }
-    final heard = Completer<String?>();
+    final heard = _heard = Completer<String?>();
     await _speech.listen(
       onResult: (result) {
         if (result.finalResult) {
-          heard.complete(result.recognizedWords);
+          _finish(result.recognizedWords);
         }
       },
       listenOptions: SpeechListenOptions(
@@ -37,6 +41,19 @@ final class DeviceSpeechRecognizer implements SpeechRecognizer {
       ),
     );
     return await heard.future;
+  }
+
+  void _onStatus(String status) {
+    if (status == SpeechToText.doneStatus) {
+      _finish(null);
+    }
+  }
+
+  void _finish(String? words) {
+    final heard = _heard;
+    if (heard != null && !heard.isCompleted) {
+      heard.complete(words);
+    }
   }
 
   @override

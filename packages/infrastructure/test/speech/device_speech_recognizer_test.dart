@@ -33,6 +33,10 @@ class _FakeSpeechPlatform extends SpeechToTextPlatform
     listenedIn = options?.localeId ?? localeId;
     unawaited(
       Future<void>.microtask(() {
+        if (heard == null) {
+          onStatus?.call('doneNoResult');
+          return;
+        }
         onTextRecognition?.call(
           jsonEncode(<String, Object>{
             'alternates': <Object>[
@@ -79,6 +83,15 @@ void main() {
       await recognizer.listen(SpokenLanguage.french);
 
       expect(platform.listenedIn, 'fr_FR');
+    });
+
+    test('hears nothing when the shopper stays silent', () async {
+      expect(
+        await recognizer
+            .listen(SpokenLanguage.english)
+            .timeout(const Duration(seconds: 1)),
+        isNull,
+      );
     });
   });
 }
