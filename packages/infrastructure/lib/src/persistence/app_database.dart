@@ -1,4 +1,6 @@
 import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
+import 'package:drift_flutter/drift_flutter.dart';
 
 part 'app_database.g.dart';
 
@@ -7,6 +9,12 @@ part 'app_database.g.dart';
 final class AppDatabase extends _$AppDatabase {
   /// Opens the store over the query executor `e`.
   new(super.e);
+
+  /// Opens the store kept on the device, creating it on first launch.
+  new onDevice() : this(driftDatabase(name: 'voice_shopping_list'));
+
+  /// Opens a throwaway store held in memory.
+  new inMemory() : this(NativeDatabase.memory());
 
   @override
   int get schemaVersion => 1;

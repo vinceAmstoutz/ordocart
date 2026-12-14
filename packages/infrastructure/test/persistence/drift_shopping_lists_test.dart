@@ -1,5 +1,4 @@
 import 'package:domain/domain.dart';
-import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:infrastructure/infrastructure.dart';
 
@@ -13,7 +12,7 @@ void main() {
   late DriftShoppingLists lists;
 
   setUp(() {
-    database = AppDatabase(NativeDatabase.memory());
+    database = AppDatabase.inMemory();
     lists = DriftShoppingLists(database);
   });
 
