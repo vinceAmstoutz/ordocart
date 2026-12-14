@@ -85,7 +85,7 @@ for commit in $(git rev-list --reverse "${BASE}..HEAD"); do
 
   CYCLES=$((CYCLES + 1))
 
-  git -C "$WORKTREE" checkout --quiet --detach "$commit"
+  git -C "$WORKTREE" checkout --quiet --force --detach "$commit"
   git -C "$WORKTREE" clean -qfdx -e .dart_tool -e pubspec.lock
 
   # Roll the production code back one commit, keeping this commit's tests.
