@@ -3,7 +3,7 @@ import 'package:yaml/yaml.dart';
 
 /// The layering rules, as declared in `architecture.yaml`.
 final class Ruleset {
-  new _(this._layers);
+  new _(this._layers, this._forbiddenImports);
 
   /// Reads a ruleset from the YAML document [source].
   factory fromYaml(String source) {
@@ -18,10 +18,19 @@ final class Ruleset {
           ),
         )
         .toList(growable: false);
-    return Ruleset._(layers);
+    final forbidden = (document['forbiddenImports'] as YamlMap?) ?? YamlMap();
+    return Ruleset._(layers, <String, List<String>>{
+      for (final entry in forbidden.entries)
+        entry.key as String: (entry.value as YamlList).cast<String>().toList(),
+    });
   }
 
   final List<Layer> _layers;
+  final Map<String, List<String>> _forbiddenImports;
+
+  /// The import prefixes the layer holding [relativePath] must not use.
+  List<String> forbiddenImportsFor(String relativePath) =>
+      _forbiddenImports[layerOf(relativePath)?.name] ?? const <String>[];
 
   /// The layer the file at [relativePath] belongs to, if any.
   Layer? layerOf(String relativePath) =>
