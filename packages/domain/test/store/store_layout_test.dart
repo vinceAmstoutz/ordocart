@@ -92,6 +92,21 @@ void main() {
         'organic',
       ]);
     });
+
+    test('drops a section the shop does not have', () {
+      final layout = StoreLayout(
+        id: Id<StoreLayout>('l1'),
+        name: SectionName('Corner shop'),
+        sections: <StoreSection>[
+          _section('s1', 'produce'),
+          _section('s2', 'pets'),
+        ],
+      );
+
+      final trimmed = layout.withoutSection(Id<StoreSection>('s2'));
+
+      expect(trimmed.sections.map((s) => s.name.value), <String>['produce']);
+    });
   });
 
   group('StoreSection', () {

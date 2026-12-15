@@ -53,6 +53,16 @@ class StoreLayout {
     name: name,
     sections: <StoreSection>[...sections, section],
   );
+
+  /// Returns this layout without [sectionId].
+  StoreLayout withoutSection(Id<StoreSection> sectionId) => StoreLayout(
+    id: id,
+    name: name,
+    sections: <StoreSection>[
+      for (final section in sections)
+        if (section.id != sectionId) section,
+    ],
+  );
 }
 
 /// Raised when a layout is asked about a section it does not contain.
