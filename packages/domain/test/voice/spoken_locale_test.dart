@@ -10,5 +10,9 @@ void main() {
     test('falls back to the language when the region is not listed', () {
       expect(SpokenLocale.matching('fr', 'BE'), SpokenLocale.frenchFrance);
     });
+
+    test('matches nothing for a language the app does not speak', () {
+      expect(SpokenLocale.matching('it', 'IT'), isNull);
+    });
   });
 }

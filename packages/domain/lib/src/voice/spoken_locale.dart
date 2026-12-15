@@ -27,14 +27,15 @@ enum SpokenLocale {
   final String countryCode;
 
   /// The locale of a device set to [languageCode] in [countryCode]: the
-  /// same region when listed, otherwise the first listed for the language.
-  static SpokenLocale matching(String languageCode, String countryCode) {
+  /// same region when listed, otherwise the first listed for the language,
+  /// or null when the app does not speak the language at all.
+  static SpokenLocale? matching(String languageCode, String countryCode) {
     final sameLanguage = values.where(
       (locale) => locale.language.code == languageCode,
     );
-    return sameLanguage.firstWhere(
-      (locale) => locale.countryCode == countryCode,
-      orElse: () => sameLanguage.first,
-    );
+    return sameLanguage
+            .where((locale) => locale.countryCode == countryCode)
+            .firstOrNull ??
+        sameLanguage.firstOrNull;
   }
 }
