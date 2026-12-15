@@ -104,7 +104,7 @@ Types: `feat`, `fix`, `refactor`, `test`, `docs`, `build`, `ci`, `chore`,
 `perf`, `style`, `revert`.
 
 Scopes: `domain`, `application`, `infrastructure`, `mobile`, `arch`, `ci`,
-`deps`, `l10n`.
+`deps`, `l10n`, `repo`.
 
 The description is lower case, imperative, and has no trailing period.
 
