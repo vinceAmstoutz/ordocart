@@ -15,9 +15,18 @@ final class LanguageCubit extends Cubit<SpokenLocale?> {
   final ResolveLanguage _resolve;
   final ChooseLanguage _choose;
 
-  /// Works out the language on a device set to [deviceLanguageCode].
-  Future<void> start({required String deviceLanguageCode}) async {
-    emit(await _resolve(deviceLanguageCode: deviceLanguageCode));
+  /// Works out the locale on a device set to [deviceLanguageCode] in
+  /// [deviceCountryCode].
+  Future<void> start({
+    required String deviceLanguageCode,
+    required String deviceCountryCode,
+  }) async {
+    emit(
+      await _resolve(
+        deviceLanguageCode: deviceLanguageCode,
+        deviceCountryCode: deviceCountryCode,
+      ),
+    );
   }
 
   /// Speaks [locale] from now on, and remembers the choice.

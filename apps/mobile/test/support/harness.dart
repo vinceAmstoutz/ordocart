@@ -11,7 +11,7 @@ import 'stopped_clock.dart';
 Future<CompositionRoot> pumpShoppingApp(
   WidgetTester tester, {
   ScriptedSpeech? speech,
-  String deviceLanguageCode = 'en',
+  Locale deviceLocale = const Locale('en', 'US'),
   DateTime? today,
 }) async {
   final root = CompositionRoot(
@@ -20,9 +20,7 @@ Future<CompositionRoot> pumpShoppingApp(
     clock: StoppedClock(today ?? DateTime(2026, 12, 14)),
   );
   addTearDown(root.dispose);
-  await tester.pumpWidget(
-    ShoppingApp(root: root, deviceLanguageCode: deviceLanguageCode),
-  );
+  await tester.pumpWidget(ShoppingApp(root: root, deviceLocale: deviceLocale));
   await tester.pumpAndSettle();
   return root;
 }

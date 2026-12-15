@@ -12,7 +12,10 @@ void main() {
   group('ResolveLanguage', () {
     test('follows the device when nothing was chosen', () async {
       expect(
-        await ResolveLanguage(settings: settings)(deviceLanguageCode: 'fr'),
+        await ResolveLanguage(settings: settings)(
+          deviceLanguageCode: 'fr',
+          deviceCountryCode: 'FR',
+        ),
         SpokenLocale.frenchFrance,
       );
     });
@@ -31,14 +34,20 @@ void main() {
       await settings.choose(SpokenLocale.germanGermany);
 
       expect(
-        await ResolveLanguage(settings: settings)(deviceLanguageCode: 'fr'),
+        await ResolveLanguage(settings: settings)(
+          deviceLanguageCode: 'fr',
+          deviceCountryCode: 'FR',
+        ),
         SpokenLocale.germanGermany,
       );
     });
 
     test('falls back to English on a device in another language', () async {
       expect(
-        await ResolveLanguage(settings: settings)(deviceLanguageCode: 'it'),
+        await ResolveLanguage(settings: settings)(
+          deviceLanguageCode: 'it',
+          deviceCountryCode: 'IT',
+        ),
         SpokenLocale.englishUs,
       );
     });
@@ -49,7 +58,10 @@ void main() {
       await ChooseLanguage(settings: settings)(SpokenLocale.spanishSpain);
 
       expect(
-        await ResolveLanguage(settings: settings)(deviceLanguageCode: 'fr'),
+        await ResolveLanguage(settings: settings)(
+          deviceLanguageCode: 'fr',
+          deviceCountryCode: 'FR',
+        ),
         SpokenLocale.spanishSpain,
       );
     });

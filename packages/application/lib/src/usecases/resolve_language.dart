@@ -15,7 +15,7 @@ class ResolveLanguage {
   /// [deviceCountryCode].
   Future<SpokenLocale> call({
     required String deviceLanguageCode,
-    String deviceCountryCode = '',
+    required String deviceCountryCode,
   }) async =>
       await _settings.chosen() ??
       SpokenLocale.matching(deviceLanguageCode, deviceCountryCode) ??

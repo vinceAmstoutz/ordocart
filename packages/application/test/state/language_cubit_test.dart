@@ -14,8 +14,17 @@ void main() {
     blocTest<LanguageCubit, SpokenLocale?>(
       'starts in the language of the device',
       build: () => LanguageCubit(settings: settings),
-      act: (cubit) => cubit.start(deviceLanguageCode: 'de'),
+      act: (cubit) =>
+          cubit.start(deviceLanguageCode: 'de', deviceCountryCode: 'DE'),
       expect: () => <SpokenLocale>[SpokenLocale.germanGermany],
+    );
+
+    blocTest<LanguageCubit, SpokenLocale?>(
+      'starts in the regional variant of the device',
+      build: () => LanguageCubit(settings: settings),
+      act: (cubit) =>
+          cubit.start(deviceLanguageCode: 'en', deviceCountryCode: 'GB'),
+      expect: () => <SpokenLocale>[SpokenLocale.englishUk],
     );
 
     blocTest<LanguageCubit, SpokenLocale?>(

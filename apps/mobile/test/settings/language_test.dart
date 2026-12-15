@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../support/harness.dart';
 import '../support/scripted_speech.dart';
@@ -6,7 +7,7 @@ import '../support/scripted_speech.dart';
 void main() {
   group('Language', () {
     testWidgets('starts in the language of the device', (tester) async {
-      await pumpShoppingApp(tester, deviceLanguageCode: 'fr');
+      await pumpShoppingApp(tester, deviceLocale: const Locale('fr', 'FR'));
 
       expect(
         find.text("Touchez le micro et dites ce qu'il vous faut."),
@@ -27,7 +28,7 @@ void main() {
     testWidgets('understands the shopper in their language', (tester) async {
       await pumpShoppingApp(
         tester,
-        deviceLanguageCode: 'fr',
+        deviceLocale: const Locale('fr', 'FR'),
         speech: ScriptedSpeech()..heard = 'deux pommes',
       );
 

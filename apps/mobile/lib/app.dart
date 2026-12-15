@@ -14,14 +14,14 @@ import 'package:ordocart/trip/trip_page.dart';
 
 /// The application: state machines provided above a localised material app.
 class ShoppingApp extends StatelessWidget {
-  /// Creates the app over [root], on a device set to [deviceLanguageCode].
-  const new({required this.root, required this.deviceLanguageCode, super.key});
+  /// Creates the app over [root], on a device set to [deviceLocale].
+  const new({required this.root, required this.deviceLocale, super.key});
 
   /// Everything the app runs on.
   final CompositionRoot root;
 
-  /// The device language, preselected until the shopper picks another.
-  final String deviceLanguageCode;
+  /// The device locale, preselected until the shopper picks another.
+  final Locale deviceLocale;
 
   @override
   Widget build(BuildContext context) => MultiBlocProvider(
@@ -29,7 +29,10 @@ class ShoppingApp extends StatelessWidget {
       BlocProvider(
         create: (_) => _started(
           root.language(),
-          (language) => language.start(deviceLanguageCode: deviceLanguageCode),
+          (language) => language.start(
+            deviceLanguageCode: deviceLocale.languageCode,
+            deviceCountryCode: deviceLocale.countryCode ?? '',
+          ),
         ),
       ),
       BlocProvider(create: (_) => _started(root.trip(), (trip) => trip.load())),

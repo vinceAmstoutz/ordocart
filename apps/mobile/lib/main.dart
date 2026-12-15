@@ -10,8 +10,7 @@ void main() {
   runApp(
     ShoppingApp(
       root: CompositionRoot.onDevice(),
-      deviceLanguageCode:
-          WidgetsBinding.instance.platformDispatcher.locale.languageCode,
+      deviceLocale: WidgetsBinding.instance.platformDispatcher.locale,
     ),
   );
 }
