@@ -15,6 +15,10 @@ void main() {
       expect(SpokenLocale.matching('en', 'AU'), SpokenLocale.englishUs);
     });
 
+    test('is written as a language and region tag', () {
+      expect(SpokenLocale.englishUk.tag, 'en_GB');
+    });
+
     test('matches nothing for a language the app does not speak', () {
       expect(SpokenLocale.matching('it', 'IT'), isNull);
     });

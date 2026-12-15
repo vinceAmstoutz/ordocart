@@ -26,6 +26,9 @@ enum SpokenLocale {
   /// The ISO 3166-1 code of the region.
   final String countryCode;
 
+  /// The language and region, as in `en_GB`.
+  String get tag => '${language.code}_$countryCode';
+
   /// The locale of a device set to [languageCode] in [countryCode]: the
   /// same region when listed, otherwise the first listed for the language,
   /// or null when the app does not speak the language at all.
