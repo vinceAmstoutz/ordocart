@@ -15,10 +15,10 @@ void main() {
 
   group('DriftLanguageSettings', () {
     test('remembers the language the shopper chose', () async {
-      await settings.choose(SpokenLanguage.french);
-      await settings.choose(SpokenLanguage.german);
+      await settings.choose(SpokenLocale.frenchFrance);
+      await settings.choose(SpokenLocale.germanGermany);
 
-      expect(await settings.chosen(), SpokenLanguage.german);
+      expect(await settings.chosen(), SpokenLocale.germanGermany);
     });
   });
 }

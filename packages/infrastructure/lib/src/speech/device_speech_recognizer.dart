@@ -11,17 +11,10 @@ final class DeviceSpeechRecognizer implements SpeechRecognizer {
 
   final SpeechToText _speech;
 
-  static const Map<SpokenLanguage, String> _locales = <SpokenLanguage, String>{
-    SpokenLanguage.english: 'en_US',
-    SpokenLanguage.french: 'fr_FR',
-    SpokenLanguage.spanish: 'es_ES',
-    SpokenLanguage.german: 'de_DE',
-  };
-
   Completer<String?>? _heard;
 
   @override
-  Future<String?> listen(SpokenLanguage language) async {
+  Future<String?> listen(SpokenLocale locale) async {
     // The plugin only takes its status listener on the first initialisation,
     // so the listener reports to whichever listen is in progress.
     if (!await _speech.initialize(onStatus: _onStatus)) {
@@ -35,7 +28,7 @@ final class DeviceSpeechRecognizer implements SpeechRecognizer {
         }
       },
       listenOptions: SpeechListenOptions(
-        localeId: _locales[language],
+        localeId: locale.tag,
         partialResults: false,
         listenMode: ListenMode.dictation,
       ),

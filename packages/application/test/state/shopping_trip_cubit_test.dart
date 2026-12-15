@@ -59,7 +59,7 @@ void main() {
       'puts what the shopper said on the list',
       build: trip,
       setUp: () => speech.heard = 'milk and bread',
-      act: (cubit) => cubit.listen(SpokenLanguage.english),
+      act: (cubit) => cubit.listen(SpokenLocale.englishUs),
       expect: () => <Matcher>[
         isA<TripState>().having(
           (state) => state.isListening,
@@ -77,7 +77,7 @@ void main() {
     blocTest<ShoppingTripCubit, TripState>(
       'stops listening without a list when nothing was heard',
       build: trip,
-      act: (cubit) => cubit.listen(SpokenLanguage.english),
+      act: (cubit) => cubit.listen(SpokenLocale.englishUs),
       skip: 1,
       expect: () => <Matcher>[
         isA<TripState>()

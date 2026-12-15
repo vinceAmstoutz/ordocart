@@ -13,34 +13,34 @@ void main() {
     test('follows the device when nothing was chosen', () async {
       expect(
         await ResolveLanguage(settings: settings)(deviceLanguageCode: 'fr'),
-        SpokenLanguage.french,
+        SpokenLocale.frenchFrance,
       );
     });
 
     test('keeps to the language the shopper chose', () async {
-      await settings.choose(SpokenLanguage.german);
+      await settings.choose(SpokenLocale.germanGermany);
 
       expect(
         await ResolveLanguage(settings: settings)(deviceLanguageCode: 'fr'),
-        SpokenLanguage.german,
+        SpokenLocale.germanGermany,
       );
     });
 
     test('falls back to English on a device in another language', () async {
       expect(
         await ResolveLanguage(settings: settings)(deviceLanguageCode: 'it'),
-        SpokenLanguage.english,
+        SpokenLocale.englishUs,
       );
     });
   });
 
   group('ChooseLanguage', () {
     test('makes the app speak the chosen language from then on', () async {
-      await ChooseLanguage(settings: settings)(SpokenLanguage.spanish);
+      await ChooseLanguage(settings: settings)(SpokenLocale.spanishSpain);
 
       expect(
         await ResolveLanguage(settings: settings)(deviceLanguageCode: 'fr'),
-        SpokenLanguage.spanish,
+        SpokenLocale.spanishSpain,
       );
     });
   });

@@ -73,5 +73,5 @@ class TripPage extends StatelessWidget {
 
   Future<void> _listen(BuildContext context) => context
       .read<ShoppingTripCubit>()
-      .listen(context.read<LanguageCubit>().state ?? SpokenLanguage.english);
+      .listen(context.read<LanguageCubit>().state ?? SpokenLocale.englishUs);
 }

@@ -5,7 +5,7 @@ import 'package:bloc/bloc.dart';
 import 'package:domain/domain.dart';
 
 /// The language the app speaks; null until it has been worked out.
-final class LanguageCubit extends Cubit<SpokenLanguage?> {
+final class LanguageCubit extends Cubit<SpokenLocale?> {
   /// Creates the cubit over the stored choice.
   new({required LanguageSettings settings})
     : _resolve = ResolveLanguage(settings: settings),
@@ -20,9 +20,9 @@ final class LanguageCubit extends Cubit<SpokenLanguage?> {
     emit(await _resolve(deviceLanguageCode: deviceLanguageCode));
   }
 
-  /// Speaks [language] from now on, and remembers the choice.
-  Future<void> choose(SpokenLanguage language) async {
-    await _choose(language);
-    emit(language);
+  /// Speaks [locale] from now on, and remembers the choice.
+  Future<void> choose(SpokenLocale locale) async {
+    await _choose(locale);
+    emit(locale);
   }
 }

@@ -12,8 +12,8 @@ class ResolveLanguage {
   final LanguageSettings _settings;
 
   /// The language to use on a device set to [deviceLanguageCode].
-  Future<SpokenLanguage> call({required String deviceLanguageCode}) async =>
+  Future<SpokenLocale> call({required String deviceLanguageCode}) async =>
       await _settings.chosen() ??
-      SpokenLanguage.byCode(deviceLanguageCode) ??
-      SpokenLanguage.english;
+      SpokenLocale.matching(deviceLanguageCode, '') ??
+      SpokenLocale.englishUs;
 }

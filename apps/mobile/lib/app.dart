@@ -35,9 +35,11 @@ class ShoppingApp extends StatelessWidget {
       BlocProvider(create: (_) => _started(root.trip(), (trip) => trip.load())),
       BlocProvider(create: (_) => _started(root.shop(), (shop) => shop.load())),
     ],
-    child: BlocBuilder<LanguageCubit, SpokenLanguage?>(
+    child: BlocBuilder<LanguageCubit, SpokenLocale?>(
       builder: (context, language) => MaterialApp(
-        locale: language == null ? null : Locale(language.code),
+        locale: language == null
+            ? null
+            : Locale(language.language.code, language.countryCode),
         onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
         theme: ThemeData(colorSchemeSeed: Colors.green),
         localizationsDelegates: const <LocalizationsDelegate<Object>>[

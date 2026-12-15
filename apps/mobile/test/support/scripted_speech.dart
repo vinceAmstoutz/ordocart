@@ -12,7 +12,7 @@ class ScriptedSpeech implements SpeechRecognizer {
   Completer<String?>? pending;
 
   @override
-  Future<String?> listen(SpokenLanguage language) =>
+  Future<String?> listen(SpokenLocale locale) =>
       pending?.future ?? Future.syncValue(heard);
 
   @override

@@ -8,6 +8,6 @@ class ChooseLanguage {
 
   final LanguageSettings _settings;
 
-  /// Makes [language] the app's language from now on.
-  Future<void> call(SpokenLanguage language) => _settings.choose(language);
+  /// Makes [locale] the app's language from now on.
+  Future<void> call(SpokenLocale locale) => _settings.choose(locale);
 }

@@ -70,7 +70,7 @@ void main() {
       platform.heard = 'two litres of milk';
 
       expect(
-        await recognizer.listen(SpokenLanguage.english),
+        await recognizer.listen(SpokenLocale.englishUs),
         'two litres of milk',
       );
     });
@@ -78,13 +78,13 @@ void main() {
     test('hears nothing when the microphone is unavailable', () async {
       platform.available = false;
 
-      expect(await recognizer.listen(SpokenLanguage.english), isNull);
+      expect(await recognizer.listen(SpokenLocale.englishUs), isNull);
     });
 
     test('listens in the language the shopper speaks', () async {
       platform.heard = 'du lait';
 
-      await recognizer.listen(SpokenLanguage.french);
+      await recognizer.listen(SpokenLocale.frenchFrance);
 
       expect(platform.listenedIn, 'fr_FR');
     });
@@ -92,7 +92,7 @@ void main() {
     test('hears nothing when the shopper stays silent', () async {
       expect(
         await recognizer
-            .listen(SpokenLanguage.english)
+            .listen(SpokenLocale.englishUs)
             .timeout(const Duration(seconds: 1)),
         isNull,
       );
@@ -100,7 +100,7 @@ void main() {
 
     test('stops listening when the shopper is done', () async {
       platform.heard = 'milk';
-      await recognizer.listen(SpokenLanguage.english);
+      await recognizer.listen(SpokenLocale.englishUs);
 
       await recognizer.stop();
 

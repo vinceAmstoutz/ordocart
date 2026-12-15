@@ -11,20 +11,20 @@ void main() {
   setUp(() => settings = InMemoryLanguageSettings());
 
   group('LanguageCubit', () {
-    blocTest<LanguageCubit, SpokenLanguage?>(
+    blocTest<LanguageCubit, SpokenLocale?>(
       'starts in the language of the device',
       build: () => LanguageCubit(settings: settings),
       act: (cubit) => cubit.start(deviceLanguageCode: 'de'),
-      expect: () => <SpokenLanguage>[SpokenLanguage.german],
+      expect: () => <SpokenLocale>[SpokenLocale.germanGermany],
     );
 
-    blocTest<LanguageCubit, SpokenLanguage?>(
+    blocTest<LanguageCubit, SpokenLocale?>(
       'switches to the language the shopper chose, and keeps it',
       build: () => LanguageCubit(settings: settings),
-      act: (cubit) => cubit.choose(SpokenLanguage.spanish),
-      expect: () => <SpokenLanguage>[SpokenLanguage.spanish],
+      act: (cubit) => cubit.choose(SpokenLocale.spanishSpain),
+      expect: () => <SpokenLocale>[SpokenLocale.spanishSpain],
       verify: (_) async =>
-          expect(await settings.chosen(), SpokenLanguage.spanish),
+          expect(await settings.chosen(), SpokenLocale.spanishSpain),
     );
   });
 }

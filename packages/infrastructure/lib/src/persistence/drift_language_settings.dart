@@ -12,17 +12,17 @@ final class DriftLanguageSettings implements LanguageSettings {
   final AppDatabase _database;
 
   @override
-  Future<SpokenLanguage?> chosen() async {
+  Future<SpokenLocale?> chosen() async {
     final query = _database.select(_database.preferences)
       ..where((preference) => preference.key.equals(_key));
     final row = await query.getSingleOrNull();
-    return row == null ? null : SpokenLanguage.values.byName(row.value);
+    return row == null ? null : SpokenLocale.values.byName(row.value);
   }
 
   @override
-  Future<void> choose(SpokenLanguage language) => _database
+  Future<void> choose(SpokenLocale locale) => _database
       .into(_database.preferences)
       .insertOnConflictUpdate(
-        PreferencesCompanion.insert(key: _key, value: language.name),
+        PreferencesCompanion.insert(key: _key, value: locale.name),
       );
 }

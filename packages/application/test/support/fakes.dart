@@ -99,24 +99,24 @@ class SequentialIds implements IdFactory {
 }
 
 class InMemoryLanguageSettings implements LanguageSettings {
-  SpokenLanguage? _chosen;
+  SpokenLocale? _chosen;
 
   @override
-  Future<SpokenLanguage?> chosen() async => _chosen;
+  Future<SpokenLocale?> chosen() async => _chosen;
 
   @override
-  Future<void> choose(SpokenLanguage language) async => _chosen = language;
+  Future<void> choose(SpokenLocale locale) async => _chosen = locale;
 }
 
 /// A microphone that hears whatever the test says it heard.
 class ScriptedSpeech implements SpeechRecognizer {
   String? heard;
-  SpokenLanguage? listenedIn;
+  SpokenLocale? listenedIn;
   bool stopped = false;
 
   @override
-  Future<String?> listen(SpokenLanguage language) async {
-    listenedIn = language;
+  Future<String?> listen(SpokenLocale locale) async {
+    listenedIn = locale;
     return heard;
   }
 

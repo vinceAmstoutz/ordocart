@@ -10,11 +10,11 @@ class SettingsPage extends StatelessWidget {
   const new({super.key});
 
   /// Each language, named in itself so anyone can find their own.
-  static const Map<SpokenLanguage, String> _endonyms = {
-    SpokenLanguage.english: 'English',
-    SpokenLanguage.french: 'Français',
-    SpokenLanguage.spanish: 'Español',
-    SpokenLanguage.german: 'Deutsch',
+  static const Map<SpokenLocale, String> _endonyms = {
+    SpokenLocale.englishUs: 'English',
+    SpokenLocale.frenchFrance: 'Français',
+    SpokenLocale.spanishSpain: 'Español',
+    SpokenLocale.germanGermany: 'Deutsch',
   };
 
   @override
@@ -25,7 +25,7 @@ class SettingsPage extends StatelessWidget {
       appBar: AppBar(title: Text(strings.settings)),
       body: ListTile(
         title: Text(strings.language),
-        trailing: DropdownButton<SpokenLanguage>(
+        trailing: DropdownButton<SpokenLocale>(
           value: language.state,
           onChanged: (chosen) => language.choose(chosen!),
           items: [
