@@ -17,6 +17,16 @@ void main() {
       );
     });
 
+    test('follows the region of the device too', () async {
+      expect(
+        await ResolveLanguage(settings: settings)(
+          deviceLanguageCode: 'en',
+          deviceCountryCode: 'GB',
+        ),
+        SpokenLocale.englishUk,
+      );
+    });
+
     test('keeps to the language the shopper chose', () async {
       await settings.choose(SpokenLocale.germanGermany);
 
