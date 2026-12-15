@@ -11,9 +11,14 @@ class ScriptedSpeech implements SpeechRecognizer {
   /// When set, [listen] keeps listening until this completes.
   Completer<String?>? pending;
 
+  /// The locale of the last [listen].
+  SpokenLocale? listenedIn;
+
   @override
-  Future<String?> listen(SpokenLocale locale) =>
-      pending?.future ?? Future.syncValue(heard);
+  Future<String?> listen(SpokenLocale locale) {
+    listenedIn = locale;
+    return pending?.future ?? Future.syncValue(heard);
+  }
 
   @override
   Future<void> stop() async {}

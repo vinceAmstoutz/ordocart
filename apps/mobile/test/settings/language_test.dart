@@ -1,3 +1,4 @@
+import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -35,6 +36,19 @@ void main() {
       await tapMicrophone(tester);
 
       expect(find.text('2 pommes'), findsOneWidget);
+    });
+
+    testWidgets('listens in the English of the device region', (tester) async {
+      final speech = ScriptedSpeech();
+      await pumpShoppingApp(
+        tester,
+        deviceLocale: const Locale('en', 'GB'),
+        speech: speech,
+      );
+
+      await tapMicrophone(tester);
+
+      expect(speech.listenedIn, SpokenLocale.englishUk);
     });
   });
 }
