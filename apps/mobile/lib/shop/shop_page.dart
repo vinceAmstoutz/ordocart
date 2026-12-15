@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordocart/l10n/generated/app_localizations.dart';
 import 'package:ordocart/shop/aisle_list.dart';
-import 'package:ordocart/shop/new_shop_dialog.dart';
+import 'package:ordocart/shop/name_prompt.dart';
 
 /// The map of the shop being walked: its aisles in walking order.
 class ShopPage extends StatelessWidget {
@@ -51,9 +51,12 @@ class ShopPage extends StatelessWidget {
 
   Future<void> _create(BuildContext context) async {
     final shop = context.read<ShopCubit>();
-    final name = await showDialog<SectionName>(
-      context: context,
-      builder: (_) => const NewShopDialog(),
+    final strings = AppLocalizations.of(context);
+    final name = await NamePrompt.ask(
+      context,
+      title: strings.newShop,
+      fieldLabel: strings.shopName,
+      confirmLabel: strings.create,
     );
     if (name != null) await shop.create(name);
   }

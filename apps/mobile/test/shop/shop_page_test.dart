@@ -76,5 +76,24 @@ void main() {
 
       expect(find.text('Pets'), findsNothing);
     });
+
+    testWidgets('adds an aisle of its own to the shop', (tester) async {
+      await pumpShoppingApp(tester);
+      await mapShop(tester);
+      await scrollToLastAisle(tester);
+
+      await tester.tapAndSettle(find.text('Add aisle'));
+      await tester.enterText(find.byType(TextField), 'Organic');
+      await tester.pump();
+      await tester.tapAndSettle(find.text('Add'));
+
+      await scrollToLastAisle(tester);
+      expect(find.widgetWithText(ListTile, 'Organic'), findsOneWidget);
+    });
   });
+}
+
+Future<void> scrollToLastAisle(WidgetTester tester) async {
+  await tester.drag(find.byType(ReorderableListView), const Offset(0, -800));
+  await tester.pumpAndSettle();
 }

@@ -2,16 +2,46 @@ import 'package:domain/domain.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordocart/l10n/generated/app_localizations.dart';
 
-/// Asks what a new shop is called.
-class NewShopDialog extends StatefulWidget {
-  /// Creates the dialog.
-  const new({super.key});
+/// Asks what something new (a shop, an aisle) is called.
+class NamePrompt extends StatefulWidget {
+  /// Asks under [title] for a name typed in a field labelled [fieldLabel],
+  /// confirmed by [confirmLabel].
+  const new({
+    required this.title,
+    required this.fieldLabel,
+    required this.confirmLabel,
+    super.key,
+  });
+
+  /// What is being named.
+  final String title;
+
+  /// The label of the name field.
+  final String fieldLabel;
+
+  /// The label of the button that accepts the name.
+  final String confirmLabel;
+
+  /// Shows the prompt and returns the name given, or null when cancelled.
+  static Future<SectionName?> ask(
+    BuildContext context, {
+    required String title,
+    required String fieldLabel,
+    required String confirmLabel,
+  }) => showDialog<SectionName>(
+    context: context,
+    builder: (_) => NamePrompt(
+      title: title,
+      fieldLabel: fieldLabel,
+      confirmLabel: confirmLabel,
+    ),
+  );
 
   @override
-  State<NewShopDialog> createState() => _NewShopDialogState();
+  State<NamePrompt> createState() => _NamePromptState();
 }
 
-class _NewShopDialogState extends State<NewShopDialog> {
+class _NamePromptState extends State<NamePrompt> {
   final TextEditingController _name = TextEditingController();
 
   @override
@@ -24,11 +54,11 @@ class _NewShopDialogState extends State<NewShopDialog> {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     return AlertDialog(
-      title: Text(strings.newShop),
+      title: Text(widget.title),
       content: TextField(
         controller: _name,
         autofocus: true,
-        decoration: InputDecoration(labelText: strings.shopName),
+        decoration: InputDecoration(labelText: widget.fieldLabel),
       ),
       actions: [
         TextButton(
@@ -43,7 +73,7 @@ class _NewShopDialogState extends State<NewShopDialog> {
               onPressed: name == null
                   ? null
                   : () => Navigator.of(context).pop(name),
-              child: Text(strings.create),
+              child: Text(widget.confirmLabel),
             );
           },
         ),

@@ -3,6 +3,7 @@ import 'package:domain/domain.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordocart/l10n/generated/app_localizations.dart';
+import 'package:ordocart/shop/name_prompt.dart';
 import 'package:ordocart/shop/section_title.dart';
 
 /// The aisles of [shop] in walking order, dragged into place by the shopper.
@@ -22,6 +23,11 @@ class AisleList extends StatelessWidget {
       buildDefaultDragHandles: false,
       // Room to scroll the last aisle clear of the floating button.
       padding: const EdgeInsets.only(bottom: _clearanceForFloatingButton),
+      footer: ListTile(
+        leading: const Icon(Icons.add),
+        title: Text(strings.addAisle),
+        onTap: () => _addAisle(context),
+      ),
       onReorderItem: (from, to) =>
           context.read<ShopCubit>().move(shop.sections[from].id, to: to),
       children: [
@@ -47,5 +53,17 @@ class AisleList extends StatelessWidget {
           ),
       ],
     );
+  }
+
+  Future<void> _addAisle(BuildContext context) async {
+    final shop = context.read<ShopCubit>();
+    final strings = AppLocalizations.of(context);
+    final name = await NamePrompt.ask(
+      context,
+      title: strings.addAisle,
+      fieldLabel: strings.aisleName,
+      confirmLabel: strings.add,
+    );
+    if (name != null) await shop.addAisle(name);
   }
 }
