@@ -1,0 +1,81 @@
+import 'package:application/src/ports/id_factory.dart';
+import 'package:application/src/ports/store_layout_repository.dart';
+import 'package:application/src/state/shop_state.dart';
+import 'package:application/src/usecases/add_section.dart';
+import 'package:application/src/usecases/choose_shop.dart';
+import 'package:application/src/usecases/create_shop.dart';
+import 'package:application/src/usecases/move_section.dart';
+import 'package:application/src/usecases/remove_section.dart';
+import 'package:bloc/bloc.dart';
+import 'package:domain/domain.dart';
+
+/// The map of the shops: which aisles they have and in what order they are
+/// walked.
+final class ShopCubit extends Cubit<ShopState> {
+  /// Creates the cubit over the stored layouts.
+  new({required StoreLayoutRepository layouts, required IdFactory ids})
+    : _layouts = layouts,
+      _createShop = CreateShop(layouts: layouts, ids: ids),
+      _moveSection = MoveSection(layouts: layouts),
+      _chooseShop = ChooseShop(layouts: layouts),
+      _addSection = AddSection(layouts: layouts, ids: ids),
+      _removeSection = RemoveSection(layouts: layouts),
+      super(const ShopState());
+
+  final StoreLayoutRepository _layouts;
+  final CreateShop _createShop;
+  final MoveSection _moveSection;
+  final ChooseShop _chooseShop;
+  final AddSection _addSection;
+  final RemoveSection _removeSection;
+
+  /// Reads the shops.
+  Future<void> load() async {
+    emit(
+      ShopState(
+        shops: await _layouts.findAll(),
+        active: await _layouts.findActive(),
+      ),
+    );
+  }
+
+  /// Maps a new shop called [name], seeded with the usual aisles.
+  Future<void> create(SectionName name) async {
+    await _createShop(name);
+    await load();
+  }
+
+  /// Moves [sectionId] of the shop being walked to position [to].
+  Future<void> move(Id<StoreSection> sectionId, {required int to}) async {
+    await _moveSection(state.active!.id, sectionId, to: to);
+    await load();
+  }
+
+  /// Adds an aisle called [name] to the shop being walked, walked last.
+  Future<void> addAisle(SectionName name) async {
+    await _addSection(state.active!.id, name);
+    await load();
+  }
+
+  /// Puts the usual aisle [seed] back into the shop being walked, walked last.
+  Future<void> restoreAisle(SeededSection seed) async {
+    await _addSection(
+      state.active!.id,
+      SectionName(seed.name),
+      seededFrom: seed,
+    );
+    await load();
+  }
+
+  /// Takes [sectionId] off the shop being walked.
+  Future<void> removeAisle(Id<StoreSection> sectionId) async {
+    await _removeSection(state.active!.id, sectionId);
+    await load();
+  }
+
+  /// Walks the shop [layoutId] from now on.
+  Future<void> choose(Id<StoreLayout> layoutId) async {
+    await _chooseShop(layoutId);
+    await load();
+  }
+}

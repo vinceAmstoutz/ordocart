@@ -1,0 +1,118 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:domain/domain.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:infrastructure/infrastructure.dart';
+import 'package:plugin_platform_interface/plugin_platform_interface.dart';
+import 'package:speech_to_text/speech_to_text.dart';
+import 'package:speech_to_text_platform_interface/speech_to_text_platform_interface.dart';
+
+/// The device side of the speech plugin, scripted by each test.
+class _FakeSpeechPlatform extends SpeechToTextPlatform
+    with MockPlatformInterfaceMixin {
+  bool available = true;
+  String? heard;
+  String? listenedIn;
+  bool stopped = false;
+
+  @override
+  Future<void> stop() async => stopped = true;
+
+  @override
+  Future<bool> initialize({
+    Object? debugLogging = false,
+    List<SpeechConfigOption>? options,
+  }) async => available;
+
+  @override
+  Future<bool> listen({
+    String? localeId,
+    Object? partialResults = true,
+    Object? onDevice = false,
+    int listenMode = 0,
+    Object? sampleRate = 0,
+    SpeechListenOptions? options,
+  }) async {
+    listenedIn = options?.localeId ?? localeId;
+    unawaited(
+      Future<void>.microtask(() {
+        if (heard == null) {
+          onStatus?.call('doneNoResult');
+          return;
+        }
+        onTextRecognition?.call(
+          jsonEncode(<String, Object>{
+            'alternates': <Object>[
+              <String, Object>{'recognizedWords': heard!, 'confidence': 0.9},
+            ],
+            'resultType': 2,
+          }),
+        );
+      }),
+    );
+    return true;
+  }
+}
+
+void main() {
+  late _FakeSpeechPlatform platform;
+  late DeviceSpeechRecognizer recognizer;
+
+  setUp(() {
+    platform = _FakeSpeechPlatform();
+    SpeechToTextPlatform.instance = platform;
+    recognizer = DeviceSpeechRecognizer(SpeechToText.withMethodChannel());
+  });
+
+  group('DeviceSpeechRecognizer', () {
+    test('hears what the shopper said', () async {
+      platform.heard = 'two litres of milk';
+
+      expect(
+        await recognizer.listen(SpokenLocale.englishUs),
+        'two litres of milk',
+      );
+    });
+
+    test('hears nothing when the microphone is unavailable', () async {
+      platform.available = false;
+
+      expect(await recognizer.listen(SpokenLocale.englishUs), isNull);
+    });
+
+    test('listens in the language the shopper speaks', () async {
+      platform.heard = 'du lait';
+
+      await recognizer.listen(SpokenLocale.frenchFrance);
+
+      expect(platform.listenedIn, 'fr_FR');
+    });
+
+    test('listens in the regional variant asked for', () async {
+      platform.heard = 'milk';
+
+      await recognizer.listen(SpokenLocale.englishUk);
+
+      expect(platform.listenedIn, 'en_GB');
+    });
+
+    test('hears nothing when the shopper stays silent', () async {
+      expect(
+        await recognizer
+            .listen(SpokenLocale.englishUs)
+            .timeout(const Duration(seconds: 1)),
+        isNull,
+      );
+    });
+
+    test('stops listening when the shopper is done', () async {
+      platform.heard = 'milk';
+      await recognizer.listen(SpokenLocale.englishUs);
+
+      await recognizer.stop();
+
+      expect(platform.stopped, isTrue);
+    });
+  });
+}

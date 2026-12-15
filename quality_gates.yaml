@@ -1,0 +1,39 @@
+# Thresholds for the automated gates.
+#
+# Kept as data, next to the architecture ruleset, so raising or lowering a bar
+# is a visible one-line diff that a reviewer can argue with — never a flag
+# quietly passed on a command line inside a workflow file.
+
+coverage:
+  # Applied to any package not listed below.
+  default: 90
+
+  # Layers with no I/O have no excuse for uncovered lines. Adapters do: some
+  # platform failure paths cannot be provoked in a test, and pretending
+  # otherwise produces tests that assert nothing in order to move a number.
+  packages:
+    domain: 100
+    application: 100
+    architecture_guard: 100
+    infrastructure: 85
+    ordocart: 70
+
+  # Generated code is the generator's responsibility.
+  exclude:
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+    - "**/*.mocks.dart"
+    - "**/*.config.dart"
+    - "**/generated_plugin_registrant.dart"
+    - "**/l10n/generated/**"
+    # The app entry point binds the real device to `ShoppingApp`: it cannot
+    # run without one, and the widget tests drive `ShoppingApp` directly.
+    - "**/lib/main.dart"
+
+mutation:
+  # Mutation Score Indicator: the share of injected faults the suite detects.
+  # Scoped to the pure-Dart domain, where a surviving mutant is always a real
+  # gap in the specification rather than an untestable boundary.
+  packages:
+    domain:
+      minMsi: 100

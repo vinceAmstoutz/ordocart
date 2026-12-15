@@ -1,0 +1,250 @@
+import 'dart:async';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../support/harness.dart';
+import '../support/scripted_speech.dart';
+
+void main() {
+  group('Trip page', () {
+    testWidgets('invites the shopper to speak when nothing is listed', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester);
+
+      expect(
+        find.text('Tap the microphone and say what you need.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('lists what the shopper says into the microphone', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+
+      await tapMicrophone(tester);
+
+      expect(find.text('milk'), findsOneWidget);
+    });
+
+    testWidgets('shows that it is listening', (tester) async {
+      final speech = ScriptedSpeech()..pending = Completer();
+      await pumpShoppingApp(tester, speech: speech);
+
+      await tester.tap(find.byIcon(Icons.mic));
+      await tester.pump();
+
+      expect(find.text('Listening…'), findsOneWidget);
+      speech.pending!.complete(null);
+    });
+
+    testWidgets('shows how many the shopper asked for', (tester) async {
+      await pumpShoppingApp(
+        tester,
+        speech: ScriptedSpeech()..heard = 'two apples',
+      );
+
+      await tapMicrophone(tester);
+
+      expect(find.text('2 apples'), findsOneWidget);
+    });
+
+    testWidgets('shows the unit the shopper asked in', (tester) async {
+      await pumpShoppingApp(
+        tester,
+        speech: ScriptedSpeech()..heard = 'two kilos of potatoes',
+      );
+
+      await tapMicrophone(tester);
+
+      expect(find.text('2 kg potatoes'), findsOneWidget);
+    });
+
+    testWidgets('counts packs as packs', (tester) async {
+      await pumpShoppingApp(
+        tester,
+        speech: ScriptedSpeech()..heard = 'three packs of crisps',
+      );
+
+      await tapMicrophone(tester);
+
+      expect(find.text('3 packs of crisps'), findsOneWidget);
+    });
+
+    testWidgets('names a new list after the month it was opened in', (
+      tester,
+    ) async {
+      await pumpShoppingApp(
+        tester,
+        speech: ScriptedSpeech()..heard = 'milk',
+        today: DateTime(2026, 12, 14),
+      );
+
+      await tapMicrophone(tester);
+
+      expect(find.text('List - December - 2026'), findsOneWidget);
+    });
+
+    testWidgets('ticks an item off once it is in the basket', (tester) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      await tapMicrophone(tester);
+
+      await tester.tapAndSettle(find.byType(Checkbox));
+
+      expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
+    });
+
+    testWidgets('puts an item back on the list when unticked', (tester) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      await tapMicrophone(tester);
+      await tester.tapAndSettle(find.byType(Checkbox));
+
+      await tester.tapAndSettle(find.byType(Checkbox));
+
+      expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isFalse);
+    });
+
+    testWidgets('deletes an item listed by mistake', (tester) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      await tapMicrophone(tester);
+
+      await tester.tapAndSettle(find.byIcon(Icons.more_vert));
+      await tester.tapAndSettle(find.text('Delete (mistake)'));
+
+      expect(find.text('milk'), findsNothing);
+    });
+
+    testWidgets('reaches the last item of a long list', (tester) async {
+      final speech = ScriptedSpeech();
+      await pumpShoppingApp(tester, speech: speech);
+      for (var n = 1; n <= 12; n++) {
+        speech.heard = 'item$n';
+        await tapMicrophone(tester);
+      }
+      await tester.drag(find.byType(ListView), const Offset(0, -2000));
+      await tester.pumpAndSettle();
+
+      await tester.tapAndSettle(
+        find.descendant(
+          of: find.widgetWithText(ListTile, 'item12'),
+          matching: find.byIcon(Icons.more_vert),
+        ),
+      );
+      await tester.tapAndSettle(find.text('Delete (mistake)'));
+
+      expect(find.text('item12'), findsNothing);
+    });
+
+    testWidgets('flags an item the shop does not have today', (tester) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      await tapMicrophone(tester);
+
+      await tester.tapAndSettle(find.byIcon(Icons.more_vert));
+      await tester.tapAndSettle(find.text('Not in the shop today'));
+
+      expect(
+        find.widgetWithText(ListTile, 'Not in the shop today'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('carries what the shop lacked to the next list', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      await tapMicrophone(tester);
+      await tester.tapAndSettle(find.byIcon(Icons.more_vert));
+      await tester.tapAndSettle(find.text('Not in the shop today'));
+
+      await tester.tapAndSettle(find.byTooltip('Finish shopping'));
+
+      expect(find.widgetWithText(ListTile, 'milk'), findsOneWidget);
+      expect(find.text('Not in the shop today'), findsNothing);
+    });
+
+    testWidgets('files an item under the aisle it is found in', (tester) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      await mapShop(tester);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tapMicrophone(tester);
+
+      await tester.tapAndSettle(find.byIcon(Icons.more_vert));
+      await tester.tapAndSettle(find.text('Aisle'));
+      await tester.tapAndSettle(find.text('Dairy'));
+
+      expect(find.widgetWithText(ListTile, 'Dairy'), findsOneWidget);
+    });
+
+    testWidgets('lists items in the order the shop is walked', (tester) async {
+      final speech = ScriptedSpeech();
+      await pumpShoppingApp(tester, speech: speech);
+      await mapShop(tester);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await sayAndFile(tester, speech, 'milk', aisle: 'Dairy');
+
+      await sayAndFile(tester, speech, 'bread', aisle: 'Bakery');
+
+      expect(
+        tester.getTopLeft(find.text('bread')).dy,
+        lessThan(tester.getTopLeft(find.text('milk')).dy),
+      );
+    });
+
+    testWidgets('remembers the aisle an item was filed under', (tester) async {
+      final speech = ScriptedSpeech();
+      await pumpShoppingApp(tester, speech: speech);
+      await mapShop(tester);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await sayAndFile(tester, speech, 'milk', aisle: 'Dairy');
+      await tester.tapAndSettle(find.byIcon(Icons.more_vert));
+      await tester.tapAndSettle(find.text('Delete (mistake)'));
+
+      await tapMicrophone(tester);
+
+      expect(find.widgetWithText(ListTile, 'Dairy'), findsOneWidget);
+    });
+
+    testWidgets('follows the aisles once they are rearranged', (tester) async {
+      final speech = ScriptedSpeech();
+      await pumpShoppingApp(tester, speech: speech);
+      await mapShop(tester);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await sayAndFile(tester, speech, 'milk', aisle: 'Dairy');
+      await sayAndFile(tester, speech, 'bread', aisle: 'Bakery');
+
+      await tester.tapAndSettle(find.byTooltip('Shop map'));
+      await moveAisle(tester, 'Bakery', below: 'Frozen');
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.getTopLeft(find.text('milk')).dy,
+        lessThan(tester.getTopLeft(find.text('bread')).dy),
+      );
+    });
+  });
+}
+
+Future<void> sayAndFile(
+  WidgetTester tester,
+  ScriptedSpeech speech,
+  String heard, {
+  required String aisle,
+}) async {
+  speech.heard = heard;
+  await tapMicrophone(tester);
+  await tester.tapAndSettle(
+    find.descendant(
+      of: find.widgetWithText(ListTile, heard),
+      matching: find.byIcon(Icons.more_vert),
+    ),
+  );
+  await tester.tapAndSettle(find.text('Aisle'));
+  await tester.tapAndSettle(find.text(aisle));
+}

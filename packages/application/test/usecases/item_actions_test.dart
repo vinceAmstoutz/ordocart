@@ -1,0 +1,74 @@
+import 'package:application/application.dart';
+import 'package:domain/domain.dart';
+import 'package:test/test.dart';
+
+import '../support/fakes.dart';
+
+void main() {
+  late InMemoryShoppingLists lists;
+
+  setUp(() => lists = InMemoryShoppingLists());
+
+  Future<ShoppingList> givenAnOpenListWith(String label) async {
+    final list =
+        ShoppingList.opened(
+          id: Id<ShoppingList>('l1'),
+          name: PeriodListName(month: 8, year: 2026),
+        ).add(
+          ShoppingItem.pending(
+            id: Id<ShoppingItem>('i1'),
+            label: ItemLabel(label),
+          ),
+        );
+    await lists.save(list);
+    return list;
+  }
+
+  group('item actions', () {
+    test('refuse to act when no list is being shopped', () async {
+      expect(
+        () => PickUpItem(lists: lists)(Id<ShoppingItem>('i1')),
+        throwsA(isA<NoListBeingShopped>()),
+      );
+    });
+
+    test('put an item in the basket', () async {
+      await givenAnOpenListWith('milk');
+
+      await PickUpItem(lists: lists)(Id<ShoppingItem>('i1'));
+
+      expect(
+        (await lists.findOpen())!.items.single.status,
+        ItemStatus.inBasket,
+      );
+    });
+
+    test('take a mistaken item off the list', () async {
+      await givenAnOpenListWith('milk');
+
+      await RemoveItem(lists: lists)(Id<ShoppingItem>('i1'));
+
+      expect((await lists.findOpen())!.items, isEmpty);
+    });
+
+    test('flag an item the shop did not stock', () async {
+      await givenAnOpenListWith('capers');
+
+      await MarkItemNotStocked(lists: lists)(Id<ShoppingItem>('i1'));
+
+      expect(
+        (await lists.findOpen())!.items.single.status,
+        ItemStatus.unavailable,
+      );
+    });
+
+    test('put a flagged item back among those still to find', () async {
+      await givenAnOpenListWith('capers');
+      await MarkItemNotStocked(lists: lists)(Id<ShoppingItem>('i1'));
+
+      await ReconsiderItem(lists: lists)(Id<ShoppingItem>('i1'));
+
+      expect((await lists.findOpen())!.items.single.status, ItemStatus.pending);
+    });
+  });
+}

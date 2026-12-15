@@ -1,0 +1,41 @@
+# Dart / Flutter
+.dart_tool/
+.packages
+build/
+coverage/
+*.iml
+
+# The workspace resolves to a single lockfile at the root, and it IS committed:
+# a reproducible resolution is the point of a workspace. Per-package lockfiles
+# should not exist.
+packages/*/pubspec.lock
+apps/*/pubspec.lock
+
+# Generated code is rebuilt, never reviewed
+*.g.dart
+*.freezed.dart
+*.mocks.dart
+
+# Local tooling output
+.mutation/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# Platform build artefacts
+apps/mobile/android/.gradle/
+apps/mobile/android/local.properties
+apps/mobile/android/key.properties
+apps/mobile/ios/Pods/
+apps/mobile/ios/.symlinks/
+apps/mobile/ios/Flutter/Flutter.framework
+apps/mobile/ios/Flutter/Flutter.podspec
+apps/mobile/ios/Flutter/Generated.xcconfig
+apps/mobile/ios/Flutter/flutter_export_environment.sh
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+
+# Localisations are generated from the ARB files
+apps/mobile/lib/l10n/generated/

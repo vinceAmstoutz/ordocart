@@ -1,0 +1,137 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../support/harness.dart';
+
+void main() {
+  group('Shop map', () {
+    testWidgets('maps a new shop with the usual aisles', (tester) async {
+      await pumpShoppingApp(tester);
+
+      await tester.tapAndSettle(find.byTooltip('Shop map'));
+      await tester.tapAndSettle(find.text('New shop'));
+      await tester.enterText(find.byType(TextField), 'Corner market');
+      await tester.pump();
+      await tester.tapAndSettle(find.text('Create'));
+
+      expect(find.text('Frozen'), findsOneWidget);
+    });
+
+    testWidgets('moves an aisle to where it is walked', (tester) async {
+      await pumpShoppingApp(tester);
+      await mapShop(tester);
+
+      await tester.timedDrag(
+        find.descendant(
+          of: find.widgetWithText(ListTile, 'Bakery'),
+          matching: find.byIcon(Icons.drag_handle),
+        ),
+        Offset(0, tester.getSize(find.byType(ListTile).first).height * 1.5),
+        const Duration(milliseconds: 300),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.getTopLeft(find.text('Bakery')).dy,
+        greaterThan(tester.getTopLeft(find.text('Butcher')).dy),
+      );
+    });
+
+    testWidgets('waits for a name before mapping a shop', (tester) async {
+      await pumpShoppingApp(tester);
+      await tester.tapAndSettle(find.byTooltip('Shop map'));
+      await tester.tapAndSettle(find.text('New shop'));
+
+      await tester.tapAndSettle(find.text('Create'));
+
+      expect(find.byType(AlertDialog), findsOneWidget);
+    });
+
+    testWidgets('walks the shop the shopper picks', (tester) async {
+      await pumpShoppingApp(tester);
+      await mapShop(tester);
+      await createShop(tester, 'Hypermarket');
+
+      await tester.tapAndSettle(find.text(mappedShop));
+      await tester.tapAndSettle(find.text('Hypermarket').last);
+
+      expect(find.text(mappedShop), findsNothing);
+    });
+
+    testWidgets('removes an aisle the shop does not have', (tester) async {
+      await pumpShoppingApp(tester);
+      await mapShop(tester);
+      await tester.drag(
+        find.byType(ReorderableListView),
+        const Offset(0, -800),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tapAndSettle(
+        find.descendant(
+          of: find.widgetWithText(ListTile, 'Pets'),
+          matching: find.byTooltip('Remove aisle'),
+        ),
+      );
+
+      expect(find.widgetWithText(ListTile, 'Pets'), findsNothing);
+    });
+
+    testWidgets('adds an aisle of its own to the shop', (tester) async {
+      await pumpShoppingApp(tester);
+      await mapShop(tester);
+      await scrollToLastAisle(tester);
+
+      await tester.tapAndSettle(find.text('Add aisle'));
+      await tester.enterText(find.byType(TextField), 'Organic');
+      await tester.pump();
+      await tester.tapAndSettle(find.text('Add'));
+
+      await scrollToLastAisle(tester);
+      expect(find.widgetWithText(ListTile, 'Organic'), findsOneWidget);
+    });
+
+    testWidgets('brings back a usual aisle picked among the missing ones', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester);
+      await mapShop(tester);
+      await scrollToLastAisle(tester);
+      await tester.tapAndSettle(
+        find.descendant(
+          of: find.widgetWithText(ListTile, 'Pets'),
+          matching: find.byTooltip('Remove aisle'),
+        ),
+      );
+
+      await tester.tapAndSettle(find.widgetWithText(ActionChip, 'Pets'));
+
+      await scrollToLastAisle(tester);
+      expect(find.widgetWithText(ListTile, 'Pets'), findsOneWidget);
+    });
+
+    testWidgets('keeps the aisles of each shop to itself', (tester) async {
+      await pumpShoppingApp(tester);
+      await mapShop(tester);
+      await scrollToLastAisle(tester);
+      await tester.tapAndSettle(
+        find.descendant(
+          of: find.widgetWithText(ListTile, 'Pets'),
+          matching: find.byTooltip('Remove aisle'),
+        ),
+      );
+
+      await createShop(tester, 'Hypermarket');
+      await tester.tapAndSettle(find.text(mappedShop));
+      await tester.tapAndSettle(find.text('Hypermarket').last);
+
+      await scrollToLastAisle(tester);
+      expect(find.widgetWithText(ListTile, 'Pets'), findsOneWidget);
+    });
+  });
+}
+
+Future<void> scrollToLastAisle(WidgetTester tester) async {
+  await tester.drag(find.byType(ReorderableListView), const Offset(0, -800));
+  await tester.pumpAndSettle();
+}

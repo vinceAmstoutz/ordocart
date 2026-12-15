@@ -1,0 +1,75 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:infrastructure/infrastructure.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:ordocart/app.dart';
+import 'package:ordocart/bootstrap/composition_root.dart';
+
+import 'scripted_speech.dart';
+import 'stopped_clock.dart';
+
+/// Starts the whole app over an in-memory store and a scripted microphone.
+Future<CompositionRoot> pumpShoppingApp(
+  WidgetTester tester, {
+  ScriptedSpeech? speech,
+  Locale deviceLocale = const Locale('en', 'US'),
+  DateTime? today,
+}) async {
+  final root = CompositionRoot(
+    database: AppDatabase.inMemory(),
+    speech: speech ?? ScriptedSpeech(),
+    clock: StoppedClock(today ?? DateTime(2026, 12, 14)),
+  );
+  addTearDown(root.dispose);
+  await tester.pumpWidget(ShoppingApp(root: root, deviceLocale: deviceLocale));
+  await tester.pumpAndSettle();
+  return root;
+}
+
+/// Asks the app to listen, then waits for what it heard to be listed.
+Future<void> tapMicrophone(WidgetTester tester) =>
+    tester.tapAndSettle(find.byIcon(Icons.mic));
+
+/// Shortcuts for driving the app like a shopper.
+extension Shopper on WidgetTester {
+  /// Taps [finder], then waits for the app to settle.
+  Future<void> tapAndSettle(Finder finder) async {
+    await tap(finder);
+    await pumpAndSettle();
+  }
+}
+
+/// Maps a shop with the usual aisles from the trip page.
+Future<void> mapShop(WidgetTester tester) async {
+  await tester.tapAndSettle(find.byTooltip('Shop map'));
+  await createShop(tester, mappedShop);
+}
+
+/// The name of the shop [mapShop] creates.
+const String mappedShop = 'Corner market';
+
+/// Creates a shop called [name] from the shop map.
+Future<void> createShop(WidgetTester tester, String name) async {
+  await tester.tapAndSettle(find.text('New shop'));
+  await tester.enterText(find.byType(TextField), name);
+  await tester.pump();
+  await tester.tapAndSettle(find.text('Create'));
+}
+
+/// Drags the aisle [name] of the shop map down until it sits [below] another.
+Future<void> moveAisle(
+  WidgetTester tester,
+  String name, {
+  required String below,
+}) async {
+  final from = tester.getCenter(find.text(name)).dy;
+  final to = tester.getCenter(find.text(below)).dy;
+  await tester.timedDrag(
+    find.descendant(
+      of: find.widgetWithText(ListTile, name),
+      matching: find.byIcon(Icons.drag_handle),
+    ),
+    Offset(0, to - from + 1),
+    const Duration(milliseconds: 300),
+  );
+  await tester.pumpAndSettle();
+}

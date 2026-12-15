@@ -1,0 +1,77 @@
+import 'package:domain/domain.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:infrastructure/infrastructure.dart';
+
+StoreLayout _shop(String id) => StoreLayout(
+  id: Id<StoreLayout>(id),
+  name: SectionName('Corner shop'),
+  sections: <StoreSection>[
+    StoreSection(
+      id: Id<StoreSection>('$id-frozen'),
+      name: SectionName('Frozen'),
+      seededFrom: SeededSection.frozen,
+    ),
+    StoreSection(id: Id<StoreSection>('$id-tea'), name: SectionName('Tea')),
+  ],
+);
+
+void main() {
+  late AppDatabase database;
+  late DriftStoreLayouts layouts;
+
+  setUp(() {
+    database = AppDatabase.inMemory();
+    layouts = DriftStoreLayouts(database);
+  });
+
+  tearDown(() => database.close());
+
+  group('DriftStoreLayouts', () {
+    test('keeps a shop with its aisles in walking order', () async {
+      await layouts.save(_shop('s1'));
+
+      final shop = (await layouts.findAll()).single;
+
+      expect(shop.name, SectionName('Corner shop'));
+      expect(shop.sections.map((section) => section.name.value), <String>[
+        'Frozen',
+        'Tea',
+      ]);
+      expect(shop.sections.first.seededFrom, SeededSection.frozen);
+    });
+
+    test('walks the shop it was told to activate', () async {
+      await layouts.save(_shop('s1'));
+      await layouts.save(_shop('s2'));
+
+      await layouts.activate(Id<StoreLayout>('s2'));
+
+      expect((await layouts.findActive())?.id, Id<StoreLayout>('s2'));
+    });
+
+    test('forgets an aisle the shop no longer has', () async {
+      await layouts.save(_shop('s1'));
+
+      await layouts.save(
+        _shop('s1').withoutSection(Id<StoreSection>('s1-frozen')),
+      );
+
+      final shop = (await layouts.findAll()).single;
+      expect(shop.sections.map((section) => section.name.value), <String>[
+        'Tea',
+      ]);
+    });
+
+    test('keeps walking a shop after its aisles are rearranged', () async {
+      await layouts.save(_shop('s1'));
+      await layouts.activate(Id<StoreLayout>('s1'));
+
+      await layouts.save(
+        _shop('s1').moveSection(Id<StoreSection>('s1-tea'), to: 0),
+      );
+
+      final active = await layouts.findActive();
+      expect(active?.sections.first.name, SectionName('Tea'));
+    });
+  });
+}

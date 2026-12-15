@@ -1,0 +1,90 @@
+import 'package:application/application.dart';
+import 'package:domain/domain.dart';
+import 'package:test/test.dart';
+
+import '../support/fakes.dart';
+
+void main() {
+  late InMemoryStoreLayouts layouts;
+  late SequentialIds ids;
+
+  setUp(() {
+    layouts = InMemoryStoreLayouts();
+    ids = SequentialIds();
+  });
+
+  group('CreateShop', () {
+    test('seeds a new shop with the usual aisles', () async {
+      final shop = await CreateShop(layouts: layouts, ids: ids)(
+        SectionName('Lidl'),
+      );
+
+      expect(shop.sections.map((s) => s.seededFrom), SeededSection.values);
+    });
+
+    test('seeds them in the order a supermarket is usually walked', () async {
+      final shop = await CreateShop(layouts: layouts, ids: ids)(
+        SectionName('Lidl'),
+      );
+
+      expect(shop.sections.first.seededFrom, SeededSection.produce);
+      expect(shop.sections.last.seededFrom, SeededSection.pets);
+    });
+
+    test('makes the first shop the one being walked', () async {
+      await CreateShop(layouts: layouts, ids: ids)(SectionName('Lidl'));
+
+      expect(await layouts.findActive(), isNotNull);
+    });
+
+    test(
+      'leaves the shop being walked alone when there already is one',
+      () async {
+        final createShop = CreateShop(layouts: layouts, ids: ids);
+        final first = await createShop(SectionName('Lidl'));
+
+        await createShop(SectionName('Aldi'));
+
+        expect((await layouts.findActive())!.id, first.id);
+      },
+    );
+  });
+
+  group('MoveSection', () {
+    test('moves an aisle within the shop being walked', () async {
+      final shop = await CreateShop(layouts: layouts, ids: ids)(
+        SectionName('Lidl'),
+      );
+      final frozen = shop.sections
+          .firstWhere((s) => s.seededFrom == SeededSection.frozen)
+          .id;
+
+      final moved = await MoveSection(layouts: layouts)(shop.id, frozen, to: 0);
+
+      expect(moved.sections.first.id, frozen);
+    });
+
+    test('refuses to move an aisle in a shop that does not exist', () async {
+      expect(
+        () => MoveSection(layouts: layouts)(
+          Id<StoreLayout>('nowhere'),
+          Id<StoreSection>('frozen'),
+          to: 0,
+        ),
+        throwsA(isA<NoSuchShop>()),
+      );
+    });
+  });
+
+  group('ChooseShop', () {
+    test('changes which shop is being walked', () async {
+      final createShop = CreateShop(layouts: layouts, ids: ids);
+      await createShop(SectionName('Lidl'));
+      final second = await createShop(SectionName('Aldi'));
+
+      await ChooseShop(layouts: layouts)(second.id);
+
+      expect((await layouts.findActive())!.id, second.id);
+    });
+  });
+}

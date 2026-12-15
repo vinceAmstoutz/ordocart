@@ -1,0 +1,87 @@
+name: Pull request
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  title:
+    name: Conventional title
+    runs-on: ubuntu-latest
+    steps:
+      # The squash-merge commit takes the PR title, so the title is what ends up
+      # in main's history. It gets linted like any other commit message.
+      - uses: amannn/action-semantic-pull-request@v6
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          types: |
+            feat
+            fix
+            refactor
+            test
+            docs
+            build
+            ci
+            chore
+            perf
+            style
+            revert
+          scopes: |
+            domain
+            application
+            infrastructure
+            mobile
+            arch
+            ci
+            deps
+            l10n
+            repo
+          requireScope: true
+          subjectPattern: ^(?![A-Z])(?!.*\.$).{1,72}$
+          subjectPatternError: >-
+            The subject "{subject}" must start lower case, omit the trailing
+            period, and stay within 72 characters.
+
+  commits:
+    name: Conventional commits
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: wagoid/commitlint-github-action@v6
+        with:
+          configFile: commitlint.config.mjs
+          failOnWarnings: true
+
+  size:
+    name: Reviewable size
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      # Review quality collapses past a few hundred changed lines. This is a
+      # warning surfaced in the log, not a merge blocker — some changes are
+      # legitimately large, and a gate that cries wolf gets ignored.
+      - name: Report diff size
+        run: |
+          base="${{ github.event.pull_request.base.sha }}"
+          head="${{ github.event.pull_request.head.sha }}"
+          changed=$(git diff --numstat "$base" "$head" \
+            -- . ':(exclude)**/*.g.dart' ':(exclude)**/*.freezed.dart' \
+               ':(exclude)pubspec.lock' \
+            | awk '{added += $1; removed += $2} END {print added + removed + 0}')
+          echo "Changed lines (excluding generated code and lockfiles): $changed"
+          if [ "$changed" -gt 600 ]; then
+            echo "::warning::${changed} changed lines. Consider splitting this pull request."
+          fi

@@ -1,0 +1,69 @@
+# Baseline analysis configuration for every package in the workspace.
+#
+# The intent mirrors a PHPStan level-max setup: the analyzer should reject
+# anything it cannot prove, and nothing here may be downgraded to a warning.
+# Packages may tighten this file further; they may not loosen it.
+include: package:very_good_analysis/analysis_options.yaml
+
+analyzer:
+  language:
+    # Refuse implicit downcasts from dynamic. Without this, `dynamic` silently
+    # satisfies every parameter type and the type system stops being a proof.
+    strict-casts: true
+    # Refuse to infer `dynamic` when a type argument cannot be worked out.
+    strict-inference: true
+    # Refuse raw types: `List` must be `List<Something>`.
+    strict-raw-types: true
+
+  errors:
+    # Anything the analyzer merely hints at is a build failure here.
+    todo: ignore # tracked as GitHub issues instead, see CONTRIBUTING.md
+    deprecated_member_use: error
+    deprecated_member_use_from_same_package: error
+    unused_import: error
+    unused_local_variable: error
+    unused_element: error
+    unused_field: error
+    dead_code: error
+    invalid_annotation_target: error
+    must_be_immutable: error
+
+  exclude:
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+    - "**/*.mocks.dart"
+    - "**/generated_plugin_registrant.dart"
+    - "**/l10n/generated/**"
+
+
+linter:
+  rules:
+    # --- Documentation -------------------------------------------------
+    public_member_api_docs: true
+
+    # --- Immutability and value semantics -------------------------------
+    prefer_final_locals: true
+    prefer_final_in_for_each: true
+    avoid_setters_without_getters: true
+
+    # --- Explicitness ----------------------------------------------------
+    always_declare_return_types: true
+    always_specify_types: false # inference is fine when the type is provable
+    avoid_dynamic_calls: true
+    avoid_type_to_string: true
+    cast_nullable_to_non_nullable: true
+
+    # --- Error handling --------------------------------------------------
+    only_throw_errors: true
+    avoid_catches_without_on_clauses: true
+    avoid_catching_errors: true
+    use_rethrow_when_possible: true
+
+    # --- Structure -------------------------------------------------------
+    prefer_single_quotes: true
+    sort_constructors_first: true
+    unnecessary_lambdas: true
+    use_super_parameters: true
+
+    # --- Tests -----------------------------------------------------------
+    avoid_relative_lib_imports: true

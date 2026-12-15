@@ -1,0 +1,112 @@
+import 'package:application/src/ports/clock.dart';
+import 'package:application/src/ports/id_factory.dart';
+import 'package:application/src/ports/section_memory.dart';
+import 'package:application/src/ports/shopping_list_repository.dart';
+import 'package:application/src/ports/speech_recognizer.dart';
+import 'package:application/src/ports/store_layout_repository.dart';
+import 'package:application/src/state/trip_state.dart';
+import 'package:application/src/usecases/add_spoken_items.dart';
+import 'package:application/src/usecases/close_trip.dart';
+import 'package:application/src/usecases/file_item_under_section.dart';
+import 'package:application/src/usecases/item_action.dart';
+import 'package:application/src/usecases/mark_item_not_stocked.dart';
+import 'package:application/src/usecases/pick_up_item.dart';
+import 'package:application/src/usecases/reconsider_item.dart';
+import 'package:application/src/usecases/remove_item.dart';
+import 'package:application/src/usecases/walk_the_list.dart';
+import 'package:bloc/bloc.dart';
+import 'package:domain/domain.dart';
+
+/// The shopping trip as the shopper drives it: talking items onto the list
+/// and dealing with each one in the aisle.
+final class ShoppingTripCubit extends Cubit<TripState> {
+  /// Creates the trip over the stores it reads and writes.
+  new({
+    required ShoppingListRepository lists,
+    required StoreLayoutRepository layouts,
+    required SectionMemory memory,
+    required Clock clock,
+    required IdFactory ids,
+    required this._speech,
+  }) : _lists = lists,
+       _closeTrip = CloseTrip(lists: lists, clock: clock, ids: ids),
+       _fileUnder = FileItemUnderSection(
+         lists: lists,
+         layouts: layouts,
+         memory: memory,
+       ),
+       _pickUp = PickUpItem(lists: lists),
+       _remove = RemoveItem(lists: lists),
+       _reconsider = ReconsiderItem(lists: lists),
+       _markNotStocked = MarkItemNotStocked(lists: lists),
+       _walk = WalkTheList(lists: lists, layouts: layouts),
+       _addSpokenItems = AddSpokenItems(
+         lists: lists,
+         layouts: layouts,
+         memory: memory,
+         clock: clock,
+         ids: ids,
+       ),
+       super(const TripState.loading());
+
+  final ShoppingListRepository _lists;
+  final SpeechRecognizer _speech;
+  final WalkTheList _walk;
+  final AddSpokenItems _addSpokenItems;
+  final PickUpItem _pickUp;
+  final CloseTrip _closeTrip;
+  final FileItemUnderSection _fileUnder;
+  final RemoveItem _remove;
+  final ReconsiderItem _reconsider;
+  final MarkItemNotStocked _markNotStocked;
+
+  /// Reads the list being shopped.
+  Future<void> load() async {
+    emit(TripState(list: await _lists.findOpen(), items: await _walk()));
+  }
+
+  /// Listens to the shopper in [locale] and puts what they said on the
+  /// list, opening one when none is being shopped.
+  Future<void> listen(SpokenLocale locale) async {
+    emit(state.listening());
+    final heard = await _speech.listen(locale);
+    if (heard != null) {
+      await _addSpokenItems(Utterance(text: heard, language: locale.language));
+    }
+    await load();
+  }
+
+  /// Ticks [itemId] off: it is in the basket.
+  Future<void> pickUp(Id<ShoppingItem> itemId) => _act(_pickUp, itemId);
+
+  /// Flags [itemId] as missing from the shop, to carry it to the next list.
+  Future<void> markNotStocked(Id<ShoppingItem> itemId) =>
+      _act(_markNotStocked, itemId);
+
+  /// Puts [itemId] back among the things still to find.
+  Future<void> reconsider(Id<ShoppingItem> itemId) => _act(_reconsider, itemId);
+
+  /// Takes [itemId] off the list: it was a mistake.
+  Future<void> remove(Id<ShoppingItem> itemId) => _act(_remove, itemId);
+
+  /// Files [itemId] under the aisle [sectionId] of the shop being walked.
+  Future<void> fileUnder(
+    Id<ShoppingItem> itemId,
+    Id<StoreSection> sectionId,
+  ) async {
+    await _fileUnder(itemId, sectionId);
+    await load();
+  }
+
+  /// Ends the trip: the list is closed and whatever the shop lacked is
+  /// carried to a new one.
+  Future<void> finish() async {
+    await _closeTrip();
+    await load();
+  }
+
+  Future<void> _act(ItemAction action, Id<ShoppingItem> itemId) async {
+    await action(itemId);
+    await load();
+  }
+}

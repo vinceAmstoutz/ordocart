@@ -1,0 +1,23 @@
+name: Release readiness
+
+# Deliberately not part of CI. These checks guard things that must be true
+# before a build reaches a store, but that are perfectly fine to leave open
+# while the app is still being built. Blocking every pull request on them would
+# train everyone to ignore a permanently red check.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  identifiers:
+    name: Store identifiers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Reject placeholder application identifiers
+        run: bash tool/check_app_id.sh

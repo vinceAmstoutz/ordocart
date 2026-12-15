@@ -1,0 +1,28 @@
+import 'package:domain/domain.dart';
+import 'package:intl/intl.dart';
+import 'package:ordocart/l10n/generated/app_localizations.dart';
+
+/// Spells what to buy, and how much, in the shopper's language.
+extension ItemTitle on AppLocalizations {
+  /// The international symbols of the metric units.
+  static const Map<MeasurementUnit, String> _symbols = {
+    MeasurementUnit.gram: 'g',
+    MeasurementUnit.kilogram: 'kg',
+    MeasurementUnit.millilitre: 'mL',
+    MeasurementUnit.litre: 'L',
+  };
+
+  /// How [item] reads on screen.
+  String itemTitle(ShoppingItem item) {
+    final label = item.label.value;
+    final quantity = item.quantity;
+    if (quantity == Quantity.single) return label;
+    if (quantity.unit == MeasurementUnit.pack) {
+      return itemInPacks(quantity.amount, label);
+    }
+    final amount = NumberFormat.decimalPattern(localeName)
+        .format(quantity.amount);
+    final symbol = _symbols[quantity.unit];
+    return symbol == null ? '$amount $label' : '$amount $symbol $label';
+  }
+}

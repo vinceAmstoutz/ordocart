@@ -1,0 +1,107 @@
+name: ordocart_workspace
+description: >-
+  Workspace root for the voice-driven shopping list app. Holds no source of its
+  own: it exists to pin one shared dependency resolution across every package
+  and to declare the Melos scripts that drive the quality gates.
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+# Native Dart pub workspace (Dart >= 3.6). A single pubspec.lock is resolved for
+# every member below, so two packages can never silently disagree on a version.
+# Melos sits on top of this purely as a script runner; it no longer bootstraps.
+workspace:
+  - packages/domain
+  - packages/application
+  - packages/infrastructure
+  - packages/architecture_guard
+  - apps/mobile
+
+dev_dependencies:
+  # Runs `architecture_guard:verify` from the root, where architecture.yaml is.
+  architecture_guard: ^0.1.0
+  melos: ^8.11.0
+  # Mutation engine behind tool/run_mutation.dart.
+  mutation_test: ^1.8.1
+  # Used by the gate scripts under tool/. They stay in the root package rather
+  # than in a package of their own: they are build tooling, not a library.
+  path: ^1.9.1
+  very_good_analysis: ^11.1.0
+  yaml: ^3.1.4
+
+melos:
+  name: ordocart
+
+  # Generated sources (drift, localisations) are not committed: every
+  # bootstrap regenerates them, so a fresh clone is ready to analyse and test.
+  command:
+    bootstrap:
+      hooks:
+        post: melos run generate
+
+  scripts:
+    # -------------------------------------------------------------- generate
+    generate:
+      description: Generate the drift database code and the localisations.
+      run: |
+        melos exec --scope=infrastructure -- dart run build_runner build --delete-conflicting-outputs
+        melos exec --scope=ordocart -- flutter gen-l10n
+
+    # ---------------------------------------------------------------- format
+    format:
+      description: Rewrite every Dart file in canonical format.
+      run: dart format .
+
+    format:check:
+      description: Fail if any Dart file deviates from canonical format.
+      run: dart format --set-exit-if-changed --output=none .
+
+    # --------------------------------------------------------------- analyze
+    analyze:
+      description: Static analysis at maximum strictness; infos are fatal.
+      run: dart analyze --fatal-infos --fatal-warnings .
+
+    # ---------------------------------------------------------- architecture
+    architecture:
+      description: Enforce the layer dependency rules across the workspace.
+      run: dart run architecture_guard:verify
+
+    # ----------------------------------------------------------------- tests
+    # Pure-Dart packages are run with `dart test`; only the Flutter ones pay for
+    # the Flutter test harness. Keeping the domain out of it is what makes the
+    # inner TDD loop fast enough to actually stay in.
+    test:
+      description: Run every package's test suite.
+      run: |
+        melos exec --no-flutter --dir-exists=test -- dart test
+        melos exec --flutter --dir-exists=test -- flutter test
+
+    test:coverage:
+      description: Run every suite with coverage and enforce the thresholds.
+      run: |
+        melos exec --no-flutter --dir-exists=test -- dart test --coverage=coverage
+        melos exec --no-flutter --dir-exists=test -- dart run coverage:format_coverage --lcov --in=coverage --out=coverage/lcov.info --report-on=lib
+        melos exec --flutter --dir-exists=test -- flutter test --coverage
+        dart run tool/check_coverage.dart
+
+    # ------------------------------------------------------------- mutation
+    mutation:
+      description: Mutation testing on the domain package, gated at 100% MSI.
+      run: dart run tool/run_mutation.dart
+
+    # ----------------------------------------------------------- freshness
+    deps:check:
+      description: Fail when any direct dependency is behind its latest release.
+      run: dart run tool/check_dependency_freshness.dart
+
+    # ------------------------------------------------------------ aggregate
+    verify:
+      description: Every gate, in the order CI runs them.
+      run: |
+        melos run format:check
+        melos run analyze
+        melos run architecture
+        melos run test:coverage
+        melos run mutation
+        melos run deps:check

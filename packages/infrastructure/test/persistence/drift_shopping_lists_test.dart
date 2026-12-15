@@ -1,0 +1,123 @@
+import 'package:domain/domain.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:infrastructure/infrastructure.dart';
+
+ShoppingList _list(String id) => ShoppingList.opened(
+  id: Id<ShoppingList>(id),
+  name: PeriodListName(month: 12, year: 2026),
+);
+
+void main() {
+  late AppDatabase database;
+  late DriftShoppingLists lists;
+
+  setUp(() {
+    database = AppDatabase.inMemory();
+    lists = DriftShoppingLists(database);
+  });
+
+  tearDown(() => database.close());
+
+  group('DriftShoppingLists', () {
+    test('finds no open list when nothing was saved', () async {
+      expect(await lists.findOpen(), isNull);
+    });
+
+    test('finds the open list it saved', () async {
+      await lists.save(
+        ShoppingList.opened(
+          id: Id<ShoppingList>('l1'),
+          name: PeriodListName(month: 12, year: 2026),
+        ),
+      );
+
+      final found = await lists.findOpen();
+
+      expect(found?.id, Id<ShoppingList>('l1'));
+      expect(found?.name, PeriodListName(month: 12, year: 2026));
+    });
+
+    test('keeps the name the shopper typed', () async {
+      await lists.save(
+        ShoppingList.opened(
+          id: Id<ShoppingList>('l1'),
+          name: CustomListName('party food'),
+        ),
+      );
+
+      expect((await lists.findOpen())?.name, CustomListName('party food'));
+    });
+
+    test('keeps the items on a list, in order and as they stand', () async {
+      final list =
+          ShoppingList.opened(
+                id: Id<ShoppingList>('l1'),
+                name: PeriodListName(month: 12, year: 2026),
+              )
+              .add(
+                ShoppingItem.pending(
+                  id: Id<ShoppingItem>('i1'),
+                  label: ItemLabel('milk'),
+                  quantity: Quantity(2, MeasurementUnit.litre),
+                  sectionId: Id<StoreSection>('dairy'),
+                ),
+              )
+              .add(
+                ShoppingItem.pending(
+                  id: Id<ShoppingItem>('i2'),
+                  label: ItemLabel('bread'),
+                ),
+              )
+              .pickUp(Id<ShoppingItem>('i2'));
+      await lists.save(list);
+
+      final items = (await lists.findOpen())!.items;
+
+      expect(items.map((item) => item.label.value), <String>['milk', 'bread']);
+      expect(items.first.quantity, Quantity(2, MeasurementUnit.litre));
+      expect(items.first.sectionId, Id<StoreSection>('dairy'));
+      expect(items.last.status, ItemStatus.inBasket);
+    });
+
+    test('forgets an item taken off the list', () async {
+      final list = _list('l1').add(
+        ShoppingItem.pending(
+          id: Id<ShoppingItem>('i1'),
+          label: ItemLabel('milk'),
+        ),
+      );
+      await lists.save(list);
+
+      await lists.save(list.remove(Id<ShoppingItem>('i1')));
+
+      expect((await lists.findOpen())!.items, isEmpty);
+    });
+
+    test('lists every list, newest first', () async {
+      await lists.save(_list('older').close().list);
+      await lists.save(_list('newer'));
+      await lists.save(_list('older').close().list);
+
+      expect((await lists.findAll()).map((list) => list.id.value), <String>[
+        'newer',
+        'older',
+      ]);
+    });
+
+    test('lists every list with its own items', () async {
+      await lists.save(
+        _list('l1').add(
+          ShoppingItem.pending(
+            id: Id<ShoppingItem>('i1'),
+            label: ItemLabel('milk'),
+          ),
+        ),
+      );
+
+      expect(
+        (await lists.findAll()).single.items.single.label,
+        ItemLabel('milk'),
+      );
+    });
+  });
+}

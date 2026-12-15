@@ -1,0 +1,172 @@
+import 'package:application/application.dart';
+import 'package:bloc_test/bloc_test.dart';
+import 'package:domain/domain.dart';
+import 'package:test/test.dart';
+
+import '../support/fakes.dart';
+
+void main() {
+  late InMemoryShoppingLists lists;
+  late InMemoryStoreLayouts layouts;
+  late ScriptedSpeech speech;
+
+  setUp(() {
+    lists = InMemoryShoppingLists();
+    layouts = InMemoryStoreLayouts();
+    speech = ScriptedSpeech();
+  });
+
+  ShoppingTripCubit trip() => ShoppingTripCubit(
+    lists: lists,
+    layouts: layouts,
+    memory: InMemorySectionMemory(),
+    clock: FixedClock(DateTime(2026, 12, 14)),
+    ids: SequentialIds(),
+    speech: speech,
+  );
+
+  Future<void> seedMilk() => lists.save(
+    ShoppingList.opened(
+      id: Id<ShoppingList>('l1'),
+      name: PeriodListName(month: 12, year: 2026),
+    ).add(
+      ShoppingItem.pending(
+        id: Id<ShoppingItem>('milk'),
+        label: ItemLabel('milk'),
+      ),
+    ),
+  );
+
+  Matcher milkIs(ItemStatus status) => isA<TripState>().having(
+    (state) => state.items.single.status,
+    'milk',
+    status,
+  );
+
+  group('ShoppingTripCubit', () {
+    blocTest<ShoppingTripCubit, TripState>(
+      'shows that no list is being shopped yet',
+      build: trip,
+      act: (cubit) => cubit.load(),
+      expect: () => <Matcher>[
+        isA<TripState>()
+            .having((state) => state.list, 'list', isNull)
+            .having((state) => state.isLoading, 'isLoading', isFalse),
+      ],
+    );
+
+    blocTest<ShoppingTripCubit, TripState>(
+      'puts what the shopper said on the list',
+      build: trip,
+      setUp: () => speech.heard = 'milk and bread',
+      act: (cubit) => cubit.listen(SpokenLocale.englishUs),
+      expect: () => <Matcher>[
+        isA<TripState>().having(
+          (state) => state.isListening,
+          'listening',
+          isTrue,
+        ),
+        isA<TripState>().having(
+          (state) => state.items.map((item) => item.label.value),
+          'items',
+          <String>['milk', 'bread'],
+        ),
+      ],
+    );
+
+    blocTest<ShoppingTripCubit, TripState>(
+      'stops listening without a list when nothing was heard',
+      build: trip,
+      act: (cubit) => cubit.listen(SpokenLocale.englishUs),
+      skip: 1,
+      expect: () => <Matcher>[
+        isA<TripState>()
+            .having((state) => state.isListening, 'listening', isFalse)
+            .having((state) => state.list, 'list', isNull),
+      ],
+    );
+
+    blocTest<ShoppingTripCubit, TripState>(
+      'puts an item in the basket',
+      build: trip,
+      setUp: seedMilk,
+      act: (cubit) => cubit.pickUp(Id<ShoppingItem>('milk')),
+      expect: () => <Matcher>[milkIs(ItemStatus.inBasket)],
+    );
+
+    blocTest<ShoppingTripCubit, TripState>(
+      'flags an item the shop does not have today',
+      build: trip,
+      setUp: seedMilk,
+      act: (cubit) async {
+        await cubit.markNotStocked(Id<ShoppingItem>('milk'));
+      },
+      expect: () => <Matcher>[milkIs(ItemStatus.unavailable)],
+    );
+
+    blocTest<ShoppingTripCubit, TripState>(
+      'puts a ticked item back among those to find',
+      build: trip,
+      setUp: seedMilk,
+      act: (cubit) async {
+        await cubit.pickUp(Id<ShoppingItem>('milk'));
+        await cubit.reconsider(Id<ShoppingItem>('milk'));
+      },
+      expect: () => <Matcher>[
+        milkIs(ItemStatus.inBasket),
+        milkIs(ItemStatus.pending),
+      ],
+    );
+
+    blocTest<ShoppingTripCubit, TripState>(
+      'takes a mistaken item off the list',
+      build: trip,
+      setUp: seedMilk,
+      act: (cubit) async {
+        await cubit.remove(Id<ShoppingItem>('milk'));
+      },
+      expect: () => <Matcher>[
+        isA<TripState>().having((state) => state.items, 'items', isEmpty),
+      ],
+    );
+
+    blocTest<ShoppingTripCubit, TripState>(
+      'finishes the trip and carries what the shop lacked to a new list',
+      build: trip,
+      setUp: seedMilk,
+      act: (cubit) async {
+        await cubit.markNotStocked(Id<ShoppingItem>('milk'));
+        await cubit.finish();
+      },
+      skip: 1,
+      expect: () => <Matcher>[
+        isA<TripState>()
+            .having(
+              (state) => state.list?.id,
+              'list',
+              isNot(Id<ShoppingList>('l1')),
+            )
+            .having(
+              (state) => state.items.single.status,
+              'milk',
+              ItemStatus.pending,
+            ),
+      ],
+    );
+
+    blocTest<ShoppingTripCubit, TripState>(
+      'files an item under an aisle of the shop',
+      build: trip,
+      setUp: seedMilk,
+      act: (cubit) =>
+          cubit.fileUnder(Id<ShoppingItem>('milk'), Id<StoreSection>('dairy')),
+      expect: () => <Matcher>[
+        isA<TripState>().having(
+          (state) => state.items.single.sectionId,
+          'section',
+          Id<StoreSection>('dairy'),
+        ),
+      ],
+    );
+  });
+}

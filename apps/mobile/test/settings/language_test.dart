@@ -1,0 +1,70 @@
+import 'package:domain/domain.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../support/harness.dart';
+import '../support/scripted_speech.dart';
+
+void main() {
+  group('Language', () {
+    testWidgets('starts in the language of the device', (tester) async {
+      await pumpShoppingApp(tester, deviceLocale: const Locale('fr', 'FR'));
+
+      expect(
+        find.text("Touchez le micro et dites ce qu'il vous faut."),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('switches to the language the shopper picks', (tester) async {
+      await pumpShoppingApp(tester);
+
+      await tester.tapAndSettle(find.byTooltip('Settings'));
+      await tester.tapAndSettle(find.text('English (US)'));
+      await tester.tapAndSettle(find.text('Español').last);
+
+      expect(find.text('Ajustes'), findsOneWidget);
+    });
+
+    testWidgets('understands the shopper in their language', (tester) async {
+      await pumpShoppingApp(
+        tester,
+        deviceLocale: const Locale('fr', 'FR'),
+        speech: ScriptedSpeech()..heard = 'deux pommes',
+      );
+
+      await tapMicrophone(tester);
+
+      expect(find.text('2 pommes'), findsOneWidget);
+    });
+
+    testWidgets('listens in the English of the device region', (tester) async {
+      final speech = ScriptedSpeech();
+      await pumpShoppingApp(
+        tester,
+        deviceLocale: const Locale('en', 'GB'),
+        speech: speech,
+      );
+
+      await tapMicrophone(tester);
+
+      expect(speech.listenedIn, SpokenLocale.englishUk);
+    });
+
+    testWidgets('listens in the English variant the shopper picks', (
+      tester,
+    ) async {
+      final speech = ScriptedSpeech();
+      await pumpShoppingApp(tester, speech: speech);
+      await tester.tapAndSettle(find.byTooltip('Settings'));
+      await tester.tapAndSettle(find.text('English (US)'));
+      await tester.tapAndSettle(find.text('English (UK)').last);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      await tapMicrophone(tester);
+
+      expect(speech.listenedIn, SpokenLocale.englishUk);
+    });
+  });
+}
