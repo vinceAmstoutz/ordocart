@@ -20,7 +20,7 @@ void main() {
       await pumpShoppingApp(tester);
 
       await tester.tapAndSettle(find.byTooltip('Settings'));
-      await tester.tapAndSettle(find.text('English'));
+      await tester.tapAndSettle(find.text('English (US)'));
       await tester.tapAndSettle(find.text('Español').last);
 
       expect(find.text('Ajustes'), findsOneWidget);
@@ -45,6 +45,22 @@ void main() {
         deviceLocale: const Locale('en', 'GB'),
         speech: speech,
       );
+
+      await tapMicrophone(tester);
+
+      expect(speech.listenedIn, SpokenLocale.englishUk);
+    });
+
+    testWidgets('listens in the English variant the shopper picks', (
+      tester,
+    ) async {
+      final speech = ScriptedSpeech();
+      await pumpShoppingApp(tester, speech: speech);
+      await tester.tapAndSettle(find.byTooltip('Settings'));
+      await tester.tapAndSettle(find.text('English (US)'));
+      await tester.tapAndSettle(find.text('English (UK)').last);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
 
       await tapMicrophone(tester);
 

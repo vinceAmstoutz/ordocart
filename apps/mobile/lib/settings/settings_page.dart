@@ -11,8 +11,9 @@ class SettingsPage extends StatelessWidget {
 
   /// Each language, named in itself so anyone can find their own.
   static const Map<SpokenLocale, String> _endonyms = {
-    SpokenLocale.englishUs: 'English',
     SpokenLocale.frenchFrance: 'Français',
+    SpokenLocale.englishUs: 'English (US)',
+    SpokenLocale.englishUk: 'English (UK)',
     SpokenLocale.spanishSpain: 'Español',
     SpokenLocale.germanGermany: 'Deutsch',
   };
