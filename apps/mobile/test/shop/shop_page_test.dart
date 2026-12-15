@@ -109,6 +109,25 @@ void main() {
       await scrollToLastAisle(tester);
       expect(find.widgetWithText(ListTile, 'Pets'), findsOneWidget);
     });
+
+    testWidgets('keeps the aisles of each shop to itself', (tester) async {
+      await pumpShoppingApp(tester);
+      await mapShop(tester);
+      await scrollToLastAisle(tester);
+      await tester.tapAndSettle(
+        find.descendant(
+          of: find.widgetWithText(ListTile, 'Pets'),
+          matching: find.byTooltip('Remove aisle'),
+        ),
+      );
+
+      await createShop(tester, 'Hypermarket');
+      await tester.tapAndSettle(find.text(mappedShop));
+      await tester.tapAndSettle(find.text('Hypermarket').last);
+
+      await scrollToLastAisle(tester);
+      expect(find.widgetWithText(ListTile, 'Pets'), findsOneWidget);
+    });
   });
 }
 
