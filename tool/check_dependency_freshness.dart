@@ -2,7 +2,7 @@
 //
 // "Use the latest versions" is a requirement that decays the moment it is
 // written down, so it is expressed as a gate rather than a sentence in a
-// README. Renovate opens the pull requests; this makes ignoring them visible.
+// README. Dependabot opens the pull requests; this makes ignoring them visible.
 //
 // Only direct dependencies are considered. Transitive ones are the concern of
 // the packages that chose them, and gating on those would block the build on
