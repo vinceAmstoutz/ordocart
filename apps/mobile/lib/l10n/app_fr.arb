@@ -19,6 +19,7 @@
   "shopName": "Nom du magasin",
   "create": "Créer",
   "cancel": "Annuler",
+  "removeAisle": "Retirer le rayon",
   "activeShop": "Magasin",
   "settings": "Réglages",
   "language": "Langue",

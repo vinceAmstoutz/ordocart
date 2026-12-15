@@ -42,6 +42,7 @@
   "shopName": "Shop name",
   "create": "Create",
   "cancel": "Cancel",
+  "removeAisle": "Remove aisle",
   "activeShop": "Shop",
   "settings": "Settings",
   "language": "Language",

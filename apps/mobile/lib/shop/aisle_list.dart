@@ -13,11 +13,15 @@ class AisleList extends StatelessWidget {
   /// The shop being mapped.
   final StoreLayout shop;
 
+  static const double _clearanceForFloatingButton = 96;
+
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     return ReorderableListView(
       buildDefaultDragHandles: false,
+      // Room to scroll the last aisle clear of the floating button.
+      padding: const EdgeInsets.only(bottom: _clearanceForFloatingButton),
       onReorderItem: (from, to) =>
           context.read<ShopCubit>().move(shop.sections[from].id, to: to),
       children: [
@@ -25,9 +29,20 @@ class AisleList extends StatelessWidget {
           ListTile(
             key: ValueKey(section.id),
             title: Text(strings.sectionTitle(section)),
-            trailing: ReorderableDragStartListener(
-              index: index,
-              child: const Icon(Icons.drag_handle),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  tooltip: strings.removeAisle,
+                  icon: const Icon(Icons.delete_outline),
+                  onPressed: () =>
+                      context.read<ShopCubit>().removeAisle(section.id),
+                ),
+                ReorderableDragStartListener(
+                  index: index,
+                  child: const Icon(Icons.drag_handle),
+                ),
+              ],
             ),
           ),
       ],

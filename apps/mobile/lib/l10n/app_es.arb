@@ -19,6 +19,7 @@
   "shopName": "Nombre de la tienda",
   "create": "Crear",
   "cancel": "Cancelar",
+  "removeAisle": "Quitar el pasillo",
   "activeShop": "Tienda",
   "settings": "Ajustes",
   "language": "Idioma",

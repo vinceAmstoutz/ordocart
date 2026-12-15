@@ -19,6 +19,7 @@
   "shopName": "Name des Ladens",
   "create": "Anlegen",
   "cancel": "Abbrechen",
+  "removeAisle": "Gang entfernen",
   "activeShop": "Laden",
   "settings": "Einstellungen",
   "language": "Sprache",

@@ -57,5 +57,24 @@ void main() {
 
       expect(find.text(mappedShop), findsNothing);
     });
+
+    testWidgets('removes an aisle the shop does not have', (tester) async {
+      await pumpShoppingApp(tester);
+      await mapShop(tester);
+      await tester.drag(
+        find.byType(ReorderableListView),
+        const Offset(0, -800),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tapAndSettle(
+        find.descendant(
+          of: find.widgetWithText(ListTile, 'Pets'),
+          matching: find.byTooltip('Remove aisle'),
+        ),
+      );
+
+      expect(find.text('Pets'), findsNothing);
+    });
   });
 }
