@@ -43,6 +43,8 @@ export default {
     'subject-full-stop': [2, 'never', '.'],
     'subject-empty': [2, 'never'],
     'header-max-length': [2, 'always', 72],
-    'body-max-line-length': [2, 'always', 100],
+    // Off: Conventional Commits sets no body line limit, and Dependabot writes
+    // its update list and links on lines it does not wrap.
+    'body-max-line-length': [0],
   },
 };
