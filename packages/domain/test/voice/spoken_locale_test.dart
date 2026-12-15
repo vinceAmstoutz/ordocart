@@ -11,6 +11,10 @@ void main() {
       expect(SpokenLocale.matching('fr', 'BE'), SpokenLocale.frenchFrance);
     });
 
+    test('hears other English speakers as American English', () {
+      expect(SpokenLocale.matching('en', 'AU'), SpokenLocale.englishUs);
+    });
+
     test('matches nothing for a language the app does not speak', () {
       expect(SpokenLocale.matching('it', 'IT'), isNull);
     });
