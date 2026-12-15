@@ -193,15 +193,55 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # Gradle's downloads are cached, and the Maven repositories are retried
+      # with a longer back-off: a cold build makes hundreds of requests and
+      # Maven Central answers bursts with 429.
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "21"
+          cache: gradle
+      - name: Retry rate-limited Maven downloads
+        run: |
+          mkdir -p ~/.gradle
+          printf '%s\n' \
+            'systemProp.org.gradle.internal.repository.max.retries=8' \
+            'systemProp.org.gradle.internal.repository.initial.backoff=2000' \
+            >> ~/.gradle/gradle.properties
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
           cache: true
+      # The NDK the Flutter Gradle plugin asks for is not on the runner image,
+      # and its download sometimes arrives broken. Cache it, and retry the
+      # install when the cache is cold.
+      - name: Find the NDK the Flutter Gradle plugin asks for
+        id: ndk
+        run: |
+          flutter_root="$(dirname "$(dirname "$(command -v flutter)")")"
+          version=$(grep -oP 'val ndkVersion: String = "\K[0-9.]+' \
+            "$flutter_root/packages/flutter_tools/gradle/src/main/kotlin/FlutterExtension.kt")
+          { echo "version=$version"; echo "path=$ANDROID_HOME/ndk/$version"; } >> "$GITHUB_OUTPUT"
+      - name: Cache the NDK
+        id: ndk-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.ndk.outputs.path }}
+          key: android-ndk-${{ steps.ndk.outputs.version }}
+      - name: Install the NDK
+        if: steps.ndk-cache.outputs.cache-hit != 'true'
+        env:
+          NDK_VERSION: ${{ steps.ndk.outputs.version }}
+        run: |
+          for attempt in 1 2 3; do
+            if yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK_VERSION" > /dev/null; then
+              exit 0
+            fi
+            echo "NDK install attempt $attempt failed, retrying."
+            sleep $((attempt * 20))
+          done
+          exit 1
       - name: Install Melos
         run: dart pub global activate melos ${{ env.MELOS_VERSION }}
       - name: Bootstrap
