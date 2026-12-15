@@ -1,29 +1,32 @@
-## What changes
-
-<!-- One or two sentences. What behaviour is different after this? -->
-
-## Why
-
-<!-- The problem, not the solution. Link the issue or the ADR. -->
-
-## TDD trail
+## Summary
 
 <!--
-Each commit should be one red-green-refactor cycle. Point at the commits and
-name the behaviour each one added.
+The user-visible outcome in a few sentences. Add a "Closes #123" or
+"Refs #123" line when an issue is involved, and link the ADR for anything
+expensive to reverse.
 -->
 
-- [ ] Every behaviour was specified by a test that was observed failing first
-- [ ] Each commit is one complete cycle and is green on its own
-- [ ] Tests assert behaviour, not structure
+## Type of change
 
-## Gates
+<!-- Keep only the boxes you tick. -->
 
-- [ ] `make verify` passes locally
-- [ ] Coverage thresholds met without lowering any of them
-- [ ] No new entry in `_allowedToLag`, or the entry states its reason and issue
-- [ ] `architecture.yaml` unchanged, or the change is justified above
+- [ ] Bug fix
+- [ ] New feature
+- [ ] Refactor / internal improvement
+- [ ] Documentation
+- [ ] Tests or tooling only
 
-## Decisions
+## Checklist
 
+<!--
+CI already runs formatting, the analyzer, the tests with their coverage
+thresholds, mutation testing, the architecture guard, dependency freshness,
+the Android and iOS builds and commit lint, so only what it cannot check is
+listed. Tick what applies and delete the rest;
+the license box is required.
+-->
+
+- [ ] I license this contribution under the project's MIT License (`LICENSE`)
+- [ ] Every behaviour came from a test I saw fail first (see `CONTRIBUTING.md`)
 - [ ] Anything expensive to reverse has an ADR in `docs/adr/`
+- [ ] Any new `_allowedToLag` entry states its reason and issue
