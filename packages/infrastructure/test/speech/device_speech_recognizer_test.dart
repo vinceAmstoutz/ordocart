@@ -89,6 +89,14 @@ void main() {
       expect(platform.listenedIn, 'fr_FR');
     });
 
+    test('listens in the regional variant asked for', () async {
+      platform.heard = 'milk';
+
+      await recognizer.listen(SpokenLocale.englishUk);
+
+      expect(platform.listenedIn, 'en_GB');
+    });
+
     test('hears nothing when the shopper stays silent', () async {
       expect(
         await recognizer
