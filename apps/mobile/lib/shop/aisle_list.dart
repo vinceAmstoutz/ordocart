@@ -3,6 +3,7 @@ import 'package:domain/domain.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordocart/l10n/generated/app_localizations.dart';
+import 'package:ordocart/layout.dart';
 import 'package:ordocart/shop/name_prompt.dart';
 import 'package:ordocart/shop/section_title.dart';
 
@@ -14,15 +15,12 @@ class AisleList extends StatelessWidget {
   /// The shop being mapped.
   final StoreLayout shop;
 
-  static const double _clearanceForFloatingButton = 96;
-
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     return ReorderableListView(
       buildDefaultDragHandles: false,
-      // Room to scroll the last aisle clear of the floating button.
-      padding: const EdgeInsets.only(bottom: _clearanceForFloatingButton),
+      padding: clearOfFloatingButton,
       footer: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

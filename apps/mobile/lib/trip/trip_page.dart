@@ -3,6 +3,7 @@ import 'package:domain/domain.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordocart/l10n/generated/app_localizations.dart';
+import 'package:ordocart/layout.dart';
 import 'package:ordocart/settings/settings_page.dart';
 import 'package:ordocart/shop/shop_page.dart';
 import 'package:ordocart/trip/item_tile.dart';
@@ -54,6 +55,7 @@ class TripPage extends StatelessWidget {
           builder: (context, trip) => trip.items.isEmpty
               ? Center(child: Text(strings.emptyTrip))
               : ListView(
+                  padding: clearOfFloatingButton,
                   children: [for (final item in trip.items) ItemTile(item)],
                 ),
         ),

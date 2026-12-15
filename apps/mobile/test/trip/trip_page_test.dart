@@ -116,6 +116,27 @@ void main() {
       expect(find.text('milk'), findsNothing);
     });
 
+    testWidgets('reaches the last item of a long list', (tester) async {
+      final speech = ScriptedSpeech();
+      await pumpShoppingApp(tester, speech: speech);
+      for (var n = 1; n <= 12; n++) {
+        speech.heard = 'item$n';
+        await tapMicrophone(tester);
+      }
+      await tester.drag(find.byType(ListView), const Offset(0, -2000));
+      await tester.pumpAndSettle();
+
+      await tester.tapAndSettle(
+        find.descendant(
+          of: find.widgetWithText(ListTile, 'item12'),
+          matching: find.byIcon(Icons.more_vert),
+        ),
+      );
+      await tester.tapAndSettle(find.text('Delete (mistake)'));
+
+      expect(find.text('item12'), findsNothing);
+    });
+
     testWidgets('flags an item the shop does not have today', (tester) async {
       await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
       await tapMicrophone(tester);
