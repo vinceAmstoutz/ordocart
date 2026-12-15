@@ -14,6 +14,7 @@ export 'src/store/store_section.dart';
 export 'src/voice/lexicon.dart';
 export 'src/voice/parsed_item.dart';
 export 'src/voice/spoken_language.dart';
+export 'src/voice/spoken_locale.dart';
 export 'src/voice/utterance.dart';
 export 'src/voice/utterance_parser.dart';
 export 'src/walking/walking_order.dart';
