@@ -210,18 +210,26 @@ jobs:
             >> ~/.gradle/gradle.properties
       # Maven Central rate-limits the shared runners. Google's mirror of it is
       # tried first, in every build Gradle runs (the app and Flutter's plugin
-      # loader); the repositories the project declares stay as they are.
+      # loader). A build that refuses project repositories, as the plugin
+      # loader does, gets the mirror in its settings repositories only.
       - name: Prefer Google's Maven Central mirror
         run: |
           mkdir -p ~/.gradle/init.d
           cat > ~/.gradle/init.d/maven-central-mirror.gradle <<'GRADLE'
+          import org.gradle.api.initialization.resolve.RepositoriesMode
+
           def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
           beforeSettings { settings ->
             settings.pluginManagement.repositories { maven { url = mirror } }
+            settings.dependencyResolutionManagement.repositories { maven { url = mirror } }
+          }
+          settingsEvaluated { settings ->
+            if (settings.dependencyResolutionManagement.repositoriesMode.get() == RepositoriesMode.PREFER_PROJECT) {
+              settings.gradle.allprojects { repositories { maven { url = mirror } } }
+            }
           }
           allprojects {
             buildscript.repositories { maven { url = mirror } }
-            repositories { maven { url = mirror } }
           }
           GRADLE
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
