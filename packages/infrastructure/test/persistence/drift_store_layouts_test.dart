@@ -49,6 +49,19 @@ void main() {
       expect((await layouts.findActive())?.id, Id<StoreLayout>('s2'));
     });
 
+    test('forgets an aisle the shop no longer has', () async {
+      await layouts.save(_shop('s1'));
+
+      await layouts.save(
+        _shop('s1').withoutSection(Id<StoreSection>('s1-frozen')),
+      );
+
+      final shop = (await layouts.findAll()).single;
+      expect(shop.sections.map((section) => section.name.value), <String>[
+        'Tea',
+      ]);
+    });
+
     test('keeps walking a shop after its aisles are rearranged', () async {
       await layouts.save(_shop('s1'));
       await layouts.activate(Id<StoreLayout>('s1'));
