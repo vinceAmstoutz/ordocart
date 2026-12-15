@@ -2,9 +2,9 @@ import 'package:application/application.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mobile/l10n/generated/app_localizations.dart';
-import 'package:mobile/shop/aisle_list.dart';
-import 'package:mobile/shop/new_shop_dialog.dart';
+import 'package:ordocart/l10n/generated/app_localizations.dart';
+import 'package:ordocart/shop/aisle_list.dart';
+import 'package:ordocart/shop/new_shop_dialog.dart';
 
 /// The map of the shop being walked: its aisles in walking order.
 class ShopPage extends StatelessWidget {

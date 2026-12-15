@@ -8,9 +8,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:material_ui/material_ui.dart';
-import 'package:mobile/bootstrap/composition_root.dart';
-import 'package:mobile/l10n/generated/app_localizations.dart';
-import 'package:mobile/trip/trip_page.dart';
+import 'package:ordocart/bootstrap/composition_root.dart';
+import 'package:ordocart/l10n/generated/app_localizations.dart';
+import 'package:ordocart/trip/trip_page.dart';
 
 /// The application: state machines provided above a localised material app.
 class ShoppingApp extends StatelessWidget {

@@ -1,7 +1,7 @@
 import 'package:domain/domain.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mobile/l10n/generated/app_localizations.dart';
-import 'package:mobile/shop/section_title.dart';
+import 'package:ordocart/l10n/generated/app_localizations.dart';
+import 'package:ordocart/shop/section_title.dart';
 
 /// Lets the shopper pick one aisle of [shop], in walking order.
 class AislePicker extends StatelessWidget {

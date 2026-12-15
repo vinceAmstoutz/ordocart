@@ -11,7 +11,7 @@ final class AppDatabase extends _$AppDatabase {
   new(super.e);
 
   /// Opens the store kept on the device, creating it on first launch.
-  new onDevice() : this(driftDatabase(name: 'voice_shopping_list'));
+  new onDevice() : this(driftDatabase(name: 'ordocart'));
 
   /// Opens a throwaway store held in memory.
   new inMemory() : this(NativeDatabase.memory());

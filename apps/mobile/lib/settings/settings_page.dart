@@ -2,7 +2,7 @@ import 'package:application/application.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mobile/l10n/generated/app_localizations.dart';
+import 'package:ordocart/l10n/generated/app_localizations.dart';
 
 /// Where the shopper tunes the app.
 class SettingsPage extends StatelessWidget {

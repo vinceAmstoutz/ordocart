@@ -2,7 +2,7 @@
     <!-- Items are added by voice. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <application
-        android:label="Voice Shopping List"
+        android:label="OrdoCart"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

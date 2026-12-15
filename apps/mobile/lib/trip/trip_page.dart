@@ -2,11 +2,11 @@ import 'package:application/application.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mobile/l10n/generated/app_localizations.dart';
-import 'package:mobile/settings/settings_page.dart';
-import 'package:mobile/shop/shop_page.dart';
-import 'package:mobile/trip/item_tile.dart';
-import 'package:mobile/trip/list_title.dart';
+import 'package:ordocart/l10n/generated/app_localizations.dart';
+import 'package:ordocart/settings/settings_page.dart';
+import 'package:ordocart/shop/shop_page.dart';
+import 'package:ordocart/trip/item_tile.dart';
+import 'package:ordocart/trip/list_title.dart';
 
 /// The list being shopped, in the order the shop is walked.
 class TripPage extends StatelessWidget {

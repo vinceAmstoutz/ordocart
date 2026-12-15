@@ -2,10 +2,10 @@ import 'package:application/application.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mobile/l10n/generated/app_localizations.dart';
-import 'package:mobile/shop/aisle_picker.dart';
-import 'package:mobile/shop/section_title.dart';
-import 'package:mobile/trip/item_title.dart';
+import 'package:ordocart/l10n/generated/app_localizations.dart';
+import 'package:ordocart/shop/aisle_picker.dart';
+import 'package:ordocart/shop/section_title.dart';
+import 'package:ordocart/trip/item_title.dart';
 
 /// One thing to buy, with what the shopper can do about it.
 class ItemTile extends StatelessWidget {

@@ -1,6 +1,6 @@
 import 'package:domain/domain.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mobile/l10n/generated/app_localizations.dart';
+import 'package:ordocart/l10n/generated/app_localizations.dart';
 
 /// Asks what a new shop is called.
 class NewShopDialog extends StatefulWidget {

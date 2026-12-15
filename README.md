@@ -1,4 +1,4 @@
-# voice-shopping-list
+# OrdoCart
 
 A shopping list you fill by talking to it, and walk in the order the shop is
 actually laid out. Android and iOS, one Flutter codebase.

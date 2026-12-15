@@ -2,8 +2,8 @@
 library;
 
 import 'package:flutter/widgets.dart';
-import 'package:mobile/app.dart';
-import 'package:mobile/bootstrap/composition_root.dart';
+import 'package:ordocart/app.dart';
+import 'package:ordocart/bootstrap/composition_root.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();

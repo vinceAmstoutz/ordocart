@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "Voice Shopping List",
+  "appTitle": "OrdoCart",
   "listName": "List - {month} - {year}",
   "@listName": {
     "description": "Default name of a list, after the month and year it was opened in.",

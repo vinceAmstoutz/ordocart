@@ -16,7 +16,7 @@ coverage:
     application: 100
     architecture_guard: 100
     infrastructure: 85
-    mobile: 70
+    ordocart: 70
 
   # Generated code is the generator's responsibility.
   exclude:

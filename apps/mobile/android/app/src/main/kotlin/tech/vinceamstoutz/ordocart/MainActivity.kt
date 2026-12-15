@@ -1,4 +1,4 @@
-package com.example.mobile
+package tech.vinceamstoutz.ordocart
 
 import io.flutter.embedding.android.FlutterActivity
 

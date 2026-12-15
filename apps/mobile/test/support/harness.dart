@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:infrastructure/infrastructure.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mobile/app.dart';
-import 'package:mobile/bootstrap/composition_root.dart';
+import 'package:ordocart/app.dart';
+import 'package:ordocart/bootstrap/composition_root.dart';
 
 import 'scripted_speech.dart';
 import 'stopped_clock.dart';

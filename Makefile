@@ -67,7 +67,7 @@ tdd: ## Replay every cycle without its implementation and assert it was red
 
 .PHONY: platforms
 platforms: ## Generate the android/ and ios/ trees (run once, then commit)
-	$(RUN) "cd apps/mobile && flutter create --platforms=android,ios --project-name=mobile --org=com.example ."
+	$(RUN) "cd apps/mobile && flutter create --platforms=android,ios --project-name=ordocart --org=tech.vinceamstoutz ."
 
 .PHONY: clean
 clean: ## Remove containers and cached volumes

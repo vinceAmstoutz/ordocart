@@ -1,4 +1,4 @@
-name: mobile
+name: ordocart
 description: >-
   The Flutter application: presentation layer plus the composition root. This is
   the only package permitted to know every other package exists, and the only

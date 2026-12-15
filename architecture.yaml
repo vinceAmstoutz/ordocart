@@ -35,7 +35,7 @@ layers:
       - application
 
   - name: presentation
-    package: mobile
+    package: ordocart
     path: apps/mobile
     description: Flutter UI and the composition root.
     mayDependOn:

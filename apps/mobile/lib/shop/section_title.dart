@@ -1,5 +1,5 @@
 import 'package:domain/domain.dart';
-import 'package:mobile/l10n/generated/app_localizations.dart';
+import 'package:ordocart/l10n/generated/app_localizations.dart';
 
 /// Spells aisle names in the shopper's language.
 extension SectionTitle on AppLocalizations {

@@ -1,6 +1,6 @@
 import 'package:domain/domain.dart';
 import 'package:intl/intl.dart';
-import 'package:mobile/l10n/generated/app_localizations.dart';
+import 'package:ordocart/l10n/generated/app_localizations.dart';
 
 /// Spells what to buy, and how much, in the shopper's language.
 extension ItemTitle on AppLocalizations {
