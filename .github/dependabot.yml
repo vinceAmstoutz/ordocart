@@ -1,0 +1,67 @@
+# Dependency update pull requests, every morning so the dependency freshness
+# gate never waits on them. Patch and minor updates ride together; the
+# gates decide whether they land. Major bumps get their own pull request.
+#
+# The commit prefix keeps every Dependabot commit valid for commitlint: the
+# scope is always `deps`, never `deps-dev`.
+version: 2
+enable-beta-ecosystems: true
+
+updates:
+  - package-ecosystem: pub
+    directories:
+      - /
+      - /apps/mobile
+      - /packages/*
+    schedule:
+      interval: daily
+      time: "05:00"
+      timezone: Europe/Paris
+    open-pull-requests-limit: 5
+    versioning-strategy: increase
+    labels: [dependencies]
+    commit-message:
+      prefix: build(deps)
+      prefix-development: build(deps)
+    groups:
+      non-major:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: daily
+      time: "05:00"
+      timezone: Europe/Paris
+    labels: [dependencies]
+    commit-message:
+      prefix: build(deps)
+      prefix-development: build(deps)
+    groups:
+      non-major:
+        update-types: [minor, patch]
+
+  - package-ecosystem: gradle
+    directory: /apps/mobile/android
+    schedule:
+      interval: daily
+      time: "05:00"
+      timezone: Europe/Paris
+    labels: [dependencies]
+    commit-message:
+      prefix: build(deps)
+      prefix-development: build(deps)
+    groups:
+      non-major:
+        update-types: [minor, patch]
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: daily
+      time: "05:00"
+      timezone: Europe/Paris
+    labels: [dependencies]
+    commit-message:
+      prefix: build(deps)
+      prefix-development: build(deps)
