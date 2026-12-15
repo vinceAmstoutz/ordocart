@@ -46,6 +46,13 @@ class StoreLayout {
 
     return StoreLayout(id: id, name: name, sections: rearranged);
   }
+
+  /// Returns this layout with [section] walked last.
+  StoreLayout withSection(StoreSection section) => StoreLayout(
+    id: id,
+    name: name,
+    sections: <StoreSection>[...sections, section],
+  );
 }
 
 /// Raised when a layout is asked about a section it does not contain.

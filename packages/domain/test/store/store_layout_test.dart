@@ -77,6 +77,21 @@ void main() {
         throwsA(isA<SectionNotInLayout>()),
       );
     });
+
+    test('walks a new section last', () {
+      final layout = StoreLayout(
+        id: Id<StoreLayout>('l1'),
+        name: SectionName('Corner shop'),
+        sections: <StoreSection>[_section('s1', 'produce')],
+      );
+
+      final extended = layout.withSection(_section('s2', 'organic'));
+
+      expect(extended.sections.map((s) => s.name.value), <String>[
+        'produce',
+        'organic',
+      ]);
+    });
   });
 
   group('StoreSection', () {
