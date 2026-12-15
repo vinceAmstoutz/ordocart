@@ -6,6 +6,12 @@ extension SectionTitle on AppLocalizations {
   /// How [section] reads on screen: seeded aisles follow the app language,
   /// aisles the shopper named keep their name.
   String sectionTitle(StoreSection section) => switch (section.seededFrom) {
+    final SeededSection seed => seededTitle(seed),
+    null => section.name.value,
+  };
+
+  /// How the usual aisle [seed] reads in the shopper's language.
+  String seededTitle(SeededSection seed) => switch (seed) {
     SeededSection.produce => sectionProduce,
     SeededSection.bakery => sectionBakery,
     SeededSection.butcher => sectionButcher,
@@ -17,6 +23,5 @@ extension SectionTitle on AppLocalizations {
     SeededSection.household => sectionHousehold,
     SeededSection.hygiene => sectionHygiene,
     SeededSection.pets => sectionPets,
-    null => section.name.value,
   };
 }

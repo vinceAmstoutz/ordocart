@@ -74,7 +74,7 @@ void main() {
         ),
       );
 
-      expect(find.text('Pets'), findsNothing);
+      expect(find.widgetWithText(ListTile, 'Pets'), findsNothing);
     });
 
     testWidgets('adds an aisle of its own to the shop', (tester) async {
@@ -89,6 +89,25 @@ void main() {
 
       await scrollToLastAisle(tester);
       expect(find.widgetWithText(ListTile, 'Organic'), findsOneWidget);
+    });
+
+    testWidgets('brings back a usual aisle picked among the missing ones', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester);
+      await mapShop(tester);
+      await scrollToLastAisle(tester);
+      await tester.tapAndSettle(
+        find.descendant(
+          of: find.widgetWithText(ListTile, 'Pets'),
+          matching: find.byTooltip('Remove aisle'),
+        ),
+      );
+
+      await tester.tapAndSettle(find.widgetWithText(ActionChip, 'Pets'));
+
+      await scrollToLastAisle(tester);
+      expect(find.widgetWithText(ListTile, 'Pets'), findsOneWidget);
     });
   });
 }

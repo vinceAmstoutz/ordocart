@@ -23,10 +23,26 @@ class AisleList extends StatelessWidget {
       buildDefaultDragHandles: false,
       // Room to scroll the last aisle clear of the floating button.
       padding: const EdgeInsets.only(bottom: _clearanceForFloatingButton),
-      footer: ListTile(
-        leading: const Icon(Icons.add),
-        title: Text(strings.addAisle),
-        onTap: () => _addAisle(context),
+      footer: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ListTile(
+            leading: const Icon(Icons.add),
+            title: Text(strings.addAisle),
+            onTap: () => _addAisle(context),
+          ),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final seed in _missingUsualAisles())
+                ActionChip(
+                  avatar: const Icon(Icons.add),
+                  label: Text(strings.seededTitle(seed)),
+                  onPressed: () => context.read<ShopCubit>().restoreAisle(seed),
+                ),
+            ],
+          ),
+        ],
       ),
       onReorderItem: (from, to) =>
           context.read<ShopCubit>().move(shop.sections[from].id, to: to),
@@ -53,6 +69,12 @@ class AisleList extends StatelessWidget {
           ),
       ],
     );
+  }
+
+  /// The usual aisles the shopper took out of this shop.
+  Iterable<SeededSection> _missingUsualAisles() {
+    final present = {for (final section in shop.sections) section.seededFrom};
+    return SeededSection.values.where((seed) => !present.contains(seed));
   }
 
   Future<void> _addAisle(BuildContext context) async {
