@@ -57,6 +57,16 @@ final class ShopCubit extends Cubit<ShopState> {
     await load();
   }
 
+  /// Puts the usual aisle [seed] back into the shop being walked, walked last.
+  Future<void> restoreAisle(SeededSection seed) async {
+    await _addSection(
+      state.active!.id,
+      SectionName(seed.name),
+      seededFrom: seed,
+    );
+    await load();
+  }
+
   /// Takes [sectionId] off the shop being walked.
   Future<void> removeAisle(Id<StoreSection> sectionId) async {
     await _removeSection(state.active!.id, sectionId);

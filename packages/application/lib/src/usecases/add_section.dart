@@ -11,12 +11,21 @@ class AddSection {
   final StoreLayoutRepository _layouts;
   final IdFactory _ids;
 
-  /// Adds an aisle called [name] to [layoutId].
-  Future<StoreLayout> call(Id<StoreLayout> layoutId, SectionName name) async {
+  /// Adds an aisle called [name] to [layoutId], or one of the usual aisles
+  /// when it is [seededFrom] one.
+  Future<StoreLayout> call(
+    Id<StoreLayout> layoutId,
+    SectionName name, {
+    SeededSection? seededFrom,
+  }) async {
     final shop = await _layouts.shop(layoutId);
 
     final extended = shop.withSection(
-      StoreSection(id: _ids.create<StoreSection>(), name: name),
+      StoreSection(
+        id: _ids.create<StoreSection>(),
+        name: name,
+        seededFrom: seededFrom,
+      ),
     );
     await _layouts.save(extended);
     return extended;

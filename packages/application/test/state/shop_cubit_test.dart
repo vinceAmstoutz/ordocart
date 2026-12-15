@@ -106,5 +106,26 @@ void main() {
         ),
       ],
     );
+
+    blocTest<ShopCubit, ShopState>(
+      'brings back a usual aisle the shopper removed',
+      build: shops,
+      act: (cubit) async {
+        await cubit.create(SectionName('Lidl'));
+        final pets = cubit.state.active!.sections.firstWhere(
+          (section) => section.seededFrom == SeededSection.pets,
+        );
+        await cubit.removeAisle(pets.id);
+        await cubit.restoreAisle(SeededSection.pets);
+      },
+      skip: 2,
+      expect: () => <Matcher>[
+        isA<ShopState>().having(
+          (state) => state.active?.sections.last.seededFrom,
+          'last aisle',
+          SeededSection.pets,
+        ),
+      ],
+    );
   });
 }
