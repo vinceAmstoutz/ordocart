@@ -6,5 +6,9 @@ void main() {
     test('matches the language and region of the device', () {
       expect(SpokenLocale.matching('en', 'GB'), SpokenLocale.englishUk);
     });
+
+    test('falls back to the language when the region is not listed', () {
+      expect(SpokenLocale.matching('fr', 'BE'), SpokenLocale.frenchFrance);
+    });
   });
 }
