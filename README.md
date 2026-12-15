@@ -4,8 +4,7 @@ A shopping list you fill by talking to it, and walk in the order the shop is
 actually laid out. Android and iOS, one Flutter codebase.
 
 > **Status: first release candidate.** Every feature below works end to end
-> on the device's own storage and speech recognition. Store identifiers are
-> still placeholders (see `tool/check_app_id.sh`).
+> on the device's own storage and speech recognition.
 
 ## What it does
 
@@ -13,17 +12,19 @@ actually laid out. Android and iOS, one Flutter codebase.
   potatoes and milk": each item lands on the open list, with its quantity. When
   no list is open, one is created and named after the month, e.g.
   "List - December - 2026".
-- **Four languages.** French, English, Spanish and German, from static
-  translation files (`apps/mobile/lib/l10n`). The device language is
-  preselected at first launch; Settings changes it, for the screens and for
-  what the microphone understands.
+- **Four languages, five voices.** French, English, Spanish and German, from
+  static translation files (`apps/mobile/lib/l10n`). The microphone listens in
+  fr_FR, en_GB, en_US, es_ES or de_DE. The device locale is preselected at
+  first launch (another English region falls back to en_US); Settings changes
+  it, for the screens and for what the microphone understands.
 - **Three things to do with an item in the aisle.** Tick it into the basket,
   delete it (it was a mistake), or flag it as not in the shop today. Finishing
   the trip carries the flagged items to a fresh list.
-- **Walk the shop in order.** Map a shop: it starts with the usual aisles
-  (frozen, dairy, bakery...), which you drag into the order you walk them. File
-  an item under its aisle once, and the list sorts itself into walking order;
-  the shop remembers where that item lives next time.
+- **Walk the shop in order.** Map each of your shops: it starts with the usual
+  aisles (frozen, dairy, bakery...). Remove the ones it lacks, add aisles of
+  its own, drag them into the order you walk them; every shop keeps its own
+  setup. File an item under its aisle once, and the list sorts itself into
+  walking order; the shop remembers where that item lives next time.
 
 ## Architecture
 
