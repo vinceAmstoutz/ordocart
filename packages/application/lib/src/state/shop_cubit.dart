@@ -1,6 +1,7 @@
 import 'package:application/src/ports/id_factory.dart';
 import 'package:application/src/ports/store_layout_repository.dart';
 import 'package:application/src/state/shop_state.dart';
+import 'package:application/src/usecases/add_section.dart';
 import 'package:application/src/usecases/choose_shop.dart';
 import 'package:application/src/usecases/create_shop.dart';
 import 'package:application/src/usecases/move_section.dart';
@@ -16,12 +17,14 @@ final class ShopCubit extends Cubit<ShopState> {
       _createShop = CreateShop(layouts: layouts, ids: ids),
       _moveSection = MoveSection(layouts: layouts),
       _chooseShop = ChooseShop(layouts: layouts),
+      _addSection = AddSection(layouts: layouts, ids: ids),
       super(const ShopState());
 
   final StoreLayoutRepository _layouts;
   final CreateShop _createShop;
   final MoveSection _moveSection;
   final ChooseShop _chooseShop;
+  final AddSection _addSection;
 
   /// Reads the shops.
   Future<void> load() async {
@@ -42,6 +45,12 @@ final class ShopCubit extends Cubit<ShopState> {
   /// Moves [sectionId] of the shop being walked to position [to].
   Future<void> move(Id<StoreSection> sectionId, {required int to}) async {
     await _moveSection(state.active!.id, sectionId, to: to);
+    await load();
+  }
+
+  /// Adds an aisle called [name] to the shop being walked, walked last.
+  Future<void> addAisle(SectionName name) async {
+    await _addSection(state.active!.id, name);
     await load();
   }
 

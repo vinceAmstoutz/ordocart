@@ -69,5 +69,22 @@ void main() {
         ),
       ],
     );
+
+    blocTest<ShopCubit, ShopState>(
+      'walks an aisle the shopper adds last',
+      build: shops,
+      act: (cubit) async {
+        await cubit.create(SectionName('Lidl'));
+        await cubit.addAisle(SectionName('Organic'));
+      },
+      skip: 1,
+      expect: () => <Matcher>[
+        isA<ShopState>().having(
+          (state) => state.active?.sections.last.name,
+          'last aisle',
+          SectionName('Organic'),
+        ),
+      ],
+    );
   });
 }
