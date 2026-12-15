@@ -87,3 +87,19 @@ jobs:
           if [ "$changed" -gt 600 ]; then
             echo "::warning::${changed} changed lines. Consider splitting this pull request."
           fi
+
+  description:
+    name: No Claude mention
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Prove the check rejects a mention
+        run: bash tool/check_no_claude_mention_test.sh
+      # The description goes through the environment, never into the script,
+      # so its text cannot run as shell.
+      - name: Reject a description that mentions Claude
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: printf '%s\n' "$BODY" | bash tool/check_no_claude_mention.sh
