@@ -85,8 +85,10 @@ Future<bool> _mutate(
       config.path,
       '--output',
       reportDir,
+      // HTML only: the report is read by people, from the CI artifact. The
+      // XML and Markdown formats `all` would add are deprecated.
       '--format',
-      'all',
+      'html',
     ],
     workingDirectory: sandbox,
     mode: ProcessStartMode.inheritStdio,
