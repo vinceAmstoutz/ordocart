@@ -27,5 +27,7 @@ final class DriftLanguageSettings implements LanguageSettings {
       );
 
   @override
-  Future<void> forgetChoice() => throw UnimplementedError();
+  Future<void> forgetChoice() => (_database.delete(
+    _database.preferences,
+  )..where((preference) => preference.key.equals(_key))).go();
 }
