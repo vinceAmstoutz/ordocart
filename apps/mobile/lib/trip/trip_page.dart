@@ -10,6 +10,7 @@ import 'package:ordocart/spoken_locale_of.dart';
 import 'package:ordocart/text_prompt.dart';
 import 'package:ordocart/trip/item_tile.dart';
 import 'package:ordocart/trip/list_title.dart';
+import 'package:ordocart/trip/shop_switcher.dart';
 
 /// The list being shopped, in the order the shop is walked.
 class TripPage extends StatelessWidget {
@@ -61,13 +62,22 @@ class TripPage extends StatelessWidget {
         // The walking order follows the shop map, so re-walk the list
         // whenever the map changes.
         listener: (context, _) => context.read<ShoppingTripCubit>().load(),
-        child: BlocBuilder<ShoppingTripCubit, TripState>(
-          builder: (context, trip) => trip.items.isEmpty
-              ? Center(child: Text(strings.emptyTrip))
-              : ListView(
-                  padding: clearOfFloatingButton,
-                  children: [for (final item in trip.items) ItemTile(item)],
-                ),
+        child: Column(
+          children: [
+            const ShopSwitcher(),
+            Expanded(
+              child: BlocBuilder<ShoppingTripCubit, TripState>(
+                builder: (context, trip) => trip.items.isEmpty
+                    ? Center(child: Text(strings.emptyTrip))
+                    : ListView(
+                        padding: clearOfFloatingButton,
+                        children: [
+                          for (final item in trip.items) ItemTile(item),
+                        ],
+                      ),
+              ),
+            ),
+          ],
         ),
       ),
       floatingActionButton: BlocSelector<ShoppingTripCubit, TripState, bool>(
