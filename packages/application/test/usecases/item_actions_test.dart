@@ -114,4 +114,28 @@ void main() {
       );
     });
   });
+
+  group('MoveItemToShop', () {
+    test('joins the list the other shop already has', () async {
+      await givenAnOpenListWith('bread');
+      await lists.save(
+        ShoppingList.opened(
+          id: Id<ShoppingList>('bakery list'),
+          name: PeriodListName(month: 8, year: 2026),
+          shopId: Id<StoreLayout>('bakery'),
+        ),
+      );
+
+      await MoveItemToShop(
+        lists: lists,
+        clock: FixedClock(DateTime(2026, 8, 3)),
+        ids: SequentialIds(),
+      )(Id<ShoppingItem>('i1'), Id<StoreLayout>('bakery'));
+
+      expect([
+        for (final list in await lists.findOpen())
+          (list.id.value, list.items.length),
+      ], unorderedEquals([('l1', 0), ('bakery list', 1)]));
+    });
+  });
 }
