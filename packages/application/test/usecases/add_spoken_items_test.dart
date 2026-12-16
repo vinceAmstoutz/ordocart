@@ -90,6 +90,51 @@ void main() {
       );
     });
 
+    test('files a common product under its usual aisle in the shop', () async {
+      final layout = StoreLayout(
+        id: Id<StoreLayout>('shop'),
+        name: SectionName('Corner shop'),
+        sections: <StoreSection>[
+          StoreSection(
+            id: Id<StoreSection>('fridge'),
+            name: SectionName('Fridge'),
+            seededFrom: SeededSection.dairy,
+          ),
+        ],
+      );
+      await layouts.save(layout);
+      await layouts.activate(layout.id);
+
+      await addSpokenItems(said('eggs'));
+
+      expect(
+        (await lists.findOpen())!.items.single.sectionId,
+        Id<StoreSection>('fridge'),
+      );
+    });
+
+    test(
+      'does not guess an aisle the shopper named for an unknown product',
+      () async {
+        final layout = StoreLayout(
+          id: Id<StoreLayout>('shop'),
+          name: SectionName('Corner shop'),
+          sections: <StoreSection>[
+            StoreSection(
+              id: Id<StoreSection>('organic'),
+              name: SectionName('Organic corner'),
+            ),
+          ],
+        );
+        await layouts.save(layout);
+        await layouts.activate(layout.id);
+
+        await addSpokenItems(said('kumquats'));
+
+        expect((await lists.findOpen())!.items.single.sectionId, isNull);
+      },
+    );
+
     test(
       'leaves an item unfiled when nothing is remembered about it',
       () async {

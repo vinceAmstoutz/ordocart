@@ -194,6 +194,24 @@ void main() {
       );
     });
 
+    testWidgets('puts common products in walking order unfiled', (
+      tester,
+    ) async {
+      final speech = ScriptedSpeech();
+      await pumpShoppingApp(tester, speech: speech);
+      await mapShop(tester);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      speech.heard = 'milk and bread';
+      await tapMicrophone(tester);
+
+      expect(
+        tester.getTopLeft(find.text('bread')).dy,
+        lessThan(tester.getTopLeft(find.text('milk')).dy),
+      );
+    });
+
     testWidgets('remembers the aisle an item was filed under', (tester) async {
       final speech = ScriptedSpeech();
       await pumpShoppingApp(tester, speech: speech);

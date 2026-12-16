@@ -18,6 +18,7 @@ class AddSpokenItems {
     required this._clock,
     required this._ids,
     this._parser = const UtteranceParser(),
+    this._catalogue = const ProductCatalogue(),
   });
 
   final ShoppingListRepository _lists;
@@ -26,6 +27,7 @@ class AddSpokenItems {
   final Clock _clock;
   final IdFactory _ids;
   final UtteranceParser _parser;
+  final ProductCatalogue _catalogue;
 
   /// Adds everything understood from [utterance] and returns the list it
   /// landed on, or null when nothing was understood and no list was open.
@@ -54,8 +56,8 @@ class AddSpokenItems {
   }
 
   /// The aisle this was last found in, when a shop is being walked and the
-  /// shopper has filed it before. Unknown things stay unfiled and sort to the
-  /// end of the walk rather than guessing an aisle.
+  /// shopper has filed it before, else the shop's usual aisle for it. Unknown
+  /// things stay unfiled and sort to the end of the walk.
   Future<Id<StoreSection>?> _sectionFor(
     ItemLabel label,
     StoreLayout? shop,
@@ -63,7 +65,20 @@ class AddSpokenItems {
     if (shop == null) {
       return null;
     }
-    return await _memory.recall(label, shop.id);
+    return await _memory.recall(label, shop.id) ?? _usualAisle(label, shop);
+  }
+
+  Id<StoreSection>? _usualAisle(ItemLabel label, StoreLayout shop) {
+    final aisle = _catalogue.aisleOf(label);
+    if (aisle == null) {
+      return null;
+    }
+    for (final section in shop.sections) {
+      if (section.seededFrom == aisle) {
+        return section.id;
+      }
+    }
+    return null;
   }
 
   ShoppingList _openList() {
