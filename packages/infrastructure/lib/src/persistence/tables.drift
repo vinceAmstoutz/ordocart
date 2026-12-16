@@ -8,6 +8,7 @@ CREATE TABLE shopping_lists (
   period_month INTEGER,
   period_year INTEGER,
   custom_name TEXT,
+  shop_id TEXT,
   CHECK ((custom_name IS NULL) <> (period_month IS NULL AND period_year IS NULL))
 ) AS ShoppingListRow;
 

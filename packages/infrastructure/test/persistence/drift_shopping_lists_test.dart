@@ -37,6 +37,18 @@ void main() {
       expect(found?.name, PeriodListName(month: 12, year: 2026));
     });
 
+    test('keeps the shop a list is walked in', () async {
+      await lists.save(
+        ShoppingList.opened(
+          id: Id<ShoppingList>('l1'),
+          name: PeriodListName(month: 12, year: 2026),
+          shopId: Id<StoreLayout>('s1'),
+        ),
+      );
+
+      expect((await lists.findAll()).single.shopId, Id<StoreLayout>('s1'));
+    });
+
     test('keeps the name the shopper typed', () async {
       await lists.save(
         ShoppingList.opened(
