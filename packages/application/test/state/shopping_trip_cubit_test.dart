@@ -95,6 +95,23 @@ void main() {
     );
 
     blocTest<ShoppingTripCubit, TripState>(
+      'renames the list the way the shopper wants',
+      build: trip,
+      act: (cubit) async {
+        await cubit.type('milk', SpokenLocale.englishUs);
+        await cubit.rename(CustomListName('Party'));
+      },
+      skip: 1,
+      expect: () => <Matcher>[
+        isA<TripState>().having(
+          (state) => state.list?.name,
+          'name',
+          CustomListName('Party'),
+        ),
+      ],
+    );
+
+    blocTest<ShoppingTripCubit, TripState>(
       'puts what the shopper said on the list',
       build: trip,
       setUp: () => speech.heard = 'milk and bread',
