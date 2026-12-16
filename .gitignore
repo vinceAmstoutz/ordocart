@@ -13,6 +13,8 @@ apps/*/pubspec.lock
 
 # Generated code is rebuilt, never reviewed
 *.g.dart
+# Generated from Open Food Facts, but committed: the build makes no download.
+!packages/infrastructure/lib/src/catalogue/*.g.dart
 *.freezed.dart
 *.mocks.dart
 
