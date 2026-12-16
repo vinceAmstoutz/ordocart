@@ -28,6 +28,7 @@ export 'src/usecases/pick_up_item.dart';
 export 'src/usecases/reconsider_item.dart';
 export 'src/usecases/remove_item.dart';
 export 'src/usecases/remove_section.dart';
+export 'src/usecases/rename_list.dart';
 export 'src/usecases/resolve_language.dart';
 export 'src/usecases/shop_lookup.dart';
 export 'src/usecases/walk_the_list.dart';

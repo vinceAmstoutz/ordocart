@@ -14,6 +14,7 @@ import 'package:application/src/usecases/mark_item_not_stocked.dart';
 import 'package:application/src/usecases/pick_up_item.dart';
 import 'package:application/src/usecases/reconsider_item.dart';
 import 'package:application/src/usecases/remove_item.dart';
+import 'package:application/src/usecases/rename_list.dart';
 import 'package:application/src/usecases/walk_the_list.dart';
 import 'package:bloc/bloc.dart';
 import 'package:domain/domain.dart';
@@ -39,6 +40,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
        ),
        _pickUp = PickUpItem(lists: lists),
        _correct = CorrectItem(lists: lists),
+       _rename = RenameList(lists: lists),
        _remove = RemoveItem(lists: lists),
        _reconsider = ReconsiderItem(lists: lists),
        _markNotStocked = MarkItemNotStocked(lists: lists),
@@ -59,6 +61,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   final AddSpokenItems _addSpokenItems;
   final PickUpItem _pickUp;
   final CorrectItem _correct;
+  final RenameList _rename;
   final CloseTrip _closeTrip;
   final FileItemUnderSection _fileUnder;
   final RemoveItem _remove;
@@ -102,6 +105,12 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     SpokenLocale locale,
   ) async {
     await _correct(itemId, Utterance(text: text, language: locale.language));
+    await load();
+  }
+
+  /// Calls the open list [name] from now on.
+  Future<void> rename(CustomListName name) async {
+    await _rename(name);
     await load();
   }
 

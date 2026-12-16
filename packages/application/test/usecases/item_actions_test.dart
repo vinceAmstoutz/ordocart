@@ -97,4 +97,13 @@ void main() {
       },
     );
   });
+
+  group('RenameList', () {
+    test('refuses to rename when no list is being shopped', () async {
+      expect(
+        () => RenameList(lists: lists)(CustomListName('Party')),
+        throwsA(isA<NoListBeingShopped>()),
+      );
+    });
+  });
 }
