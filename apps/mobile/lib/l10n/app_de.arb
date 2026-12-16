@@ -26,6 +26,7 @@
   "activeShop": "Laden",
   "settings": "Einstellungen",
   "language": "Sprache",
+  "systemLanguage": "System",
   "sectionProduce": "Obst und Gemüse",
   "sectionBakery": "Bäckerei",
   "sectionButcher": "Metzgerei",
