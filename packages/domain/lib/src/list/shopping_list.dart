@@ -1,5 +1,7 @@
 import 'package:domain/src/list/list_name.dart';
 import 'package:domain/src/shared/id.dart';
+import 'package:domain/src/shopping/item_label.dart';
+import 'package:domain/src/shopping/quantity.dart';
 import 'package:domain/src/shopping/shopping_item.dart';
 import 'package:domain/src/store/store_section.dart';
 import 'package:meta/meta.dart';
@@ -99,6 +101,16 @@ class ShoppingList {
   /// Returns this list with [itemId] filed under [sectionId].
   ShoppingList fileUnder(Id<ShoppingItem> itemId, Id<StoreSection> sectionId) =>
       _mapItem(itemId, (item) => item.filedUnder(sectionId));
+
+  /// Returns this list with [itemId] corrected to [label], [quantity] wanted.
+  ShoppingList correct(
+    Id<ShoppingItem> itemId, {
+    required ItemLabel label,
+    required Quantity quantity,
+  }) => _mapItem(
+    itemId,
+    (item) => item.corrected(label: label, quantity: quantity),
+  );
 
   ShoppingList _mapItem(
     Id<ShoppingItem> itemId,

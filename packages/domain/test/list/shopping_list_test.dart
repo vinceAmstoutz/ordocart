@@ -102,6 +102,19 @@ void main() {
       expect(list.items.single.sectionId, Id<StoreSection>('dairy'));
     });
 
+    test('corrects what an item is and how many are wanted', () {
+      final list = _openList()
+          .add(_item('i1', 'milk'))
+          .correct(
+            Id<ShoppingItem>('i1'),
+            label: ItemLabel('oat milk'),
+            quantity: Quantity(2, MeasurementUnit.litre),
+          );
+
+      expect(list.items.single.label, ItemLabel('oat milk'));
+      expect(list.items.single.quantity, Quantity(2, MeasurementUnit.litre));
+    });
+
     test('refuses to act on an item it does not have', () {
       expect(
         () => _openList().pickUp(Id<ShoppingItem>('missing')),

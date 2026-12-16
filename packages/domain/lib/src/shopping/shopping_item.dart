@@ -87,6 +87,18 @@ class ShoppingItem {
     sectionId: sectionId,
   );
 
+  /// Returns this item corrected to [label], with [quantity] wanted.
+  ShoppingItem corrected({
+    required ItemLabel label,
+    required Quantity quantity,
+  }) => ShoppingItem.restored(
+    id: id,
+    label: label,
+    quantity: quantity,
+    status: status,
+    sectionId: sectionId,
+  );
+
   ShoppingItem _withStatus(ItemStatus next) => ShoppingItem.restored(
     id: id,
     label: label,
