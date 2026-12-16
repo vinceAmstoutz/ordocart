@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordocart/shop/aisle_picker.dart';
+import 'package:ordocart/shop/shop_picker.dart';
 
 import '../support/harness.dart';
 import '../support/scripted_speech.dart';
@@ -165,6 +166,33 @@ void main() {
         tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
         isNull,
       );
+    });
+
+    testWidgets("moves an item to another shop's list", (tester) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'bread');
+      await tester.tapAndSettle(find.byTooltip('Shop map'));
+      await createShop(tester, 'Market');
+      await createShop(tester, 'Bakery');
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tapMicrophone(tester);
+
+      await tester.tapAndSettle(find.byIcon(Icons.more_vert));
+      await tester.tapAndSettle(find.text('Move to another shop'));
+      await tester.tapAndSettle(
+        find.descendant(
+          of: find.byType(ShopPicker),
+          matching: find.text('Bakery'),
+        ),
+      );
+
+      expect(find.text('bread'), findsNothing);
+      await tester.tapAndSettle(find.byTooltip('Shop map'));
+      await tester.tapAndSettle(find.text('Market'));
+      await tester.tapAndSettle(find.text('Bakery').last);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('bread'), findsOneWidget);
     });
 
     testWidgets('ticks an item off once it is in the basket', (tester) async {

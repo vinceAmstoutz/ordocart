@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ordocart/l10n/generated/app_localizations.dart';
 import 'package:ordocart/shop/aisle_picker.dart';
 import 'package:ordocart/shop/section_title.dart';
+import 'package:ordocart/shop/shop_picker.dart';
 import 'package:ordocart/spoken_locale_of.dart';
 import 'package:ordocart/text_prompt.dart';
 import 'package:ordocart/trip/item_title.dart';
@@ -21,7 +22,12 @@ class ItemTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final trip = context.read<ShoppingTripCubit>();
     final strings = AppLocalizations.of(context);
-    final shop = context.watch<ShopCubit>().state.active;
+    final shops = context.watch<ShopCubit>().state;
+    final shop = shops.active;
+    final otherShops = [
+      for (final candidate in shops.shops)
+        if (candidate.id != shop?.id) candidate,
+    ];
     return ListTile(
       leading: Checkbox(
         value: item.status == ItemStatus.inBasket,
@@ -44,6 +50,11 @@ class ItemTile extends StatelessWidget {
             enabled: shop != null,
             value: () => _fileUnderAisle(context, shop!),
             child: Text(strings.fileUnder),
+          ),
+          PopupMenuItem(
+            enabled: otherShops.isNotEmpty,
+            value: () => _moveToShop(context, otherShops),
+            child: Text(strings.moveToShop),
           ),
           PopupMenuItem(
             value: () => trip.markNotStocked(item.id),
@@ -88,6 +99,19 @@ class ItemTile extends StatelessWidget {
           .parse(Utterance(text: text, language: locale.language))
           .length ==
       1;
+
+  Future<void> _moveToShop(
+    BuildContext context,
+    List<StoreLayout> otherShops,
+  ) async {
+    final trip = context.read<ShoppingTripCubit>();
+    final strings = AppLocalizations.of(context);
+    final shop = await showDialog<StoreLayout>(
+      context: context,
+      builder: (_) => ShopPicker(title: strings.moveToShop, shops: otherShops),
+    );
+    if (shop != null) await trip.moveTo(item.id, shop.id);
+  }
 
   Future<void> _fileUnderAisle(BuildContext context, StoreLayout shop) async {
     final trip = context.read<ShoppingTripCubit>();
