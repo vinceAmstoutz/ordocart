@@ -11,6 +11,7 @@ import 'package:application/src/usecases/correct_item.dart';
 import 'package:application/src/usecases/file_item_under_section.dart';
 import 'package:application/src/usecases/item_action.dart';
 import 'package:application/src/usecases/mark_item_not_stocked.dart';
+import 'package:application/src/usecases/open_lists.dart';
 import 'package:application/src/usecases/pick_up_item.dart';
 import 'package:application/src/usecases/reconsider_item.dart';
 import 'package:application/src/usecases/remove_item.dart';
@@ -32,7 +33,13 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     required ProductCatalogue catalogue,
     required this._speech,
   }) : _lists = lists,
-       _closeTrip = CloseTrip(lists: lists, clock: clock, ids: ids),
+       _layouts = layouts,
+       _closeTrip = CloseTrip(
+         lists: lists,
+         layouts: layouts,
+         clock: clock,
+         ids: ids,
+       ),
        _fileUnder = FileItemUnderSection(
          lists: lists,
          layouts: layouts,
@@ -40,7 +47,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
        ),
        _pickUp = PickUpItem(lists: lists),
        _correct = CorrectItem(lists: lists),
-       _rename = RenameList(lists: lists),
+       _rename = RenameList(lists: lists, layouts: layouts),
        _remove = RemoveItem(lists: lists),
        _reconsider = ReconsiderItem(lists: lists),
        _markNotStocked = MarkItemNotStocked(lists: lists),
@@ -56,6 +63,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
        super(const TripState.loading());
 
   final ShoppingListRepository _lists;
+  final StoreLayoutRepository _layouts;
   final SpeechRecognizer _speech;
   final WalkTheList _walk;
   final AddSpokenItems _addSpokenItems;
@@ -70,7 +78,8 @@ final class ShoppingTripCubit extends Cubit<TripState> {
 
   /// Reads the list being shopped.
   Future<void> load() async {
-    emit(TripState(list: await _lists.findOpen(), items: await _walk()));
+    final shop = await _layouts.findActive();
+    emit(TripState(list: await _lists.openFor(shop?.id), items: await _walk()));
   }
 
   /// Listens to the shopper in [locale] and puts what they said on the

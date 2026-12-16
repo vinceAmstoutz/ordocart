@@ -17,14 +17,9 @@ class InMemoryShoppingLists implements ShoppingListRepository {
       _byId.values.toList(growable: false);
 
   @override
-  Future<ShoppingList?> findOpen() async {
-    for (final list in _byId.values) {
-      if (list.status == ListStatus.open) {
-        return list;
-      }
-    }
-    return null;
-  }
+  Future<List<ShoppingList>> findOpen() async => _byId.values
+      .where((list) => list.status == ListStatus.open)
+      .toList(growable: false);
 
   @override
   Future<void> save(ShoppingList list) async {

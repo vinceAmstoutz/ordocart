@@ -48,7 +48,7 @@ void main() {
       await fileItem(Id<ShoppingItem>('i1'), Id<StoreSection>('dairy'));
 
       expect(
-        (await lists.findOpen())!.items.single.sectionId,
+        (await lists.findOpen()).single.items.single.sectionId,
         Id<StoreSection>('dairy'),
       );
     });

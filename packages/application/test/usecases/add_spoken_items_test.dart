@@ -37,7 +37,7 @@ void main() {
     test('opens no list when nothing was said', () async {
       await addSpokenItems(said('   '));
 
-      expect(await lists.findOpen(), isNull);
+      expect(await lists.findOpen(), isEmpty);
     });
 
     test(
@@ -45,16 +45,16 @@ void main() {
       () async {
         await addSpokenItems(said('milk'));
 
-        final open = await lists.findOpen();
+        final open = (await lists.findOpen()).single;
 
-        expect(open!.name, PeriodListName(month: 8, year: 2026));
+        expect(open.name, PeriodListName(month: 8, year: 2026));
       },
     );
 
     test('puts what was said on that list', () async {
       await addSpokenItems(said('milk'));
 
-      final open = (await lists.findOpen())!;
+      final open = (await lists.findOpen()).single;
 
       expect(open.items.single.label, ItemLabel('milk'));
     });
@@ -66,7 +66,7 @@ void main() {
         await addSpokenItems(said('bread'));
 
         expect(await lists.findAll(), hasLength(1));
-        expect((await lists.findOpen())!.items, hasLength(2));
+        expect((await lists.findOpen()).single.items, hasLength(2));
       },
     );
 
@@ -92,7 +92,7 @@ void main() {
       await addSpokenItems(said('milk'));
 
       expect(
-        (await lists.findOpen())!.items.single.sectionId,
+        (await lists.findOpen()).single.items.single.sectionId,
         Id<StoreSection>('dairy'),
       );
     });
@@ -115,7 +115,7 @@ void main() {
       await addSpokenItems(said('eggs'));
 
       expect(
-        (await lists.findOpen())!.items.single.sectionId,
+        (await lists.findOpen()).single.items.single.sectionId,
         Id<StoreSection>('fridge'),
       );
     });
@@ -138,7 +138,7 @@ void main() {
 
         await addSpokenItems(said('kumquats'));
 
-        expect((await lists.findOpen())!.items.single.sectionId, isNull);
+        expect((await lists.findOpen()).single.items.single.sectionId, isNull);
       },
     );
 
@@ -147,7 +147,7 @@ void main() {
       () async {
         await addSpokenItems(said('kumquats'));
 
-        expect((await lists.findOpen())!.items.single.sectionId, isNull);
+        expect((await lists.findOpen()).single.items.single.sectionId, isNull);
       },
     );
   });

@@ -1,5 +1,6 @@
 import 'package:application/src/ports/shopping_list_repository.dart';
 import 'package:application/src/ports/store_layout_repository.dart';
+import 'package:application/src/usecases/open_lists.dart';
 import 'package:domain/domain.dart';
 
 /// The list as it should be read while walking a shop.
@@ -16,12 +17,12 @@ class WalkTheList {
   /// worse order, just a different one, and inventing an arbitrary sort would
   /// be harder to follow than the order the shopper themselves produced.
   Future<List<ShoppingItem>> call() async {
-    final list = await _lists.findOpen();
+    final shop = await _layouts.findActive();
+    final list = await _lists.openFor(shop?.id);
     if (list == null) {
       return const <ShoppingItem>[];
     }
 
-    final shop = await _layouts.findActive();
     if (shop == null) {
       return list.items;
     }

@@ -12,6 +12,7 @@ void main() {
     lists = InMemoryShoppingLists();
     closeTrip = CloseTrip(
       lists: lists,
+      layouts: InMemoryStoreLayouts(),
       clock: FixedClock(DateTime(2026, 9, 2)),
       ids: SequentialIds(),
     );
@@ -40,7 +41,7 @@ void main() {
 
       await closeTrip();
 
-      final next = (await lists.findOpen())!;
+      final next = (await lists.findOpen()).single;
       expect(next.items.single.label, ItemLabel('capers'));
       expect(next.items.single.status, ItemStatus.pending);
     });
@@ -51,7 +52,7 @@ void main() {
       await closeTrip();
 
       expect(
-        (await lists.findOpen())!.name,
+        (await lists.findOpen()).single.name,
         PeriodListName(month: 9, year: 2026),
       );
     });
@@ -61,7 +62,7 @@ void main() {
 
       await closeTrip();
 
-      expect(await lists.findOpen(), isNull);
+      expect(await lists.findOpen(), isEmpty);
     });
 
     test('refuses when no list is being shopped', () async {
