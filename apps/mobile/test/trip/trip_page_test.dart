@@ -141,6 +141,32 @@ void main() {
       expect(find.text('Dec 2026'), findsOneWidget);
     });
 
+    testWidgets('renames the list the way the shopper wants', (tester) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      await tapMicrophone(tester);
+
+      await tester.tapAndSettle(find.text('Dec 2026'));
+      await tester.enterText(find.byType(TextField), 'Party');
+      await tester.pump();
+      await tester.tapAndSettle(find.text('Save'));
+
+      expect(find.text('Party'), findsOneWidget);
+    });
+
+    testWidgets('will not leave the list without a name', (tester) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      await tapMicrophone(tester);
+
+      await tester.tapAndSettle(find.text('Dec 2026'));
+      await tester.enterText(find.byType(TextField), '   ');
+      await tester.pump();
+
+      expect(
+        tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+        isNull,
+      );
+    });
+
     testWidgets('ticks an item off once it is in the basket', (tester) async {
       await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
       await tapMicrophone(tester);

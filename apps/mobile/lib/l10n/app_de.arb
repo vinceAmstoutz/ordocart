@@ -21,6 +21,8 @@
   "addAisle": "Gang hinzufügen",
   "aisleName": "Name des Gangs",
   "add": "Hinzufügen",
+  "renameList": "Liste umbenennen",
+  "listName": "Listenname",
   "edit": "Bearbeiten",
   "save": "Speichern",
   "typeItems": "Artikel eintippen",

@@ -21,6 +21,8 @@
   "addAisle": "Añadir pasillo",
   "aisleName": "Nombre del pasillo",
   "add": "Añadir",
+  "renameList": "Renombrar la lista",
+  "listName": "Nombre de la lista",
   "edit": "Editar",
   "save": "Guardar",
   "typeItems": "Escribir artículos",
