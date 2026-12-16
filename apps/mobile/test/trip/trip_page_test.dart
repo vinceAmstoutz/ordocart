@@ -111,7 +111,7 @@ void main() {
       await tapMicrophone(tester);
 
       await tester.tapAndSettle(find.byIcon(Icons.more_vert));
-      await tester.tapAndSettle(find.text('Delete (mistake)'));
+      await tester.tapAndSettle(find.text('Delete'));
 
       expect(find.text('milk'), findsNothing);
     });
@@ -132,7 +132,7 @@ void main() {
           matching: find.byIcon(Icons.more_vert),
         ),
       );
-      await tester.tapAndSettle(find.text('Delete (mistake)'));
+      await tester.tapAndSettle(find.text('Delete'));
 
       expect(find.text('item12'), findsNothing);
     });
@@ -202,7 +202,7 @@ void main() {
       await tester.pumpAndSettle();
       await sayAndFile(tester, speech, 'milk', aisle: 'Dairy');
       await tester.tapAndSettle(find.byIcon(Icons.more_vert));
-      await tester.tapAndSettle(find.text('Delete (mistake)'));
+      await tester.tapAndSettle(find.text('Delete'));
 
       await tapMicrophone(tester);
 
