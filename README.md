@@ -24,8 +24,9 @@ actually laid out. Android and iOS, one Flutter codebase.
   aisles (frozen, dairy, bakery...). Remove the ones it lacks, add aisles of
   its own, drag them into the order you walk them; every shop keeps its own
   setup. Common products, and well-known brands such as Nutella or Ariel, go
-  straight to their usual aisle, so a new list is already in walking order; file an item under another aisle once and the
-  shop remembers where it lives next time.
+  straight to their usual aisle, so a new list is already in walking order;
+  file an item under another aisle once and the shop remembers where it lives
+  next time.
 
 ## Architecture
 
