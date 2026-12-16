@@ -11,6 +11,7 @@ import 'package:application/src/usecases/correct_item.dart';
 import 'package:application/src/usecases/file_item_under_section.dart';
 import 'package:application/src/usecases/item_action.dart';
 import 'package:application/src/usecases/mark_item_not_stocked.dart';
+import 'package:application/src/usecases/move_item_to_shop.dart';
 import 'package:application/src/usecases/open_lists.dart';
 import 'package:application/src/usecases/pick_up_item.dart';
 import 'package:application/src/usecases/reconsider_item.dart';
@@ -48,6 +49,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
        _pickUp = PickUpItem(lists: lists),
        _correct = CorrectItem(lists: lists),
        _rename = RenameList(lists: lists, layouts: layouts),
+       _moveToShop = MoveItemToShop(lists: lists, clock: clock, ids: ids),
        _remove = RemoveItem(lists: lists),
        _reconsider = ReconsiderItem(lists: lists),
        _markNotStocked = MarkItemNotStocked(lists: lists),
@@ -70,6 +72,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   final PickUpItem _pickUp;
   final CorrectItem _correct;
   final RenameList _rename;
+  final MoveItemToShop _moveToShop;
   final CloseTrip _closeTrip;
   final FileItemUnderSection _fileUnder;
   final RemoveItem _remove;
@@ -120,6 +123,12 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   /// Calls the open list [name] from now on.
   Future<void> rename(CustomListName name) async {
     await _rename(name);
+    await load();
+  }
+
+  /// Moves [itemId] to the list of the shop [shopId].
+  Future<void> moveTo(Id<ShoppingItem> itemId, Id<StoreLayout> shopId) async {
+    await _moveToShop(itemId, shopId);
     await load();
   }
 
