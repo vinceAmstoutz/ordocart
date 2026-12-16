@@ -6,10 +6,9 @@ import 'package:ordocart/l10n/generated/app_localizations.dart';
 extension ListTitle on AppLocalizations {
   /// How [name] reads on screen.
   String listTitle(ListName name) => switch (name) {
-    PeriodListName(:final month, :final year) => listName(
-      DateFormat.MMMM(localeName).format(DateTime(year, month)),
-      '$year',
-    ),
+    PeriodListName(:final month, :final year) => DateFormat.yMMM(
+      localeName,
+    ).format(DateTime(year, month)),
     CustomListName(:final value) => value,
   };
 }

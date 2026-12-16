@@ -138,7 +138,7 @@ void main() {
 
       await tapMicrophone(tester);
 
-      expect(find.text('List - December - 2026'), findsOneWidget);
+      expect(find.text('Dec 2026'), findsOneWidget);
     });
 
     testWidgets('ticks an item off once it is in the basket', (tester) async {
