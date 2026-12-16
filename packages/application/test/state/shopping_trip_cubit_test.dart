@@ -72,6 +72,29 @@ void main() {
     );
 
     blocTest<ShoppingTripCubit, TripState>(
+      'corrects an item to what the shopper typed',
+      build: trip,
+      act: (cubit) async {
+        await cubit.type('milk', SpokenLocale.englishUs);
+        await cubit.correct(
+          cubit.state.items.single.id,
+          '2 L oat milk',
+          SpokenLocale.englishUs,
+        );
+      },
+      skip: 1,
+      expect: () => <Matcher>[
+        isA<TripState>().having(
+          (state) => state.items.map(
+            (item) => (item.label.value, item.quantity.amount),
+          ),
+          'items',
+          <(String, double)>[('oat milk', 2)],
+        ),
+      ],
+    );
+
+    blocTest<ShoppingTripCubit, TripState>(
       'puts what the shopper said on the list',
       build: trip,
       setUp: () => speech.heard = 'milk and bread',

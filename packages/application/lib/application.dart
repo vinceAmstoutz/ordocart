@@ -18,6 +18,7 @@ export 'src/usecases/add_spoken_items.dart';
 export 'src/usecases/choose_language.dart';
 export 'src/usecases/choose_shop.dart';
 export 'src/usecases/close_trip.dart';
+export 'src/usecases/correct_item.dart';
 export 'src/usecases/create_shop.dart';
 export 'src/usecases/file_item_under_section.dart';
 export 'src/usecases/item_action.dart';

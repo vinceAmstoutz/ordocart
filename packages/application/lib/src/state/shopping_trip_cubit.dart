@@ -7,6 +7,7 @@ import 'package:application/src/ports/store_layout_repository.dart';
 import 'package:application/src/state/trip_state.dart';
 import 'package:application/src/usecases/add_spoken_items.dart';
 import 'package:application/src/usecases/close_trip.dart';
+import 'package:application/src/usecases/correct_item.dart';
 import 'package:application/src/usecases/file_item_under_section.dart';
 import 'package:application/src/usecases/item_action.dart';
 import 'package:application/src/usecases/mark_item_not_stocked.dart';
@@ -37,6 +38,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
          memory: memory,
        ),
        _pickUp = PickUpItem(lists: lists),
+       _correct = CorrectItem(lists: lists),
        _remove = RemoveItem(lists: lists),
        _reconsider = ReconsiderItem(lists: lists),
        _markNotStocked = MarkItemNotStocked(lists: lists),
@@ -56,6 +58,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   final WalkTheList _walk;
   final AddSpokenItems _addSpokenItems;
   final PickUpItem _pickUp;
+  final CorrectItem _correct;
   final CloseTrip _closeTrip;
   final FileItemUnderSection _fileUnder;
   final RemoveItem _remove;
@@ -90,6 +93,16 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     } on Exception {
       return null;
     }
+  }
+
+  /// Corrects [itemId] to what the shopper typed in [locale].
+  Future<void> correct(
+    Id<ShoppingItem> itemId,
+    String text,
+    SpokenLocale locale,
+  ) async {
+    await _correct(itemId, Utterance(text: text, language: locale.language));
+    await load();
   }
 
   /// Ticks [itemId] off: it is in the basket.

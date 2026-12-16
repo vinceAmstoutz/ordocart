@@ -71,4 +71,16 @@ void main() {
       expect((await lists.findOpen())!.items.single.status, ItemStatus.pending);
     });
   });
+
+  group('CorrectItem', () {
+    test('refuses to correct when no list is being shopped', () async {
+      expect(
+        () => CorrectItem(lists: lists)(
+          Id<ShoppingItem>('i1'),
+          const Utterance(text: 'oat milk', language: SpokenLanguage.english),
+        ),
+        throwsA(isA<NoListBeingShopped>()),
+      );
+    });
+  });
 }
