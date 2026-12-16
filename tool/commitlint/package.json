@@ -1,0 +1,9 @@
+{
+  "name": "ordocart-commitlint",
+  "private": true,
+  "description": "Pins commitlint for the Conventional commits check; installed with npm ci.",
+  "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0"
+  }
+}

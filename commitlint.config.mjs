@@ -33,7 +33,6 @@ export default {
         'infrastructure',
         'mobile',
         'arch',
-        'ci',
         'deps',
         'l10n',
         'repo',

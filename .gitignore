@@ -39,3 +39,6 @@ apps/mobile/ios/Flutter/flutter_export_environment.sh
 
 # Localisations are generated from the ARB files
 apps/mobile/lib/l10n/generated/
+
+# commitlint, installed by the Conventional commits check
+node_modules/

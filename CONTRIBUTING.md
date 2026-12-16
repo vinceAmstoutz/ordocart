@@ -103,8 +103,10 @@ commit and on the pull request title by CI.
 Types: `feat`, `fix`, `refactor`, `test`, `docs`, `build`, `ci`, `chore`,
 `perf`, `style`, `revert`.
 
-Scopes: `domain`, `application`, `infrastructure`, `mobile`, `arch`, `ci`,
-`deps`, `l10n`, `repo`.
+Scopes: `domain`, `application`, `infrastructure`, `mobile`, `arch`, `deps`,
+`l10n`, `repo`. A `ci` commit names the area its pipeline change serves:
+`ci(mobile)` for the app builds, `ci(deps)` for dependency tooling,
+`ci(repo)` for repository-wide checks.
 
 The description is lower case, imperative, and has no trailing period.
 
