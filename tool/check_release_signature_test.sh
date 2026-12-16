@@ -29,6 +29,9 @@ upload="$(signed_archive upload 'CN=OrdoCart Upload, O=OrdoCart, C=FR')"
 bash "$CHECK" "$upload" >/dev/null 2>&1 \
   || fail 'an archive signed with an upload key is accepted'
 
+bash "$CHECK" "$upload" 2>/dev/null | grep -q 'CN=OrdoCart Upload' \
+  || fail 'an accepted archive names the owner of its certificate'
+
 debug="$(signed_archive debug 'CN=Android Debug, O=Android, C=US')"
 if bash "$CHECK" "$debug" >/dev/null 2>&1; then
   fail 'an archive signed with the Android debug key is rejected'
