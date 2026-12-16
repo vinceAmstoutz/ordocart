@@ -80,6 +80,38 @@ const Map<String, SpokenLanguage> _languages = {
   'de': SpokenLanguage.german,
 };
 
+/// Brands shoppers say instead of the product, the same in every language.
+const Map<SeededSection, List<String>> _brands = {
+  SeededSection.bakery: ['Harrys', 'Pasquier'],
+  SeededSection.butcher: ['Herta', 'Fleury Michon'],
+  SeededSection.dairy: ['Danone', 'Activia', 'Yoplait', 'Babybel', 'Actimel'],
+  SeededSection.frozen: ['Magnum', 'Häagen-Dazs', 'Findus', 'Iglo'],
+  SeededSection.dryGoods: [
+    'Oreo',
+    'Kinder Bueno',
+    'Nutella',
+    'Barilla',
+    'Panzani',
+    'Pringles',
+    'Milka',
+    'Haribo',
+    'Nescafé',
+  ],
+  SeededSection.drinks: [
+    'Coca-Cola',
+    'Coca Cola',
+    'Pepsi',
+    'Fanta',
+    'Orangina',
+    'Evian',
+    'Perrier',
+    'Red Bull',
+  ],
+  SeededSection.household: ['Ariel', 'Persil', 'Fairy', 'Finish', 'Sopalin'],
+  SeededSection.hygiene: ['Colgate', 'Nivea', 'Dove', 'Gillette', 'Pampers'],
+  SeededSection.pets: ['Whiskas', 'Felix', 'Pedigree', 'Sheba', 'Purina'],
+};
+
 void main() {
   const catalogue = ProductCatalogue(openFoodFactsAisles);
 
@@ -103,10 +135,14 @@ void main() {
     );
   });
 
-  test('files a brand under the aisle of what it sells', () {
-    expect(
-      catalogue.aisleOf(ItemLabel('oreo'), SpokenLanguage.french),
-      SeededSection.dryGoods,
-    );
-  });
+  for (final MapEntry(key: aisle, value: brands) in _brands.entries) {
+    for (final brand in brands) {
+      for (final language in SpokenLanguage.values) {
+        test('files the brand "$brand" (${language.name}) under '
+            '${aisle.name}', () {
+          expect(catalogue.aisleOf(ItemLabel(brand), language), aisle);
+        });
+      }
+    }
+  }
 }

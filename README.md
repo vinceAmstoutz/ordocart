@@ -23,8 +23,8 @@ actually laid out. Android and iOS, one Flutter codebase.
 - **Walk the shop in order.** Map each of your shops: it starts with the usual
   aisles (frozen, dairy, bakery...). Remove the ones it lacks, add aisles of
   its own, drag them into the order you walk them; every shop keeps its own
-  setup. Common products go straight to their usual aisle, so a new list is
-  already in walking order; file an item under another aisle once and the
+  setup. Common products, and well-known brands such as Nutella or Ariel, go
+  straight to their usual aisle, so a new list is already in walking order; file an item under another aisle once and the
   shop remembers where it lives next time.
 
 ## Architecture
@@ -104,4 +104,5 @@ generated from the [Open Food Facts](https://world.openfoodfacts.org)
 taxonomies, © Open Food Facts contributors, available under the
 [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/).
 Regenerate it with `dart run tool/generate_product_catalogue.dart` after moving
-the commit pinned in `tool/product_aisles.yaml`.
+the commit pinned in `tool/product_aisles.yaml`. The brands listed there are
+our own curated list, added on top of the taxonomies.
