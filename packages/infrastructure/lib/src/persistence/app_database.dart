@@ -24,6 +24,13 @@ final class AppDatabase extends _$AppDatabase {
     onUpgrade: (migrator, from, to) async {
       if (from < 2) {
         await migrator.addColumn(shoppingLists, shoppingLists.shopId);
+        // The list being shopped before lists had a shop stays in view:
+        // it now belongs to the shop being walked.
+        await customStatement(
+          'UPDATE shopping_lists SET shop_id = '
+          '(SELECT id FROM store_layouts WHERE is_active) '
+          "WHERE status = 'open'",
+        );
       }
     },
   );
