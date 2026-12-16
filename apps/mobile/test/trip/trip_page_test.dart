@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ordocart/shop/aisle_picker.dart';
 
 import '../support/harness.dart';
 import '../support/scripted_speech.dart';
@@ -165,17 +166,15 @@ void main() {
     });
 
     testWidgets('files an item under the aisle it is found in', (tester) async {
-      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      final speech = ScriptedSpeech();
+      await pumpShoppingApp(tester, speech: speech);
       await mapShop(tester);
       await tester.pageBack();
       await tester.pumpAndSettle();
-      await tapMicrophone(tester);
 
-      await tester.tapAndSettle(find.byIcon(Icons.more_vert));
-      await tester.tapAndSettle(find.text('Aisle'));
-      await tester.tapAndSettle(find.text('Dairy'));
+      await sayAndFile(tester, speech, 'candles', aisle: 'Household');
 
-      expect(find.widgetWithText(ListTile, 'Dairy'), findsOneWidget);
+      expect(find.widgetWithText(ListTile, 'Household'), findsOneWidget);
     });
 
     testWidgets('lists items in the order the shop is walked', (tester) async {
@@ -264,5 +263,7 @@ Future<void> sayAndFile(
     ),
   );
   await tester.tapAndSettle(find.text('Aisle'));
-  await tester.tapAndSettle(find.text(aisle));
+  await tester.tapAndSettle(
+    find.descendant(of: find.byType(AislePicker), matching: find.text(aisle)),
+  );
 }
