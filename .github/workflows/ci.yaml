@@ -284,20 +284,33 @@ jobs:
         run: melos bootstrap
       - name: Test the release signature check
         run: bash tool/check_release_signature_test.sh
-      # A throwaway upload key proves that release builds are signed with the
-      # key from key.properties, not with the debug key. The real key only
-      # exists in the release workflow.
-      - name: Create a throwaway upload key
+      # Release builds are signed with the key from key.properties, never the
+      # debug key. The snapshot key, when its secrets are set, keeps every
+      # snapshot APK installable over the previous one; otherwise (Dependabot
+      # pull requests get no secrets) a throwaway key still proves the wiring.
+      # The store upload key only exists in the release workflow.
+      - name: Configure the signing key
+        env:
+          SNAPSHOT_KEYSTORE_BASE64: ${{ secrets.SNAPSHOT_KEYSTORE_BASE64 }}
+          SNAPSHOT_KEYSTORE_PASSWORD: ${{ secrets.SNAPSHOT_KEYSTORE_PASSWORD }}
         run: |
-          keytool -genkeypair -keystore "$RUNNER_TEMP/upload.jks" \
-            -storepass throwaway -keypass throwaway -alias upload \
-            -keyalg RSA -keysize 2048 -validity 1 \
-            -dname 'CN=OrdoCart CI, O=OrdoCart, C=FR'
+          if [[ -n "$SNAPSHOT_KEYSTORE_BASE64" ]]; then
+            base64 --decode <<< "$SNAPSHOT_KEYSTORE_BASE64" > "$RUNNER_TEMP/upload.jks"
+            password="$SNAPSHOT_KEYSTORE_PASSWORD"
+            alias=snapshot
+          else
+            password=throwaway
+            alias=upload
+            keytool -genkeypair -keystore "$RUNNER_TEMP/upload.jks" \
+              -storepass "$password" -keypass "$password" -alias "$alias" \
+              -keyalg RSA -keysize 2048 -validity 1 \
+              -dname 'CN=OrdoCart CI, O=OrdoCart, C=FR'
+          fi
           printf '%s\n' \
             "storeFile=$RUNNER_TEMP/upload.jks" \
-            'storePassword=throwaway' \
-            'keyAlias=upload' \
-            'keyPassword=throwaway' > apps/mobile/android/key.properties
+            "storePassword=$password" \
+            "keyAlias=$alias" \
+            "keyPassword=$password" > apps/mobile/android/key.properties
       # The App Bundle is what Google Play receives. Unlike an APK, which
       # carries only v2+ signatures, it is JAR-signed, so keytool can read it.
       - name: Build release App Bundle
@@ -305,6 +318,21 @@ jobs:
         run: flutter build appbundle --release
       - name: Check the release App Bundle signature
         run: bash tool/check_release_signature.sh apps/mobile/build/app/outputs/bundle/release/app-release.aab
+      # A snapshot APK installs on any Android device, for testing before a
+      # store release. The run number is its version code, so each snapshot
+      # installs over the previous one.
+      - name: Build the snapshot APK
+        working-directory: apps/mobile
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: flutter build apk --release --build-number="$BUILD_NUMBER"
+      - name: Upload the snapshot APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ordocart-snapshot-apk
+          path: apps/mobile/build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 14
+          if-no-files-found: error
 
   build-ios:
     name: Build iOS
@@ -333,3 +361,40 @@ jobs:
         run: bash tool/check_ios_app_bundle_test.sh
       - name: Check the app bundle for App Store Connect
         run: bash tool/check_ios_app_bundle.sh apps/mobile/build/ios/iphoneos/Runner.app
+
+  # Every green push to main replaces the "snapshot" pre-release, so the latest
+  # APK is always one tap away on a phone, without signing in to GitHub.
+  snapshot:
+    name: Publish the snapshot APK
+    if: github.event_name == 'push'
+    needs:
+      - workflows
+      - format
+      - analyze
+      - architecture
+      - test
+      - mutation
+      - dependencies
+      - gate-self-check
+      - build-android
+      - build-ios
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ordocart-snapshot-apk
+      - name: Replace the snapshot pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          apk="ordocart-snapshot-$BUILD_NUMBER.apk"
+          mv app-release.apk "$apk"
+          gh release delete snapshot --repo "$REPOSITORY" --cleanup-tag --yes || true
+          gh release create snapshot "$apk" --repo "$REPOSITORY" \
+            --prerelease --target "$SHA" --title "Snapshot $BUILD_NUMBER" \
+            --notes "Test build of ${SHA:0:7}, not a store release. Install the APK on any Android device; it updates the previous snapshot."
