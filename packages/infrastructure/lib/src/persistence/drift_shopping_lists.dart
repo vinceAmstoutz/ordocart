@@ -11,11 +11,12 @@ final class DriftShoppingLists implements ShoppingListRepository {
   final AppDatabase _database;
 
   @override
-  Future<ShoppingList?> findOpen() async {
+  Future<List<ShoppingList>> findOpen() async {
     final query = _database.select(_database.shoppingLists)
       ..where((list) => list.status.equals(ListStatus.open.name));
-    final row = await query.getSingleOrNull();
-    return row == null ? null : _toList(row, await _itemsOf(row.id));
+    return <ShoppingList>[
+      for (final row in await query.get()) _toList(row, await _itemsOf(row.id)),
+    ];
   }
 
   @override

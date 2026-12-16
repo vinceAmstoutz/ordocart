@@ -1,5 +1,5 @@
 import 'package:application/src/ports/shopping_list_repository.dart';
-import 'package:application/src/usecases/item_action.dart';
+import 'package:application/src/usecases/open_lists.dart';
 import 'package:domain/domain.dart';
 
 /// Corrects an item on the open list to what the shopper typed instead.
@@ -16,11 +16,7 @@ class CorrectItem {
     Id<ShoppingItem> itemId,
     Utterance correction,
   ) async {
-    final list = await _lists.findOpen();
-    if (list == null) {
-      throw const NoListBeingShopped();
-    }
-
+    final list = await _lists.openWith(itemId);
     final corrected = _parser.parse(correction).firstOrNull;
     if (corrected == null) return list;
 

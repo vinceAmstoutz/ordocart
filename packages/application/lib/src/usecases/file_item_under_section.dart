@@ -1,7 +1,7 @@
 import 'package:application/src/ports/section_memory.dart';
 import 'package:application/src/ports/shopping_list_repository.dart';
 import 'package:application/src/ports/store_layout_repository.dart';
-import 'package:application/src/usecases/item_action.dart';
+import 'package:application/src/usecases/open_lists.dart';
 import 'package:domain/domain.dart';
 
 /// Files an item under a part of the shop, and remembers it for next time.
@@ -25,11 +25,7 @@ class FileItemUnderSection {
     Id<ShoppingItem> itemId,
     Id<StoreSection> sectionId,
   ) async {
-    final list = await _lists.findOpen();
-    if (list == null) {
-      throw const NoListBeingShopped();
-    }
-
+    final list = await _lists.openWith(itemId);
     final filed = list.fileUnder(itemId, sectionId);
     await _lists.save(filed);
 

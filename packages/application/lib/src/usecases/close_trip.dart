@@ -1,22 +1,30 @@
 import 'package:application/src/ports/clock.dart';
 import 'package:application/src/ports/id_factory.dart';
 import 'package:application/src/ports/shopping_list_repository.dart';
-import 'package:application/src/usecases/item_action.dart';
+import 'package:application/src/ports/store_layout_repository.dart';
+import 'package:application/src/usecases/open_lists.dart';
 import 'package:domain/domain.dart';
 
 /// Finishes the trip and carries what the shop lacked to a fresh list.
 class CloseTrip {
   /// Creates the use case.
-  const new({required this._lists, required this._clock, required this._ids});
+  const new({
+    required this._lists,
+    required this._layouts,
+    required this._clock,
+    required this._ids,
+  });
 
   final ShoppingListRepository _lists;
+  final StoreLayoutRepository _layouts;
   final Clock _clock;
   final IdFactory _ids;
 
   /// Closes the open list and returns the list carrying the leftovers, or null
   /// when nothing was left over.
   Future<ShoppingList?> call() async {
-    final open = await _lists.findOpen();
+    final shop = await _layouts.findActive();
+    final open = await _lists.openFor(shop?.id);
     if (open == null) {
       throw const NoListBeingShopped();
     }
