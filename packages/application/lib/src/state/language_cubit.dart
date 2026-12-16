@@ -5,9 +5,6 @@ import 'package:application/src/usecases/resolve_language.dart';
 import 'package:bloc/bloc.dart';
 import 'package:domain/domain.dart';
 
-/// The language the app speaks, and whether it is the device's own.
-typedef AppLanguage = ({SpokenLocale locale, bool followsDevice});
-
 /// The language the app speaks; null until it has been worked out.
 final class LanguageCubit extends Cubit<AppLanguage?> {
   /// Creates the cubit over the stored choice.
@@ -31,13 +28,7 @@ final class LanguageCubit extends Cubit<AppLanguage?> {
   }) async {
     _deviceLanguageCode = deviceLanguageCode;
     _deviceCountryCode = deviceCountryCode;
-    emit((
-      locale: await _resolve(
-        deviceLanguageCode: deviceLanguageCode,
-        deviceCountryCode: deviceCountryCode,
-      ),
-      followsDevice: true,
-    ));
+    await _speakResolvedLanguage();
   }
 
   /// Speaks [locale] from now on, and remembers the choice.
@@ -49,12 +40,13 @@ final class LanguageCubit extends Cubit<AppLanguage?> {
   /// Speaks the device language again, and forgets the shopper's pick.
   Future<void> followDevice() async {
     await _followDevice();
-    emit((
-      locale: await _resolve(
-        deviceLanguageCode: _deviceLanguageCode,
-        deviceCountryCode: _deviceCountryCode,
-      ),
-      followsDevice: true,
-    ));
+    await _speakResolvedLanguage();
   }
+
+  Future<void> _speakResolvedLanguage() async => emit(
+    await _resolve(
+      deviceLanguageCode: _deviceLanguageCode,
+      deviceCountryCode: _deviceCountryCode,
+    ),
+  );
 }

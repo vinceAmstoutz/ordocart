@@ -56,5 +56,16 @@ void main() {
       ],
       verify: (_) async => expect(await settings.chosen(), isNull),
     );
+
+    blocTest<LanguageCubit, AppLanguage?>(
+      'starts in the language the shopper chose before',
+      setUp: () => settings.choose(SpokenLocale.spanishSpain),
+      build: () => LanguageCubit(settings: settings),
+      act: (cubit) =>
+          cubit.start(deviceLanguageCode: 'de', deviceCountryCode: 'DE'),
+      expect: () => <AppLanguage>[
+        (locale: SpokenLocale.spanishSpain, followsDevice: false),
+      ],
+    );
   });
 }
