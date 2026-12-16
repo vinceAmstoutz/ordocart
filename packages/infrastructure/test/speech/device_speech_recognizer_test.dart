@@ -13,6 +13,7 @@ class _FakeSpeechPlatform extends SpeechToTextPlatform
     with MockPlatformInterfaceMixin {
   bool available = true;
   String? heard;
+  String? failure;
   String? listenedIn;
   bool stopped = false;
 
@@ -37,6 +38,12 @@ class _FakeSpeechPlatform extends SpeechToTextPlatform
     listenedIn = options?.localeId ?? localeId;
     unawaited(
       Future<void>.microtask(() {
+        if (failure case final String error) {
+          onError?.call(
+            jsonEncode(<String, Object>{'errorMsg': error, 'permanent': true}),
+          );
+          return;
+        }
         if (heard == null) {
           onStatus?.call('doneNoResult');
           return;
@@ -101,6 +108,17 @@ void main() {
       expect(
         await recognizer
             .listen(SpokenLocale.englishUs)
+            .timeout(const Duration(seconds: 1)),
+        isNull,
+      );
+    });
+
+    test('stops waiting when the recogniser fails', () async {
+      platform.failure = 'error_no_match';
+
+      expect(
+        await recognizer
+            .listen(SpokenLocale.frenchFrance)
             .timeout(const Duration(seconds: 1)),
         isNull,
       );

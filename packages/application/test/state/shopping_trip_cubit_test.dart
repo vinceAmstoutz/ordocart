@@ -87,6 +87,21 @@ void main() {
     );
 
     blocTest<ShoppingTripCubit, TripState>(
+      'stops listening when the microphone fails',
+      build: trip,
+      setUp: () => speech.failure = Exception('already listening'),
+      act: (cubit) => cubit.listen(SpokenLocale.englishUs),
+      skip: 1,
+      expect: () => <Matcher>[
+        isA<TripState>().having(
+          (state) => state.isListening,
+          'listening',
+          isFalse,
+        ),
+      ],
+    );
+
+    blocTest<ShoppingTripCubit, TripState>(
       'puts an item in the basket',
       build: trip,
       setUp: seedMilk,

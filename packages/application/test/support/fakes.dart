@@ -111,12 +111,16 @@ class InMemoryLanguageSettings implements LanguageSettings {
 /// A microphone that hears whatever the test says it heard.
 class ScriptedSpeech implements SpeechRecognizer {
   String? heard;
+  Exception? failure;
   SpokenLocale? listenedIn;
   bool stopped = false;
 
   @override
   Future<String?> listen(SpokenLocale locale) async {
     listenedIn = locale;
+    if (failure case final Exception failure) {
+      throw failure;
+    }
     return heard;
   }
 
