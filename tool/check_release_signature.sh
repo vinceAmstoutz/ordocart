@@ -27,4 +27,4 @@ if grep -q "$DEBUG_CERTIFICATE" <<< "$certificate"; then
   exit 1
 fi
 
-echo "$ARCHIVE is signed with a release key."
+echo "$ARCHIVE is signed with a release key, $(grep -m1 '^Owner:' <<< "$certificate")."
