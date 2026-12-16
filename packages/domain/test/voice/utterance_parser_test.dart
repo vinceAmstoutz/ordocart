@@ -139,7 +139,7 @@ void main() {
     test('keeps a product whose name holds an article', () {
       expect(
         _parse('sauce à la tomate', SpokenLanguage.french).single.label.value,
-        startsWith('sauce'),
+        'sauce à tomate',
       );
     });
 
@@ -178,6 +178,13 @@ void main() {
         ).single.label.value,
         'oignons',
       );
+    });
+
+    test('reads an amount said after the product as its quantity', () {
+      final item = _parse('lait 2 litres', SpokenLanguage.french).single;
+
+      expect(item.label.value, 'lait');
+      expect(item.quantity, Quantity(2, MeasurementUnit.litre));
     });
 
     test('keeps a unit word that no amount comes before', () {

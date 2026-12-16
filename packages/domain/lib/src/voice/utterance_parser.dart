@@ -29,24 +29,51 @@ class UtteranceParser {
     // Phones often write the typographic apostrophe of "j’ai".
     final plain = text.replaceAll('\u2019', "'");
     for (final piece in plain.split(RegExp('[,;]'))) {
-      var fragment = <String>[];
-      for (final token in _withoutRequest(_tokens(piece), lexicon)) {
-        final joins = lexicon.conjunctions.contains(token.toLowerCase());
-        final opensAnother =
-            _amount(token, lexicon) != null &&
-            fragment.isNotEmpty &&
-            _amount(fragment.last, lexicon) == null;
-        if (joins || opensAnother) {
-          yield fragment;
-          fragment = <String>[];
-        }
-        if (!joins) {
-          fragment.add(token);
-        }
-      }
-      yield fragment;
+      yield* _withQuantitiesAttached(_split(piece, lexicon), lexicon);
     }
   }
+
+  List<List<String>> _split(String piece, Lexicon lexicon) {
+    final fragments = <List<String>>[<String>[]];
+    for (final token in _withoutRequest(_tokens(piece), lexicon)) {
+      final joins = lexicon.conjunctions.contains(token.toLowerCase());
+      final opensAnother =
+          _amount(token, lexicon) != null &&
+          fragments.last.isNotEmpty &&
+          _amount(fragments.last.last, lexicon) == null;
+      if (joins || opensAnother) {
+        fragments.add(<String>[]);
+      }
+      if (!joins) {
+        fragments.last.add(token);
+      }
+    }
+    return fragments;
+  }
+
+  /// An amount with nothing after it but its unit was said after its
+  /// product, "lait 2 litres": it is that product's quantity.
+  List<List<String>> _withQuantitiesAttached(
+    List<List<String>> fragments,
+    Lexicon lexicon,
+  ) {
+    final attached = <List<String>>[];
+    for (final fragment in fragments) {
+      if (attached.isNotEmpty && _isQuantityOnly(fragment, lexicon)) {
+        attached.last = [...fragment, ...attached.last];
+      } else {
+        attached.add(fragment);
+      }
+    }
+    return attached;
+  }
+
+  bool _isQuantityOnly(List<String> fragment, Lexicon lexicon) =>
+      fragment.isNotEmpty &&
+      _amount(fragment.first, lexicon) != null &&
+      fragment
+          .skip(1)
+          .every((token) => lexicon.units.containsKey(token.toLowerCase()));
 
   /// Drops however the shopper asked. Requests are made of pronouns and
   /// verbs of asking, which product names lack: when an article or an amount
