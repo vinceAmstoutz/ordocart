@@ -102,4 +102,11 @@ void main() {
       isNull,
     );
   });
+
+  test('files a brand under the aisle of what it sells', () {
+    expect(
+      catalogue.aisleOf(ItemLabel('oreo'), SpokenLanguage.french),
+      SeededSection.dryGoods,
+    );
+  });
 }

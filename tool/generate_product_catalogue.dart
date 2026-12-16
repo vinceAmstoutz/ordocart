@@ -68,6 +68,15 @@ Future<void> main() async {
     }
   }
 
+  final brands = config['brands'] as YamlMap;
+  for (final MapEntry(key: aisle, value: names) in brands.entries) {
+    for (final name in (names as YamlList).cast<String>()) {
+      for (final language in languages.values) {
+        aisles[language]![name.toLowerCase()] = aisle as String;
+      }
+    }
+  }
+
   File(_output)
     ..createSync(recursive: true)
     ..writeAsStringSync(_render(aisles, commit));

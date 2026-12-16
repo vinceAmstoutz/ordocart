@@ -93,3 +93,7 @@ extras:
   french:
     household: [liquide vaisselle]
     pets: [croquettes, pâtée pour chat]
+
+# Brands shoppers say instead of the product, in every language.
+brands:
+  dryGoods: [oreo]
