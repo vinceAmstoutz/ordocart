@@ -282,9 +282,27 @@ jobs:
         run: dart pub global activate melos ${{ env.MELOS_VERSION }}
       - name: Bootstrap
         run: melos bootstrap
+      - name: Test the release signature check
+        run: bash tool/check_release_signature_test.sh
+      # A throwaway upload key proves that release builds are signed with the
+      # key from key.properties, not with the debug key. The real key only
+      # exists in the release workflow.
+      - name: Create a throwaway upload key
+        run: |
+          keytool -genkeypair -keystore "$RUNNER_TEMP/upload.jks" \
+            -storepass throwaway -keypass throwaway -alias upload \
+            -keyalg RSA -keysize 2048 -validity 1 \
+            -dname 'CN=OrdoCart CI, O=OrdoCart, C=FR'
+          printf '%s\n' \
+            "storeFile=$RUNNER_TEMP/upload.jks" \
+            'storePassword=throwaway' \
+            'keyAlias=upload' \
+            'keyPassword=throwaway' > apps/mobile/android/key.properties
       - name: Build release APK
         working-directory: apps/mobile
         run: flutter build apk --release
+      - name: Check the release APK signature
+        run: bash tool/check_release_signature.sh apps/mobile/build/app/outputs/flutter-apk/app-release.apk
 
   build-ios:
     name: Build iOS
