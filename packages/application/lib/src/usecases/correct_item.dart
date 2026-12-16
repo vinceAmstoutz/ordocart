@@ -21,7 +21,9 @@ class CorrectItem {
       throw const NoListBeingShopped();
     }
 
-    final corrected = _parser.parse(correction).first;
+    final corrected = _parser.parse(correction).firstOrNull;
+    if (corrected == null) return list;
+
     final changed = list.correct(
       itemId,
       label: corrected.label,

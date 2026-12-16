@@ -82,5 +82,19 @@ void main() {
         throwsA(isA<NoListBeingShopped>()),
       );
     });
+
+    test(
+      'keeps the item as it was when the correction names nothing',
+      () async {
+        await givenAnOpenListWith('milk');
+
+        await CorrectItem(lists: lists)(
+          Id<ShoppingItem>('i1'),
+          const Utterance(text: 'please', language: SpokenLanguage.english),
+        );
+
+        expect((await lists.findOpen())!.items.single.label, ItemLabel('milk'));
+      },
+    );
   });
 }
