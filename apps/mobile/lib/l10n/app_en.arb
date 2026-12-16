@@ -33,6 +33,8 @@
   "addAisle": "Add aisle",
   "aisleName": "Aisle name",
   "add": "Add",
+  "renameList": "Rename the list",
+  "listName": "List name",
   "edit": "Edit",
   "save": "Save",
   "typeItems": "Type items",
