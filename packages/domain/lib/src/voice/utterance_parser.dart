@@ -24,13 +24,18 @@ class UtteranceParser {
   /// Splits on commas and on the language's conjunction, which is how people
   /// dictate more than one thing in a breath.
   Iterable<String> _fragments(String text, Lexicon lexicon) sync* {
-    for (final piece in text.split(RegExp('[,;]'))) {
-      yield* piece.split(lexicon.conjunctionPattern);
+    // Phones often write the typographic apostrophe of "j’ai".
+    final plain = text.replaceAll('\u2019', "'");
+    for (final piece in plain.split(RegExp('[,;]'))) {
+      yield* piece
+          .replaceFirst(lexicon.requestPattern, '')
+          .split(lexicon.conjunctionPattern);
     }
   }
 
   ParsedItem? _item(String fragment, Lexicon lexicon) {
     final tokens = _tokens(fragment)
+        .map((token) => _withoutElidedFiller(token, lexicon))
         .where((token) => !lexicon.fillers.contains(token.toLowerCase()))
         .toList(growable: false);
     if (tokens.isEmpty) {
@@ -62,6 +67,13 @@ class UtteranceParser {
           ? Quantity.single
           : Quantity(amount, unit ?? MeasurementUnit.piece),
     );
+  }
+
+  /// "d'œufs" is "de" and "œufs" said as one word: keeps "œufs".
+  String _withoutElidedFiller(String token, Lexicon lexicon) {
+    final joined = token.indexOf("'") + 1;
+    final elided = token.substring(0, joined).toLowerCase();
+    return lexicon.fillers.contains(elided) ? token.substring(joined) : token;
   }
 
   double? _amount(String token, Lexicon lexicon) =>

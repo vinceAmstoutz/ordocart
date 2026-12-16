@@ -11,6 +11,7 @@ class Lexicon {
   /// Creates a lexicon.
   const new({
     required this.conjunctions,
+    required this.requests,
     required this.fillers,
     required this.numbers,
     required this.units,
@@ -21,6 +22,9 @@ class Lexicon {
 
   /// Words joining two things: "milk **and** bread".
   final Set<String> conjunctions;
+
+  /// Ways of asking said before what to buy: "**il me faut** des œufs".
+  final Set<String> requests;
 
   /// Words carrying no meaning on a shopping list: "a", "of", "du".
   final Set<String> fillers;
@@ -37,10 +41,15 @@ class Lexicon {
     caseSensitive: false,
   );
 
+  /// Matches a request at the start of what was said.
+  RegExp get requestPattern =>
+      RegExp(r'^\s*(?:' + requests.join('|') + r')\s+', caseSensitive: false);
+
   static const Map<SpokenLanguage, Lexicon> _byLanguage =
       <SpokenLanguage, Lexicon>{
         SpokenLanguage.english: Lexicon(
           conjunctions: <String>{'and', 'plus'},
+          requests: <String>{'i need', 'we need', 'add', 'buy'},
           fillers: <String>{'a', 'an', 'the', 'of', 'some', 'please'},
           numbers: <String, double>{
             'one': 1,
@@ -82,6 +91,13 @@ class Lexicon {
         ),
         SpokenLanguage.french: Lexicon(
           conjunctions: <String>{'et'},
+          requests: <String>{
+            'il me faut',
+            'il faut',
+            "j'ai besoin",
+            'ajoute',
+            'achète',
+          },
           fillers: <String>{'de', 'du', 'des', "d'", 'la', 'le', 'les'},
           numbers: <String, double>{
             'un': 1,
@@ -119,6 +135,7 @@ class Lexicon {
         ),
         SpokenLanguage.spanish: Lexicon(
           conjunctions: <String>{'y', 'e'},
+          requests: <String>{'necesito', 'necesitamos', 'añade', 'compra'},
           fillers: <String>{
             'de',
             'del',
@@ -166,6 +183,7 @@ class Lexicon {
         ),
         SpokenLanguage.german: Lexicon(
           conjunctions: <String>{'und'},
+          requests: <String>{'ich brauche', 'wir brauchen', 'kaufe'},
           fillers: <String>{'der', 'die', 'das', 'von', 'bitte'},
           numbers: <String, double>{
             'ein': 1,

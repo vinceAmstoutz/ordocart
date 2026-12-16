@@ -98,6 +98,34 @@ void main() {
       expect(_parse('milk.').single.label.value, 'milk');
     });
 
+    test('drops the request said before what to buy', () {
+      expect(
+        _parse('il me faut des œufs', SpokenLanguage.french).single.label.value,
+        'œufs',
+      );
+    });
+
+    test('drops a request made of several words', () {
+      expect(
+        _parse("j'ai besoin de lait", SpokenLanguage.french).single.label.value,
+        'lait',
+      );
+    });
+
+    test('drops an article joined to the word by an apostrophe', () {
+      expect(
+        _parse("j'ai besoin d'œufs", SpokenLanguage.french).single.label.value,
+        'œufs',
+      );
+    });
+
+    test('reads a typographic apostrophe like a plain one', () {
+      expect(
+        _parse('j’ai besoin d’œufs', SpokenLanguage.french).single.label.value,
+        'œufs',
+      );
+    });
+
     test('keeps a unit word that no amount comes before', () {
       expect(_parse('packet soup').single.label.value, 'packet soup');
     });

@@ -162,5 +162,26 @@ void main() {
         12,
       );
     });
+
+    test('drops an English request', () {
+      expect(
+        _parse('I need eggs', SpokenLanguage.english).single.label.value,
+        'eggs',
+      );
+    });
+
+    test('drops a Spanish request', () {
+      expect(
+        _parse('necesito huevos', SpokenLanguage.spanish).single.label.value,
+        'huevos',
+      );
+    });
+
+    test('drops a German request', () {
+      expect(
+        _parse('ich brauche Eier', SpokenLanguage.german).single.label.value,
+        'Eier',
+      );
+    });
   });
 }
