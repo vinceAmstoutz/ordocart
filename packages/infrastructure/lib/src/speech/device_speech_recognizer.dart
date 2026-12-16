@@ -15,9 +15,14 @@ final class DeviceSpeechRecognizer implements SpeechRecognizer {
 
   @override
   Future<String?> listen(SpokenLocale locale) async {
-    // The plugin only takes its status listener on the first initialisation,
-    // so the listener reports to whichever listen is in progress.
-    if (!await _speech.initialize(onStatus: _onStatus)) {
+    // The plugin only takes its listeners on the first initialisation, so
+    // they report to whichever listen is in progress. A failure (nothing
+    // understood, no network for the recogniser) ends that listen: waiting
+    // for a result that will never come froze the microphone button.
+    if (!await _speech.initialize(
+      onStatus: _onStatus,
+      onError: (_) => _finish(null),
+    )) {
       return null;
     }
     final heard = _heard = Completer<String?>();
