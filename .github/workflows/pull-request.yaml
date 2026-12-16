@@ -41,7 +41,6 @@ jobs:
             infrastructure
             mobile
             arch
-            ci
             deps
             l10n
             repo
