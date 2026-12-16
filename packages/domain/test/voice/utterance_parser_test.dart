@@ -126,6 +126,60 @@ void main() {
       );
     });
 
+    test('keeps what follows the article, however the request was put', () {
+      expect(
+        _parse(
+          'est-ce que tu peux rajouter du lait',
+          SpokenLanguage.french,
+        ).single.label.value,
+        'lait',
+      );
+    });
+
+    test('keeps a product whose name holds an article', () {
+      expect(
+        _parse('sauce à la tomate', SpokenLanguage.french).single.label.value,
+        startsWith('sauce'),
+      );
+    });
+
+    test('starts a new item at each amount said after a product', () {
+      expect(
+        _parse(
+          'pâte feuilletée 500 g gruyère 2 œufs',
+          SpokenLanguage.french,
+        ).map((item) => item.label.value),
+        <String>['pâte feuilletée', 'gruyère', 'œufs'],
+      );
+    });
+
+    test('reads a product the recogniser wrote as a homophone', () {
+      final item = _parse('14 e', SpokenLanguage.french).single;
+
+      expect(item.label.value, 'œufs');
+      expect(item.quantity, Quantity(14, MeasurementUnit.piece));
+    });
+
+    test('keeps what follows the amount, however the request was put', () {
+      final item = _parse(
+        'il me faudrait vraiment 2 bananes',
+        SpokenLanguage.french,
+      ).single;
+
+      expect(item.label.value, 'bananes');
+      expect(item.quantity, Quantity(2, MeasurementUnit.piece));
+    });
+
+    test('keeps what follows an elided article after a request', () {
+      expect(
+        _parse(
+          "il nous faudrait plein d'oignons",
+          SpokenLanguage.french,
+        ).single.label.value,
+        'oignons',
+      );
+    });
+
     test('keeps a unit word that no amount comes before', () {
       expect(_parse('packet soup').single.label.value, 'packet soup');
     });
