@@ -45,6 +45,7 @@ melos:
     generate:
       description: Generate the drift database code and the localisations.
       run: |
+        set -e
         melos exec --scope=infrastructure -- dart run build_runner build --delete-conflicting-outputs
         melos exec --scope=ordocart -- flutter gen-l10n
 
@@ -74,12 +75,14 @@ melos:
     test:
       description: Run every package's test suite.
       run: |
+        set -e
         melos exec --no-flutter --dir-exists=test -- dart test
         melos exec --flutter --dir-exists=test -- flutter test
 
     test:coverage:
       description: Run every suite with coverage and enforce the thresholds.
       run: |
+        set -e
         melos exec --no-flutter --dir-exists=test -- dart test --coverage=coverage
         melos exec --no-flutter --dir-exists=test -- dart run coverage:format_coverage --lcov --in=coverage --out=coverage/lcov.info --report-on=lib
         melos exec --flutter --dir-exists=test -- flutter test --coverage
@@ -99,6 +102,7 @@ melos:
     verify:
       description: Every gate, in the order CI runs them.
       run: |
+        set -e
         melos run format:check
         melos run analyze
         melos run architecture
