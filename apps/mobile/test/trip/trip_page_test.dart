@@ -195,6 +195,26 @@ void main() {
       expect(find.text('bread'), findsOneWidget);
     });
 
+    testWidgets("switches to another shop's list", (tester) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'bread');
+      await tester.tapAndSettle(find.byTooltip('Shop map'));
+      await createShop(tester, 'Market');
+      await createShop(tester, 'Bakery');
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tapMicrophone(tester);
+
+      await tester.tapAndSettle(find.byTooltip('Shop'));
+      await tester.tapAndSettle(
+        find.descendant(
+          of: find.byType(ShopPicker),
+          matching: find.text('Bakery'),
+        ),
+      );
+
+      expect(find.text('bread'), findsNothing);
+    });
+
     testWidgets('ticks an item off once it is in the basket', (tester) async {
       await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
       await tapMicrophone(tester);
