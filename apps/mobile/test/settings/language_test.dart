@@ -67,9 +67,7 @@ void main() {
       expect(speech.listenedIn, SpokenLocale.englishUk);
     });
 
-    testWidgets('follows the device when its language changes', (
-      tester,
-    ) async {
+    testWidgets('follows the device when its language changes', (tester) async {
       await pumpShoppingApp(tester, deviceLocale: const Locale('fr', 'FR'));
       addTearDown(tester.platformDispatcher.clearLocaleTestValue);
 
