@@ -46,7 +46,7 @@ class AddSpokenItems {
           id: _ids.create<ShoppingItem>(),
           label: item.label,
           quantity: item.quantity,
-          sectionId: await _sectionFor(item.label, shop),
+          sectionId: await _sectionFor(item.label, utterance.language, shop),
         ),
       );
     }
@@ -60,16 +60,22 @@ class AddSpokenItems {
   /// things stay unfiled and sort to the end of the walk.
   Future<Id<StoreSection>?> _sectionFor(
     ItemLabel label,
+    SpokenLanguage language,
     StoreLayout? shop,
   ) async {
     if (shop == null) {
       return null;
     }
-    return await _memory.recall(label, shop.id) ?? _usualAisle(label, shop);
+    return await _memory.recall(label, shop.id) ??
+        _usualAisle(label, language, shop);
   }
 
-  Id<StoreSection>? _usualAisle(ItemLabel label, StoreLayout shop) {
-    final aisle = _catalogue.aisleOf(label);
+  Id<StoreSection>? _usualAisle(
+    ItemLabel label,
+    SpokenLanguage language,
+    StoreLayout shop,
+  ) {
+    final aisle = _catalogue.aisleOf(label, language);
     if (aisle == null) {
       return null;
     }

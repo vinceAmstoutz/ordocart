@@ -15,7 +15,10 @@ taxonomies:
   - product/categories.txt
   - petfood/categories.txt
 
-languages: [en, fr, es, de]
+# Taxonomy language codes, and the app language each feeds: a product is
+# only recognised in the language it was said in ("pan" is Spanish bread,
+# not an English frying pan).
+languages: {en: english, fr: french, es: spanish, de: german}
 
 categories:
   - {category: Frozen foods, aisle: frozen}
@@ -76,9 +79,17 @@ categories:
 # over the taxonomies: "croquettes" are kibble far more often than the fried
 # potato dish.
 extras:
-  frozen: [eiscreme]
-  butcher: [hähnchen, würstchen]
-  fishmonger: [merluza]
-  drinks: [wein]
-  household: [spülmittel, liquide vaisselle, dishwashing liquid]
-  pets: [croquettes, pâtée pour chat]
+  german:
+    hygiene: [shampoo]
+    frozen: [eiscreme]
+    butcher: [hähnchen, würstchen]
+    drinks: [wein]
+    household: [spülmittel]
+  spanish:
+    bakery: [cruasán]
+    fishmonger: [merluza]
+  english:
+    household: [dishwashing liquid]
+  french:
+    household: [liquide vaisselle]
+    pets: [croquettes, pâtée pour chat]

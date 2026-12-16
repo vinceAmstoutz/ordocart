@@ -73,6 +73,13 @@ const Map<SeededSection, Map<String, List<String>>> _typical = {
   },
 };
 
+const Map<String, SpokenLanguage> _languages = {
+  'en': SpokenLanguage.english,
+  'fr': SpokenLanguage.french,
+  'es': SpokenLanguage.spanish,
+  'de': SpokenLanguage.german,
+};
+
 void main() {
   const catalogue = ProductCatalogue(openFoodFactsAisles);
 
@@ -80,9 +87,19 @@ void main() {
     for (final MapEntry(key: language, value: products) in byLanguage.entries) {
       for (final product in products) {
         test('files "$product" ($language) under ${aisle.name}', () {
-          expect(catalogue.aisleOf(ItemLabel(product)), aisle);
+          expect(
+            catalogue.aisleOf(ItemLabel(product), _languages[language]!),
+            aisle,
+          );
         });
       }
     }
   }
+
+  test('does not read an English word as its Spanish namesake', () {
+    expect(
+      catalogue.aisleOf(ItemLabel('frying pan'), SpokenLanguage.english),
+      isNull,
+    );
+  });
 }
