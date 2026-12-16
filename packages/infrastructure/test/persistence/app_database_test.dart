@@ -22,8 +22,21 @@ CREATE TABLE shopping_items (
   status TEXT NOT NULL,
   section_id TEXT
 );
+CREATE TABLE store_layouts (
+  id TEXT NOT NULL PRIMARY KEY,
+  name TEXT NOT NULL,
+  is_active BOOLEAN NOT NULL DEFAULT FALSE
+);
 INSERT INTO shopping_lists VALUES ('l1', 'open', 12, 2026, NULL);
+INSERT INTO shopping_lists VALUES ('l0', 'closed', 11, 2026, NULL);
 PRAGMA user_version = 1;
+''';
+
+/// A first-release store where the shopper walks a shop.
+const String _firstReleaseWithAShop =
+    '''
+$_firstReleaseLists
+INSERT INTO store_layouts VALUES ('s1', 'Market', 1);
 ''';
 
 void main() {
@@ -59,9 +72,27 @@ void main() {
             for (final list in await lists.findAll())
               (list.id.value, list.shopId),
           ],
-          [('l2', Id<StoreLayout>('s1')), ('l1', null)],
+          [('l2', Id<StoreLayout>('s1')), ('l0', null), ('l1', null)],
         );
       },
     );
+
+    test('hands the open list of a first-release store to the shop being '
+        'walked', () async {
+      final database = AppDatabase(
+        NativeDatabase.memory(
+          setup: (raw) => raw.execute(_firstReleaseWithAShop),
+        ),
+      );
+      addTearDown(database.close);
+
+      expect(
+        [
+          for (final list in await DriftShoppingLists(database).findAll())
+            (list.id.value, list.shopId),
+        ],
+        [('l0', null), ('l1', Id<StoreLayout>('s1'))],
+      );
+    });
   });
 }
