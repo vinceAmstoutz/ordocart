@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:application/application.dart';
 import 'package:cupertino_ui/cupertino_ui.dart'
     show GlobalCupertinoLocalizations;
-import 'package:domain/domain.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
@@ -39,11 +38,14 @@ class ShoppingApp extends StatelessWidget {
       BlocProvider(create: (_) => _started(root.trip(), (trip) => trip.load())),
       BlocProvider(create: (_) => _started(root.shop(), (shop) => shop.load())),
     ],
-    child: BlocBuilder<LanguageCubit, SpokenLocale?>(
+    child: BlocBuilder<LanguageCubit, AppLanguage?>(
       builder: (context, language) => MaterialApp(
         locale: language == null
             ? null
-            : Locale(language.language.code, language.countryCode),
+            : Locale(
+                language.locale.language.code,
+                language.locale.countryCode,
+              ),
         onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
         theme: brandTheme(Brightness.light),
         darkTheme: brandTheme(Brightness.dark),

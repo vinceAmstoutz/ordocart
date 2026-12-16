@@ -106,6 +106,9 @@ class InMemoryLanguageSettings implements LanguageSettings {
 
   @override
   Future<void> choose(SpokenLocale locale) async => _chosen = locale;
+
+  @override
+  Future<void> forgetChoice() async => _chosen = null;
 }
 
 /// A microphone that hears whatever the test says it heard.

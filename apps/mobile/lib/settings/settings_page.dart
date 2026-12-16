@@ -27,7 +27,7 @@ class SettingsPage extends StatelessWidget {
       body: ListTile(
         title: Text(strings.language),
         trailing: DropdownButton<SpokenLocale>(
-          value: language.state,
+          value: language.state?.locale,
           onChanged: (chosen) => language.choose(chosen!),
           items: [
             for (final MapEntry(key: value, value: name) in _endonyms.entries)

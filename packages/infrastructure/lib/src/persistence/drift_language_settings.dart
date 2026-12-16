@@ -25,4 +25,7 @@ final class DriftLanguageSettings implements LanguageSettings {
       .insertOnConflictUpdate(
         PreferencesCompanion.insert(key: _key, value: locale.name),
       );
+
+  @override
+  Future<void> forgetChoice() => throw UnimplementedError();
 }

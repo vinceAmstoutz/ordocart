@@ -7,4 +7,7 @@ abstract interface class LanguageSettings {
 
   /// Records [locale] as the shopper's choice.
   Future<void> choose(SpokenLocale locale);
+
+  /// Forgets the shopper's choice, so the device language applies again.
+  Future<void> forgetChoice();
 }
