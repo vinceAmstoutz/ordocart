@@ -72,9 +72,13 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   Future<void> listen(SpokenLocale locale) async {
     emit(state.listening());
     final heard = await _hear(locale);
-    if (heard != null) {
-      await _addSpokenItems(Utterance(text: heard, language: locale.language));
-    }
+    await (heard == null ? load() : type(heard, locale));
+  }
+
+  /// Puts what the shopper typed in [locale] on the list, opening one when
+  /// none is being shopped.
+  Future<void> type(String text, SpokenLocale locale) async {
+    await _addSpokenItems(Utterance(text: text, language: locale.language));
     await load();
   }
 

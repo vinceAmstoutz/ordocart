@@ -59,6 +59,19 @@ void main() {
     );
 
     blocTest<ShoppingTripCubit, TripState>(
+      'puts what the shopper typed on the list',
+      build: trip,
+      act: (cubit) => cubit.type('milk and bread', SpokenLocale.englishUs),
+      expect: () => <Matcher>[
+        isA<TripState>().having(
+          (state) => state.items.map((item) => item.label.value),
+          'items',
+          <String>['milk', 'bread'],
+        ),
+      ],
+    );
+
+    blocTest<ShoppingTripCubit, TripState>(
       'puts what the shopper said on the list',
       build: trip,
       setUp: () => speech.heard = 'milk and bread',
