@@ -329,3 +329,7 @@ jobs:
       - name: Build without code signing
         working-directory: apps/mobile
         run: flutter build ios --release --no-codesign
+      - name: Test the app bundle check
+        run: bash tool/check_ios_app_bundle_test.sh
+      - name: Check the app bundle for App Store Connect
+        run: bash tool/check_ios_app_bundle.sh apps/mobile/build/ios/iphoneos/Runner.app
