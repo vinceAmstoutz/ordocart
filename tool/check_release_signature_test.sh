@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 #
 # Tests tool/check_release_signature.sh, which reads the signing certificate of
-# a built Android archive (APK or AAB).
+# a built Android App Bundle (AAB). An APK carries only v2+ signatures,
+# which keytool cannot read.
 
 set -Eeuo pipefail
 

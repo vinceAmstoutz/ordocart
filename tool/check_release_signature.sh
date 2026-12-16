@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Rejects an Android archive (APK or AAB) that is unsigned or signed with the
+# Rejects an Android App Bundle (AAB) that is unsigned or signed with the
 # debug key.
 #
 # Flutter's template signs release builds with the debug key so that

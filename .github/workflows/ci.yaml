@@ -298,11 +298,13 @@ jobs:
             'storePassword=throwaway' \
             'keyAlias=upload' \
             'keyPassword=throwaway' > apps/mobile/android/key.properties
-      - name: Build release APK
+      # The App Bundle is what Google Play receives. Unlike an APK, which
+      # carries only v2+ signatures, it is JAR-signed, so keytool can read it.
+      - name: Build release App Bundle
         working-directory: apps/mobile
-        run: flutter build apk --release
-      - name: Check the release APK signature
-        run: bash tool/check_release_signature.sh apps/mobile/build/app/outputs/flutter-apk/app-release.apk
+        run: flutter build appbundle --release
+      - name: Check the release App Bundle signature
+        run: bash tool/check_release_signature.sh apps/mobile/build/app/outputs/bundle/release/app-release.aab
 
   build-ios:
     name: Build iOS
