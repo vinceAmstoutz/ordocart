@@ -8,6 +8,7 @@ import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:material_ui/material_ui.dart';
 import 'package:ordocart/bootstrap/composition_root.dart';
+import 'package:ordocart/device_locale_listener.dart';
 import 'package:ordocart/l10n/generated/app_localizations.dart';
 import 'package:ordocart/theme.dart';
 import 'package:ordocart/trip/trip_page.dart';
@@ -38,25 +39,27 @@ class ShoppingApp extends StatelessWidget {
       BlocProvider(create: (_) => _started(root.trip(), (trip) => trip.load())),
       BlocProvider(create: (_) => _started(root.shop(), (shop) => shop.load())),
     ],
-    child: BlocBuilder<LanguageCubit, AppLanguage?>(
-      builder: (context, language) => MaterialApp(
-        locale: language == null
-            ? null
-            : Locale(
-                language.locale.language.code,
-                language.locale.countryCode,
-              ),
-        onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-        theme: brandTheme(Brightness.light),
-        darkTheme: brandTheme(Brightness.dark),
-        localizationsDelegates: const <LocalizationsDelegate<Object>>[
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: const TripPage(),
+    child: DeviceLocaleListener(
+      child: BlocBuilder<LanguageCubit, AppLanguage?>(
+        builder: (context, language) => MaterialApp(
+          locale: language == null
+              ? null
+              : Locale(
+                  language.locale.language.code,
+                  language.locale.countryCode,
+                ),
+          onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+          theme: brandTheme(Brightness.light),
+          darkTheme: brandTheme(Brightness.dark),
+          localizationsDelegates: const <LocalizationsDelegate<Object>>[
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const TripPage(),
+        ),
       ),
     ),
   );
