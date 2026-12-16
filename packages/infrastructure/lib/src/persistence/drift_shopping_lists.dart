@@ -104,6 +104,7 @@ final class DriftShoppingLists implements ShoppingListRepository {
       periodMonth: Value(name is PeriodListName ? name.month : null),
       periodYear: Value(name is PeriodListName ? name.year : null),
       customName: Value(name is CustomListName ? name.value : null),
+      shopId: Value(list.shopId?.value),
     );
   }
 
@@ -113,6 +114,10 @@ final class DriftShoppingLists implements ShoppingListRepository {
         name: _toName(row),
         status: ListStatus.values.byName(row.status),
         items: items,
+        shopId: switch (row.shopId) {
+          final String shop => Id<StoreLayout>(shop),
+          null => null,
+        },
       );
 
   /// A row carries either a custom name or a month and year; save() never
