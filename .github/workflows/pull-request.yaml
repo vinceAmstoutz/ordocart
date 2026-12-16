@@ -59,10 +59,17 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: wagoid/commitlint-github-action@b948419dd99f3fd78a6548d48f94e3df7f6bf3ed # v6.2.1
-        with:
-          configFile: commitlint.config.mjs
-          failOnWarnings: true
+      # commitlint runs from npm, pinned by tool/commitlint/package-lock.json,
+      # rather than through a Docker action: Docker Hub rate-limits the shared
+      # IPs of GitHub's runners, which failed this check on pull requests whose
+      # commits were fine. --strict fails on warnings too.
+      - name: Install commitlint
+        run: npm ci --prefix tool/commitlint
+      - name: Lint every commit of the pull request
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: tool/commitlint/node_modules/.bin/commitlint --config commitlint.config.mjs --strict --verbose --from "$BASE" --to "$HEAD"
 
   size:
     name: Reviewable size
