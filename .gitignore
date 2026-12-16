@@ -44,3 +44,4 @@ apps/mobile/lib/l10n/generated/
 
 # commitlint, installed by the Conventional commits check
 node_modules/
+apps/mobile/test/golden/failures/

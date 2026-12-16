@@ -6,6 +6,7 @@ import 'package:ordocart/l10n/generated/app_localizations.dart';
 import 'package:ordocart/layout.dart';
 import 'package:ordocart/settings/settings_page.dart';
 import 'package:ordocart/shop/shop_page.dart';
+import 'package:ordocart/text_prompt.dart';
 import 'package:ordocart/trip/item_tile.dart';
 import 'package:ordocart/trip/list_title.dart';
 
@@ -26,6 +27,11 @@ class TripPage extends StatelessWidget {
           ),
         ),
         actions: [
+          IconButton(
+            tooltip: strings.typeItems,
+            icon: const Icon(Icons.keyboard),
+            onPressed: () => _type(context),
+          ),
           IconButton(
             tooltip: strings.shops,
             icon: const Icon(Icons.storefront),
@@ -71,7 +77,23 @@ class TripPage extends StatelessWidget {
     );
   }
 
-  Future<void> _listen(BuildContext context) => context
-      .read<ShoppingTripCubit>()
-      .listen(context.read<LanguageCubit>().state ?? SpokenLocale.englishUs);
+  Future<void> _listen(BuildContext context) =>
+      context.read<ShoppingTripCubit>().listen(_language(context));
+
+  Future<void> _type(BuildContext context) async {
+    final trip = context.read<ShoppingTripCubit>();
+    final language = _language(context);
+    final strings = AppLocalizations.of(context);
+    final typed = await TextPrompt.ask(
+      context,
+      title: strings.typeItems,
+      fieldLabel: strings.items,
+      confirmLabel: strings.add,
+      read: (text) => text.trim().isEmpty ? null : text,
+    );
+    if (typed != null) await trip.type(typed, language);
+  }
+
+  SpokenLocale _language(BuildContext context) =>
+      context.read<LanguageCubit>().state ?? SpokenLocale.englishUs;
 }

@@ -45,6 +45,8 @@
   "addAisle": "Add aisle",
   "aisleName": "Aisle name",
   "add": "Add",
+  "typeItems": "Type items",
+  "items": "Items",
   "removeAisle": "Remove aisle",
   "activeShop": "Shop",
   "settings": "Settings",

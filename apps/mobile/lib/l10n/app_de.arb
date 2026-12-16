@@ -22,6 +22,8 @@
   "addAisle": "Gang hinzufügen",
   "aisleName": "Name des Gangs",
   "add": "Hinzufügen",
+  "typeItems": "Artikel eintippen",
+  "items": "Artikel",
   "removeAisle": "Gang entfernen",
   "activeShop": "Laden",
   "settings": "Einstellungen",

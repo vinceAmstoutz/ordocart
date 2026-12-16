@@ -30,6 +30,18 @@ void main() {
       expect(find.text('milk'), findsOneWidget);
     });
 
+    testWidgets('lists what the shopper types', (tester) async {
+      await pumpShoppingApp(tester);
+
+      await tester.tapAndSettle(find.byTooltip('Type items'));
+      await tester.enterText(find.byType(TextField), 'milk and bread');
+      await tester.pump();
+      await tester.tapAndSettle(find.text('Add'));
+
+      expect(find.text('milk'), findsOneWidget);
+      expect(find.text('bread'), findsOneWidget);
+    });
+
     testWidgets('shows that it is listening', (tester) async {
       final speech = ScriptedSpeech()..pending = Completer();
       await pumpShoppingApp(tester, speech: speech);

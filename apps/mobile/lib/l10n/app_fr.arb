@@ -22,6 +22,8 @@
   "addAisle": "Ajouter un rayon",
   "aisleName": "Nom du rayon",
   "add": "Ajouter",
+  "typeItems": "Saisir des articles",
+  "items": "Articles",
   "removeAisle": "Retirer le rayon",
   "activeShop": "Magasin",
   "settings": "Réglages",
