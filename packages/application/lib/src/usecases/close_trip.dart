@@ -40,6 +40,7 @@ class CloseTrip {
     var next = ShoppingList.opened(
       id: _ids.create<ShoppingList>(),
       name: PeriodListName(month: now.month, year: now.year),
+      shopId: open.shopId,
     );
 
     // Carried items get fresh identities: they are new lines on a new trip,
