@@ -22,6 +22,8 @@
   "addAisle": "Ajouter un rayon",
   "aisleName": "Nom du rayon",
   "add": "Ajouter",
+  "edit": "Modifier",
+  "save": "Enregistrer",
   "typeItems": "Saisir des articles",
   "items": "Articles",
   "removeAisle": "Retirer le rayon",

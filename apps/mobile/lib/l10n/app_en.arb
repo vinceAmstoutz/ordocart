@@ -45,6 +45,8 @@
   "addAisle": "Add aisle",
   "aisleName": "Aisle name",
   "add": "Add",
+  "edit": "Edit",
+  "save": "Save",
   "typeItems": "Type items",
   "items": "Items",
   "removeAisle": "Remove aisle",

@@ -42,6 +42,30 @@ void main() {
       expect(find.text('bread'), findsOneWidget);
     });
 
+    testWidgets('corrects an item to what the shopper types', (tester) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      await tapMicrophone(tester);
+
+      await tester.tapAndSettle(find.byIcon(Icons.more_vert));
+      await tester.tapAndSettle(find.text('Edit'));
+      await tester.enterText(find.byType(TextField), '2 oat milk');
+      await tester.pump();
+      await tester.tapAndSettle(find.text('Save'));
+
+      expect(find.text('2 oat milk'), findsOneWidget);
+      expect(find.text('milk'), findsNothing);
+    });
+
+    testWidgets('offers the item as it stands to correct', (tester) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = '2 milk');
+      await tapMicrophone(tester);
+
+      await tester.tapAndSettle(find.byIcon(Icons.more_vert));
+      await tester.tapAndSettle(find.text('Edit'));
+
+      expect(find.widgetWithText(TextField, '2 milk'), findsOneWidget);
+    });
+
     testWidgets('shows that it is listening', (tester) async {
       final speech = ScriptedSpeech()..pending = Completer();
       await pumpShoppingApp(tester, speech: speech);

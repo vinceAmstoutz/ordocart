@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:ordocart/l10n/generated/app_localizations.dart';
 
+/// [text] when it holds anything but blanks, otherwise null.
+String? typedText(String text) => text.trim().isEmpty ? null : text;
+
 /// Asks the shopper to type something, and reads it as a [T].
 class TextPrompt<T extends Object> extends StatefulWidget {
   /// Asks under [title] for text typed in a field labelled [fieldLabel],
@@ -10,6 +13,7 @@ class TextPrompt<T extends Object> extends StatefulWidget {
     required this.fieldLabel,
     required this.confirmLabel,
     required this.read,
+    this.initialText = '',
     super.key,
   });
 
@@ -25,6 +29,9 @@ class TextPrompt<T extends Object> extends StatefulWidget {
   /// What the text typed so far means, or null while it means nothing.
   final T? Function(String text) read;
 
+  /// What the field holds when the prompt opens.
+  final String initialText;
+
   /// Shows the prompt and returns what was typed, or null when cancelled.
   static Future<T?> ask<T extends Object>(
     BuildContext context, {
@@ -32,6 +39,7 @@ class TextPrompt<T extends Object> extends StatefulWidget {
     required String fieldLabel,
     required String confirmLabel,
     required T? Function(String text) read,
+    String initialText = '',
   }) => showDialog<T>(
     context: context,
     builder: (_) => TextPrompt<T>(
@@ -39,6 +47,7 @@ class TextPrompt<T extends Object> extends StatefulWidget {
       fieldLabel: fieldLabel,
       confirmLabel: confirmLabel,
       read: read,
+      initialText: initialText,
     ),
   );
 
@@ -47,7 +56,9 @@ class TextPrompt<T extends Object> extends StatefulWidget {
 }
 
 class _TextPromptState<T extends Object> extends State<TextPrompt<T>> {
-  final TextEditingController _text = TextEditingController();
+  late final TextEditingController _text = TextEditingController(
+    text: widget.initialText,
+  );
 
   @override
   void dispose() {
