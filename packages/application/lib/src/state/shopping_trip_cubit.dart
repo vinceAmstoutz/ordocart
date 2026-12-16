@@ -27,6 +27,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     required SectionMemory memory,
     required Clock clock,
     required IdFactory ids,
+    required ProductCatalogue catalogue,
     required this._speech,
   }) : _lists = lists,
        _closeTrip = CloseTrip(lists: lists, clock: clock, ids: ids),
@@ -46,6 +47,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
          memory: memory,
          clock: clock,
          ids: ids,
+         catalogue: catalogue,
        ),
        super(const TripState.loading());
 

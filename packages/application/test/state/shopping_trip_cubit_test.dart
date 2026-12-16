@@ -22,6 +22,7 @@ void main() {
     memory: InMemorySectionMemory(),
     clock: FixedClock(DateTime(2026, 12, 14)),
     ids: SequentialIds(),
+    catalogue: const ProductCatalogue(<String, SeededSection>{}),
     speech: speech,
   );
 

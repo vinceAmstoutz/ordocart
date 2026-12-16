@@ -20,6 +20,9 @@ void main() {
       memory: memory,
       clock: FixedClock(DateTime(2026, 8, 30)),
       ids: SequentialIds(),
+      catalogue: const ProductCatalogue(<String, SeededSection>{
+        'eggs': SeededSection.dairy,
+      }),
     );
   });
 

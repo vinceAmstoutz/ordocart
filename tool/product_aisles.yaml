@@ -1,0 +1,84 @@
+# Which Open Food Facts categories each usual aisle holds, fed to
+# tool/generate_product_catalogue.dart.
+#
+# A product goes to the aisle of its nearest listed category. When two are
+# as near, the one listed first wins: frozen peas are frozen food before
+# they are vegetables, and tinned peas are tins before they are vegetables.
+
+# The taxonomies are read at this commit, so the catalogue only changes
+# when someone moves the pin and regenerates it.
+commit: 99cbbb773602939b09630310be6e1ddce9d14e33
+
+taxonomies:
+  - food/categories.txt
+  - beauty/categories.txt
+  - product/categories.txt
+  - petfood/categories.txt
+
+languages: [en, fr, es, de]
+
+categories:
+  - {category: Frozen foods, aisle: frozen}
+  - {category: Ice creams and sorbets, aisle: frozen}
+  - {category: Canned foods, aisle: dryGoods}
+  - {category: Fresh fruits, aisle: produce}
+  - {category: Fresh vegetables, aisle: produce}
+  - {category: Fruits, aisle: produce}
+  - {category: Vegetables, aisle: produce}
+  - {category: Potatoes, aisle: produce}
+  - {category: Breads, aisle: bakery}
+  - {category: Viennoiseries, aisle: bakery}
+  - {category: Pastries, aisle: bakery}
+  - {category: Meats, aisle: butcher}
+  - {category: Fresh meats, aisle: butcher}
+  - {category: Poultries, aisle: butcher}
+  - {category: Sausages, aisle: butcher}
+  - {category: Hams, aisle: butcher}
+  - {category: Fishes, aisle: fishmonger}
+  - {category: Seafood, aisle: fishmonger}
+  - {category: Eggs, aisle: dairy}
+  - {category: Dairies, aisle: dairy}
+  - {category: Cheeses, aisle: dairy}
+  - {category: Milks, aisle: dairy}
+  - {category: Yogurts, aisle: dairy}
+  - {category: Butters, aisle: dairy}
+  # Ready-made pastry is sold chilled, next to the butter.
+  - {category: Pie dough, aisle: dairy}
+  - {category: Beverages, aisle: drinks}
+  - {category: Waters, aisle: drinks}
+  - {category: Alcoholic beverages, aisle: drinks}
+  - {category: Juices and nectars, aisle: drinks}
+  - {category: Pastas, aisle: dryGoods}
+  - {category: Rices, aisle: dryGoods}
+  - {category: Legumes, aisle: dryGoods}
+  - {category: Flours, aisle: dryGoods}
+  - {category: Sugars, aisle: dryGoods}
+  - {category: Salts, aisle: dryGoods}
+  - {category: Spices, aisle: dryGoods}
+  - {category: Vegetable oils, aisle: dryGoods}
+  - {category: Coffees, aisle: dryGoods}
+  - {category: Teas, aisle: dryGoods}
+  - {category: Breakfast cereals, aisle: dryGoods}
+  - {category: Biscuits and cakes, aisle: dryGoods}
+  - {category: Chocolates, aisle: dryGoods}
+  - {category: Jams, aisle: dryGoods}
+  - {category: Honeys, aisle: dryGoods}
+  - {category: Condiments, aisle: dryGoods}
+  - {category: Sauces, aisle: dryGoods}
+  - {category: Snacks, aisle: dryGoods}
+  - {category: Household chemicals, aisle: household}
+  - {category: Hygiene, aisle: hygiene}
+  - {category: Hair, aisle: hygiene}
+  - {category: Animals & Pet Supplies, aisle: pets}
+  - {category: Dog and cat food, aisle: pets}
+
+# Everyday names the taxonomies lack or file elsewhere, by aisle. These win
+# over the taxonomies: "croquettes" are kibble far more often than the fried
+# potato dish.
+extras:
+  frozen: [eiscreme]
+  butcher: [hähnchen, würstchen]
+  fishmonger: [merluza]
+  drinks: [wein]
+  household: [spülmittel, liquide vaisselle, dishwashing liquid]
+  pets: [croquettes, pâtée pour chat]

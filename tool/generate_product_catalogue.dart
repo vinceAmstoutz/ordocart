@@ -1,0 +1,199 @@
+// Generates the product catalogue that files spoken products under their
+// usual aisle, from the Open Food Facts taxonomies (ODbL, Open Food Facts
+// contributors) at the commit pinned in tool/product_aisles.yaml.
+//
+// Usage:  dart run tool/generate_product_catalogue.dart
+//
+// The output is committed: the app makes no network request, and the
+// catalogue only changes when the pin moves and this is run again.
+import 'dart:collection';
+import 'dart:io';
+
+import 'package:path/path.dart' as p;
+import 'package:yaml/yaml.dart';
+
+const _output =
+    'packages/infrastructure/lib/src/catalogue/open_food_facts_aisles.g.dart';
+
+/// Longer names are product descriptions rather than what a shopper says.
+const _maxWords = 3;
+
+Future<void> main() async {
+  final config =
+      loadYaml(File('tool/product_aisles.yaml').readAsStringSync()) as YamlMap;
+  final commit = config['commit'] as String;
+  final languages = (config['languages'] as YamlList).cast<String>().toSet();
+  final priorities = <String, (int, String)>{
+    for (final (index, YamlMap rule)
+        in (config['categories'] as YamlList).cast<YamlMap>().indexed)
+      _key(rule['category'] as String): (index, rule['aisle'] as String),
+  };
+
+  final entries = <_Entry>[];
+  for (final taxonomy in (config['taxonomies'] as YamlList).cast<String>()) {
+    entries.addAll(_parse(await _download(commit, taxonomy)));
+  }
+  final byKey = {for (final entry in entries) entry.key: entry};
+
+  final aisles = SplayTreeMap<String, String>();
+  final ranks = <String, (int, int)>{};
+  for (final entry in entries) {
+    final found = _nearest(entry, byKey, priorities);
+    if (found == null) {
+      continue;
+    }
+    final (distance, priority, aisle) = found;
+    for (final name in entry.namesIn(languages)) {
+      final rank = (distance, priority);
+      final previous = ranks[name];
+      if (previous == null || _before(rank, previous)) {
+        ranks[name] = rank;
+        aisles[name] = aisle;
+      }
+    }
+  }
+
+  final extras = config['extras'] as YamlMap;
+  for (final MapEntry(key: aisle, value: names) in extras.entries) {
+    for (final name in (names as YamlList).cast<String>()) {
+      aisles[name.toLowerCase()] = aisle as String;
+    }
+  }
+
+  File(_output)
+    ..createSync(recursive: true)
+    ..writeAsStringSync(_render(aisles, commit));
+  stdout.writeln('Wrote ${aisles.length} products to $_output');
+}
+
+bool _before((int, int) a, (int, int) b) =>
+    a.$1 != b.$1 ? a.$1 < b.$1 : a.$2 < b.$2;
+
+/// The aisle of the nearest listed category above [entry], with how far up
+/// it was and its priority.
+(int, int, String)? _nearest(
+  _Entry entry,
+  Map<String, _Entry> byKey,
+  Map<String, (int, String)> priorities,
+) {
+  final seen = <String>{entry.key};
+  var level = <_Entry>[entry];
+  for (var distance = 0; level.isNotEmpty; distance++) {
+    (int, String)? best;
+    for (final candidate in level) {
+      final rule = priorities[candidate.key];
+      if (rule != null && (best == null || rule.$1 < best.$1)) {
+        best = rule;
+      }
+    }
+    if (best != null) {
+      return (distance, best.$1, best.$2);
+    }
+    level = [
+      for (final candidate in level)
+        for (final parent in candidate.parents)
+          if (seen.add(parent) && byKey[parent] != null) byKey[parent]!,
+    ];
+  }
+  return null;
+}
+
+Future<String> _download(String commit, String taxonomy) async {
+  final cache = File(p.join('build', 'off', commit, taxonomy));
+  if (!cache.existsSync()) {
+    final url = Uri.https(
+      'raw.githubusercontent.com',
+      '/openfoodfacts/openfoodfacts-server/$commit/taxonomies/$taxonomy',
+    );
+    final client = HttpClient();
+    try {
+      final response = await (await client.getUrl(url)).close();
+      if (response.statusCode != HttpStatus.ok) {
+        throw HttpException('${response.statusCode} for $url');
+      }
+      cache.createSync(recursive: true);
+      await response.pipe(cache.openWrite());
+    } finally {
+      client.close();
+    }
+  }
+  return cache.readAsStringSync();
+}
+
+final _nameLine = RegExp(r'^([a-z]{2}):\s*(.+)$');
+
+List<_Entry> _parse(String taxonomy) {
+  final entries = <_Entry>[];
+  var parents = <String>[];
+  var names = <String, List<String>>{};
+  void flush() {
+    if (names.containsKey('en')) {
+      entries.add(_Entry(_key(names['en']!.first), parents, names));
+    }
+    parents = <String>[];
+    names = <String, List<String>>{};
+  }
+
+  for (final line in taxonomy.split('\n')) {
+    final text = line.trim();
+    if (text.isEmpty) {
+      flush();
+    } else if (text.startsWith('<')) {
+      final parent = _nameLine.firstMatch(text.substring(1).trim());
+      if (parent != null && parent.group(1) == 'en') {
+        parents.add(_key(parent.group(2)!));
+      }
+    } else if (_nameLine.firstMatch(text) case final RegExpMatch match) {
+      names[match.group(1)!] = [
+        for (final name in match.group(2)!.split(','))
+          if (name.trim().isNotEmpty) name.trim(),
+      ];
+    }
+  }
+  flush();
+  return entries;
+}
+
+String _key(String englishName) => englishName.trim().toLowerCase();
+
+String _render(Map<String, String> aisles, String commit) {
+  final out = StringBuffer()
+    ..writeln(
+      '// GENERATED by tool/generate_product_catalogue.dart: do not edit.',
+    )
+    ..writeln('//')
+    ..writeln('// From the Open Food Facts taxonomies at commit $commit,')
+    ..writeln('// (c) Open Food Facts contributors, under the Open Database')
+    ..writeln('// License (ODbL).')
+    ..writeln("import 'package:domain/domain.dart';")
+    ..writeln()
+    ..writeln('/// Lower-case product names and the usual aisle of each.')
+    ..writeln('const Map<String, SeededSection> openFoodFactsAisles = {');
+  for (final MapEntry(key: name, value: aisle) in aisles.entries) {
+    final quoted = name.replaceAll(r'\', r'\\').replaceAll("'", r"\'");
+    out.writeln("  '${quoted.replaceAll(r'$', r'\$')}': SeededSection.$aisle,");
+  }
+  out.writeln('};');
+  return out.toString();
+}
+
+class _Entry {
+  new(this.key, this.parents, this.names);
+
+  final String key;
+  final List<String> parents;
+  final Map<String, List<String>> names;
+
+  Iterable<String> namesIn(Set<String> languages) sync* {
+    for (final MapEntry(key: language, value: list) in names.entries) {
+      if (!languages.contains(language)) {
+        continue;
+      }
+      for (final name in list) {
+        if (name.split(RegExp(r'\s+')).length <= _maxWords) {
+          yield name.toLowerCase();
+        }
+      }
+    }
+  }
+}

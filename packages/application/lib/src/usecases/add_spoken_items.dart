@@ -17,8 +17,8 @@ class AddSpokenItems {
     required this._memory,
     required this._clock,
     required this._ids,
+    required this._catalogue,
     this._parser = const UtteranceParser(),
-    this._catalogue = const ProductCatalogue(),
   });
 
   final ShoppingListRepository _lists;

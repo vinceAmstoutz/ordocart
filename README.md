@@ -23,8 +23,9 @@ actually laid out. Android and iOS, one Flutter codebase.
 - **Walk the shop in order.** Map each of your shops: it starts with the usual
   aisles (frozen, dairy, bakery...). Remove the ones it lacks, add aisles of
   its own, drag them into the order you walk them; every shop keeps its own
-  setup. File an item under its aisle once, and the list sorts itself into
-  walking order; the shop remembers where that item lives next time.
+  setup. Common products go straight to their usual aisle, so a new list is
+  already in walking order; file an item under another aisle once and the
+  shop remembers where it lives next time.
 
 ## Architecture
 
@@ -95,3 +96,12 @@ Test first, one behaviour at a time, and the red is observed before the code is
 written. The protocol, and the reasoning behind it, is in
 [CONTRIBUTING.md](CONTRIBUTING.md). It is enforced by review, not by CI, because
 no tool can tell whether you watched your test fail.
+
+## Data credits
+
+The product catalogue that files products under their usual aisle is
+generated from the [Open Food Facts](https://world.openfoodfacts.org)
+taxonomies, © Open Food Facts contributors, available under the
+[Open Database License](https://opendatacommons.org/licenses/odbl/1-0/).
+Regenerate it with `dart run tool/generate_product_catalogue.dart` after moving
+the commit pinned in `tool/product_aisles.yaml`.
