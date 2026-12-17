@@ -10,4 +10,8 @@ abstract interface class ShoppingListRepository {
 
   /// Stores [list], replacing any earlier version of it.
   Future<void> save(ShoppingList list);
+
+  /// Stores every list in [lists] together: all of them, or none if one
+  /// cannot be stored.
+  Future<void> saveAll(List<ShoppingList> lists);
 }
