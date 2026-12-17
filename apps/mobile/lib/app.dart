@@ -44,6 +44,7 @@ class ShoppingApp extends StatelessWidget {
         locale: language == null
             ? null
             : Locale(language.language.code, language.countryCode),
+        debugShowCheckedModeBanner: false,
         onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
         theme: brandTheme(Brightness.light),
         darkTheme: brandTheme(Brightness.dark),

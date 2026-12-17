@@ -21,4 +21,7 @@ Future<void> showOnPhone(WidgetTester tester) async {
     ..physicalSize = const Size(1080, 2340)
     ..devicePixelRatio = 3;
   addTearDown(tester.view.reset);
+  // Real shadows, not the outlines tests draw in their place.
+  debugDisableShadows = false;
+  addTearDown(() => debugDisableShadows = true);
 }
