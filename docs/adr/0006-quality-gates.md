@@ -2,6 +2,8 @@
 
 - **Status:** accepted
 - **Date:** 2026-08-30
+- **Amended:** 2026-12-17, presentation coverage raised to 100% once the
+  golden suite covered every screen
 
 ## Context
 

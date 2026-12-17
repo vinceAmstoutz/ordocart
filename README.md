@@ -79,7 +79,7 @@ Every one of these blocks a merge. None is advisory.
 | Formatting | zero deviation from `dart format` |
 | Static analysis | zero infos, warnings or errors, with strict casts, inference and raw types |
 | Architecture | zero violations of `architecture.yaml` |
-| Coverage | 100% domain and application, 85% infrastructure, 70% presentation |
+| Coverage | 100% domain and application, 85% infrastructure, 100% presentation |
 | Mutation | 100% MSI on the domain |
 | Dependency freshness | no direct dependency behind its latest release |
 | Gate self-check | each gate is proven to reject a deliberate violation |
