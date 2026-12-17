@@ -79,7 +79,7 @@ final Map<String, _Scene> _scenes = {
   },
   'settings_language': (tester) async {
     await tester.tapAndSettle(find.byTooltip('Settings'));
-    await tester.tapAndSettle(find.byType(DropdownButton<SpokenLocale>));
+    await tester.tapAndSettle(find.byType(DropdownButton<SpokenLocale?>));
   },
 };
 
