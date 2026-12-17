@@ -5,18 +5,10 @@
 # quietly passed on a command line inside a workflow file.
 
 coverage:
-  # Applied to any package not listed below.
-  default: 90
-
-  # Layers with no I/O have no excuse for uncovered lines. Adapters do: some
-  # platform failure paths cannot be provoked in a test, and pretending
-  # otherwise produces tests that assert nothing in order to move a number.
-  packages:
-    domain: 100
-    application: 100
-    architecture_guard: 100
-    infrastructure: 85
-    ordocart: 100
+  # Every line is exercised by a test that checks what it does, adapters
+  # included: a new package starts at the same bar.
+  default: 100
+  packages: {}
 
   # Generated code is the generator's responsibility.
   exclude:
