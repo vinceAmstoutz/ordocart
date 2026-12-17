@@ -98,6 +98,95 @@ void main() {
       expect(_parse('milk.').single.label.value, 'milk');
     });
 
+    test('drops the request said before what to buy', () {
+      expect(
+        _parse('il me faut des œufs', SpokenLanguage.french).single.label.value,
+        'œufs',
+      );
+    });
+
+    test('drops a request made of several words', () {
+      expect(
+        _parse("j'ai besoin de lait", SpokenLanguage.french).single.label.value,
+        'lait',
+      );
+    });
+
+    test('drops an article joined to the word by an apostrophe', () {
+      expect(
+        _parse("j'ai besoin d'œufs", SpokenLanguage.french).single.label.value,
+        'œufs',
+      );
+    });
+
+    test('reads a typographic apostrophe like a plain one', () {
+      expect(
+        _parse('j’ai besoin d’œufs', SpokenLanguage.french).single.label.value,
+        'œufs',
+      );
+    });
+
+    test('keeps what follows the article, however the request was put', () {
+      expect(
+        _parse(
+          'est-ce que tu peux rajouter du lait',
+          SpokenLanguage.french,
+        ).single.label.value,
+        'lait',
+      );
+    });
+
+    test('keeps a product whose name holds an article', () {
+      expect(
+        _parse('sauce à la tomate', SpokenLanguage.french).single.label.value,
+        'sauce à tomate',
+      );
+    });
+
+    test('starts a new item at each amount said after a product', () {
+      expect(
+        _parse(
+          'pâte feuilletée 500 g gruyère 2 œufs',
+          SpokenLanguage.french,
+        ).map((item) => item.label.value),
+        <String>['pâte feuilletée', 'gruyère', 'œufs'],
+      );
+    });
+
+    test('reads a product the recogniser wrote as a homophone', () {
+      final item = _parse('14 e', SpokenLanguage.french).single;
+
+      expect(item.label.value, 'œufs');
+      expect(item.quantity, Quantity(14, MeasurementUnit.piece));
+    });
+
+    test('keeps what follows the amount, however the request was put', () {
+      final item = _parse(
+        'il me faudrait vraiment 2 bananes',
+        SpokenLanguage.french,
+      ).single;
+
+      expect(item.label.value, 'bananes');
+      expect(item.quantity, Quantity(2, MeasurementUnit.piece));
+    });
+
+    test('keeps what follows an elided article after a request', () {
+      expect(
+        _parse(
+          "il nous faudrait plein d'oignons",
+          SpokenLanguage.french,
+        ).single.label.value,
+        'oignons',
+      );
+    });
+
+    test('reads an amount said after the product as its quantity', () {
+      final item = _parse('lait 2 litres', SpokenLanguage.french).single;
+
+      expect(item.label.value, 'lait');
+      expect(item.quantity, Quantity(2, MeasurementUnit.litre));
+    });
+
     test('keeps a unit word that no amount comes before', () {
       expect(_parse('packet soup').single.label.value, 'packet soup');
     });
