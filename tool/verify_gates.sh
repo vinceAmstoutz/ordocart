@@ -88,6 +88,19 @@ expect_rejection "architecture rejects getIt outside the composition root" \
   "dart run architecture_guard:verify"
 rm -f "$VIOLATION"
 
+# --------------------------------------------------------------------- tests
+VIOLATION="packages/domain/test/_gate_probe_failing_test.dart"
+CREATED_FILES+=("$VIOLATION")
+cat > "$VIOLATION" <<'DART'
+import 'package:test/test.dart';
+
+/// Probe: a failing test that must fail the run, wherever it sits.
+void main() => test('gate probe', () => fail('gate probe'));
+DART
+expect_rejection "tests reject a failing test in a pure Dart package" \
+  "MELOS_PACKAGES=domain melos run test"
+rm -f "$VIOLATION"
+
 # ------------------------------------------------------------------ coverage
 VIOLATION="packages/domain/lib/src/_gate_probe_uncovered.dart"
 CREATED_FILES+=("$VIOLATION")
