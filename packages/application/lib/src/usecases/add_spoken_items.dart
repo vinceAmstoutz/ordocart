@@ -18,7 +18,6 @@ class AddSpokenItems {
     required this._clock,
     required this._ids,
     required this._catalogue,
-    this._parser = const UtteranceParser(),
   });
 
   final ShoppingListRepository _lists;
@@ -26,13 +25,13 @@ class AddSpokenItems {
   final SectionMemory _memory;
   final Clock _clock;
   final IdFactory _ids;
-  final UtteranceParser _parser;
   final ProductCatalogue _catalogue;
 
   /// Adds everything understood from [utterance] and returns the list it
   /// landed on, or null when nothing was understood and no list was open.
   Future<ShoppingList?> call(Utterance utterance) async {
-    final spoken = _parser.parse(utterance);
+    // The catalogue that files products also tells apart those said in a row.
+    final spoken = UtteranceParser(catalogue: _catalogue).parse(utterance);
     if (spoken.isEmpty) {
       return await _lists.findOpen();
     }
