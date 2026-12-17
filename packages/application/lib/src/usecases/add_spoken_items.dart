@@ -4,6 +4,7 @@ import 'package:application/src/ports/section_memory.dart';
 import 'package:application/src/ports/shopping_list_repository.dart';
 import 'package:application/src/ports/store_layout_repository.dart';
 import 'package:application/src/usecases/aisle_finder.dart';
+import 'package:application/src/usecases/open_lists.dart';
 import 'package:domain/domain.dart';
 
 /// Puts what was just said onto the list being shopped.
@@ -34,14 +35,15 @@ class AddSpokenItems {
   /// Adds everything understood from [utterance] and returns the list it
   /// landed on, or null when nothing was understood and no list was open.
   Future<ShoppingList?> call(Utterance utterance) async {
+    final shop = await _layouts.findActive();
+    final open = await _lists.openFor(shop?.id);
     // The catalogue that files products also tells apart those said in a row.
     final spoken = UtteranceParser(catalogue: _catalogue).parse(utterance);
     if (spoken.isEmpty) {
-      return await _lists.findOpen();
+      return open;
     }
 
-    var list = await _lists.findOpen() ?? _openList();
-    final shop = await _layouts.findActive();
+    var list = open ?? _openList(shop?.id);
 
     for (final item in spoken) {
       list = list.add(
@@ -62,11 +64,12 @@ class AddSpokenItems {
     return list;
   }
 
-  ShoppingList _openList() {
+  ShoppingList _openList(Id<StoreLayout>? shopId) {
     final now = _clock.now();
     return ShoppingList.opened(
       id: _ids.create<ShoppingList>(),
       name: PeriodListName(month: now.month, year: now.year),
+      shopId: shopId,
     );
   }
 }

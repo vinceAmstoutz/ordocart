@@ -112,6 +112,72 @@ void main() {
     );
 
     blocTest<ShoppingTripCubit, TripState>(
+      'keeps a list of its own for each shop',
+      build: trip,
+      setUp: () async {
+        for (final shop in ['market', 'bakery']) {
+          await layouts.save(
+            StoreLayout(
+              id: Id<StoreLayout>(shop),
+              name: SectionName(shop),
+              sections: const <StoreSection>[],
+            ),
+          );
+        }
+      },
+      act: (cubit) async {
+        await layouts.activate(Id<StoreLayout>('market'));
+        await cubit.type('milk', SpokenLocale.englishUs);
+        await layouts.activate(Id<StoreLayout>('bakery'));
+        await cubit.type('bread', SpokenLocale.englishUs);
+      },
+      skip: 1,
+      expect: () => <Matcher>[
+        isA<TripState>().having(
+          (state) => state.items.map((item) => item.label.value),
+          'items',
+          <String>['bread'],
+        ),
+      ],
+    );
+
+    blocTest<ShoppingTripCubit, TripState>(
+      "moves an item to another shop's list",
+      build: trip,
+      setUp: () async {
+        for (final shop in ['market', 'bakery']) {
+          await layouts.save(
+            StoreLayout(
+              id: Id<StoreLayout>(shop),
+              name: SectionName(shop),
+              sections: const <StoreSection>[],
+            ),
+          );
+        }
+        await layouts.activate(Id<StoreLayout>('market'));
+      },
+      act: (cubit) async {
+        await cubit.type('milk and bread', SpokenLocale.englishUs);
+        final bread = cubit.state.items.last.id;
+        await cubit.moveTo(bread, Id<StoreLayout>('bakery'));
+      },
+      skip: 1,
+      expect: () => <Matcher>[
+        isA<TripState>().having(
+          (state) => state.items.map((item) => item.label.value),
+          'items',
+          <String>['milk'],
+        ),
+      ],
+      verify: (_) async {
+        final bakery = (await lists.findOpen()).singleWhere(
+          (list) => list.shopId == Id<StoreLayout>('bakery'),
+        );
+        expect(bakery.items.single.label, ItemLabel('bread'));
+      },
+    );
+
+    blocTest<ShoppingTripCubit, TripState>(
       'puts what the shopper said on the list',
       build: trip,
       setUp: () => speech.heard = 'milk and bread',

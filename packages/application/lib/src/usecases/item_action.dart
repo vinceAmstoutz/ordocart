@@ -1,12 +1,7 @@
 import 'package:application/src/ports/shopping_list_repository.dart';
+import 'package:application/src/usecases/open_lists.dart';
 import 'package:domain/domain.dart';
 import 'package:meta/meta.dart';
-
-/// Raised when something is asked of the current list and there is not one.
-class NoListBeingShopped implements Exception {
-  /// Creates the failure.
-  const new();
-}
 
 /// Shared shape of the use cases that change one item on the open list.
 ///
@@ -22,11 +17,7 @@ abstract class ItemAction {
 
   /// Applies the change to [itemId] and returns the list as it now stands.
   Future<ShoppingList> call(Id<ShoppingItem> itemId) async {
-    final list = await _lists.findOpen();
-    if (list == null) {
-      throw const NoListBeingShopped();
-    }
-
+    final list = await _lists.openWith(itemId);
     final changed = apply(list, itemId);
     await _lists.save(changed);
     return changed;

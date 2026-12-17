@@ -21,6 +21,8 @@
   "addAisle": "Añadir pasillo",
   "aisleName": "Nombre del pasillo",
   "add": "Añadir",
+  "whichShop": "¿Para qué tienda es esta lista?",
+  "moveToShop": "Mover a otra tienda",
   "renameList": "Renombrar la lista",
   "listName": "Nombre de la lista",
   "edit": "Editar",

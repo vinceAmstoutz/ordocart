@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordocart/shop/aisle_picker.dart';
+import 'package:ordocart/shop/shop_picker.dart';
+import 'package:ordocart/trip/shop_switcher.dart';
 
 import '../support/harness.dart';
 import '../support/scripted_speech.dart';
@@ -40,6 +42,20 @@ void main() {
 
       expect(find.text('milk'), findsOneWidget);
       expect(find.text('bread'), findsOneWidget);
+    });
+
+    testWidgets('lists nothing when the shopper cancels typing', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester);
+
+      await tester.tapAndSettle(find.byTooltip('Type items'));
+      await tester.enterText(find.byType(TextField), 'milk');
+      await tester.pump();
+      await tester.tapAndSettle(find.text('Cancel'));
+
+      expect(find.byType(TextField), findsNothing);
+      expect(find.text('milk'), findsNothing);
     });
 
     testWidgets('corrects an item to what the shopper types', (tester) async {
@@ -164,6 +180,110 @@ void main() {
         tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
         isNull,
       );
+    });
+
+    testWidgets("moves an item to another shop's list", (tester) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'bread');
+      await tester.tapAndSettle(find.byTooltip('Shop map'));
+      await createShop(tester, 'Market');
+      await createShop(tester, 'Bakery');
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tapMicrophone(tester);
+      await pickShop(tester, 'Market');
+
+      await tester.tapAndSettle(find.byIcon(Icons.more_vert));
+      await tester.tapAndSettle(find.text('Move to another shop'));
+      await tester.tapAndSettle(
+        find.descendant(
+          of: find.byType(ShopPicker),
+          matching: find.text('Bakery'),
+        ),
+      );
+
+      expect(find.text('bread'), findsNothing);
+      await tester.tapAndSettle(find.byTooltip('Shop map'));
+      await tester.tapAndSettle(find.text('Market'));
+      await tester.tapAndSettle(find.text('Bakery').last);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('bread'), findsOneWidget);
+    });
+
+    testWidgets("switches to another shop's list", (tester) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'bread');
+      await tester.tapAndSettle(find.byTooltip('Shop map'));
+      await createShop(tester, 'Market');
+      await createShop(tester, 'Bakery');
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tapMicrophone(tester);
+      await pickShop(tester, 'Market');
+
+      await tester.tapAndSettle(find.byTooltip('Shop'));
+      await tester.tapAndSettle(
+        find.descendant(
+          of: find.byType(ShopPicker),
+          matching: find.text('Bakery'),
+        ),
+      );
+
+      expect(find.text('bread'), findsNothing);
+    });
+
+    testWidgets('asks which shop a new list is for', (tester) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'bread');
+      await tester.tapAndSettle(find.byTooltip('Shop map'));
+      await createShop(tester, 'Market');
+      await createShop(tester, 'Bakery');
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      await tapMicrophone(tester);
+      await pickShop(tester, 'Bakery');
+
+      expect(find.text('bread'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(ShopSwitcher),
+          matching: find.text('Bakery'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('adds nothing when the shop question is dismissed', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'bread');
+      await tester.tapAndSettle(find.byTooltip('Shop map'));
+      await createShop(tester, 'Market');
+      await createShop(tester, 'Bakery');
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      await tapMicrophone(tester);
+      await tester.tapAt(const Offset(8, 8));
+      await tester.pumpAndSettle();
+
+      expect(find.text('bread'), findsNothing);
+    });
+
+    testWidgets('asks which shop before typing a new list', (tester) async {
+      await pumpShoppingApp(tester);
+      await tester.tapAndSettle(find.byTooltip('Shop map'));
+      await createShop(tester, 'Market');
+      await createShop(tester, 'Bakery');
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      await tester.tapAndSettle(find.byTooltip('Type items'));
+      await pickShop(tester, 'Bakery');
+      await tester.enterText(find.byType(TextField), 'bread');
+      await tester.pump();
+      await tester.tapAndSettle(find.text('Add'));
+
+      expect(find.text('bread'), findsOneWidget);
     });
 
     testWidgets('ticks an item off once it is in the basket', (tester) async {
@@ -345,3 +465,8 @@ Future<void> sayAndFile(
     find.descendant(of: find.byType(AislePicker), matching: find.text(aisle)),
   );
 }
+
+/// Picks [shop] in the shop picker on screen.
+Future<void> pickShop(WidgetTester tester, String shop) => tester.tapAndSettle(
+  find.descendant(of: find.byType(ShopPicker), matching: find.text(shop)),
+);

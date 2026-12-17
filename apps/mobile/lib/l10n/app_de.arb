@@ -21,6 +21,8 @@
   "addAisle": "Gang hinzufügen",
   "aisleName": "Name des Gangs",
   "add": "Hinzufügen",
+  "whichShop": "Für welches Geschäft ist diese Liste?",
+  "moveToShop": "In ein anderes Geschäft verschieben",
   "renameList": "Liste umbenennen",
   "listName": "Listenname",
   "edit": "Bearbeiten",

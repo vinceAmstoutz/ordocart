@@ -57,7 +57,7 @@ void main() {
       await PickUpItem(lists: lists)(Id<ShoppingItem>('i1'));
 
       expect(
-        (await lists.findOpen())!.items.single.status,
+        (await lists.findOpen()).single.items.single.status,
         ItemStatus.inBasket,
       );
     });
@@ -67,7 +67,7 @@ void main() {
 
       await RemoveItem(lists: lists)(Id<ShoppingItem>('i1'));
 
-      expect((await lists.findOpen())!.items, isEmpty);
+      expect((await lists.findOpen()).single.items, isEmpty);
     });
 
     test('flag an item the shop did not stock', () async {
@@ -76,7 +76,7 @@ void main() {
       await MarkItemNotStocked(lists: lists)(Id<ShoppingItem>('i1'));
 
       expect(
-        (await lists.findOpen())!.items.single.status,
+        (await lists.findOpen()).single.items.single.status,
         ItemStatus.unavailable,
       );
     });
@@ -87,7 +87,10 @@ void main() {
 
       await ReconsiderItem(lists: lists)(Id<ShoppingItem>('i1'));
 
-      expect((await lists.findOpen())!.items.single.status, ItemStatus.pending);
+      expect(
+        (await lists.findOpen()).single.items.single.status,
+        ItemStatus.pending,
+      );
     });
   });
 
@@ -112,7 +115,10 @@ void main() {
           const Utterance(text: 'please', language: SpokenLanguage.english),
         );
 
-        expect((await lists.findOpen())!.items.single.label, ItemLabel('milk'));
+        expect(
+          (await lists.findOpen()).single.items.single.label,
+          ItemLabel('milk'),
+        );
       },
     );
 
@@ -125,7 +131,7 @@ void main() {
       );
 
       expect(
-        (await lists.findOpen())!.items.map((item) => item.label),
+        (await lists.findOpen()).single.items.map((item) => item.label),
         <ItemLabel>[ItemLabel('milk'), ItemLabel('bread')],
       );
     });
@@ -160,7 +166,7 @@ void main() {
       );
 
       expect(
-        (await lists.findOpen())!.items.single.sectionId,
+        (await lists.findOpen()).single.items.single.sectionId,
         Id<StoreSection>('oven'),
       );
     });
@@ -169,8 +175,56 @@ void main() {
   group('RenameList', () {
     test('refuses to rename when no list is being shopped', () async {
       expect(
-        () => RenameList(lists: lists)(CustomListName('Party')),
+        () => RenameList(lists: lists, layouts: InMemoryStoreLayouts())(
+          CustomListName('Party'),
+        ),
         throwsA(isA<NoListBeingShopped>()),
+      );
+    });
+  });
+
+  group('MoveItemToShop', () {
+    test('joins the list the other shop already has', () async {
+      await givenAnOpenListWith('bread');
+      await lists.save(
+        ShoppingList.opened(
+          id: Id<ShoppingList>('bakery list'),
+          name: PeriodListName(month: 8, year: 2026),
+          shopId: Id<StoreLayout>('bakery'),
+        ),
+      );
+
+      await MoveItemToShop(
+        lists: lists,
+        clock: FixedClock(DateTime(2026, 8, 3)),
+        ids: SequentialIds(),
+      )(Id<ShoppingItem>('i1'), Id<StoreLayout>('bakery'));
+
+      expect([
+        for (final list in await lists.findOpen())
+          (list.id.value, list.items.length),
+      ], unorderedEquals([('l1', 0), ('bakery list', 1)]));
+    });
+
+    test('keeps the item where it was when the move fails', () async {
+      await givenAnOpenListWith('bread');
+      lists.unwritable = Id<ShoppingList>('id-1');
+
+      await expectLater(
+        MoveItemToShop(
+          lists: lists,
+          clock: FixedClock(DateTime(2026, 8, 3)),
+          ids: SequentialIds(),
+        )(Id<ShoppingItem>('i1'), Id<StoreLayout>('bakery')),
+        throwsStateError,
+      );
+
+      expect(
+        [
+          for (final list in await lists.findOpen())
+            (list.id.value, list.items.length),
+        ],
+        [('l1', 1)],
       );
     });
   });
