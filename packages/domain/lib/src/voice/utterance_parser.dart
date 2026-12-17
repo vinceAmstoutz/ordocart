@@ -53,17 +53,18 @@ class UtteranceParser {
   ) sync* {
     var current = <String>[];
     var afterName = false;
-    var index = 0;
-    while (index < fragment.length) {
-      final length = _catalogue.longestNameAt(fragment, index, language);
-      if (length > 0 && afterName) {
-        yield current;
-        current = <String>[];
+    var nameEnd = 0;
+    for (var index = 0; index < fragment.length; index++) {
+      if (index >= nameEnd) {
+        final length = _catalogue.longestNameAt(fragment, index, language);
+        if (length > 0 && afterName) {
+          yield current;
+          current = <String>[];
+        }
+        afterName = length > 0;
+        nameEnd = index + length;
       }
-      final taken = length > 0 ? length : 1;
-      current.addAll(fragment.sublist(index, index + taken));
-      afterName = length > 0;
-      index += taken;
+      current.add(fragment[index]);
     }
     yield current;
   }
