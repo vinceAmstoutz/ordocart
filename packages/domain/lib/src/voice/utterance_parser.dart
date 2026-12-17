@@ -1,23 +1,34 @@
 import 'package:domain/src/shopping/item_label.dart';
 import 'package:domain/src/shopping/quantity.dart';
+import 'package:domain/src/store/product_catalogue.dart';
+import 'package:domain/src/store/store_section.dart';
 import 'package:domain/src/voice/lexicon.dart';
 import 'package:domain/src/voice/parsed_item.dart';
+import 'package:domain/src/voice/spoken_language.dart';
 import 'package:domain/src/voice/utterance.dart';
 import 'package:meta/meta.dart';
 
 /// Turns what was said into things to buy.
 @immutable
 class UtteranceParser {
-  /// Creates a parser.
-  const new();
+  /// Creates a parser that tells products said in a row apart by the names
+  /// [_catalogue] knows.
+  const new({
+    this._catalogue = const ProductCatalogue(
+      <SpokenLanguage, Map<String, SeededSection>>{},
+    ),
+  });
+
+  final ProductCatalogue _catalogue;
 
   /// Returns the items understood from [utterance].
   List<ParsedItem> parse(Utterance utterance) {
     final lexicon = Lexicon.of(utterance.language);
 
     return <ParsedItem>[
-      for (final List<String> fragment in _fragments(utterance.text, lexicon))
-        if (_item(fragment, lexicon) case final ParsedItem item) item,
+      for (final said in _fragments(utterance.text, lexicon))
+        for (final fragment in _byProduct(said, utterance.language))
+          if (_item(fragment, lexicon) case final ParsedItem item) item,
     ];
   }
 
@@ -31,6 +42,30 @@ class UtteranceParser {
     for (final piece in plain.split(RegExp('[,;]'))) {
       yield* _withQuantitiesAttached(_split(piece, lexicon), lexicon);
     }
+  }
+
+  /// Splits [fragment] where a product the catalogue knows starts right
+  /// after another: "lait pain". A word it does not know never splits, so
+  /// "café au lait" and names it lacks stay whole.
+  Iterable<List<String>> _byProduct(
+    List<String> fragment,
+    SpokenLanguage language,
+  ) sync* {
+    var current = <String>[];
+    var afterName = false;
+    var index = 0;
+    while (index < fragment.length) {
+      final length = _catalogue.longestNameAt(fragment, index, language);
+      if (length > 0 && afterName) {
+        yield current;
+        current = <String>[];
+      }
+      final taken = length > 0 ? length : 1;
+      current.addAll(fragment.sublist(index, index + taken));
+      afterName = length > 0;
+      index += taken;
+    }
+    yield current;
   }
 
   List<List<String>> _split(String piece, Lexicon lexicon) {
