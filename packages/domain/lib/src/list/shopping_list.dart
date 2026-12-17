@@ -124,6 +124,9 @@ class ShoppingList {
   /// Returns this list under [newName].
   ShoppingList renamed(ListName newName) => _copy(name: newName);
 
+  /// Returns this list, now walked in [shop].
+  ShoppingList walkedIn(Id<StoreLayout> shop) => _copy(shopId: shop);
+
   ShoppingList _mapItem(
     Id<ShoppingItem> itemId,
     ShoppingItem Function(ShoppingItem item) change,
@@ -157,12 +160,13 @@ class ShoppingList {
     ListName? name,
     ListStatus? status,
     List<ShoppingItem>? items,
+    Id<StoreLayout>? shopId,
   }) => ShoppingList.restored(
     id: id,
     name: name ?? this.name,
     status: status ?? this.status,
     items: items ?? this.items,
-    shopId: shopId,
+    shopId: shopId ?? this.shopId,
   );
 }
 
