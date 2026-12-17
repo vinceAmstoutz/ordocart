@@ -118,7 +118,10 @@ jobs:
         run: bash tool/badge_test.sh
       - name: Read the coverage badge
         id: badge
-        run: echo "json=$(bash tool/badge.sh coverage < coverage.log)" >> "$GITHUB_OUTPUT"
+        # Assigned first: inside echo, a failing badge.sh would go unnoticed.
+        run: |
+          json="$(bash tool/badge.sh coverage < coverage.log)"
+          echo "json=${json}" >> "$GITHUB_OUTPUT"
       - name: Publish coverage trace
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -150,7 +153,10 @@ jobs:
         run: melos run mutation | tee mutation.log
       - name: Read the mutation badge
         id: badge
-        run: echo "json=$(bash tool/badge.sh mutation < mutation.log)" >> "$GITHUB_OUTPUT"
+        # Assigned first: inside echo, a failing badge.sh would go unnoticed.
+        run: |
+          json="$(bash tool/badge.sh mutation < mutation.log)"
+          echo "json=${json}" >> "$GITHUB_OUTPUT"
       - name: Publish mutation report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
