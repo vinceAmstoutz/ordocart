@@ -24,6 +24,7 @@ void main() {
         <SpokenLanguage, Map<String, SeededSection>>{
           SpokenLanguage.english: <String, SeededSection>{
             'eggs': SeededSection.dairy,
+            'bread': SeededSection.bakery,
           },
         },
       ),
@@ -50,6 +51,12 @@ void main() {
         expect(open.name, PeriodListName(month: 8, year: 2026));
       },
     );
+
+    test('lists each product it knows said in a row on its own line', () async {
+      await addSpokenItems(said('eggs bread'));
+
+      expect((await lists.findOpen()).single.items, hasLength(2));
+    });
 
     test('puts what was said on that list', () async {
       await addSpokenItems(said('milk'));

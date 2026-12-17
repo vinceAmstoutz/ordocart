@@ -35,6 +35,17 @@ class ProductCatalogue {
     return null;
   }
 
+  /// How many of [words], from [start], make the longest product name the
+  /// catalogue knows in [language]; 0 when no name starts there.
+  int longestNameAt(List<String> words, int start, SpokenLanguage language) {
+    final aisles = _aisles[language] ?? const <String, SeededSection>{};
+    for (var end = words.length; end > start; end--) {
+      final name = words.sublist(start, end).join(' ').toLowerCase();
+      if (_named(aisles, name) != null) return end - start;
+    }
+    return 0;
+  }
+
   /// A name is listed in the plural ("breads") or the singular
   /// ("croissant"), whichever the shopper says: "bread", "croissants".
   SeededSection? _named(Map<String, SeededSection> aisles, String name) =>
