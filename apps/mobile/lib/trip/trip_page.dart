@@ -23,9 +23,12 @@ class TripPage extends StatelessWidget {
       appBar: AppBar(
         title: BlocSelector<ShoppingTripCubit, TripState, ShoppingList?>(
           selector: (trip) => trip.list,
-          builder: (context, list) => Text(
-            list == null ? strings.appTitle : strings.listTitle(list.name),
-          ),
+          builder: (context, list) => list == null
+              ? Text(strings.appTitle)
+              : InkWell(
+                  onTap: () => _rename(context, list),
+                  child: Text(strings.listTitle(list.name)),
+                ),
         ),
         actions: [
           IconButton(
@@ -80,6 +83,28 @@ class TripPage extends StatelessWidget {
 
   Future<void> _listen(BuildContext context) =>
       context.read<ShoppingTripCubit>().listen(context.spokenLocale);
+
+  Future<void> _rename(BuildContext context, ShoppingList list) async {
+    final trip = context.read<ShoppingTripCubit>();
+    final strings = AppLocalizations.of(context);
+    final name = await TextPrompt.ask(
+      context,
+      title: strings.renameList,
+      fieldLabel: strings.listName,
+      confirmLabel: strings.save,
+      read: _listName,
+      initialText: strings.listTitle(list.name),
+    );
+    if (name != null) await trip.rename(name);
+  }
+
+  static CustomListName? _listName(String text) {
+    try {
+      return CustomListName(text);
+    } on BlankListName {
+      return null;
+    }
+  }
 
   Future<void> _type(BuildContext context) async {
     final trip = context.read<ShoppingTripCubit>();
