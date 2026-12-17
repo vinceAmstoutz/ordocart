@@ -6,9 +6,8 @@ import 'package:ordocart/l10n/generated/app_localizations.dart';
 import 'package:ordocart/layout.dart';
 import 'package:ordocart/settings/settings_page.dart';
 import 'package:ordocart/shop/shop_page.dart';
-import 'package:ordocart/shop/shop_picker.dart';
-import 'package:ordocart/spoken_locale_of.dart';
 import 'package:ordocart/text_prompt.dart';
+import 'package:ordocart/trip/add_bar.dart';
 import 'package:ordocart/trip/aisle_card.dart';
 import 'package:ordocart/trip/basket_progress.dart';
 import 'package:ordocart/trip/list_title.dart';
@@ -24,36 +23,6 @@ class TripPage extends StatelessWidget {
     final strings = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        toolbarHeight: 88,
-        titleSpacing: 20,
-        title: BlocBuilder<ShoppingTripCubit, TripState>(
-          builder: (context, trip) => Row(
-            spacing: 14,
-            children: [
-              if (trip.items.isNotEmpty) BasketProgress(trip.items),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    switch (trip.list) {
-                      null => Text(strings.appTitle, style: _titleStyle),
-                      final list => InkWell(
-                        onTap: () => _rename(context, list),
-                        child: Text(
-                          strings.listTitle(list.name),
-                          style: _titleStyle,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    },
-                    const ShopSwitcher(),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
         actions: [
           IconButton(
             tooltip: strings.shops,
@@ -75,6 +44,42 @@ class TripPage extends StatelessWidget {
             onPressed: () => context.read<ShoppingTripCubit>().finish(),
           ),
         ],
+        // The list's name gets the whole width, under the actions, so long
+        // names and long words still fit.
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(BasketProgress.size + 20),
+          child: BlocBuilder<ShoppingTripCubit, TripState>(
+            builder: (context, trip) => Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+              child: Row(
+                spacing: 14,
+                children: [
+                  if (trip.items.isNotEmpty) BasketProgress(trip.items),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        switch (trip.list) {
+                          null => Text(strings.appTitle, style: _titleStyle),
+                          final list => InkWell(
+                            onTap: () => _rename(context, list),
+                            child: Text(
+                              strings.listTitle(list.name),
+                              style: _titleStyle,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        },
+                        const ShopSwitcher(),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
       body: BlocListener<ShopCubit, ShopState>(
         // The walking order follows the shop map, so re-walk the list
@@ -85,7 +90,7 @@ class TripPage extends StatelessWidget {
             Expanded(
               child: BlocBuilder<ShoppingTripCubit, TripState>(
                 builder: (context, trip) => trip.items.isEmpty
-                    ? Center(child: Text(strings.emptyTrip))
+                    ? const _EmptyTrip()
                     : ListView(
                         padding: clearOfAddButtons,
                         children: [
@@ -101,39 +106,15 @@ class TripPage extends StatelessWidget {
           ],
         ),
       ),
-      // Both ways of adding sit together, each with its name: typing is the
-      // quieter of the two.
-      floatingActionButton: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        spacing: 12,
-        children: [
-          FloatingActionButton.extended(
-            heroTag: 'type',
-            elevation: 1,
-            backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
-            onPressed: () => _type(context),
-            icon: const Icon(Icons.edit),
-            label: Text(strings.typeItems),
-          ),
-          BlocSelector<ShoppingTripCubit, TripState, bool>(
-            selector: (trip) => trip.isListening,
-            builder: (context, isListening) => FloatingActionButton.extended(
-              heroTag: 'speak',
-              onPressed: isListening
-                  ? context.read<ShoppingTripCubit>().stopListening
-                  : () => _listen(context),
-              icon: Icon(isListening ? Icons.stop : Icons.mic),
-              label: Text(isListening ? strings.listening : strings.speak),
-            ),
-          ),
-        ],
-      ),
+      // Both ways of adding share one bar along the thumb: speaking, the
+      // usual way, takes most of it.
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      floatingActionButton: const AddBar(),
     );
   }
 
   static const TextStyle _titleStyle = TextStyle(
-    fontSize: 28,
+    fontSize: 30,
     fontWeight: FontWeight.w800,
     letterSpacing: -0.5,
   );
@@ -158,31 +139,6 @@ class TripPage extends StatelessWidget {
     return stops;
   }
 
-  Future<void> _listen(BuildContext context) async {
-    final trip = context.read<ShoppingTripCubit>();
-    final language = context.spokenLocale;
-    if (await _shopChosenFor(context)) await trip.listen(language);
-  }
-
-  /// Whether new items know their list: with several shops and no list yet,
-  /// the shopper first says which shop the new list is for.
-  Future<bool> _shopChosenFor(BuildContext context) async {
-    final shops = context.read<ShopCubit>();
-    if (context.read<ShoppingTripCubit>().state.list != null ||
-        shops.state.shops.length < 2) {
-      return true;
-    }
-    final strings = AppLocalizations.of(context);
-    final chosen = await showDialog<StoreLayout>(
-      context: context,
-      builder: (_) =>
-          ShopPicker(title: strings.whichShop, shops: shops.state.shops),
-    );
-    if (chosen == null) return false;
-    await shops.choose(chosen.id);
-    return true;
-  }
-
   Future<void> _rename(BuildContext context, ShoppingList list) async {
     final trip = context.read<ShoppingTripCubit>();
     final strings = AppLocalizations.of(context);
@@ -204,20 +160,40 @@ class TripPage extends StatelessWidget {
       return null;
     }
   }
+}
 
-  Future<void> _type(BuildContext context) async {
-    final trip = context.read<ShoppingTripCubit>();
-    final language = context.spokenLocale;
-    final strings = AppLocalizations.of(context);
-    if (!await _shopChosenFor(context)) return;
-    if (!context.mounted) return;
-    final typed = await TextPrompt.ask(
-      context,
-      title: strings.typeItems,
-      fieldLabel: strings.items,
-      confirmLabel: strings.add,
-      read: typedText,
+/// What the trip shows before anything is listed: a basket waiting to be
+/// filled, and how to start.
+class _EmptyTrip extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(40, 0, 40, 120),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 20,
+          children: [
+            CircleAvatar(
+              radius: 56,
+              backgroundColor: theme.colorScheme.primaryContainer,
+              child: Icon(
+                Icons.shopping_basket_outlined,
+                size: 52,
+                color: theme.colorScheme.primary,
+              ),
+            ),
+            Text(
+              AppLocalizations.of(context).emptyTrip,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleMedium,
+            ),
+          ],
+        ),
+      ),
     );
-    if (typed != null) await trip.type(typed, language);
   }
 }

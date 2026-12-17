@@ -18,7 +18,12 @@ class ShopPage extends StatelessWidget {
       appBar: AppBar(title: Text(strings.shops)),
       body: BlocBuilder<ShopCubit, ShopState>(
         builder: (context, shop) => switch (shop.active) {
-          null => Center(child: Text(strings.noShop)),
+          null => Center(
+            child: Padding(
+              padding: const EdgeInsets.all(40),
+              child: Text(strings.noShop, textAlign: TextAlign.center),
+            ),
+          ),
           final StoreLayout active => Column(
             children: [
               ListTile(

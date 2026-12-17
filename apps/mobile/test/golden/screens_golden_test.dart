@@ -170,7 +170,12 @@ Future<void> _twoShops(WidgetTester tester) async {
 Future<void> _confirmTyped(WidgetTester tester, String text) async {
   await tester.enterText(find.byType(TextField), text);
   await tester.pump();
-  await tester.tapAndSettle(find.byType(FilledButton));
+  await tester.tapAndSettle(
+    find.descendant(
+      of: find.byType(Dialog),
+      matching: find.byType(FilledButton),
+    ),
+  );
 }
 
 Future<void> _openMenuOf(WidgetTester tester, String item) =>

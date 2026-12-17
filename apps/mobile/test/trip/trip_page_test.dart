@@ -188,7 +188,9 @@ void main() {
       await tester.pump();
 
       expect(
-        tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+        tester
+            .widget<FilledButton>(find.widgetWithText(FilledButton, 'Save'))
+            .onPressed,
         isNull,
       );
     });
