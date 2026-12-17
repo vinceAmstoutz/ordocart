@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordocart/l10n/generated/app_localizations.dart';
 import 'package:ordocart/shop/aisle_picker.dart';
-import 'package:ordocart/shop/section_title.dart';
 import 'package:ordocart/shop/shop_picker.dart';
 import 'package:ordocart/spoken_locale_of.dart';
 import 'package:ordocart/text_prompt.dart';
@@ -35,10 +34,9 @@ class ItemTile extends StatelessWidget {
             ticked! ? trip.pickUp(item.id) : trip.reconsider(item.id),
       ),
       title: Text(strings.itemTitle(item)),
-      subtitle: switch (_note(strings, shop)) {
-        final String note => Text(note),
-        null => null,
-      },
+      subtitle: item.status == ItemStatus.unavailable
+          ? Text(strings.notStocked)
+          : null,
       trailing: PopupMenuButton<VoidCallback>(
         onSelected: (action) => action(),
         itemBuilder: (context) => [
@@ -70,13 +68,6 @@ class ItemTile extends StatelessWidget {
   }
 
   /// What the shopper should know about the item besides its name.
-  String? _note(AppLocalizations strings, StoreLayout? shop) {
-    if (item.status == ItemStatus.unavailable) return strings.notStocked;
-    final aisle = shop?.sections
-        .where((section) => section.id == item.sectionId)
-        .firstOrNull;
-    return aisle == null ? null : strings.sectionTitle(aisle);
-  }
 
   Future<void> _correct(BuildContext context) async {
     final trip = context.read<ShoppingTripCubit>();

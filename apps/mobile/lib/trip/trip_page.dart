@@ -9,7 +9,7 @@ import 'package:ordocart/shop/shop_page.dart';
 import 'package:ordocart/shop/shop_picker.dart';
 import 'package:ordocart/spoken_locale_of.dart';
 import 'package:ordocart/text_prompt.dart';
-import 'package:ordocart/trip/item_tile.dart';
+import 'package:ordocart/trip/aisle_card.dart';
 import 'package:ordocart/trip/list_title.dart';
 import 'package:ordocart/trip/shop_switcher.dart';
 
@@ -68,7 +68,11 @@ class TripPage extends StatelessWidget {
                     : ListView(
                         padding: clearOfAddButtons,
                         children: [
-                          for (final item in trip.items) ItemTile(item),
+                          for (final (aisle, items) in _byAisle(
+                            trip.items,
+                            context.watch<ShopCubit>().state.active,
+                          ))
+                            AisleCard(aisle: aisle, items: items),
                         ],
                       ),
               ),
@@ -105,6 +109,26 @@ class TripPage extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  /// The walk, one stop per aisle: items in walking order are cut wherever
+  /// the aisle changes.
+  static List<(StoreSection?, List<ShoppingItem>)> _byAisle(
+    List<ShoppingItem> items,
+    StoreLayout? shop,
+  ) {
+    final stops = <(StoreSection?, List<ShoppingItem>)>[];
+    for (final item in items) {
+      final aisle = shop?.sections
+          .where((section) => section.id == item.sectionId)
+          .firstOrNull;
+      if (stops.lastOrNull case (final last, final taken) when last == aisle) {
+        taken.add(item);
+      } else {
+        stops.add((aisle, [item]));
+      }
+    }
+    return stops;
   }
 
   Future<void> _listen(BuildContext context) async {
