@@ -11,11 +11,17 @@ class NoListBeingShopped implements Exception {
 extension OpenLists on ShoppingListRepository {
   /// The open list walked in [shopId], or the one tied to no shop when
   /// [shopId] is null; null when there is none.
+  ///
+  /// A shop with no list of its own takes the one kept before any shop
+  /// existed, so what was listed then is not stranded.
   Future<ShoppingList?> openFor(Id<StoreLayout>? shopId) async {
-    for (final list in await findOpen()) {
+    final open = await findOpen();
+    ShoppingList? unscoped;
+    for (final list in open) {
       if (list.shopId == shopId) return list;
+      if (list.shopId == null) unscoped = list;
     }
-    return null;
+    return shopId == null ? null : unscoped?.walkedIn(shopId);
   }
 
   /// The open list [itemId] is on.

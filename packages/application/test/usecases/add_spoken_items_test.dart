@@ -97,6 +97,23 @@ void main() {
       );
     });
 
+    test('hands the list kept before any shop to the first shop', () async {
+      await addSpokenItems(said('milk'));
+      final shop = StoreLayout(
+        id: Id<StoreLayout>('shop'),
+        name: SectionName('Corner shop'),
+        sections: const <StoreSection>[],
+      );
+      await layouts.save(shop);
+      await layouts.activate(shop.id);
+
+      await addSpokenItems(said('bread'));
+
+      final open = (await lists.findOpen()).single;
+      expect(open.shopId, shop.id);
+      expect(open.items, hasLength(2));
+    });
+
     test('files a common product under its usual aisle in the shop', () async {
       final layout = StoreLayout(
         id: Id<StoreLayout>('shop'),

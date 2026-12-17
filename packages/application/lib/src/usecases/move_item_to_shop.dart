@@ -17,7 +17,10 @@ class MoveItemToShop {
   Future<void> call(Id<ShoppingItem> itemId, Id<StoreLayout> shopId) async {
     final from = await _lists.openWith(itemId);
     final item = from.items.firstWhere((candidate) => candidate.id == itemId);
-    final to = await _lists.openFor(shopId) ?? _openList(shopId);
+    final found = await _lists.openFor(shopId);
+    // The list kept before any shop is offered to every shop without one:
+    // the item still needs a list of its own there.
+    final to = found == null || found.id == from.id ? _openList(shopId) : found;
     await _lists.saveAll([from.remove(itemId), to.add(item)]);
   }
 
