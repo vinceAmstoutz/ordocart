@@ -50,6 +50,14 @@ final class DriftShoppingLists implements ShoppingListRepository {
     );
   });
 
+  @override
+  Future<void> saveAll(List<ShoppingList> lists) =>
+      _database.transaction(() async {
+        for (final list in lists) {
+          await save(list);
+        }
+      });
+
   Future<Map<String, List<ShoppingItem>>> _itemsByList() async {
     final query = _database.select(_database.shoppingItems)
       ..orderBy(<OrderClauseGenerator<ShoppingItems>>[

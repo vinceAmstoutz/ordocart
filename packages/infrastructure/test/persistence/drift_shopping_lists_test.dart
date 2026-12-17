@@ -124,6 +124,44 @@ void main() {
       expect((await lists.findOpen()).single.items, isEmpty);
     });
 
+    test('moves an item from one list to another in one write', () async {
+      final milk = ShoppingItem.pending(
+        id: Id<ShoppingItem>('i1'),
+        label: ItemLabel('milk'),
+      );
+      final from = _list('l1').add(milk);
+      await lists.save(from);
+
+      await lists.saveAll([from.remove(milk.id), _list('l2').add(milk)]);
+
+      expect(
+        {
+          for (final list in await lists.findOpen())
+            list.id.value: list.items.length,
+        },
+        {'l1': 0, 'l2': 1},
+      );
+    });
+
+    test('stores none of the lists when one cannot be stored', () async {
+      final milk = ShoppingItem.pending(
+        id: Id<ShoppingItem>('i1'),
+        label: ItemLabel('milk'),
+      );
+      await lists.save(_list('l1').add(milk));
+
+      // The milk is still on l1, so l2 cannot hold it too.
+      await expectLater(
+        lists.saveAll([_list('l3'), _list('l2').add(milk)]),
+        throwsA(anything),
+      );
+
+      expect(
+        [for (final list in await lists.findOpen()) list.id.value],
+        ['l1'],
+      );
+    });
+
     test('lists every list, newest first', () async {
       await lists.save(_list('older').close().list);
       await lists.save(_list('newer'));

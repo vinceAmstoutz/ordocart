@@ -25,6 +25,13 @@ class InMemoryShoppingLists implements ShoppingListRepository {
   Future<void> save(ShoppingList list) async {
     _byId[list.id.value] = list;
   }
+
+  @override
+  Future<void> saveAll(List<ShoppingList> lists) async {
+    for (final list in lists) {
+      await save(list);
+    }
+  }
 }
 
 /// Store layouts held in memory.
