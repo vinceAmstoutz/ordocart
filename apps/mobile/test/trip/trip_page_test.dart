@@ -35,7 +35,7 @@ void main() {
     testWidgets('lists what the shopper types', (tester) async {
       await pumpShoppingApp(tester);
 
-      await tester.tapAndSettle(find.byTooltip('Type items'));
+      await tester.tapAndSettle(find.text('Type items'));
       await tester.enterText(find.byType(TextField), 'milk and bread');
       await tester.pump();
       await tester.tapAndSettle(find.text('Add'));
@@ -49,7 +49,7 @@ void main() {
     ) async {
       await pumpShoppingApp(tester);
 
-      await tester.tapAndSettle(find.byTooltip('Type items'));
+      await tester.tapAndSettle(find.text('Type items'));
       await tester.enterText(find.byType(TextField), 'milk');
       await tester.pump();
       await tester.tapAndSettle(find.text('Cancel'));
@@ -288,7 +288,7 @@ void main() {
       await tester.pageBack();
       await tester.pumpAndSettle();
 
-      await tester.tapAndSettle(find.byTooltip('Type items'));
+      await tester.tapAndSettle(find.text('Type items'));
       await pickShop(tester, 'Bakery');
       await tester.enterText(find.byType(TextField), 'bread');
       await tester.pump();
