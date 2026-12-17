@@ -15,6 +15,7 @@ void main() {
     correctItem = CorrectItem(
       lists: lists,
       layouts: layouts,
+      ids: SequentialIds(),
       memory: InMemorySectionMemory(),
       catalogue: const ProductCatalogue(
         <SpokenLanguage, Map<String, SeededSection>>{
@@ -114,6 +115,20 @@ void main() {
         expect((await lists.findOpen())!.items.single.label, ItemLabel('milk'));
       },
     );
+
+    test('lists each other product the edit names on its own line', () async {
+      await givenAnOpenListWith('eggs');
+
+      await correctItem(
+        Id<ShoppingItem>('i1'),
+        const Utterance(text: 'milk bread', language: SpokenLanguage.english),
+      );
+
+      expect(
+        (await lists.findOpen())!.items.map((item) => item.label),
+        <ItemLabel>[ItemLabel('milk'), ItemLabel('bread')],
+      );
+    });
 
     test('files the item in the aisle of what it now is', () async {
       final shop = StoreLayout(

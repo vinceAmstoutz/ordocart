@@ -42,6 +42,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
        _correct = CorrectItem(
          lists: lists,
          layouts: layouts,
+         ids: ids,
          memory: memory,
          catalogue: catalogue,
        ),

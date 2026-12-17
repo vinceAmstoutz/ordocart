@@ -1,23 +1,34 @@
 import 'package:domain/src/shopping/item_label.dart';
 import 'package:domain/src/shopping/quantity.dart';
+import 'package:domain/src/store/product_catalogue.dart';
+import 'package:domain/src/store/store_section.dart';
 import 'package:domain/src/voice/lexicon.dart';
 import 'package:domain/src/voice/parsed_item.dart';
+import 'package:domain/src/voice/spoken_language.dart';
 import 'package:domain/src/voice/utterance.dart';
 import 'package:meta/meta.dart';
 
 /// Turns what was said into things to buy.
 @immutable
 class UtteranceParser {
-  /// Creates a parser.
-  const new();
+  /// Creates a parser that tells products said in a row apart by the names
+  /// [_catalogue] knows.
+  const new({
+    this._catalogue = const ProductCatalogue(
+      <SpokenLanguage, Map<String, SeededSection>>{},
+    ),
+  });
+
+  final ProductCatalogue _catalogue;
 
   /// Returns the items understood from [utterance].
   List<ParsedItem> parse(Utterance utterance) {
     final lexicon = Lexicon.of(utterance.language);
 
     return <ParsedItem>[
-      for (final List<String> fragment in _fragments(utterance.text, lexicon))
-        if (_item(fragment, lexicon) case final ParsedItem item) item,
+      for (final said in _fragments(utterance.text, lexicon))
+        for (final fragment in _byProduct(said, utterance.language))
+          if (_item(fragment, lexicon) case final ParsedItem item) item,
     ];
   }
 
@@ -31,6 +42,31 @@ class UtteranceParser {
     for (final piece in plain.split(RegExp('[,;]'))) {
       yield* _withQuantitiesAttached(_split(piece, lexicon), lexicon);
     }
+  }
+
+  /// Splits [fragment] where a product the catalogue knows starts right
+  /// after another: "lait pain". A word it does not know never splits, so
+  /// "café au lait" and names it lacks stay whole.
+  Iterable<List<String>> _byProduct(
+    List<String> fragment,
+    SpokenLanguage language,
+  ) sync* {
+    var current = <String>[];
+    var afterName = false;
+    var nameEnd = 0;
+    for (var index = 0; index < fragment.length; index++) {
+      if (index >= nameEnd) {
+        final length = _catalogue.longestNameAt(fragment, index, language);
+        if (length > 0 && afterName) {
+          yield current;
+          current = <String>[];
+        }
+        afterName = length > 0;
+        nameEnd = index + length;
+      }
+      current.add(fragment[index]);
+    }
+    yield current;
   }
 
   List<List<String>> _split(String piece, Lexicon lexicon) {
@@ -105,10 +141,7 @@ class UtteranceParser {
   }
 
   ParsedItem? _item(List<String> fragment, Lexicon lexicon) {
-    final tokens = fragment
-        .map((token) => _withoutElidedFiller(token, lexicon))
-        .where((token) => !lexicon.fillers.contains(token.toLowerCase()))
-        .toList(growable: false);
+    final tokens = _withoutLeadingFillers(fragment, lexicon);
     if (tokens.isEmpty) {
       return null;
     }
@@ -128,7 +161,10 @@ class UtteranceParser {
     }
 
     final words = [
-      for (final word in tokens.sublist(index))
+      for (final word in _withoutTrailingFillers(
+        _withoutLeadingFillers(tokens.sublist(index), lexicon),
+        lexicon,
+      ))
         lexicon.homophones[word.toLowerCase()] ?? word,
     ];
     if (words.isEmpty) {
@@ -143,9 +179,27 @@ class UtteranceParser {
     );
   }
 
-  /// "d'œufs" is "de" and "œufs" said as one word: keeps "œufs".
-  String _withoutElidedFiller(String token, Lexicon lexicon) =>
-      _elidedFiller(token, lexicon) ?? token;
+  /// Drops the courtesy said after a product: "pan por favor".
+  Iterable<String> _withoutTrailingFillers(
+    List<String> tokens,
+    Lexicon lexicon,
+  ) => tokens.reversed
+      .skipWhile((token) => lexicon.fillers.contains(token.toLowerCase()))
+      .toList()
+      .reversed;
+
+  /// Drops the small words said before a product or its amount, "du lait",
+  /// "2 kilos de pommes", but none inside its name: "sauce à la tomate". A
+  /// filler elided onto the first word is dropped too: "d'œufs" keeps "œufs".
+  List<String> _withoutLeadingFillers(List<String> tokens, Lexicon lexicon) {
+    final rest = tokens
+        .skipWhile((token) => lexicon.fillers.contains(token.toLowerCase()))
+        .toList();
+    if (rest.isNotEmpty) {
+      rest.first = _elidedFiller(rest.first, lexicon) ?? rest.first;
+    }
+    return rest;
+  }
 
   /// What follows a filler elided onto [token], or null when there is none.
   String? _elidedFiller(String token, Lexicon lexicon) {
