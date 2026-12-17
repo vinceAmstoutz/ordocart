@@ -3,6 +3,7 @@ import 'package:application/src/ports/id_factory.dart';
 import 'package:application/src/ports/section_memory.dart';
 import 'package:application/src/ports/shopping_list_repository.dart';
 import 'package:application/src/ports/store_layout_repository.dart';
+import 'package:application/src/usecases/aisle_finder.dart';
 import 'package:application/src/usecases/open_lists.dart';
 import 'package:domain/domain.dart';
 
@@ -30,6 +31,9 @@ class AddSpokenItems {
   final UtteranceParser _parser;
   final ProductCatalogue _catalogue;
 
+  AisleFinder get _aisles =>
+      AisleFinder(memory: _memory, catalogue: _catalogue);
+
   /// Adds everything understood from [utterance] and returns the list it
   /// landed on, or null when nothing was understood and no list was open.
   Future<ShoppingList?> call(Utterance utterance) async {
@@ -48,45 +52,17 @@ class AddSpokenItems {
           id: _ids.create<ShoppingItem>(),
           label: item.label,
           quantity: item.quantity,
-          sectionId: await _sectionFor(item.label, utterance.language, shop),
+          sectionId: await _aisles.aisleOf(
+            item.label,
+            utterance.language,
+            shop,
+          ),
         ),
       );
     }
 
     await _lists.save(list);
     return list;
-  }
-
-  /// The aisle this was last found in, when a shop is being walked and the
-  /// shopper has filed it before, else the shop's usual aisle for it. Unknown
-  /// things stay unfiled and sort to the end of the walk.
-  Future<Id<StoreSection>?> _sectionFor(
-    ItemLabel label,
-    SpokenLanguage language,
-    StoreLayout? shop,
-  ) async {
-    if (shop == null) {
-      return null;
-    }
-    return await _memory.recall(label, shop.id) ??
-        _usualAisle(label, language, shop);
-  }
-
-  Id<StoreSection>? _usualAisle(
-    ItemLabel label,
-    SpokenLanguage language,
-    StoreLayout shop,
-  ) {
-    final aisle = _catalogue.aisleOf(label, language);
-    if (aisle == null) {
-      return null;
-    }
-    for (final section in shop.sections) {
-      if (section.seededFrom == aisle) {
-        return section.id;
-      }
-    }
-    return null;
   }
 
   ShoppingList _openList(Id<StoreLayout>? shopId) {
