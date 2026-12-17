@@ -96,6 +96,8 @@ jobs:
   test:
     name: Tests and coverage
     runs-on: ubuntu-latest
+    outputs:
+      badge: ${{ steps.badge.outputs.json }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -110,7 +112,13 @@ jobs:
       - name: Bootstrap
         run: melos bootstrap
       - name: Run suites with coverage
-        run: melos run test:coverage
+        shell: bash
+        run: melos run test:coverage | tee coverage.log
+      - name: Test the badge maker
+        run: bash tool/badge_test.sh
+      - name: Read the coverage badge
+        id: badge
+        run: echo "json=$(bash tool/badge.sh coverage < coverage.log)" >> "$GITHUB_OUTPUT"
       - name: Publish coverage trace
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -122,6 +130,8 @@ jobs:
   mutation:
     name: Mutation (domain, 100% MSI)
     runs-on: ubuntu-latest
+    outputs:
+      badge: ${{ steps.badge.outputs.json }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -136,7 +146,11 @@ jobs:
       - name: Bootstrap
         run: melos bootstrap
       - name: Mutate
-        run: melos run mutation
+        shell: bash
+        run: melos run mutation | tee mutation.log
+      - name: Read the mutation badge
+        id: badge
+        run: echo "json=$(bash tool/badge.sh mutation < mutation.log)" >> "$GITHUB_OUTPUT"
       - name: Publish mutation report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -144,6 +158,34 @@ jobs:
           name: mutation-report
           path: build/mutation/
           retention-days: 7
+
+  # The README badges read what CI measured on main, kept on a branch of
+  # their own so publishing them never touches main's history.
+  badges:
+    name: Publish badges
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [test, mutation]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Write the figures to the badges branch
+        env:
+          COVERAGE: ${{ needs.test.outputs.badge }}
+          MUTATION: ${{ needs.mutation.outputs.badge }}
+          TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          git init -q badges
+          cd badges
+          printf '%s\n' "$COVERAGE" > coverage.json
+          printf '%s\n' "$MUTATION" > mutation.json
+          git add coverage.json mutation.json
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -q -m 'ci(repo): measure the badges on main'
+          git push -q --force \
+            "https://x-access-token:${TOKEN}@github.com/${REPOSITORY}.git" HEAD:badges
 
   dependencies:
     name: Dependency freshness
