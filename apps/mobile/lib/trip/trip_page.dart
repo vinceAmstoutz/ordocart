@@ -34,11 +34,6 @@ class TripPage extends StatelessWidget {
         ),
         actions: [
           IconButton(
-            tooltip: strings.typeItems,
-            icon: const Icon(Icons.keyboard),
-            onPressed: () => _type(context),
-          ),
-          IconButton(
             tooltip: strings.shops,
             icon: const Icon(Icons.storefront),
             onPressed: () => Navigator.of(
@@ -71,7 +66,7 @@ class TripPage extends StatelessWidget {
                 builder: (context, trip) => trip.items.isEmpty
                     ? Center(child: Text(strings.emptyTrip))
                     : ListView(
-                        padding: clearOfFloatingButton,
+                        padding: clearOfAddButtons,
                         children: [
                           for (final item in trip.items) ItemTile(item),
                         ],
@@ -81,13 +76,33 @@ class TripPage extends StatelessWidget {
           ],
         ),
       ),
-      floatingActionButton: BlocSelector<ShoppingTripCubit, TripState, bool>(
-        selector: (trip) => trip.isListening,
-        builder: (context, isListening) => FloatingActionButton.extended(
-          onPressed: isListening ? null : () => _listen(context),
-          icon: const Icon(Icons.mic),
-          label: Text(isListening ? strings.listening : strings.speak),
-        ),
+      // Both ways of adding sit together, each with its name: typing is the
+      // quieter of the two.
+      floatingActionButton: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        spacing: 12,
+        children: [
+          FloatingActionButton.extended(
+            heroTag: 'type',
+            elevation: 1,
+            backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
+            onPressed: () => _type(context),
+            icon: const Icon(Icons.edit),
+            label: Text(strings.typeItems),
+          ),
+          BlocSelector<ShoppingTripCubit, TripState, bool>(
+            selector: (trip) => trip.isListening,
+            builder: (context, isListening) => FloatingActionButton.extended(
+              heroTag: 'speak',
+              onPressed: isListening
+                  ? context.read<ShoppingTripCubit>().stopListening
+                  : () => _listen(context),
+              icon: Icon(isListening ? Icons.stop : Icons.mic),
+              label: Text(isListening ? strings.listening : strings.speak),
+            ),
+          ),
+        ],
       ),
     );
   }

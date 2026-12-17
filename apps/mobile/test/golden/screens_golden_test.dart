@@ -37,17 +37,17 @@ final Map<String, _Scene> _scenes = {
     await tester.tapAndSettle(find.text('Dec 2026'));
   },
   'trip_type_items': (tester) async {
-    await tester.tapAndSettle(find.byIcon(Icons.keyboard));
+    await tester.tapAndSettle(find.text('Type items'));
     await tester.enterText(find.byType(TextField), '2 L oat milk and eggs');
     await tester.pump();
   },
   'trip_which_shop': (tester) async {
     await _twoShops(tester);
-    await tester.tapAndSettle(find.byIcon(Icons.keyboard));
+    await tester.tapAndSettle(find.text('Type items'));
   },
   'trip_move_to_shop': (tester) async {
     await _twoShops(tester);
-    await tester.tapAndSettle(find.byIcon(Icons.keyboard));
+    await tester.tapAndSettle(find.text('Type items'));
     await tester.tapAndSettle(find.text('Market').last);
     await _confirmTyped(tester, 'bread');
     await _openMenuOf(tester, 'bread');
@@ -113,7 +113,7 @@ void main() {
     await tester.pump();
     await tester.tapAndSettle(find.text('Anlegen'));
     await tester.tapAndSettle(find.byTooltip('Zurück'));
-    await tester.tapAndSettle(find.byIcon(Icons.keyboard));
+    await tester.tapAndSettle(find.text('Artikel eintippen'));
     await _confirmTyped(tester, 'Milch, 2 Brot, 500 g Butter, Kerzen');
 
     await expectLater(
@@ -145,7 +145,7 @@ Future<void> _shoppedList(WidgetTester tester) async {
   await mapShop(tester);
   await tester.pageBack();
   await tester.pumpAndSettle();
-  await tester.tapAndSettle(find.byIcon(Icons.keyboard));
+  await tester.tapAndSettle(find.text('Type items'));
   await _confirmTyped(tester, 'milk, 2 bread, 500 g butter, candles');
   await tester.tapAndSettle(
     find.descendant(

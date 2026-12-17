@@ -113,6 +113,9 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     await load();
   }
 
+  /// Stops the microphone: what was heard so far is listed.
+  Future<void> stopListening() => _speech.stop();
+
   /// What the microphone heard, or nothing when it failed: a failure must
   /// not leave the button stuck listening.
   Future<String?> _hear(SpokenLocale locale) async {

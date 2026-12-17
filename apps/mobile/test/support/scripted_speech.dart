@@ -20,6 +20,10 @@ class ScriptedSpeech implements SpeechRecognizer {
     return pending?.future ?? Future.syncValue(heard);
   }
 
+  /// Stops a [pending] listen the way the device does: with what was heard.
   @override
-  Future<void> stop() async {}
+  Future<void> stop() async {
+    final listening = pending;
+    if (listening != null && !listening.isCompleted) listening.complete(heard);
+  }
 }

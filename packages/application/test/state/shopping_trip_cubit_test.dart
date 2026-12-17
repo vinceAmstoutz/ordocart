@@ -228,6 +228,13 @@ void main() {
     );
 
     blocTest<ShoppingTripCubit, TripState>(
+      'stops the microphone when the shopper is done talking',
+      build: trip,
+      act: (cubit) => cubit.stopListening(),
+      verify: (_) => expect(speech.stopped, isTrue),
+    );
+
+    blocTest<ShoppingTripCubit, TripState>(
       'puts an item in the basket',
       build: trip,
       setUp: seedMilk,
