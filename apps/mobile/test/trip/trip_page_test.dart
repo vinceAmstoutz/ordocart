@@ -109,6 +109,17 @@ void main() {
       speech.pending!.complete(null);
     });
 
+    testWidgets('stops listening when tapped again', (tester) async {
+      final speech = ScriptedSpeech()..pending = Completer();
+      await pumpShoppingApp(tester, speech: speech);
+      await tester.tap(find.byIcon(Icons.mic));
+      await tester.pump();
+
+      await tester.tapAndSettle(find.text('Listening…'));
+
+      expect(find.text('Add by voice'), findsOneWidget);
+    });
+
     testWidgets('shows how many the shopper asked for', (tester) async {
       await pumpShoppingApp(
         tester,
