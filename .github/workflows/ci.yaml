@@ -284,6 +284,8 @@ jobs:
         run: melos bootstrap
       - name: Test the release signature check
         run: bash tool/check_release_signature_test.sh
+      - name: Test the internet permission check
+        run: bash tool/check_no_internet_permission_test.sh
       # Release builds are signed with the key from key.properties, never the
       # debug key. The snapshot key, when its secrets are set, keeps every
       # snapshot APK installable over the previous one; otherwise (Dependabot
@@ -318,6 +320,9 @@ jobs:
         run: flutter build appbundle --release
       - name: Check the release App Bundle signature
         run: bash tool/check_release_signature.sh apps/mobile/build/app/outputs/bundle/release/app-release.aab
+      # The privacy policy promises the app never asks for internet access.
+      - name: Check the release App Bundle asks for no internet access
+        run: bash tool/check_no_internet_permission.sh apps/mobile/build/app/outputs/bundle/release/app-release.aab
       # A snapshot APK installs on any Android device, for testing before a
       # store release. The run number is its version code, so each snapshot
       # installs over the previous one.
