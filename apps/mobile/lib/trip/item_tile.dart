@@ -67,8 +67,6 @@ class ItemTile extends StatelessWidget {
     );
   }
 
-  /// What the shopper should know about the item besides its name.
-
   Future<void> _correct(BuildContext context) async {
     final trip = context.read<ShoppingTripCubit>();
     final language = context.spokenLocale;
