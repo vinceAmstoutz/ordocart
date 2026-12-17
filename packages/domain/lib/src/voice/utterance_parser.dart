@@ -189,8 +189,8 @@ class UtteranceParser {
       .reversed;
 
   /// Drops the small words said before a product or its amount, "du lait",
-  /// "2 kilos de pommes", but none inside its name: "sauce à la tomate".
-  /// "d'œufs" is "de" and "œufs" said as one word: keeps "œufs".
+  /// "2 kilos de pommes", but none inside its name: "sauce à la tomate". A
+  /// filler elided onto the first word is dropped too: "d'œufs" keeps "œufs".
   List<String> _withoutLeadingFillers(List<String> tokens, Lexicon lexicon) {
     final rest = tokens
         .skipWhile((token) => lexicon.fillers.contains(token.toLowerCase()))
