@@ -139,8 +139,18 @@ void main() {
     test('keeps a product whose name holds an article', () {
       expect(
         _parse('sauce à la tomate', SpokenLanguage.french).single.label.value,
-        'sauce à tomate',
+        'sauce à la tomate',
       );
+    });
+
+    test('keeps the small words inside a product after its amount', () {
+      final item = _parse(
+        '2 kilos de pommes de terre',
+        SpokenLanguage.french,
+      ).single;
+
+      expect(item.label.value, 'pommes de terre');
+      expect(item.quantity, Quantity(2, MeasurementUnit.kilogram));
     });
 
     test('starts a new item at each amount said after a product', () {

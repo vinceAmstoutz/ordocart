@@ -105,10 +105,7 @@ class UtteranceParser {
   }
 
   ParsedItem? _item(List<String> fragment, Lexicon lexicon) {
-    final tokens = fragment
-        .map((token) => _withoutElidedFiller(token, lexicon))
-        .where((token) => !lexicon.fillers.contains(token.toLowerCase()))
-        .toList(growable: false);
+    final tokens = _withoutLeadingFillers(fragment, lexicon);
     if (tokens.isEmpty) {
       return null;
     }
@@ -128,7 +125,10 @@ class UtteranceParser {
     }
 
     final words = [
-      for (final word in tokens.sublist(index))
+      for (final word in _withoutTrailingFillers(
+        _withoutLeadingFillers(tokens.sublist(index), lexicon),
+        lexicon,
+      ))
         lexicon.homophones[word.toLowerCase()] ?? word,
     ];
     if (words.isEmpty) {
@@ -143,9 +143,27 @@ class UtteranceParser {
     );
   }
 
+  /// Drops the courtesy said after a product: "pan por favor".
+  Iterable<String> _withoutTrailingFillers(
+    List<String> tokens,
+    Lexicon lexicon,
+  ) => tokens.reversed
+      .skipWhile((token) => lexicon.fillers.contains(token.toLowerCase()))
+      .toList()
+      .reversed;
+
+  /// Drops the small words said before a product or its amount, "du lait",
+  /// "2 kilos de pommes", but none inside its name: "sauce à la tomate".
   /// "d'œufs" is "de" and "œufs" said as one word: keeps "œufs".
-  String _withoutElidedFiller(String token, Lexicon lexicon) =>
-      _elidedFiller(token, lexicon) ?? token;
+  List<String> _withoutLeadingFillers(List<String> tokens, Lexicon lexicon) {
+    final rest = tokens
+        .skipWhile((token) => lexicon.fillers.contains(token.toLowerCase()))
+        .toList();
+    if (rest.isNotEmpty) {
+      rest.first = _elidedFiller(rest.first, lexicon) ?? rest.first;
+    }
+    return rest;
+  }
 
   /// What follows a filler elided onto [token], or null when there is none.
   String? _elidedFiller(String token, Lexicon lexicon) {
