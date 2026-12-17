@@ -115,6 +115,14 @@ class ShoppingList {
         item.corrected(label: label, quantity: quantity, sectionId: sectionId),
   );
 
+  /// Returns this list under [newName].
+  ShoppingList renamed(ListName newName) => ShoppingList.restored(
+    id: id,
+    name: newName,
+    status: status,
+    items: items,
+  );
+
   ShoppingList _mapItem(
     Id<ShoppingItem> itemId,
     ShoppingItem Function(ShoppingItem item) change,

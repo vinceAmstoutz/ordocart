@@ -1,7 +1,6 @@
 {
   "@@locale": "de",
   "appTitle": "OrdoCart",
-  "listName": "Liste - {month} - {year}",
   "emptyTrip": "Tippe auf das Mikrofon und sag, was du brauchst.",
   "itemInPacks": "{count, plural, =1{1 Packung {label}} other{{count} Packungen {label}}}",
   "speak": "Per Sprache hinzufügen",
@@ -22,6 +21,8 @@
   "addAisle": "Gang hinzufügen",
   "aisleName": "Name des Gangs",
   "add": "Hinzufügen",
+  "renameList": "Liste umbenennen",
+  "listName": "Listenname",
   "edit": "Bearbeiten",
   "save": "Speichern",
   "typeItems": "Artikel eintippen",

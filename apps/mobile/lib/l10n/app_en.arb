@@ -1,18 +1,6 @@
 {
   "@@locale": "en",
   "appTitle": "OrdoCart",
-  "listName": "List - {month} - {year}",
-  "@listName": {
-    "description": "Default name of a list, after the month and year it was opened in.",
-    "placeholders": {
-      "month": {
-        "type": "String"
-      },
-      "year": {
-        "type": "String"
-      }
-    }
-  },
   "emptyTrip": "Tap the microphone and say what you need.",
   "itemInPacks": "{count, plural, =1{1 pack of {label}} other{{count} packs of {label}}}",
   "@itemInPacks": {
@@ -45,6 +33,8 @@
   "addAisle": "Add aisle",
   "aisleName": "Aisle name",
   "add": "Add",
+  "renameList": "Rename the list",
+  "listName": "List name",
   "edit": "Edit",
   "save": "Save",
   "typeItems": "Type items",

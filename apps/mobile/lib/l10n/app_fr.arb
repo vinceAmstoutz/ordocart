@@ -1,7 +1,6 @@
 {
   "@@locale": "fr",
   "appTitle": "OrdoCart",
-  "listName": "Liste - {month} - {year}",
   "emptyTrip": "Touchez le micro et dites ce qu'il vous faut.",
   "itemInPacks": "{count, plural, =1{1 paquet de {label}} other{{count} paquets de {label}}}",
   "speak": "Ajouter à la voix",
@@ -22,6 +21,8 @@
   "addAisle": "Ajouter un rayon",
   "aisleName": "Nom du rayon",
   "add": "Ajouter",
+  "renameList": "Renommer la liste",
+  "listName": "Nom de la liste",
   "edit": "Modifier",
   "save": "Enregistrer",
   "typeItems": "Saisir des articles",

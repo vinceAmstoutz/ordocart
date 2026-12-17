@@ -117,6 +117,12 @@ void main() {
       expect(list.items.single.sectionId, Id<StoreSection>('drinks'));
     });
 
+    test('takes the name the shopper gives it', () {
+      final list = _openList().renamed(CustomListName('Party'));
+
+      expect(list.name, CustomListName('Party'));
+    });
+
     test('refuses to act on an item it does not have', () {
       expect(
         () => _openList().pickUp(Id<ShoppingItem>('missing')),
