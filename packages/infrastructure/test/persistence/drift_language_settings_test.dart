@@ -20,5 +20,13 @@ void main() {
 
       expect(await settings.chosen(), SpokenLocale.germanGermany);
     });
+
+    test('forgets the choice once the shopper follows the device', () async {
+      await settings.choose(SpokenLocale.frenchFrance);
+
+      await settings.forgetChoice();
+
+      expect(await settings.chosen(), isNull);
+    });
   });
 }

@@ -26,6 +26,7 @@
   "activeShop": "Tienda",
   "settings": "Ajustes",
   "language": "Idioma",
+  "systemLanguage": "Sistema",
   "sectionProduce": "Frutas y verduras",
   "sectionBakery": "Panadería",
   "sectionButcher": "Carnicería",

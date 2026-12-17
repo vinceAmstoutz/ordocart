@@ -49,6 +49,7 @@
   "activeShop": "Shop",
   "settings": "Settings",
   "language": "Language",
+  "systemLanguage": "System",
   "sectionProduce": "Fruit and vegetables",
   "sectionBakery": "Bakery",
   "sectionButcher": "Butcher",
