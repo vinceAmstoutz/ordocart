@@ -1,6 +1,7 @@
 /// Adapters implementing the application's ports.
 library;
 
+export 'src/catalogue/open_food_facts_aisles.g.dart';
 export 'src/persistence/app_database.dart';
 export 'src/persistence/drift_language_settings.dart';
 export 'src/persistence/drift_section_memory.dart';

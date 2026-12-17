@@ -55,6 +55,16 @@ void main() {
       );
       await layouts.save(shop);
       await layouts.activate(shop.id);
+      final thoughtOf = (await lists.findOpen()).single;
+      await lists.save(
+        ShoppingList.restored(
+          id: Id<ShoppingList>('l2'),
+          name: thoughtOf.name,
+          status: ListStatus.open,
+          items: thoughtOf.items,
+          shopId: shop.id,
+        ),
+      );
 
       expect(labelsOf(await walkTheList()), <String>['apples', 'peas']);
     });

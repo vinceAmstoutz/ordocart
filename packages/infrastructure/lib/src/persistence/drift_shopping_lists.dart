@@ -11,11 +11,12 @@ final class DriftShoppingLists implements ShoppingListRepository {
   final AppDatabase _database;
 
   @override
-  Future<ShoppingList?> findOpen() async {
+  Future<List<ShoppingList>> findOpen() async {
     final query = _database.select(_database.shoppingLists)
       ..where((list) => list.status.equals(ListStatus.open.name));
-    final row = await query.getSingleOrNull();
-    return row == null ? null : _toList(row, await _itemsOf(row.id));
+    return <ShoppingList>[
+      for (final row in await query.get()) _toList(row, await _itemsOf(row.id)),
+    ];
   }
 
   @override
@@ -48,6 +49,14 @@ final class DriftShoppingLists implements ShoppingListRepository {
           ]),
     );
   });
+
+  @override
+  Future<void> saveAll(List<ShoppingList> lists) =>
+      _database.transaction(() async {
+        for (final list in lists) {
+          await save(list);
+        }
+      });
 
   Future<Map<String, List<ShoppingItem>>> _itemsByList() async {
     final query = _database.select(_database.shoppingItems)
@@ -104,6 +113,7 @@ final class DriftShoppingLists implements ShoppingListRepository {
       periodMonth: Value(name is PeriodListName ? name.month : null),
       periodYear: Value(name is PeriodListName ? name.year : null),
       customName: Value(name is CustomListName ? name.value : null),
+      shopId: Value(list.shopId?.value),
     );
   }
 
@@ -113,6 +123,10 @@ final class DriftShoppingLists implements ShoppingListRepository {
         name: _toName(row),
         status: ListStatus.values.byName(row.status),
         items: items,
+        shopId: switch (row.shopId) {
+          final String shop => Id<StoreLayout>(shop),
+          null => null,
+        },
       );
 
   /// A row carries either a custom name or a month and year; save() never

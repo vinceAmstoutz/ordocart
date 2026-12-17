@@ -2,6 +2,8 @@
 
 - **Status:** accepted
 - **Date:** 2026-08-30
+- **Amended:** 2026-12-17, presentation coverage raised to 100% once the
+  golden suite covered every screen
 
 ## Context
 
@@ -30,8 +32,8 @@ Lowering a threshold is a diff a reviewer can object to.
 | Analysis | zero infos, strict casts/inference/raw types | An analyzer that cannot prove a type should refuse it. |
 | Architecture | zero violations | See ADR-0002. |
 | Coverage | 100% domain and application | Pure logic with no I/O has no excuse. |
-| Coverage | 85% infrastructure | Some platform failure paths cannot be provoked; forcing 100% produces tests that assert nothing to move a number. |
-| Coverage | 70% presentation | Widget tests have poor cost-to-value above this. |
+| Coverage | 100% infrastructure | Every adapter line is reached through real behaviour: the store is opened on an in-memory or temporary database, and platform lookups are pointed at a temporary folder. |
+| Coverage | 100% presentation | The widget and screenshot suites reach every screen from a fresh start, so an untested line is a missing scenario. |
 | Mutation | 100% MSI on domain | See below. |
 | Dependency freshness | no direct dependency behind latest | "Use latest versions" decays the day it is written; as a gate it does not. |
 

@@ -1,4 +1,5 @@
 import 'package:application/application.dart';
+import 'package:domain/domain.dart';
 import 'package:infrastructure/infrastructure.dart';
 
 /// Builds every adapter and state machine the app runs on, by hand.
@@ -52,6 +53,7 @@ final class CompositionRoot {
     memory: memory,
     clock: clock,
     ids: UuidIdFactory(),
+    catalogue: const ProductCatalogue(openFoodFactsAisles),
     speech: speech,
   );
 

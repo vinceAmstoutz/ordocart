@@ -3,6 +3,8 @@ import 'package:application/src/ports/id_factory.dart';
 import 'package:application/src/ports/section_memory.dart';
 import 'package:application/src/ports/shopping_list_repository.dart';
 import 'package:application/src/ports/store_layout_repository.dart';
+import 'package:application/src/usecases/aisle_finder.dart';
+import 'package:application/src/usecases/open_lists.dart';
 import 'package:domain/domain.dart';
 
 /// Puts what was just said onto the list being shopped.
@@ -17,7 +19,7 @@ class AddSpokenItems {
     required this._memory,
     required this._clock,
     required this._ids,
-    this._parser = const UtteranceParser(),
+    required this._catalogue,
   });
 
   final ShoppingListRepository _lists;
@@ -25,18 +27,23 @@ class AddSpokenItems {
   final SectionMemory _memory;
   final Clock _clock;
   final IdFactory _ids;
-  final UtteranceParser _parser;
+  final ProductCatalogue _catalogue;
+
+  AisleFinder get _aisles =>
+      AisleFinder(memory: _memory, catalogue: _catalogue);
 
   /// Adds everything understood from [utterance] and returns the list it
   /// landed on, or null when nothing was understood and no list was open.
   Future<ShoppingList?> call(Utterance utterance) async {
-    final spoken = _parser.parse(utterance);
+    final shop = await _layouts.findActive();
+    final open = await _lists.openFor(shop?.id);
+    // The catalogue that files products also tells apart those said in a row.
+    final spoken = UtteranceParser(catalogue: _catalogue).parse(utterance);
     if (spoken.isEmpty) {
-      return await _lists.findOpen();
+      return open;
     }
 
-    var list = await _lists.findOpen() ?? _openList();
-    final shop = await _layouts.findActive();
+    var list = open ?? _openList(shop?.id);
 
     for (final item in spoken) {
       list = list.add(
@@ -44,7 +51,11 @@ class AddSpokenItems {
           id: _ids.create<ShoppingItem>(),
           label: item.label,
           quantity: item.quantity,
-          sectionId: await _sectionFor(item.label, shop),
+          sectionId: await _aisles.aisleOf(
+            item.label,
+            utterance.language,
+            shop,
+          ),
         ),
       );
     }
@@ -53,24 +64,12 @@ class AddSpokenItems {
     return list;
   }
 
-  /// The aisle this was last found in, when a shop is being walked and the
-  /// shopper has filed it before. Unknown things stay unfiled and sort to the
-  /// end of the walk rather than guessing an aisle.
-  Future<Id<StoreSection>?> _sectionFor(
-    ItemLabel label,
-    StoreLayout? shop,
-  ) async {
-    if (shop == null) {
-      return null;
-    }
-    return await _memory.recall(label, shop.id);
-  }
-
-  ShoppingList _openList() {
+  ShoppingList _openList(Id<StoreLayout>? shopId) {
     final now = _clock.now();
     return ShoppingList.opened(
       id: _ids.create<ShoppingList>(),
       name: PeriodListName(month: now.month, year: now.year),
+      shopId: shopId,
     );
   }
 }

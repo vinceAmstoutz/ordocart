@@ -7,12 +7,16 @@ import 'package:application/src/ports/store_layout_repository.dart';
 import 'package:application/src/state/trip_state.dart';
 import 'package:application/src/usecases/add_spoken_items.dart';
 import 'package:application/src/usecases/close_trip.dart';
+import 'package:application/src/usecases/correct_item.dart';
 import 'package:application/src/usecases/file_item_under_section.dart';
 import 'package:application/src/usecases/item_action.dart';
 import 'package:application/src/usecases/mark_item_not_stocked.dart';
+import 'package:application/src/usecases/move_item_to_shop.dart';
+import 'package:application/src/usecases/open_lists.dart';
 import 'package:application/src/usecases/pick_up_item.dart';
 import 'package:application/src/usecases/reconsider_item.dart';
 import 'package:application/src/usecases/remove_item.dart';
+import 'package:application/src/usecases/rename_list.dart';
 import 'package:application/src/usecases/walk_the_list.dart';
 import 'package:bloc/bloc.dart';
 import 'package:domain/domain.dart';
@@ -27,15 +31,38 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     required SectionMemory memory,
     required Clock clock,
     required IdFactory ids,
+    required ProductCatalogue catalogue,
     required this._speech,
   }) : _lists = lists,
-       _closeTrip = CloseTrip(lists: lists, clock: clock, ids: ids),
+       _layouts = layouts,
+       _closeTrip = CloseTrip(
+         lists: lists,
+         layouts: layouts,
+         clock: clock,
+         ids: ids,
+       ),
        _fileUnder = FileItemUnderSection(
          lists: lists,
          layouts: layouts,
          memory: memory,
        ),
        _pickUp = PickUpItem(lists: lists),
+       _correct = CorrectItem(
+         lists: lists,
+         layouts: layouts,
+         ids: ids,
+         memory: memory,
+         catalogue: catalogue,
+       ),
+       _rename = RenameList(lists: lists, layouts: layouts),
+       _moveToShop = MoveItemToShop(
+         lists: lists,
+         layouts: layouts,
+         memory: memory,
+         catalogue: catalogue,
+         clock: clock,
+         ids: ids,
+       ),
        _remove = RemoveItem(lists: lists),
        _reconsider = ReconsiderItem(lists: lists),
        _markNotStocked = MarkItemNotStocked(lists: lists),
@@ -46,14 +73,19 @@ final class ShoppingTripCubit extends Cubit<TripState> {
          memory: memory,
          clock: clock,
          ids: ids,
+         catalogue: catalogue,
        ),
        super(const TripState.loading());
 
   final ShoppingListRepository _lists;
+  final StoreLayoutRepository _layouts;
   final SpeechRecognizer _speech;
   final WalkTheList _walk;
   final AddSpokenItems _addSpokenItems;
   final PickUpItem _pickUp;
+  final CorrectItem _correct;
+  final RenameList _rename;
+  final MoveItemToShop _moveToShop;
   final CloseTrip _closeTrip;
   final FileItemUnderSection _fileUnder;
   final RemoveItem _remove;
@@ -62,7 +94,8 @@ final class ShoppingTripCubit extends Cubit<TripState> {
 
   /// Reads the list being shopped.
   Future<void> load() async {
-    emit(TripState(list: await _lists.findOpen(), items: await _walk()));
+    final shop = await _layouts.findActive();
+    emit(TripState(list: await _lists.openFor(shop?.id), items: await _walk()));
   }
 
   /// Listens to the shopper in [locale] and puts what they said on the
@@ -70,9 +103,13 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   Future<void> listen(SpokenLocale locale) async {
     emit(state.listening());
     final heard = await _hear(locale);
-    if (heard != null) {
-      await _addSpokenItems(Utterance(text: heard, language: locale.language));
-    }
+    await (heard == null ? load() : type(heard, locale));
+  }
+
+  /// Puts what the shopper typed in [locale] on the list, opening one when
+  /// none is being shopped.
+  Future<void> type(String text, SpokenLocale locale) async {
+    await _addSpokenItems(Utterance(text: text, language: locale.language));
     await load();
   }
 
@@ -84,6 +121,32 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     } on Exception {
       return null;
     }
+  }
+
+  /// Corrects [itemId] to what the shopper typed in [locale].
+  Future<void> correct(
+    Id<ShoppingItem> itemId,
+    String text,
+    SpokenLocale locale,
+  ) async {
+    await _correct(itemId, Utterance(text: text, language: locale.language));
+    await load();
+  }
+
+  /// Calls the open list [name] from now on.
+  Future<void> rename(CustomListName name) async {
+    await _rename(name);
+    await load();
+  }
+
+  /// Moves [itemId] to the list of the shop [shopId].
+  Future<void> moveTo(
+    Id<ShoppingItem> itemId,
+    Id<StoreLayout> shopId,
+    SpokenLocale locale,
+  ) async {
+    await _moveToShop(itemId, shopId, locale.language);
+    await load();
   }
 
   /// Ticks [itemId] off: it is in the basket.

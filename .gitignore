@@ -13,6 +13,8 @@ apps/*/pubspec.lock
 
 # Generated code is rebuilt, never reviewed
 *.g.dart
+# Generated from Open Food Facts, but committed: the build makes no download.
+!packages/infrastructure/lib/src/catalogue/*.g.dart
 *.freezed.dart
 *.mocks.dart
 
@@ -42,3 +44,4 @@ apps/mobile/lib/l10n/generated/
 
 # commitlint, installed by the Conventional commits check
 node_modules/
+apps/mobile/test/golden/failures/

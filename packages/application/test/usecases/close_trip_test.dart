@@ -6,22 +6,29 @@ import '../support/fakes.dart';
 
 void main() {
   late InMemoryShoppingLists lists;
+  late InMemoryStoreLayouts layouts;
   late CloseTrip closeTrip;
 
   setUp(() {
     lists = InMemoryShoppingLists();
+    layouts = InMemoryStoreLayouts();
     closeTrip = CloseTrip(
       lists: lists,
+      layouts: layouts,
       clock: FixedClock(DateTime(2026, 9, 2)),
       ids: SequentialIds(),
     );
   });
 
-  Future<void> givenAnOpenListWhere({required bool somethingWasMissing}) async {
+  Future<void> givenAnOpenListWhere({
+    required bool somethingWasMissing,
+    Id<StoreLayout>? shopId,
+  }) async {
     var list =
         ShoppingList.opened(
           id: Id<ShoppingList>('l1'),
           name: PeriodListName(month: 8, year: 2026),
+          shopId: shopId,
         ).add(
           ShoppingItem.pending(
             id: Id<ShoppingItem>('i1'),
@@ -40,9 +47,24 @@ void main() {
 
       await closeTrip();
 
-      final next = (await lists.findOpen())!;
+      final next = (await lists.findOpen()).single;
       expect(next.items.single.label, ItemLabel('capers'));
       expect(next.items.single.status, ItemStatus.pending);
+    });
+
+    test('carries the leftovers to the next list for the same shop', () async {
+      final market = StoreLayout(
+        id: Id<StoreLayout>('market'),
+        name: SectionName('Market'),
+        sections: const <StoreSection>[],
+      );
+      await layouts.save(market);
+      await layouts.activate(market.id);
+      await givenAnOpenListWhere(somethingWasMissing: true, shopId: market.id);
+
+      await closeTrip();
+
+      expect((await lists.findOpen()).single.shopId, market.id);
     });
 
     test('names the new list for the month it was opened in', () async {
@@ -51,7 +73,7 @@ void main() {
       await closeTrip();
 
       expect(
-        (await lists.findOpen())!.name,
+        (await lists.findOpen()).single.name,
         PeriodListName(month: 9, year: 2026),
       );
     });
@@ -61,7 +83,7 @@ void main() {
 
       await closeTrip();
 
-      expect(await lists.findOpen(), isNull);
+      expect(await lists.findOpen(), isEmpty);
     });
 
     test('refuses when no list is being shopped', () async {

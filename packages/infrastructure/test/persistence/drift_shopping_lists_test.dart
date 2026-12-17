@@ -20,7 +20,7 @@ void main() {
 
   group('DriftShoppingLists', () {
     test('finds no open list when nothing was saved', () async {
-      expect(await lists.findOpen(), isNull);
+      expect(await lists.findOpen(), isEmpty);
     });
 
     test('finds the open list it saved', () async {
@@ -31,10 +31,38 @@ void main() {
         ),
       );
 
-      final found = await lists.findOpen();
+      final found = (await lists.findOpen()).single;
 
-      expect(found?.id, Id<ShoppingList>('l1'));
-      expect(found?.name, PeriodListName(month: 12, year: 2026));
+      expect(found.id, Id<ShoppingList>('l1'));
+      expect(found.name, PeriodListName(month: 12, year: 2026));
+    });
+
+    test('keeps the shop a list is walked in', () async {
+      await lists.save(
+        ShoppingList.opened(
+          id: Id<ShoppingList>('l1'),
+          name: PeriodListName(month: 12, year: 2026),
+          shopId: Id<StoreLayout>('s1'),
+        ),
+      );
+
+      expect((await lists.findAll()).single.shopId, Id<StoreLayout>('s1'));
+    });
+
+    test('finds the open list of every shop', () async {
+      for (final shop in ['s1', 's2']) {
+        await lists.save(
+          ShoppingList.opened(
+            id: Id<ShoppingList>('list of $shop'),
+            name: PeriodListName(month: 12, year: 2026),
+            shopId: Id<StoreLayout>(shop),
+          ),
+        );
+      }
+
+      expect([
+        for (final list in await lists.findOpen()) list.shopId,
+      ], unorderedEquals([Id<StoreLayout>('s1'), Id<StoreLayout>('s2')]));
     });
 
     test('keeps the name the shopper typed', () async {
@@ -45,7 +73,10 @@ void main() {
         ),
       );
 
-      expect((await lists.findOpen())?.name, CustomListName('party food'));
+      expect(
+        (await lists.findOpen()).single.name,
+        CustomListName('party food'),
+      );
     });
 
     test('keeps the items on a list, in order and as they stand', () async {
@@ -71,7 +102,7 @@ void main() {
               .pickUp(Id<ShoppingItem>('i2'));
       await lists.save(list);
 
-      final items = (await lists.findOpen())!.items;
+      final items = (await lists.findOpen()).single.items;
 
       expect(items.map((item) => item.label.value), <String>['milk', 'bread']);
       expect(items.first.quantity, Quantity(2, MeasurementUnit.litre));
@@ -90,7 +121,45 @@ void main() {
 
       await lists.save(list.remove(Id<ShoppingItem>('i1')));
 
-      expect((await lists.findOpen())!.items, isEmpty);
+      expect((await lists.findOpen()).single.items, isEmpty);
+    });
+
+    test('moves an item from one list to another in one write', () async {
+      final milk = ShoppingItem.pending(
+        id: Id<ShoppingItem>('i1'),
+        label: ItemLabel('milk'),
+      );
+      final from = _list('l1').add(milk);
+      await lists.save(from);
+
+      await lists.saveAll([from.remove(milk.id), _list('l2').add(milk)]);
+
+      expect(
+        {
+          for (final list in await lists.findOpen())
+            list.id.value: list.items.length,
+        },
+        {'l1': 0, 'l2': 1},
+      );
+    });
+
+    test('stores none of the lists when one cannot be stored', () async {
+      final milk = ShoppingItem.pending(
+        id: Id<ShoppingItem>('i1'),
+        label: ItemLabel('milk'),
+      );
+      await lists.save(_list('l1').add(milk));
+
+      // The milk is still on l1, so l2 cannot hold it too.
+      await expectLater(
+        lists.saveAll([_list('l3'), _list('l2').add(milk)]),
+        throwsA(anything),
+      );
+
+      expect(
+        [for (final list in await lists.findOpen()) list.id.value],
+        ['l1'],
+      );
     });
 
     test('lists every list, newest first', () async {

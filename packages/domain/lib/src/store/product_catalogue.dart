@@ -1,0 +1,55 @@
+import 'package:domain/src/shopping/item_label.dart';
+import 'package:domain/src/store/store_section.dart';
+import 'package:domain/src/voice/spoken_language.dart';
+import 'package:meta/meta.dart';
+
+/// Knows which usual aisle common products are found in, so that a list is
+/// in walking order before the shopper has filed anything themselves.
+///
+/// Products are looked up in the language they were said in: "pan" is
+/// bread in Spanish, but a frying pan in English.
+@immutable
+class ProductCatalogue {
+  /// Creates a catalogue over its aisles: for each language, lower-case
+  /// product names and the aisle each is found in.
+  const new(this._aisles);
+
+  final Map<SpokenLanguage, Map<String, SeededSection>> _aisles;
+
+  /// The usual aisle of [label].
+  ///
+  /// The longest name the catalogue knows decides, so "orange juice" is a
+  /// drink rather than a fruit; among names as long, the first said does:
+  /// "œufs bio" are eggs.
+  SeededSection? aisleOf(ItemLabel label, SpokenLanguage language) {
+    final aisles = _aisles[language] ?? const <String, SeededSection>{};
+    final words = label.value.toLowerCase().split(' ');
+    for (var length = words.length; length > 0; length--) {
+      for (var start = 0; start + length <= words.length; start++) {
+        final name = words.sublist(start, start + length).join(' ');
+        if (_named(aisles, name) case final SeededSection aisle) {
+          return aisle;
+        }
+      }
+    }
+    return null;
+  }
+
+  /// How many of [words], from [start], make the longest product name the
+  /// catalogue knows in [language]; 0 when no name starts there.
+  int longestNameAt(List<String> words, int start, SpokenLanguage language) {
+    final aisles = _aisles[language] ?? const <String, SeededSection>{};
+    for (var end = words.length; end > start; end--) {
+      final name = words.sublist(start, end).join(' ').toLowerCase();
+      if (_named(aisles, name) != null) return end - start;
+    }
+    return 0;
+  }
+
+  /// A name is listed in the plural ("breads") or the singular
+  /// ("croissant"), whichever the shopper says: "bread", "croissants".
+  SeededSection? _named(Map<String, SeededSection> aisles, String name) =>
+      aisles[name] ??
+      aisles['${name}s'] ??
+      (name.endsWith('s') ? aisles[name.substring(0, name.length - 1)] : null);
+}

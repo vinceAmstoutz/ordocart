@@ -1,13 +1,121 @@
+import 'dart:io';
+
+import 'package:domain/domain.dart';
+import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:infrastructure/infrastructure.dart';
 
+/// The lists as the first release stored them, before lists had a shop.
+const String _firstReleaseLists = '''
+CREATE TABLE shopping_lists (
+  id TEXT NOT NULL PRIMARY KEY,
+  status TEXT NOT NULL,
+  period_month INTEGER,
+  period_year INTEGER,
+  custom_name TEXT
+);
+CREATE TABLE shopping_items (
+  id TEXT NOT NULL PRIMARY KEY,
+  list_id TEXT NOT NULL,
+  position INTEGER NOT NULL,
+  label TEXT NOT NULL,
+  amount REAL NOT NULL,
+  unit TEXT NOT NULL,
+  status TEXT NOT NULL,
+  section_id TEXT
+);
+CREATE TABLE store_layouts (
+  id TEXT NOT NULL PRIMARY KEY,
+  name TEXT NOT NULL,
+  is_active BOOLEAN NOT NULL DEFAULT FALSE
+);
+INSERT INTO shopping_lists VALUES ('l1', 'open', 12, 2026, NULL);
+INSERT INTO shopping_lists VALUES ('l0', 'closed', 11, 2026, NULL);
+PRAGMA user_version = 1;
+''';
+
+/// A first-release store where the shopper walks a shop.
+const String _firstReleaseWithAShop =
+    '''
+$_firstReleaseLists
+INSERT INTO store_layouts VALUES ('s1', 'Market', 1);
+''';
+
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   group('AppDatabase', () {
+    test('keeps the store on the device, in its documents folder', () async {
+      final documents = Directory.systemTemp.createTempSync('ordocart');
+      addTearDown(() => documents.deleteSync(recursive: true));
+      const pathProvider = MethodChannel('plugins.flutter.io/path_provider');
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(pathProvider, (_) async => documents.path);
+      addTearDown(
+        () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(pathProvider, null),
+      );
+
+      final database = AppDatabase.onDevice();
+      await database.customSelect('SELECT 1').get();
+      await database.close();
+
+      expect(File('${documents.path}/ordocart.sqlite').existsSync(), isTrue);
+    });
+
     test('opens an empty store held in memory', () async {
       final database = AppDatabase.inMemory();
       addTearDown(database.close);
 
       expect(await DriftShoppingLists(database).findAll(), isEmpty);
+    });
+
+    test(
+      'keeps the lists of a store from the first release, and their shop',
+      () async {
+        final database = AppDatabase(
+          NativeDatabase.memory(
+            setup: (raw) => raw.execute(_firstReleaseLists),
+          ),
+        );
+        addTearDown(database.close);
+
+        final lists = DriftShoppingLists(database);
+        await lists.save(
+          ShoppingList.opened(
+            id: Id<ShoppingList>('l2'),
+            name: PeriodListName(month: 1, year: 2027),
+            shopId: Id<StoreLayout>('s1'),
+          ),
+        );
+
+        expect(
+          [
+            for (final list in await lists.findAll())
+              (list.id.value, list.shopId),
+          ],
+          [('l2', Id<StoreLayout>('s1')), ('l0', null), ('l1', null)],
+        );
+      },
+    );
+
+    test('hands the open list of a first-release store to the shop being '
+        'walked', () async {
+      final database = AppDatabase(
+        NativeDatabase.memory(
+          setup: (raw) => raw.execute(_firstReleaseWithAShop),
+        ),
+      );
+      addTearDown(database.close);
+
+      expect(
+        [
+          for (final list in await DriftShoppingLists(database).findAll())
+            (list.id.value, list.shopId),
+        ],
+        [('l0', null), ('l1', Id<StoreLayout>('s1'))],
+      );
     });
   });
 }

@@ -1,6 +1,9 @@
 import 'package:domain/src/list/list_name.dart';
 import 'package:domain/src/shared/id.dart';
+import 'package:domain/src/shopping/item_label.dart';
+import 'package:domain/src/shopping/quantity.dart';
 import 'package:domain/src/shopping/shopping_item.dart';
+import 'package:domain/src/store/store_layout.dart';
 import 'package:domain/src/store/store_section.dart';
 import 'package:meta/meta.dart';
 
@@ -26,16 +29,21 @@ class ShoppingList {
     required this.name,
     required this.status,
     required List<ShoppingItem> items,
+    this.shopId,
   }) : items = List<ShoppingItem>.unmodifiable(items);
 
-  /// Opens a new, empty list.
-  factory opened({required Id<ShoppingList> id, required ListName name}) =>
-      ShoppingList.restored(
-        id: id,
-        name: name,
-        status: ListStatus.open,
-        items: const <ShoppingItem>[],
-      );
+  /// Opens a new, empty list, for walking [shopId] when one is given.
+  factory opened({
+    required Id<ShoppingList> id,
+    required ListName name,
+    Id<StoreLayout>? shopId,
+  }) => ShoppingList.restored(
+    id: id,
+    name: name,
+    status: ListStatus.open,
+    items: const <ShoppingItem>[],
+    shopId: shopId,
+  );
 
   /// Identity.
   final Id<ShoppingList> id;
@@ -48,6 +56,9 @@ class ShoppingList {
 
   /// What is on it, in the order it was added.
   final List<ShoppingItem> items;
+
+  /// The shop it is walked in, or null for a list tied to no shop.
+  final Id<StoreLayout>? shopId;
 
   /// Returns this list with [item] on it.
   ///
@@ -100,6 +111,25 @@ class ShoppingList {
   ShoppingList fileUnder(Id<ShoppingItem> itemId, Id<StoreSection> sectionId) =>
       _mapItem(itemId, (item) => item.filedUnder(sectionId));
 
+  /// Returns this list with [itemId] corrected to [label], [quantity] wanted,
+  /// found in [sectionId].
+  ShoppingList correct(
+    Id<ShoppingItem> itemId, {
+    required ItemLabel label,
+    required Quantity quantity,
+    required Id<StoreSection>? sectionId,
+  }) => _mapItem(
+    itemId,
+    (item) =>
+        item.corrected(label: label, quantity: quantity, sectionId: sectionId),
+  );
+
+  /// Returns this list under [newName].
+  ShoppingList renamed(ListName newName) => _copy(name: newName);
+
+  /// Returns this list, now walked in [shop].
+  ShoppingList walkedIn(Id<StoreLayout> shop) => _copy(shopId: shop);
+
   ShoppingList _mapItem(
     Id<ShoppingItem> itemId,
     ShoppingItem Function(ShoppingItem item) change,
@@ -121,19 +151,26 @@ class ShoppingList {
   /// rather than creating the next list itself: allocating identities is not
   /// its job.
   ListClosure close() => ListClosure(
-    list: ShoppingList.restored(
-      id: id,
-      name: name,
-      status: ListStatus.closed,
-      items: items,
-    ),
+    list: _copy(status: ListStatus.closed),
     notStocked: items
         .where((item) => item.status == ItemStatus.unavailable)
         .toList(growable: false),
   );
 
-  ShoppingList _with(List<ShoppingItem> next) =>
-      ShoppingList.restored(id: id, name: name, status: status, items: next);
+  ShoppingList _with(List<ShoppingItem> next) => _copy(items: next);
+
+  ShoppingList _copy({
+    ListName? name,
+    ListStatus? status,
+    List<ShoppingItem>? items,
+    Id<StoreLayout>? shopId,
+  }) => ShoppingList.restored(
+    id: id,
+    name: name ?? this.name,
+    status: status ?? this.status,
+    items: items ?? this.items,
+    shopId: shopId ?? this.shopId,
+  );
 }
 
 /// The outcome of closing a list.

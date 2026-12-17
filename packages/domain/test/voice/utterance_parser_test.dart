@@ -139,8 +139,18 @@ void main() {
     test('keeps a product whose name holds an article', () {
       expect(
         _parse('sauce à la tomate', SpokenLanguage.french).single.label.value,
-        'sauce à tomate',
+        'sauce à la tomate',
       );
+    });
+
+    test('keeps the small words inside a product after its amount', () {
+      final item = _parse(
+        '2 kilos de pommes de terre',
+        SpokenLanguage.french,
+      ).single;
+
+      expect(item.label.value, 'pommes de terre');
+      expect(item.quantity, Quantity(2, MeasurementUnit.kilogram));
     });
 
     test('starts a new item at each amount said after a product', () {
@@ -189,6 +199,50 @@ void main() {
 
     test('keeps a unit word that no amount comes before', () {
       expect(_parse('packet soup').single.label.value, 'packet soup');
+    });
+  });
+
+  group('UtteranceParser with the products it knows', () {
+    const catalogue = ProductCatalogue(
+      <SpokenLanguage, Map<String, SeededSection>>{
+        SpokenLanguage.french: <String, SeededSection>{
+          'lait': SeededSection.dairy,
+          'pain': SeededSection.bakery,
+          'pain de mie': SeededSection.bakery,
+          'café': SeededSection.dryGoods,
+        },
+      },
+    );
+
+    List<String> labels(String text) => [
+      for (final item in const UtteranceParser(
+        catalogue: catalogue,
+      ).parse(Utterance(text: text, language: SpokenLanguage.french)))
+        item.label.value,
+    ];
+
+    test('starts a new line at each product said in a row', () {
+      expect(labels('lait pain'), ['lait', 'pain']);
+    });
+
+    test('never splits at a word it does not know', () {
+      expect(labels('café au lait'), ['café au lait']);
+    });
+
+    test('keeps the longest name it knows whole', () {
+      expect(labels('pain de mie lait'), ['pain de mie', 'lait']);
+    });
+
+    test('keeps an amount with the product said after it', () {
+      final items = const UtteranceParser(catalogue: catalogue).parse(
+        const Utterance(
+          text: '2 litres lait pain',
+          language: SpokenLanguage.french,
+        ),
+      );
+
+      expect(items.first.quantity, Quantity(2, MeasurementUnit.litre));
+      expect([for (final item in items) item.label.value], ['lait', 'pain']);
     });
   });
 }
