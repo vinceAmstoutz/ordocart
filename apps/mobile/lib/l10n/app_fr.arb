@@ -21,6 +21,7 @@
   "addAisle": "Ajouter un rayon",
   "aisleName": "Nom du rayon",
   "add": "Ajouter",
+  "whichShop": "Pour quel magasin est cette liste ?",
   "moveToShop": "Déplacer vers un autre magasin",
   "renameList": "Renommer la liste",
   "listName": "Nom de la liste",
