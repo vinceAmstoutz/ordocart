@@ -184,6 +184,58 @@ void main() {
   });
 
   group('MoveItemToShop', () {
+    Future<void> moveToBakery() =>
+        MoveItemToShop(
+          lists: lists,
+          layouts: layouts,
+          memory: InMemorySectionMemory(),
+          catalogue: const ProductCatalogue(
+            <SpokenLanguage, Map<String, SeededSection>>{
+              SpokenLanguage.english: <String, SeededSection>{
+                'bread': SeededSection.bakery,
+              },
+            },
+          ),
+          clock: FixedClock(DateTime(2026, 8, 3)),
+          ids: SequentialIds(),
+        )(
+          Id<ShoppingItem>('i1'),
+          Id<StoreLayout>('bakery'),
+          SpokenLanguage.english,
+        );
+
+    test("files the item in the other shop's usual aisle for it", () async {
+      await layouts.save(
+        StoreLayout(
+          id: Id<StoreLayout>('bakery'),
+          name: SectionName('Bakery'),
+          sections: <StoreSection>[
+            StoreSection(
+              id: Id<StoreSection>('oven'),
+              name: SectionName('Oven'),
+              seededFrom: SeededSection.bakery,
+            ),
+          ],
+        ),
+      );
+      await lists.save(
+        (await givenAnOpenListWith('bread')).fileUnder(
+          Id<ShoppingItem>('i1'),
+          Id<StoreSection>('corner shop shelf'),
+        ),
+      );
+
+      await moveToBakery();
+
+      expect(
+        [
+          for (final list in await lists.findOpen())
+            for (final item in list.items) item.sectionId,
+        ],
+        [Id<StoreSection>('oven')],
+      );
+    });
+
     test('joins the list the other shop already has', () async {
       await givenAnOpenListWith('bread');
       await lists.save(
@@ -194,11 +246,7 @@ void main() {
         ),
       );
 
-      await MoveItemToShop(
-        lists: lists,
-        clock: FixedClock(DateTime(2026, 8, 3)),
-        ids: SequentialIds(),
-      )(Id<ShoppingItem>('i1'), Id<StoreLayout>('bakery'));
+      await moveToBakery();
 
       expect([
         for (final list in await lists.findOpen())
@@ -210,14 +258,7 @@ void main() {
       await givenAnOpenListWith('bread');
       lists.unwritable = Id<ShoppingList>('id-1');
 
-      await expectLater(
-        MoveItemToShop(
-          lists: lists,
-          clock: FixedClock(DateTime(2026, 8, 3)),
-          ids: SequentialIds(),
-        )(Id<ShoppingItem>('i1'), Id<StoreLayout>('bakery')),
-        throwsStateError,
-      );
+      await expectLater(moveToBakery(), throwsStateError);
 
       expect(
         [

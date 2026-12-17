@@ -159,7 +159,11 @@ void main() {
       act: (cubit) async {
         await cubit.type('milk and bread', SpokenLocale.englishUs);
         final bread = cubit.state.items.last.id;
-        await cubit.moveTo(bread, Id<StoreLayout>('bakery'));
+        await cubit.moveTo(
+          bread,
+          Id<StoreLayout>('bakery'),
+          SpokenLocale.englishUs,
+        );
       },
       skip: 1,
       expect: () => <Matcher>[

@@ -55,7 +55,14 @@ final class ShoppingTripCubit extends Cubit<TripState> {
          catalogue: catalogue,
        ),
        _rename = RenameList(lists: lists, layouts: layouts),
-       _moveToShop = MoveItemToShop(lists: lists, clock: clock, ids: ids),
+       _moveToShop = MoveItemToShop(
+         lists: lists,
+         layouts: layouts,
+         memory: memory,
+         catalogue: catalogue,
+         clock: clock,
+         ids: ids,
+       ),
        _remove = RemoveItem(lists: lists),
        _reconsider = ReconsiderItem(lists: lists),
        _markNotStocked = MarkItemNotStocked(lists: lists),
@@ -133,8 +140,12 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   }
 
   /// Moves [itemId] to the list of the shop [shopId].
-  Future<void> moveTo(Id<ShoppingItem> itemId, Id<StoreLayout> shopId) async {
-    await _moveToShop(itemId, shopId);
+  Future<void> moveTo(
+    Id<ShoppingItem> itemId,
+    Id<StoreLayout> shopId,
+    SpokenLocale locale,
+  ) async {
+    await _moveToShop(itemId, shopId, locale.language);
     await load();
   }
 

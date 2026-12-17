@@ -98,12 +98,13 @@ class ItemTile extends StatelessWidget {
     List<StoreLayout> otherShops,
   ) async {
     final trip = context.read<ShoppingTripCubit>();
+    final language = context.spokenLocale;
     final strings = AppLocalizations.of(context);
     final shop = await showDialog<StoreLayout>(
       context: context,
       builder: (_) => ShopPicker(title: strings.moveToShop, shops: otherShops),
     );
-    if (shop != null) await trip.moveTo(item.id, shop.id);
+    if (shop != null) await trip.moveTo(item.id, shop.id, language);
   }
 
   Future<void> _fileUnderAisle(BuildContext context, StoreLayout shop) async {
