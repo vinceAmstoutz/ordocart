@@ -121,6 +121,15 @@ void main() {
       expect(list.name, CustomListName('Party'));
     });
 
+    test('moves to a shop, keeping what it holds', () {
+      final list = _openList()
+          .add(_item('i1', 'milk'))
+          .walkedIn(Id<StoreLayout>('s1'));
+
+      expect(list.shopId, Id<StoreLayout>('s1'));
+      expect(list.items.single.label, ItemLabel('milk'));
+    });
+
     test('stays tied to the shop it was opened for', () {
       final list = ShoppingList.opened(
         id: Id<ShoppingList>('l1'),
