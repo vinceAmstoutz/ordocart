@@ -71,4 +71,30 @@ void main() {
       expect((await lists.findOpen())!.items.single.status, ItemStatus.pending);
     });
   });
+
+  group('CorrectItem', () {
+    test('refuses to correct when no list is being shopped', () async {
+      expect(
+        () => CorrectItem(lists: lists)(
+          Id<ShoppingItem>('i1'),
+          const Utterance(text: 'oat milk', language: SpokenLanguage.english),
+        ),
+        throwsA(isA<NoListBeingShopped>()),
+      );
+    });
+
+    test(
+      'keeps the item as it was when the correction names nothing',
+      () async {
+        await givenAnOpenListWith('milk');
+
+        await CorrectItem(lists: lists)(
+          Id<ShoppingItem>('i1'),
+          const Utterance(text: 'please', language: SpokenLanguage.english),
+        );
+
+        expect((await lists.findOpen())!.items.single.label, ItemLabel('milk'));
+      },
+    );
+  });
 }
