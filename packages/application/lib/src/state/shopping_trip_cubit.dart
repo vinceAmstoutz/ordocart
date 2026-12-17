@@ -38,7 +38,12 @@ final class ShoppingTripCubit extends Cubit<TripState> {
          memory: memory,
        ),
        _pickUp = PickUpItem(lists: lists),
-       _correct = CorrectItem(lists: lists),
+       _correct = CorrectItem(
+         lists: lists,
+         layouts: layouts,
+         memory: memory,
+         catalogue: catalogue,
+       ),
        _remove = RemoveItem(lists: lists),
        _reconsider = ReconsiderItem(lists: lists),
        _markNotStocked = MarkItemNotStocked(lists: lists),
