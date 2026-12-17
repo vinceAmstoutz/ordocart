@@ -137,5 +137,27 @@ void main() {
           (list.id.value, list.items.length),
       ], unorderedEquals([('l1', 0), ('bakery list', 1)]));
     });
+
+    test('keeps the item where it was when the move fails', () async {
+      await givenAnOpenListWith('bread');
+      lists.unwritable = Id<ShoppingList>('id-1');
+
+      await expectLater(
+        MoveItemToShop(
+          lists: lists,
+          clock: FixedClock(DateTime(2026, 8, 3)),
+          ids: SequentialIds(),
+        )(Id<ShoppingItem>('i1'), Id<StoreLayout>('bakery')),
+        throwsStateError,
+      );
+
+      expect(
+        [
+          for (final list in await lists.findOpen())
+            (list.id.value, list.items.length),
+        ],
+        [('l1', 1)],
+      );
+    });
   });
 }
