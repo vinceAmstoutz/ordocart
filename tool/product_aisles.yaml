@@ -93,3 +93,15 @@ extras:
   french:
     household: [liquide vaisselle]
     pets: [croquettes, pâtée pour chat]
+
+# Brands shoppers say instead of the product, in every language.
+brands:
+  bakery: [harrys, pasquier, jacquet]
+  butcher: [herta, fleury michon]
+  dairy: [danone, activia, yoplait, babybel, actimel, kiri, président, lactel, alpro]
+  frozen: [magnum, häagen-dazs, findus, iglo]
+  dryGoods: [oreo, kinder bueno, nutella, barilla, panzani, pringles, milka, haribo, nescafé, lavazza, twix, snickers, kitkat, heinz, amora, knorr, maggi, bonne maman]
+  drinks: [coca-cola, coca cola, pepsi, fanta, sprite, orangina, schweppes, evian, perrier, vittel, volvic, cristaline, red bull, heineken, kronenbourg, tropicana]
+  household: [ariel, persil, fairy, finish, sopalin, lenor, vanish, ajax, domestos, cif]
+  hygiene: [colgate, elmex, nivea, dove, gillette, pampers, huggies, sanex, kleenex, tempo]
+  pets: [whiskas, felix, pedigree, sheba, purina, friskies]

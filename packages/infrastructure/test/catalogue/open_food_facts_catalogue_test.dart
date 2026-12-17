@@ -80,6 +80,94 @@ const Map<String, SpokenLanguage> _languages = {
   'de': SpokenLanguage.german,
 };
 
+/// Brands shoppers say instead of the product, the same in every language.
+const Map<SeededSection, List<String>> _brands = {
+  SeededSection.bakery: ['Harrys', 'Pasquier', 'Jacquet'],
+  SeededSection.butcher: ['Herta', 'Fleury Michon'],
+  SeededSection.dairy: [
+    'Danone',
+    'Activia',
+    'Yoplait',
+    'Babybel',
+    'Actimel',
+    'Kiri',
+    'Président',
+    'Lactel',
+    'Alpro',
+  ],
+  SeededSection.frozen: ['Magnum', 'Häagen-Dazs', 'Findus', 'Iglo'],
+  SeededSection.dryGoods: [
+    'Oreo',
+    'Kinder Bueno',
+    'Nutella',
+    'Barilla',
+    'Panzani',
+    'Pringles',
+    'Milka',
+    'Haribo',
+    'Nescafé',
+    'Lavazza',
+    'Twix',
+    'Snickers',
+    'KitKat',
+    'Heinz',
+    'Amora',
+    'Knorr',
+    'Maggi',
+    'Bonne Maman',
+  ],
+  SeededSection.drinks: [
+    'Coca-Cola',
+    'Coca Cola',
+    'Pepsi',
+    'Fanta',
+    'Sprite',
+    'Orangina',
+    'Schweppes',
+    'Evian',
+    'Perrier',
+    'Vittel',
+    'Volvic',
+    'Cristaline',
+    'Red Bull',
+    'Heineken',
+    'Kronenbourg',
+    'Tropicana',
+  ],
+  SeededSection.household: [
+    'Ariel',
+    'Persil',
+    'Fairy',
+    'Finish',
+    'Sopalin',
+    'Lenor',
+    'Vanish',
+    'Ajax',
+    'Domestos',
+    'Cif',
+  ],
+  SeededSection.hygiene: [
+    'Colgate',
+    'Elmex',
+    'Nivea',
+    'Dove',
+    'Gillette',
+    'Pampers',
+    'Huggies',
+    'Sanex',
+    'Kleenex',
+    'Tempo',
+  ],
+  SeededSection.pets: [
+    'Whiskas',
+    'Felix',
+    'Pedigree',
+    'Sheba',
+    'Purina',
+    'Friskies',
+  ],
+};
+
 void main() {
   const catalogue = ProductCatalogue(openFoodFactsAisles);
 
@@ -102,4 +190,15 @@ void main() {
       isNull,
     );
   });
+
+  for (final MapEntry(key: aisle, value: brands) in _brands.entries) {
+    for (final brand in brands) {
+      for (final language in SpokenLanguage.values) {
+        test('files the brand "$brand" (${language.name}) under '
+            '${aisle.name}', () {
+          expect(catalogue.aisleOf(ItemLabel(brand), language), aisle);
+        });
+      }
+    }
+  }
 }
