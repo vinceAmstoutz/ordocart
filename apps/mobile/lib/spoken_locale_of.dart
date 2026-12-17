@@ -7,5 +7,5 @@ import 'package:material_ui/material_ui.dart';
 extension SpokenLocaleOf on BuildContext {
   /// The app's language, or US English until it has been worked out.
   SpokenLocale get spokenLocale =>
-      read<LanguageCubit>().state ?? SpokenLocale.englishUs;
+      read<LanguageCubit>().state?.locale ?? SpokenLocale.englishUs;
 }

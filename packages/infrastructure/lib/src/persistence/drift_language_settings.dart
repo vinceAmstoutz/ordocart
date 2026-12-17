@@ -25,4 +25,9 @@ final class DriftLanguageSettings implements LanguageSettings {
       .insertOnConflictUpdate(
         PreferencesCompanion.insert(key: _key, value: locale.name),
       );
+
+  @override
+  Future<void> forgetChoice() => (_database.delete(
+    _database.preferences,
+  )..where((preference) => preference.key.equals(_key))).go();
 }

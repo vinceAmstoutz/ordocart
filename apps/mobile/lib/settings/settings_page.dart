@@ -26,10 +26,15 @@ class SettingsPage extends StatelessWidget {
       appBar: AppBar(title: Text(strings.settings)),
       body: ListTile(
         title: Text(strings.language),
-        trailing: DropdownButton<SpokenLocale>(
-          value: language.state,
-          onChanged: (chosen) => language.choose(chosen!),
+        trailing: DropdownButton<SpokenLocale?>(
+          value: (language.state?.followsDevice ?? true)
+              ? null
+              : language.state?.locale,
+          onChanged: (chosen) => chosen == null
+              ? language.followDevice()
+              : language.choose(chosen),
           items: [
+            DropdownMenuItem(child: Text(strings.systemLanguage)),
             for (final MapEntry(key: value, value: name) in _endonyms.entries)
               DropdownMenuItem(value: value, child: Text(name)),
           ],

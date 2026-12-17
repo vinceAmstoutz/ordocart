@@ -20,7 +20,7 @@ void main() {
       await pumpShoppingApp(tester);
 
       await tester.tapAndSettle(find.byTooltip('Settings'));
-      await tester.tapAndSettle(find.text('English (US)'));
+      await tester.tapAndSettle(find.text('System'));
       await tester.tapAndSettle(find.text('Español').last);
 
       expect(find.text('Ajustes'), findsOneWidget);
@@ -57,7 +57,7 @@ void main() {
       final speech = ScriptedSpeech();
       await pumpShoppingApp(tester, speech: speech);
       await tester.tapAndSettle(find.byTooltip('Settings'));
-      await tester.tapAndSettle(find.text('English (US)'));
+      await tester.tapAndSettle(find.text('System'));
       await tester.tapAndSettle(find.text('English (UK)').last);
       await tester.pageBack();
       await tester.pumpAndSettle();
@@ -65,6 +65,33 @@ void main() {
       await tapMicrophone(tester);
 
       expect(speech.listenedIn, SpokenLocale.englishUk);
+    });
+
+    testWidgets('follows the device when its language changes', (tester) async {
+      await pumpShoppingApp(tester, deviceLocale: const Locale('fr', 'FR'));
+      addTearDown(tester.platformDispatcher.clearLocaleTestValue);
+
+      tester.platformDispatcher.localeTestValue = const Locale('de', 'DE');
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Tippe auf das Mikrofon und sag, was du brauchst.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('goes back to the device language from the settings', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester, deviceLocale: const Locale('fr', 'FR'));
+      await tester.tapAndSettle(find.byTooltip('Réglages'));
+      await tester.tapAndSettle(find.text('Système'));
+      await tester.tapAndSettle(find.text('English (US)').last);
+
+      await tester.tapAndSettle(find.text('English (US)'));
+      await tester.tapAndSettle(find.text('System').last);
+
+      expect(find.text('Réglages'), findsOneWidget);
     });
   });
 }

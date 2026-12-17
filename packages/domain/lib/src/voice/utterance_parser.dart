@@ -16,21 +16,97 @@ class UtteranceParser {
     final lexicon = Lexicon.of(utterance.language);
 
     return <ParsedItem>[
-      for (final String fragment in _fragments(utterance.text, lexicon))
+      for (final List<String> fragment in _fragments(utterance.text, lexicon))
         if (_item(fragment, lexicon) case final ParsedItem item) item,
     ];
   }
 
-  /// Splits on commas and on the language's conjunction, which is how people
-  /// dictate more than one thing in a breath.
-  Iterable<String> _fragments(String text, Lexicon lexicon) sync* {
-    for (final piece in text.split(RegExp('[,;]'))) {
-      yield* piece.split(lexicon.conjunctionPattern);
+  /// Splits what was said into one fragment per thing to buy: on commas, on
+  /// the language's conjunction, and before each amount said after a product,
+  /// which is how people dictate more than one thing in a breath:
+  /// "pâte feuilletée 500 g gruyère 2 œufs".
+  Iterable<List<String>> _fragments(String text, Lexicon lexicon) sync* {
+    // Phones often write the typographic apostrophe of "j’ai".
+    final plain = text.replaceAll('\u2019', "'");
+    for (final piece in plain.split(RegExp('[,;]'))) {
+      yield* _withQuantitiesAttached(_split(piece, lexicon), lexicon);
     }
   }
 
-  ParsedItem? _item(String fragment, Lexicon lexicon) {
-    final tokens = _tokens(fragment)
+  List<List<String>> _split(String piece, Lexicon lexicon) {
+    final fragments = <List<String>>[<String>[]];
+    for (final token in _withoutRequest(_tokens(piece), lexicon)) {
+      final joins = lexicon.conjunctions.contains(token.toLowerCase());
+      final opensAnother =
+          _amount(token, lexicon) != null &&
+          fragments.last.isNotEmpty &&
+          _amount(fragments.last.last, lexicon) == null;
+      if (joins || opensAnother) {
+        fragments.add(<String>[]);
+      }
+      if (!joins) {
+        fragments.last.add(token);
+      }
+    }
+    return fragments;
+  }
+
+  /// An amount with nothing after it but its unit was said after its
+  /// product, "lait 2 litres": it is that product's quantity.
+  List<List<String>> _withQuantitiesAttached(
+    List<List<String>> fragments,
+    Lexicon lexicon,
+  ) {
+    final attached = <List<String>>[];
+    for (final fragment in fragments) {
+      if (attached.isNotEmpty && _isQuantityOnly(fragment, lexicon)) {
+        attached.last = [...fragment, ...attached.last];
+      } else {
+        attached.add(fragment);
+      }
+    }
+    return attached;
+  }
+
+  bool _isQuantityOnly(List<String> fragment, Lexicon lexicon) =>
+      fragment.isNotEmpty &&
+      _amount(fragment.first, lexicon) != null &&
+      fragment
+          .skip(1)
+          .every((token) => lexicon.units.containsKey(token.toLowerCase()));
+
+  /// Drops however the shopper asked. Requests are made of pronouns and
+  /// verbs of asking, which product names lack: when an article or an amount
+  /// follows such words, what to buy starts there ("est-ce que tu peux
+  /// rajouter du lait"); otherwise the request words leading the sentence go
+  /// ("il me faut œufs").
+  List<String> _withoutRequest(List<String> spoken, Lexicon lexicon) {
+    final start = spoken.indexWhere((token) => _opensProduct(token, lexicon));
+    if (start > 0 &&
+        spoken.take(start).any((token) => _isRequest(token, lexicon))) {
+      return spoken.sublist(start);
+    }
+    return spoken
+        .skipWhile((token) => _isRequest(token, lexicon))
+        .toList(growable: false);
+  }
+
+  bool _opensProduct(String token, Lexicon lexicon) =>
+      lexicon.articles.contains(token.toLowerCase()) ||
+      _elidedFiller(token, lexicon) != null ||
+      _amount(token, lexicon) != null;
+
+  /// "j'ai" is a request word by its elided pronoun.
+  bool _isRequest(String token, Lexicon lexicon) {
+    final lower = token.toLowerCase();
+    final elided = lower.substring(0, lower.indexOf("'") + 1);
+    return lexicon.requestWords.contains(lower) ||
+        lexicon.requestWords.contains(elided);
+  }
+
+  ParsedItem? _item(List<String> fragment, Lexicon lexicon) {
+    final tokens = fragment
+        .map((token) => _withoutElidedFiller(token, lexicon))
         .where((token) => !lexicon.fillers.contains(token.toLowerCase()))
         .toList(growable: false);
     if (tokens.isEmpty) {
@@ -51,7 +127,10 @@ class UtteranceParser {
       }
     }
 
-    final words = tokens.sublist(index);
+    final words = [
+      for (final word in tokens.sublist(index))
+        lexicon.homophones[word.toLowerCase()] ?? word,
+    ];
     if (words.isEmpty) {
       return null;
     }
@@ -62,6 +141,17 @@ class UtteranceParser {
           ? Quantity.single
           : Quantity(amount, unit ?? MeasurementUnit.piece),
     );
+  }
+
+  /// "d'œufs" is "de" and "œufs" said as one word: keeps "œufs".
+  String _withoutElidedFiller(String token, Lexicon lexicon) =>
+      _elidedFiller(token, lexicon) ?? token;
+
+  /// What follows a filler elided onto [token], or null when there is none.
+  String? _elidedFiller(String token, Lexicon lexicon) {
+    final joined = token.indexOf("'") + 1;
+    final elided = token.substring(0, joined).toLowerCase();
+    return lexicon.fillers.contains(elided) ? token.substring(joined) : null;
   }
 
   double? _amount(String token, Lexicon lexicon) =>

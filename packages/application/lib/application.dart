@@ -21,6 +21,7 @@ export 'src/usecases/close_trip.dart';
 export 'src/usecases/correct_item.dart';
 export 'src/usecases/create_shop.dart';
 export 'src/usecases/file_item_under_section.dart';
+export 'src/usecases/follow_device_language.dart';
 export 'src/usecases/item_action.dart';
 export 'src/usecases/mark_item_not_stocked.dart';
 export 'src/usecases/move_section.dart';
