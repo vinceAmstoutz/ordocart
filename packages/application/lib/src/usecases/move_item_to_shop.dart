@@ -18,8 +18,7 @@ class MoveItemToShop {
     final from = await _lists.openWith(itemId);
     final item = from.items.firstWhere((candidate) => candidate.id == itemId);
     final to = await _lists.openFor(shopId) ?? _openList(shopId);
-    await _lists.save(from.remove(itemId));
-    await _lists.save(to.add(item));
+    await _lists.saveAll([from.remove(itemId), to.add(item)]);
   }
 
   ShoppingList _openList(Id<StoreLayout> shopId) {

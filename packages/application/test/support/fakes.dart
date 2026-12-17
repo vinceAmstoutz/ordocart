@@ -12,6 +12,9 @@ import 'package:domain/domain.dart';
 class InMemoryShoppingLists implements ShoppingListRepository {
   final Map<String, ShoppingList> _byId = <String, ShoppingList>{};
 
+  /// A list whose writes fail, as a full disk would make them.
+  Id<ShoppingList>? unwritable;
+
   @override
   Future<List<ShoppingList>> findAll() async =>
       _byId.values.toList(growable: false);
@@ -28,6 +31,10 @@ class InMemoryShoppingLists implements ShoppingListRepository {
 
   @override
   Future<void> saveAll(List<ShoppingList> lists) async {
+    // All or nothing, like a database transaction.
+    if (lists.any((list) => list.id == unwritable)) {
+      throw StateError('disk full');
+    }
     for (final list in lists) {
       await save(list);
     }
