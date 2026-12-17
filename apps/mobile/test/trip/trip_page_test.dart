@@ -56,6 +56,23 @@ void main() {
       expect(find.text('milk'), findsNothing);
     });
 
+    testWidgets('only saves an edit that names a single product', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      await tapMicrophone(tester);
+
+      await tester.tapAndSettle(find.byIcon(Icons.more_vert));
+      await tester.tapAndSettle(find.text('Edit'));
+      await tester.enterText(find.byType(TextField), 'milk and bread');
+      await tester.pump();
+
+      final save = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, 'Save'),
+      );
+      expect(save.onPressed, isNull);
+    });
+
     testWidgets('offers the item as it stands to correct', (tester) async {
       await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = '2 milk');
       await tapMicrophone(tester);

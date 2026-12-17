@@ -76,11 +76,18 @@ class ItemTile extends StatelessWidget {
       title: strings.edit,
       fieldLabel: strings.items,
       confirmLabel: strings.save,
-      read: typedText,
+      read: (text) => _namesOneProduct(text, language) ? text : null,
       initialText: strings.itemTitle(item),
     );
     if (typed != null) await trip.correct(item.id, typed, language);
   }
+
+  /// An edit changes one item, so it must not name several products.
+  static bool _namesOneProduct(String text, SpokenLocale locale) =>
+      const UtteranceParser()
+          .parse(Utterance(text: text, language: locale.language))
+          .length ==
+      1;
 
   Future<void> _fileUnderAisle(BuildContext context, StoreLayout shop) async {
     final trip = context.read<ShoppingTripCubit>();
