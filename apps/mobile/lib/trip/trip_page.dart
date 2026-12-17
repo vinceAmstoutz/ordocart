@@ -10,6 +10,7 @@ import 'package:ordocart/shop/shop_picker.dart';
 import 'package:ordocart/spoken_locale_of.dart';
 import 'package:ordocart/text_prompt.dart';
 import 'package:ordocart/trip/aisle_card.dart';
+import 'package:ordocart/trip/basket_progress.dart';
 import 'package:ordocart/trip/list_title.dart';
 import 'package:ordocart/trip/shop_switcher.dart';
 
@@ -23,14 +24,35 @@ class TripPage extends StatelessWidget {
     final strings = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: BlocSelector<ShoppingTripCubit, TripState, ShoppingList?>(
-          selector: (trip) => trip.list,
-          builder: (context, list) => list == null
-              ? Text(strings.appTitle)
-              : InkWell(
-                  onTap: () => _rename(context, list),
-                  child: Text(strings.listTitle(list.name)),
+        toolbarHeight: 88,
+        titleSpacing: 20,
+        title: BlocBuilder<ShoppingTripCubit, TripState>(
+          builder: (context, trip) => Row(
+            spacing: 14,
+            children: [
+              if (trip.items.isNotEmpty) BasketProgress(trip.items),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    switch (trip.list) {
+                      null => Text(strings.appTitle, style: _titleStyle),
+                      final list => InkWell(
+                        onTap: () => _rename(context, list),
+                        child: Text(
+                          strings.listTitle(list.name),
+                          style: _titleStyle,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    },
+                    const ShopSwitcher(),
+                  ],
                 ),
+              ),
+            ],
+          ),
         ),
         actions: [
           IconButton(
@@ -60,7 +82,6 @@ class TripPage extends StatelessWidget {
         listener: (context, _) => context.read<ShoppingTripCubit>().load(),
         child: Column(
           children: [
-            const ShopSwitcher(),
             Expanded(
               child: BlocBuilder<ShoppingTripCubit, TripState>(
                 builder: (context, trip) => trip.items.isEmpty
@@ -110,6 +131,12 @@ class TripPage extends StatelessWidget {
       ),
     );
   }
+
+  static const TextStyle _titleStyle = TextStyle(
+    fontSize: 28,
+    fontWeight: FontWeight.w800,
+    letterSpacing: -0.5,
+  );
 
   /// The walk, one stop per aisle: items in walking order are cut wherever
   /// the aisle changes.

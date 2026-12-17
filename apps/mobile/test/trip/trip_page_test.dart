@@ -306,6 +306,16 @@ void main() {
       expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
     });
 
+    testWidgets('shows how much of the list is in the basket', (tester) async {
+      final speech = ScriptedSpeech()..heard = 'milk and bread';
+      await pumpShoppingApp(tester, speech: speech);
+      await tapMicrophone(tester);
+
+      await tester.tapAndSettle(find.byType(Checkbox).first);
+
+      expect(find.text('1/2'), findsOneWidget);
+    });
+
     testWidgets('puts an item back on the list when unticked', (tester) async {
       await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
       await tapMicrophone(tester);

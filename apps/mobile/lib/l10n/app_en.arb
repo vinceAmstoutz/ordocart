@@ -56,5 +56,17 @@
   "sectionDrinks": "Drinks",
   "sectionHousehold": "Household",
   "sectionHygiene": "Hygiene",
-  "sectionPets": "Pets"
+  "sectionPets": "Pets",
+  "basketProgress": "{inBasket} of {total} in the basket",
+  "@basketProgress": {
+    "description": "Read aloud for the ring showing how many items are already in the basket.",
+    "placeholders": {
+      "inBasket": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }
