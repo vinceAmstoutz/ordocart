@@ -1,5 +1,9 @@
 # OrdoCart
 
+[![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FvinceAmstoutz%2Fordocart%2Fbadges%2Fcoverage.json)](https://github.com/vinceAmstoutz/ordocart/actions/workflows/ci.yaml?query=branch%3Amain)
+[![Mutation score](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FvinceAmstoutz%2Fordocart%2Fbadges%2Fmutation.json)](https://github.com/vinceAmstoutz/ordocart/actions/workflows/ci.yaml?query=branch%3Amain)
+[![Version](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FvinceAmstoutz%2Fordocart%2Fmain%2Fapps%2Fmobile%2Fpubspec.yaml&query=%24.version&label=version)](apps/mobile/pubspec.yaml)
+
 A shopping list you fill by talking to it, and walk in the order the shop is
 actually laid out. Android and iOS, one Flutter codebase.
 
