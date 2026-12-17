@@ -6,8 +6,26 @@ import '../support/fakes.dart';
 
 void main() {
   late InMemoryShoppingLists lists;
+  late InMemoryStoreLayouts layouts;
+  late CorrectItem correctItem;
 
-  setUp(() => lists = InMemoryShoppingLists());
+  setUp(() {
+    lists = InMemoryShoppingLists();
+    layouts = InMemoryStoreLayouts();
+    correctItem = CorrectItem(
+      lists: lists,
+      layouts: layouts,
+      memory: InMemorySectionMemory(),
+      catalogue: const ProductCatalogue(
+        <SpokenLanguage, Map<String, SeededSection>>{
+          SpokenLanguage.english: <String, SeededSection>{
+            'milk': SeededSection.dairy,
+            'bread': SeededSection.bakery,
+          },
+        },
+      ),
+    );
+  });
 
   Future<ShoppingList> givenAnOpenListWith(String label) async {
     final list =
@@ -75,7 +93,7 @@ void main() {
   group('CorrectItem', () {
     test('refuses to correct when no list is being shopped', () async {
       expect(
-        () => CorrectItem(lists: lists)(
+        () => correctItem(
           Id<ShoppingItem>('i1'),
           const Utterance(text: 'oat milk', language: SpokenLanguage.english),
         ),
@@ -88,7 +106,7 @@ void main() {
       () async {
         await givenAnOpenListWith('milk');
 
-        await CorrectItem(lists: lists)(
+        await correctItem(
           Id<ShoppingItem>('i1'),
           const Utterance(text: 'please', language: SpokenLanguage.english),
         );
@@ -96,6 +114,41 @@ void main() {
         expect((await lists.findOpen())!.items.single.label, ItemLabel('milk'));
       },
     );
+
+    test('files the item in the aisle of what it now is', () async {
+      final shop = StoreLayout(
+        id: Id<StoreLayout>('shop'),
+        name: SectionName('Corner shop'),
+        sections: <StoreSection>[
+          StoreSection(
+            id: Id<StoreSection>('fridge'),
+            name: SectionName('Fridge'),
+            seededFrom: SeededSection.dairy,
+          ),
+          StoreSection(
+            id: Id<StoreSection>('oven'),
+            name: SectionName('Oven'),
+            seededFrom: SeededSection.bakery,
+          ),
+        ],
+      );
+      await layouts.save(shop);
+      await layouts.activate(shop.id);
+      await lists.save(
+        (await givenAnOpenListWith('milk'))
+            .fileUnder(Id<ShoppingItem>('i1'), Id<StoreSection>('fridge')),
+      );
+
+      await correctItem(
+        Id<ShoppingItem>('i1'),
+        const Utterance(text: 'bread', language: SpokenLanguage.english),
+      );
+
+      expect(
+        (await lists.findOpen())!.items.single.sectionId,
+        Id<StoreSection>('oven'),
+      );
+    });
   });
 
   group('RenameList', () {

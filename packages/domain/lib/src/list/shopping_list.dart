@@ -102,14 +102,17 @@ class ShoppingList {
   ShoppingList fileUnder(Id<ShoppingItem> itemId, Id<StoreSection> sectionId) =>
       _mapItem(itemId, (item) => item.filedUnder(sectionId));
 
-  /// Returns this list with [itemId] corrected to [label], [quantity] wanted.
+  /// Returns this list with [itemId] corrected to [label], [quantity] wanted,
+  /// found in [sectionId].
   ShoppingList correct(
     Id<ShoppingItem> itemId, {
     required ItemLabel label,
     required Quantity quantity,
+    required Id<StoreSection>? sectionId,
   }) => _mapItem(
     itemId,
-    (item) => item.corrected(label: label, quantity: quantity),
+    (item) =>
+        item.corrected(label: label, quantity: quantity, sectionId: sectionId),
   );
 
   /// Returns this list under [newName].

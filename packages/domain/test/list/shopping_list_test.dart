@@ -102,17 +102,19 @@ void main() {
       expect(list.items.single.sectionId, Id<StoreSection>('dairy'));
     });
 
-    test('corrects what an item is and how many are wanted', () {
+    test('corrects what an item is, how many and where it is found', () {
       final list = _openList()
           .add(_item('i1', 'milk'))
           .correct(
             Id<ShoppingItem>('i1'),
             label: ItemLabel('oat milk'),
             quantity: Quantity(2, MeasurementUnit.litre),
+            sectionId: Id<StoreSection>('drinks'),
           );
 
       expect(list.items.single.label, ItemLabel('oat milk'));
       expect(list.items.single.quantity, Quantity(2, MeasurementUnit.litre));
+      expect(list.items.single.sectionId, Id<StoreSection>('drinks'));
     });
 
     test('takes the name the shopper gives it', () {
