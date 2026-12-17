@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:domain/domain.dart';
 import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:infrastructure/infrastructure.dart';
 
@@ -40,7 +43,27 @@ INSERT INTO store_layouts VALUES ('s1', 'Market', 1);
 ''';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   group('AppDatabase', () {
+    test('keeps the store on the device, in its documents folder', () async {
+      final documents = Directory.systemTemp.createTempSync('ordocart');
+      addTearDown(() => documents.deleteSync(recursive: true));
+      const pathProvider = MethodChannel('plugins.flutter.io/path_provider');
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(pathProvider, (_) async => documents.path);
+      addTearDown(
+        () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(pathProvider, null),
+      );
+
+      final database = AppDatabase.onDevice();
+      await database.customSelect('SELECT 1').get();
+      await database.close();
+
+      expect(File('${documents.path}/ordocart.sqlite').existsSync(), isTrue);
+    });
+
     test('opens an empty store held in memory', () async {
       final database = AppDatabase.inMemory();
       addTearDown(database.close);
