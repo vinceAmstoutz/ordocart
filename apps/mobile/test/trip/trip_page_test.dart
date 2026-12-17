@@ -44,6 +44,20 @@ void main() {
       expect(find.text('bread'), findsOneWidget);
     });
 
+    testWidgets('lists nothing when the shopper cancels typing', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester);
+
+      await tester.tapAndSettle(find.byTooltip('Type items'));
+      await tester.enterText(find.byType(TextField), 'milk');
+      await tester.pump();
+      await tester.tapAndSettle(find.text('Cancel'));
+
+      expect(find.byType(TextField), findsNothing);
+      expect(find.text('milk'), findsNothing);
+    });
+
     testWidgets('corrects an item to what the shopper types', (tester) async {
       await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
       await tapMicrophone(tester);

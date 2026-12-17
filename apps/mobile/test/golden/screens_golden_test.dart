@@ -1,24 +1,182 @@
+import 'dart:async';
+
+import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/harness.dart';
+import '../support/scripted_speech.dart';
+
+/// One state of the app worth seeing, reached from a fresh start.
+typedef _Scene = Future<void> Function(WidgetTester tester);
+
+/// Every screen and dialog of the app, in the state a shopper meets it.
+final Map<String, _Scene> _scenes = {
+  'trip_empty': (_) async {},
+  'trip_listening': (tester) async {
+    await tester.tap(find.byIcon(Icons.mic));
+    await tester.pump();
+  },
+  'trip_list': _shoppedList,
+  'trip_item_menu': (tester) async {
+    await _shoppedList(tester);
+    await _openMenuOf(tester, 'milk');
+  },
+  'trip_aisle_picker': (tester) async {
+    await _shoppedList(tester);
+    await _openMenuOf(tester, 'milk');
+    await tester.tapAndSettle(find.text('Aisle'));
+  },
+  'trip_edit_item': (tester) async {
+    await _shoppedList(tester);
+    await _openMenuOf(tester, 'milk');
+    await tester.tapAndSettle(find.text('Edit'));
+  },
+  'trip_rename_list': (tester) async {
+    await _shoppedList(tester);
+    await tester.tapAndSettle(find.text('Dec 2026'));
+  },
+  'trip_type_items': (tester) async {
+    await tester.tapAndSettle(find.byIcon(Icons.keyboard));
+    await tester.enterText(find.byType(TextField), '2 L oat milk and eggs');
+    await tester.pump();
+  },
+  'trip_which_shop': (tester) async {
+    await _twoShops(tester);
+    await tester.tapAndSettle(find.byIcon(Icons.keyboard));
+  },
+  'trip_move_to_shop': (tester) async {
+    await _twoShops(tester);
+    await tester.tapAndSettle(find.byIcon(Icons.keyboard));
+    await tester.tapAndSettle(find.text('Market').last);
+    await _confirmTyped(tester, 'bread');
+    await _openMenuOf(tester, 'bread');
+    await tester.tapAndSettle(find.text('Move to another shop'));
+  },
+  'shop_none': (tester) async {
+    await tester.tapAndSettle(find.byTooltip('Shop map'));
+  },
+  'shop_new': (tester) async {
+    await tester.tapAndSettle(find.byTooltip('Shop map'));
+    await tester.tapAndSettle(find.text('New shop'));
+  },
+  'shop_aisles': (tester) async {
+    await mapShop(tester);
+    await tester.tapAndSettle(
+      find.descendant(
+        of: find.widgetWithText(ListTile, 'Pets'),
+        matching: find.byTooltip('Remove aisle'),
+      ),
+    );
+  },
+  'shop_add_aisle': (tester) async {
+    await mapShop(tester);
+    await tester.scrollUntilVisible(find.text('Add aisle'), 200);
+    await tester.tapAndSettle(find.text('Add aisle'));
+  },
+  'settings': (tester) async {
+    await tester.tapAndSettle(find.byTooltip('Settings'));
+  },
+  'settings_language': (tester) async {
+    await tester.tapAndSettle(find.byTooltip('Settings'));
+    await tester.tapAndSettle(find.byType(DropdownButton<SpokenLocale>));
+  },
+};
 
 void main() {
-  testWidgets('the empty trip screen', (tester) async {
+  for (final MapEntry(key: name, value: scene) in _scenes.entries) {
+    for (final brightness in Brightness.values) {
+      testWidgets('$name in ${brightness.name} mode', (tester) async {
+        await showOnPhone(tester, brightness: brightness);
+        final speech = ScriptedSpeech()..pending = Completer();
+        await pumpShoppingApp(tester, speech: speech);
+
+        await scene(tester);
+
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('goldens/${name}_${brightness.name}.png'),
+        );
+        speech.pending!.complete(null);
+      });
+    }
+  }
+
+  testWidgets('trip_list in German, whose long words overflow first', (
+    tester,
+  ) async {
     await showOnPhone(tester);
-    await pumpShoppingApp(tester);
+    await pumpShoppingApp(tester, deviceLocale: const Locale('de', 'DE'));
+    await tester.tapAndSettle(find.byTooltip('Ladenplan'));
+    await tester.tapAndSettle(find.text('Neuer Laden'));
+    await tester.enterText(find.byType(TextField), 'Wochenmarkt');
+    await tester.pump();
+    await tester.tapAndSettle(find.text('Anlegen'));
+    await tester.tapAndSettle(find.byTooltip('Zurück'));
+    await tester.tapAndSettle(find.byIcon(Icons.keyboard));
+    await _confirmTyped(tester, 'Milch, 2 Brot, 500 g Butter, Kerzen');
 
     await expectLater(
       find.byType(MaterialApp),
-      matchesGoldenFile('goldens/trip_empty_light.png'),
+      matchesGoldenFile('goldens/trip_list_de.png'),
     );
   });
 }
 
 /// Renders on a common phone screen so the screenshots match what users see.
-Future<void> showOnPhone(WidgetTester tester) async {
+Future<void> showOnPhone(
+  WidgetTester tester, {
+  Brightness brightness = Brightness.light,
+}) async {
   tester.view
     ..physicalSize = const Size(1080, 2340)
     ..devicePixelRatio = 3;
   addTearDown(tester.view.reset);
+  tester.platformDispatcher.platformBrightnessTestValue = brightness;
+  addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+  // Real shadows, not the outlines tests draw in their place.
+  debugDisableShadows = false;
+  addTearDown(() => debugDisableShadows = true);
 }
+
+/// A mapped shop whose list holds a bit of everything: filed and unfiled
+/// items, one in the basket and one the shop did not have.
+Future<void> _shoppedList(WidgetTester tester) async {
+  await mapShop(tester);
+  await tester.pageBack();
+  await tester.pumpAndSettle();
+  await tester.tapAndSettle(find.byIcon(Icons.keyboard));
+  await _confirmTyped(tester, 'milk, 2 bread, 500 g butter, candles');
+  await tester.tapAndSettle(
+    find.descendant(
+      of: find.widgetWithText(ListTile, '2 bread'),
+      matching: find.byType(Checkbox),
+    ),
+  );
+  await _openMenuOf(tester, 'candles');
+  await tester.tapAndSettle(find.text('Not in the shop today'));
+}
+
+/// Two shops on the map, and no list yet.
+Future<void> _twoShops(WidgetTester tester) async {
+  await tester.tapAndSettle(find.byTooltip('Shop map'));
+  await createShop(tester, 'Market');
+  await createShop(tester, 'Bakery');
+  await tester.pageBack();
+  await tester.pumpAndSettle();
+}
+
+/// Types [text] in the open prompt and confirms it.
+Future<void> _confirmTyped(WidgetTester tester, String text) async {
+  await tester.enterText(find.byType(TextField), text);
+  await tester.pump();
+  await tester.tapAndSettle(find.byType(FilledButton));
+}
+
+Future<void> _openMenuOf(WidgetTester tester, String item) =>
+    tester.tapAndSettle(
+      find.descendant(
+        of: find.widgetWithText(ListTile, item),
+        matching: find.byIcon(Icons.more_vert),
+      ),
+    );
