@@ -430,6 +430,62 @@ void main() {
       expect(find.text('Milk'), findsNothing);
     });
 
+    testWidgets('deletes an item swiped to the left', (tester) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      await tapMicrophone(tester);
+
+      await tester.drag(find.text('Milk'), const Offset(-600, 0));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Milk'), findsNothing);
+    });
+
+    testWidgets('carries an item swiped to the right to the next list', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      await tapMicrophone(tester);
+
+      await tester.drag(find.text('Milk'), const Offset(600, 0));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Not in the shop today'), findsOneWidget);
+    });
+
+    testWidgets('shows what a swipe to the left does before it is done', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      await tapMicrophone(tester);
+
+      final swipe = await tester.startGesture(
+        tester.getCenter(find.text('Milk')),
+      );
+      await swipe.moveBy(const Offset(-40, 0));
+      await swipe.moveBy(const Offset(-80, 0));
+      await tester.pump();
+
+      expect(find.byIcon(Icons.delete_outline), findsOneWidget);
+      await swipe.up();
+    });
+
+    testWidgets('shows what a swipe to the right does before it is done', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      await tapMicrophone(tester);
+
+      final swipe = await tester.startGesture(
+        tester.getCenter(find.text('Milk')),
+      );
+      await swipe.moveBy(const Offset(40, 0));
+      await swipe.moveBy(const Offset(80, 0));
+      await tester.pump();
+
+      expect(find.byIcon(Icons.redo), findsOneWidget);
+      await swipe.up();
+    });
+
     testWidgets('reaches the last item of a long list', (tester) async {
       final speech = ScriptedSpeech();
       await pumpShoppingApp(tester, speech: speech);
