@@ -21,8 +21,10 @@ class AisleFinder {
     if (shop == null) {
       return null;
     }
-    return await _memory.recall(label, shop.id) ??
-        _usualAisle(label, language, shop);
+    final recalled = await _memory.recall(label, shop.id);
+    // An aisle taken off the shop since is no place to file it any more.
+    if (recalled != null && shop.positionOf(recalled) != null) return recalled;
+    return _usualAisle(label, language, shop);
   }
 
   Id<StoreSection>? _usualAisle(
