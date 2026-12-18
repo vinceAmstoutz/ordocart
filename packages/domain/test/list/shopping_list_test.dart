@@ -72,6 +72,14 @@ void main() {
       ]);
     });
 
+    test('accumulates an item whatever its capitals', () {
+      final list = _openList()
+          .add(_item('i1', 'Milk'))
+          .add(_item('i2', 'MILK'));
+
+      expect(list.items, hasLength(1));
+    });
+
     test('keeps the same label measured differently as its own line', () {
       final list = _openList()
           .add(

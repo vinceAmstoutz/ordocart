@@ -77,7 +77,7 @@ class ShoppingList {
     final existing = items.indexWhere(
       (candidate) =>
           candidate.status == ItemStatus.pending &&
-          candidate.label == item.label &&
+          candidate.label.namesSameAs(item.label) &&
           candidate.quantity.unit == item.quantity.unit,
     );
 

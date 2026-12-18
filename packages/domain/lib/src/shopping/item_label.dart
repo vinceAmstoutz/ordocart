@@ -24,6 +24,11 @@ class ItemLabel {
   /// The normalised label text.
   final String value;
 
+  /// Whether [other] names the same thing, however it was capitalised: the
+  /// recogniser writes "Milk" at the start of a sentence.
+  bool namesSameAs(ItemLabel other) =>
+      other.value.toLowerCase() == value.toLowerCase();
+
   @override
   bool operator ==(Object other) => other is ItemLabel && other.value == value;
 
