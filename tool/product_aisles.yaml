@@ -3424,12 +3424,1082 @@ extras:
 # language already names a product with stays that product: "persil" is
 # parsley in French, not the washing powder.
 brands:
-  bakery: [harrys, pasquier, jacquet]
-  butcher: [herta, fleury michon]
-  dairy: [danone, activia, yoplait, babybel, actimel, kiri, président, lactel, alpro]
-  frozen: [magnum, häagen-dazs, findus, iglo]
-  dryGoods: [oreo, kinder bueno, nutella, barilla, panzani, pringles, milka, haribo, nescafé, lavazza, twix, snickers, kitkat, heinz, amora, knorr, maggi, bonne maman]
-  drinks: [coca-cola, coca cola, coca, pepsi, fanta, sprite, orangina, schweppes, evian, perrier, vittel, volvic, cristaline, red bull, heineken, kronenbourg, tropicana]
-  household: [ariel, persil, fairy, finish, sopalin, lenor, vanish, ajax, domestos, cif]
-  hygiene: [colgate, elmex, nivea, dove, gillette, pampers, huggies, sanex, kleenex, tempo]
-  pets: [whiskas, felix, pedigree, sheba, purina, friskies]
+  produce:
+    - chiquita
+    - florette
+    - zespri
+  bakery:
+    - allinson's
+    - bella easo
+    - bimbo
+    - bollycao
+    - brandt
+    - dave's killer bread
+    - donettes
+    - dulcesol
+    - entenmann's
+    - golden toast
+    - harrys
+    - heudebert
+    - hovis
+    - jacquet
+    - king's hawaiian
+    - kingsmill
+    - krisprolls
+    - lieken urkorn
+    - little debbie
+    - mestemacher
+    - nature's own
+    - panrico
+    - pantera rosa
+    - pasquier
+    - phoskitos
+    - ryvita
+    - sara lee
+    - tigretón
+    - warburtons
+    - wasa
+    - wonder bread
+  butcher:
+    - aoste
+    - argal
+    - ball park
+    - bernard matthews
+    - bifi
+    - bigard
+    - boar's head
+    - bob evans
+    - böklunder
+    - campofrio
+    - campofrío
+    - casa tarradellas
+    - charal
+    - cochonou
+    - elpozo
+    - espuña
+    - finissimas
+    - fleury michon
+    - gaulois
+    - gutfried
+    - hebrew national
+    - herta
+    - hillshire farm
+    - isla delice
+    - isla délice
+    - jean caby
+    - jimmy dean
+    - johnsonville
+    - justin bridou
+    - loué
+    - madrange
+    - maitre coq
+    - mattessons
+    - maître coq
+    - meica
+    - monique ranou
+    - navidul
+    - olida
+    - oscar mayer
+    - pavofrio
+    - pavofrío
+    - peperami
+    - pere dodu
+    - ponnath
+    - pozo
+    - père dodu
+    - reinert
+    - revilla
+    - richmond
+    - rügenwalder
+    - rügenwalder mühle
+    - smithfield
+    - socopa
+    - stoeffler
+    - tarradellas
+    - tyson
+    - wiesenhof
+    - zimbo
+  fishmonger:
+    - coraya
+    - delpierre
+    - guyader
+    - krissia
+    - labeyrie
+  dairy:
+    - actimel
+    - activia
+    - almette
+    - alpro
+    - anchor
+    - apericube
+    - apéricube
+    - arla
+    - asturiana
+    - babybel
+    - becel
+    - bergader
+    - boursin
+    - breakstone's
+    - bresso
+    - bridel
+    - buko
+    - bärenmarke
+    - cabot
+    - candia
+    - caprice des dieux
+    - cathedral city
+    - central lechera asturiana
+    - chavroux
+    - chobani
+    - clesa
+    - coeur de lion
+    - covap
+    - cravendale
+    - cœur de lion
+    - dairylea
+    - danet
+    - danette
+    - danio
+    - dannon
+    - danone
+    - danonino
+    - ehrmann
+    - entremont
+    - exquisa
+    - fage
+    - fairlife
+    - flor de esgueva
+    - flora
+    - frischli
+    - frube
+    - fruchtzwerge
+    - fruit d'or
+    - galbani
+    - garcía baquero
+    - gervais
+    - grünländer
+    - géramont
+    - hochland
+    - kaiku
+    - kerrygold
+    - kinder pingui
+    - kiri
+    - lactaid
+    - lactel
+    - laitière
+    - land o'lakes
+    - landliebe
+    - laughing cow
+    - lurpak
+    - lätta
+    - milchschnitte
+    - milram
+    - muller
+    - müller
+    - oatly
+    - obstgarten
+    - oikos
+    - onken
+    - pascual
+    - paysan breton
+    - petit filou
+    - petits filous
+    - philadelphia
+    - pilgrims choice
+    - president
+    - président
+    - puleva
+    - reddi-wip
+    - rondelé
+    - saint albray
+    - saint hubert
+    - saint moret
+    - sargento
+    - st hubert
+    - st moret
+    - taillefine
+    - tillamook
+    - utterly butterly
+    - vaca que ríe
+    - vache qui rit
+    - velveeta
+    - vitalínea
+    - weihenstephan
+    - yeo valley
+    - yoplait
+    - zott
+  frozen:
+    - aunt bessie's
+    - bagel bites
+    - ben & jerry's
+    - ben&jerry's
+    - birds eye
+    - blue bell
+    - bofrost
+    - breyers
+    - calippo
+    - carte d'or
+    - chicago town
+    - cool whip
+    - coppenrath
+    - coppenrath & wiese
+    - cornetto
+    - digiorno
+    - dreyer's
+    - edy's
+    - eggo
+    - eismann
+    - findus
+    - frigopie
+    - frosta
+    - frudesa
+    - goodfella's
+    - grom
+    - gustavo gusto
+    - haagen dazs
+    - haagen-dazs
+    - healthy choice
+    - hot pockets
+    - häagen dazs
+    - häagen-dazs
+    - iglo
+    - kalise
+    - klondike
+    - langnese
+    - lean cuisine
+    - magnum
+    - maheso
+    - marie callender's
+    - mccain
+    - miko
+    - ore-ida
+    - pescanova
+    - picard
+    - red baron
+    - schöller
+    - solero
+    - stouffer's
+    - talenti
+    - thiriet
+    - totino's
+    - viennetta
+    - wagner
+    - young's
+  dryGoods:
+    - aero
+    - airwaves
+    - albo
+    - alpen
+    - alsa
+    - ambrosia
+    - amora
+    - andros
+    - apis
+    - artiach
+    - aucy
+    - avecrem
+    - bahlsen
+    - banania
+    - barilla
+    - batchelors
+    - bautz'ner
+    - belin
+    - belvita
+    - ben's original
+    - best foods
+    - betty crocker
+    - beukelaer
+    - birkel
+    - bisquick
+    - bisto
+    - bjorg
+    - bledina
+    - blue diamond
+    - blue dragon
+    - blédina
+    - bn
+    - bonduelle
+    - bonne maman
+    - borges
+    - bovril
+    - branston
+    - brossard
+    - bush's
+    - bénédicta
+    - bénénuts
+    - cadbury
+    - cadburys
+    - calvo
+    - campbell's
+    - campbells
+    - cap'n crunch
+    - carambar
+    - carbonell
+    - carmencita
+    - carr's
+    - carte noire
+    - cassegrain
+    - cecco
+    - cheerios
+    - cheetos
+    - cheez-it
+    - chef boyardee
+    - chio
+    - chips ahoy
+    - chiquilín
+    - chocapic
+    - chovi
+    - chupa chups
+    - cirio
+    - clif
+    - coco pops
+    - cola cao
+    - colacao
+    - colman's
+    - conguitos
+    - connétable
+    - cote d'or
+    - crunchips
+    - crunchy nut
+    - cuetara
+    - cuétara
+    - côte d'or
+    - d'aucy
+    - dairy milk
+    - dallmayr
+    - de beukelaer
+    - de cecco
+    - develey
+    - dinosaurus
+    - dolce gusto
+    - dolmio
+    - doritos
+    - dorset cereals
+    - douwe egberts
+    - dr oetker
+    - ducros
+    - duncan hines
+    - ebly
+    - eduscho
+    - erasco
+    - facundo
+    - fallera
+    - ferrero küsschen
+    - ferrero rocher
+    - figolu
+    - folgers
+    - fontaneda
+    - fox's
+    - frank's redhot
+    - freedent
+    - french's
+    - frit ravich
+    - fritos
+    - froot loops
+    - frosties
+    - funny-frisch
+    - galak
+    - gallina blanca
+    - garbit
+    - garofalo
+    - gavottes
+    - gerblé
+    - gold medal
+    - golden grahams
+    - grand'mère
+    - grefusa
+    - gullon
+    - gullón
+    - géant vert
+    - hanuta
+    - haribo
+    - hartley's
+    - heinz
+    - hela
+    - helios
+    - hellmann's
+    - hellmanns
+    - hengstenberg
+    - hershey's
+    - hersheys
+    - hidden valley
+    - hobnobs
+    - hojiblanca
+    - homann
+    - homepride
+    - hula hoops
+    - hunt's
+    - isio
+    - jacob's
+    - jacobs
+    - jacques vabre
+    - jaffa cakes
+    - jell-o
+    - john west
+    - jordans
+    - kaba
+    - kallo
+    - katjes
+    - kellogg
+    - kellogg's
+    - kenco
+    - kinder bueno
+    - kinder country
+    - kinder délice
+    - kinder maxi
+    - kinder riegel
+    - kinder schokolade
+    - kinder surprise
+    - king arthur
+    - kit kat
+    - kitkat
+    - knoppers
+    - knorr
+    - koipe
+    - krema
+    - kusmi tea
+    - kölln
+    - kühne
+    - lacasa
+    - lavazza
+    - lay's
+    - lays
+    - lea & perrins
+    - leibniz
+    - lesieur
+    - libby's
+    - liebig
+    - ligeresa
+    - lindt
+    - lorenz
+    - loyd grossman
+    - lu
+    - lucky charms
+    - lustucru
+    - lutti
+    - lyle's
+    - löwensenf
+    - m&m's
+    - maggi
+    - maille
+    - maizena
+    - malabar
+    - maltesers
+    - marmite
+    - materne
+    - matutano
+    - maxwell house
+    - maïzena
+    - mccormick
+    - mccoy's
+    - mcdougalls
+    - mcvitie's
+    - mcvities
+    - mentos
+    - meßmer
+    - michoko
+    - miel pops
+    - mikado
+    - milford
+    - milka
+    - milky way
+    - miracle whip
+    - miracoli
+    - mon chéri
+    - mondamin
+    - monster munch
+    - mousline
+    - mr kipling
+    - mutti
+    - nabisco
+    - nairn's
+    - napolina
+    - napolitain
+    - nature valley
+    - nescafe
+    - nescafé
+    - nespresso
+    - nesquik
+    - nestle
+    - nestlé
+    - nocilla
+    - nomen
+    - nutella
+    - oatibix
+    - oetker
+    - old el paso
+    - onko
+    - oreo
+    - oryza
+    - ovomaltine
+    - oxo
+    - paille d'or
+    - panzani
+    - patak's
+    - pepito
+    - petit navire
+    - petit écolier
+    - pg tips
+    - pim's
+    - pims
+    - pom'pote
+    - pom'potes
+    - pom-bears
+    - pop-tarts
+    - pot noodle
+    - poulain
+    - prego
+    - pringles
+    - prinzenrolle
+    - progresso
+    - puget
+    - pépito
+    - quaker
+    - quality street
+    - quavers
+    - raffaello
+    - ragu
+    - ready brek
+    - reese's
+    - reeses
+    - reis-fit
+    - rianxeira
+    - rice krispies
+    - rice-a-roni
+    - ricola
+    - ricoré
+    - risi
+    - ritter sport
+    - ritz
+    - robertson's
+    - ronzoni
+    - rowntree's
+    - royco
+    - ruffles
+    - régilait
+    - saint michel
+    - sarson's
+    - saupiquet
+    - savora
+    - saxa
+    - schwartau
+    - schwartz
+    - seeberger
+    - seitenbacher
+    - senseo
+    - sharwood's
+    - shreddies
+    - silver spoon
+    - skippy
+    - skittles
+    - smarties
+    - smucker's
+    - snickers
+    - solís
+    - sonnen bassermann
+    - special k
+    - splenda
+    - st mamet
+    - st michel
+    - starburst
+    - starlux
+    - storck
+    - suchard
+    - sunchips
+    - swanson
+    - sweet baby ray's
+    - südzucker
+    - tassimo
+    - taureau ailé
+    - tchibo
+    - teekanne
+    - tetley
+    - thomy
+    - tic tac
+    - tilda
+    - tipiak
+    - toblerone
+    - toffifee
+    - tosta rica
+    - tostitos
+    - trebor
+    - triscuit
+    - trolli
+    - tuc
+    - tunnock's
+    - twiglets
+    - twinings
+    - twix
+    - twizzlers
+    - typhoo
+    - tyrrells
+    - uncle ben's
+    - uncle bens
+    - vahine
+    - vahiné
+    - vico
+    - walkers
+    - weetabix
+    - welch's
+    - werther's
+    - wheat thins
+    - william saurin
+    - wotsits
+    - wrigley's
+    - ybarra
+    - yogurette
+    - yorkie
+    - yorkshire tea
+    - zentis
+    - ültje
+  drinks:
+    - 7up
+    - adelholzener
+    - affligem
+    - afri-cola
+    - aperol
+    - apollinaris
+    - aquafina
+    - aquarius
+    - asbach
+    - augustiner
+    - bacardi
+    - badoit
+    - baileys
+    - ballantine's
+    - ballantines
+    - beck's
+    - becks
+    - berentzen
+    - bezoya
+    - bifrutas
+    - bionade
+    - bitburger
+    - blossom hill
+    - blue moon
+    - bombay sapphire
+    - bud light
+    - budweiser
+    - campari
+    - canada dry
+    - capri sun
+    - capri-sun
+    - caprisun
+    - captain morgan
+    - carling
+    - carlsberg
+    - chimay
+    - chouffe
+    - clan campbell
+    - club-mate
+    - coca
+    - coca cola
+    - coca-cola
+    - contrex
+    - coors
+    - corona
+    - cristaline
+    - cruzcampo
+    - crystal light
+    - dasani
+    - desperados
+    - don simon
+    - don simón
+    - dr pepper
+    - echo falls
+    - eckes
+    - erdinger
+    - eristoff
+    - estrella damm
+    - estrella galicia
+    - evian
+    - fanta
+    - fever-tree
+    - font vella
+    - fontvella
+    - foster's
+    - franziskaner
+    - freixenet
+    - fritz-kola
+    - fuze tea
+    - gatorade
+    - gerolsteiner
+    - gini
+    - gordon's
+    - gordons
+    - granini
+    - grant's
+    - grimbergen
+    - guinness
+    - hardys
+    - hasseröder
+    - havana club
+    - heineken
+    - hendrick's
+    - hendricks
+    - henkell
+    - highland spring
+    - hoegaarden
+    - hohes c
+    - hépar
+    - innocent
+    - irn bru
+    - irn-bru
+    - jack daniel's
+    - jack daniels
+    - jagermeister
+    - jameson
+    - jever
+    - jim beam
+    - joker
+    - juver
+    - jägermeister
+    - kas
+    - kleiner feigling
+    - kool-aid
+    - kopparberg
+    - krombacher
+    - kronenbourg
+    - köstritzer
+    - lacroix
+    - lanjaron
+    - lanjarón
+    - leffe
+    - licher
+    - lillet
+    - lucozade
+    - magners
+    - mahou
+    - malibu
+    - martini
+    - mezzo mix
+    - michelob
+    - miller lite
+    - minute maid
+    - mirinda
+    - moet
+    - mountain dew
+    - moët
+    - mumm
+    - nestea
+    - oasis
+    - oettinger
+    - orangina
+    - paulaner
+    - pelforth
+    - pepsi
+    - peroni
+    - perrier
+    - pimm's
+    - poland spring
+    - poliakov
+    - powerade
+    - pulco
+    - punica
+    - quézac
+    - radeberger
+    - red bull
+    - ribena
+    - ricard
+    - robinsons
+    - rotkäppchen
+    - rozana
+    - saint-yorre
+    - san miguel
+    - san pellegrino
+    - schweppes
+    - schwip schwap
+    - sinalco
+    - smartwater
+    - smirnoff
+    - snapple
+    - solán de cabras
+    - sprite
+    - st yorre
+    - stella artois
+    - strongbow
+    - suze
+    - teisseire
+    - thatchers
+    - tito's
+    - trina
+    - tropicana
+    - valensina
+    - veltins
+    - veuve clicquot
+    - vilsa
+    - vimto
+    - vittel
+    - voll-damm
+    - volvic
+    - warsteiner
+    - white claw
+    - yellow tail
+    - yuengling
+    - zumosol
+    - évian
+  household:
+    - air wick
+    - airwick
+    - ajax
+    - ambipur
+    - andrex
+    - angel soft
+    - arbre vert
+    - ariel
+    - arm & hammer
+    - asevi
+    - bacofoil
+    - baygon
+    - bonux
+    - brawny
+    - bref wc
+    - cajoline
+    - calgon
+    - canard wc
+    - charmin
+    - cif
+    - cillit bang
+    - clorox
+    - colhogar
+    - cottonelle
+    - cushelle
+    - daz
+    - denkmit
+    - destop
+    - dettol
+    - dixan
+    - domestos
+    - don limpio
+    - downy
+    - duracell
+    - ecover
+    - energizer
+    - fairy
+    - febreze
+    - fewa
+    - finish
+    - frosch
+    - glade
+    - hakle
+    - harpic
+    - hefty
+    - kh-7
+    - l'arbre vert
+    - lenor
+    - lysol
+    - meister proper
+    - micolor
+    - mimosín
+    - mistol
+    - moltonel
+    - monsieur propre
+    - mr clean
+    - mr muscle
+    - mr propre
+    - neutrex
+    - norit
+    - omo
+    - oxiclean
+    - paic
+    - persil
+    - perwoll
+    - pine-sol
+    - pril
+    - quilted northern
+    - rainett
+    - reynolds wrap
+    - sagrotan
+    - saint marc
+    - sanytol
+    - saran wrap
+    - scotch-brite
+    - scottex
+    - sidolin
+    - somat
+    - sopalin
+    - soupline
+    - spontex
+    - spüli
+    - st marc
+    - swiffer
+    - toppits
+    - vanish
+    - varta
+    - vernel
+    - viakal
+    - vileda
+    - wc net
+    - weißer riese
+    - wettex
+    - windex
+    - wipp
+    - wipp express
+    - x-tra
+    - zewa
+    - ziploc
+    - zoflora
+  hygiene:
+    - alverde
+    - aquafresh
+    - aronal
+    - ausonia
+    - aveeno
+    - babylove
+    - balea
+    - biactol
+    - bioderma
+    - blend-a-med
+    - bodyform
+    - bébé cadum
+    - bübchen
+    - cadum
+    - carex
+    - cerave
+    - cetaphil
+    - colgate
+    - corsodyl
+    - crest
+    - deliplus
+    - demak'up
+    - dodot
+    - dop
+    - dove
+    - durex
+    - duschdas
+    - e45
+    - elmex
+    - elseve
+    - elsève
+    - elvive
+    - eucerin
+    - evax
+    - fluocaril
+    - garnier
+    - gillette
+    - gliss
+    - gliss kur
+    - guhl
+    - h&s
+    - head & shoulders
+    - heno de pravia
+    - herbal essences
+    - huggies
+    - imperial leather
+    - isana
+    - johnson's
+    - johnsons
+    - kleenex
+    - kotex
+    - l'oreal
+    - l'oréal
+    - labell
+    - labello
+    - licor del polo
+    - listerine
+    - loreal
+    - loréal
+    - luvs
+    - lynx
+    - macleans
+    - manix
+    - mennen
+    - meridol
+    - mixa
+    - moussel
+    - mustela
+    - narta
+    - nenuco
+    - neutrogena
+    - nivea
+    - odol
+    - olay
+    - old spice
+    - oral b
+    - oral-b
+    - oreal
+    - original source
+    - oréal
+    - pampers
+    - pantene
+    - parodontax
+    - penaten
+    - petit marseillais
+    - playtex
+    - pétrole hahn
+    - q-tips
+    - radox
+    - rexona
+    - right guard
+    - roche-posay
+    - sanex
+    - schauma
+    - schick
+    - schwarzkopf
+    - sebamed
+    - sensodyne
+    - sudocrem
+    - syoss
+    - tahiti
+    - tampax
+    - tempo
+    - tena
+    - timotei
+    - toja
+    - tresemme
+    - tresemmé
+    - uriage
+    - ushuaïa
+    - vania
+    - vaseline
+    - veet
+    - wilkinson
+  pets:
+    - almo nature
+    - animonda
+    - applaws
+    - beneful
+    - blue buffalo
+    - bozita
+    - brekkies
+    - butcher's
+    - canigou
+    - cats best
+    - catsan
+    - chappi
+    - compy
+    - dentastix
+    - dreamies
+    - eukanuba
+    - fancy feast
+    - felix
+    - fido
+    - fresh step
+    - friskies
+    - frolic
+    - go-cat
+    - harringtons
+    - hill's
+    - iams
+    - kitekat
+    - lily's kitchen
+    - meow mix
+    - milk-bone
+    - pedigree
+    - perfect fit
+    - pro plan
+    - purina
+    - real nature
+    - rinti
+    - ronron
+    - royal canin
+    - sanicat
+    - schmackos
+    - select gold
+    - sheba
+    - tidy cats
+    - ultima
+    - vitakraft
+    - webbox
+    - whiskas
+    - winalot

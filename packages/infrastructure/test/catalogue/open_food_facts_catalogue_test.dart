@@ -156,6 +156,7 @@ const Map<SeededSection, List<String>> _brands = {
     'Président',
     'Lactel',
     'Alpro',
+    'Boursin',
   ],
   SeededSection.frozen: ['Magnum', 'Häagen-Dazs', 'Findus', 'Iglo'],
   SeededSection.dryGoods: [

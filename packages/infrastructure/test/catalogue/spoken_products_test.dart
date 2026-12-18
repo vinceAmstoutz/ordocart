@@ -5,6 +5,23 @@ import 'package:infrastructure/src/catalogue/open_food_facts_aisles.g.dart';
 /// What a shopper says, and the lines it must give, in every language.
 const Map<SpokenLanguage, Map<String, List<String>>> _said = {
   SpokenLanguage.french: {
+    'des knacki et du justin bridou': ['knacki', 'justin bridou'],
+    'de la côte d\'or et des ferrero rocher': ['côte d\'or', 'ferrero rocher'],
+    'du petit marseillais et du l\'oréal': ['petit marseillais', 'oréal'],
+    'canard wc, mr propre et du saint marc': [
+      'canard wc',
+      'mr propre',
+      'saint marc',
+    ],
+    'du d\'aucy et du géant vert': ['aucy', 'géant vert'],
+    'une bouteille de ricard et du badoit': ['ricard', 'badoit'],
+    'des petits lu et du st michel': ['petits lu', 'st michel'],
+    'de la vache qui rit, du président et du candia': [
+      'vache qui rit',
+      'président',
+      'candia',
+    ],
+    'du saint moret et du boursin': ['saint moret', 'boursin'],
     'poulet rôti x2 et lardon x2': ['poulet rôti x2', 'lardon x2'],
     '2 poulets rôtis et 2 lardons': ['poulets rôtis', 'lardons'],
     'lait pain lardons tomates': ['lait', 'pain', 'lardons', 'tomates'],
@@ -162,6 +179,17 @@ const Map<SpokenLanguage, Map<String, List<String>>> _said = {
     ],
   },
   SpokenLanguage.english: {
+    'arm & hammer and pine-sol': ['arm & hammer', 'pine-sol'],
+    'a jar of hellmann\'s and some pg tips': ['hellmann\'s', 'pg tips'],
+    'head & shoulders and old spice': ['head & shoulders', 'old spice'],
+    'ben & jerry\'s and birds eye': ['ben & jerry\'s', 'birds eye'],
+    'dr pepper, mountain dew and lucozade': [
+      'dr pepper',
+      'mountain dew',
+      'lucozade',
+    ],
+    'some walkers and a bottle of baileys': ['walkers', 'baileys'],
+    'weetabix and anchor': ['weetabix', 'anchor'],
     'tomatoes onions garlic': ['tomatoes', 'onions', 'garlic'],
     'red peppers onions mushrooms': ['red peppers', 'onions', 'mushrooms'],
     'chopped tomatoes pasta mince': ['chopped tomatoes', 'pasta', 'mince'],
@@ -227,6 +255,12 @@ const Map<SpokenLanguage, Map<String, List<String>>> _said = {
     'a bottle of wine and a can of tuna': ['wine', 'tuna'],
   },
   SpokenLanguage.spanish: {
+    'licor del polo y heno de pravia': ['licor del polo', 'heno de pravia'],
+    'don limpio y kh-7': ['don limpio', 'kh-7'],
+    'estrella damm y font vella': ['estrella damm', 'font vella'],
+    'campofrío, elpozo y navidul': ['campofrío', 'elpozo', 'navidul'],
+    'leche pascual y danonino': ['leche', 'pascual', 'danonino'],
+    'cola cao y gallina blanca': ['cola cao', 'gallina blanca'],
     'leche entera yogures naturales y queso rallado': [
       'leche entera',
       'yogures naturales',
@@ -356,6 +390,16 @@ const Map<SpokenLanguage, Map<String, List<String>>> _said = {
     'una botella de vino y una lata de atún': ['vino', 'atún'],
   },
   SpokenLanguage.german: {
+    'blend-a-med, labello und gliss kur': [
+      'blend-a-med',
+      'labello',
+      'gliss kur',
+    ],
+    'coppenrath & wiese und langnese': ['coppenrath & wiese', 'langnese'],
+    'ritter sport und kinder schokolade': ['ritter sport', 'kinder schokolade'],
+    'hohes c und gerolsteiner': ['hohes c', 'gerolsteiner'],
+    'weißer riese und frosch': ['weißer riese', 'frosch'],
+    'dr. oetker und rügenwalder mühle': ['dr oetker', 'rügenwalder mühle'],
     'banane birne zitrone': ['banane', 'birne', 'zitrone'],
     'zwiebeln knoblauch ingwer': ['zwiebeln', 'knoblauch', 'ingwer'],
     'kartoffel karotte gurke': ['kartoffel', 'karotte', 'gurke'],
