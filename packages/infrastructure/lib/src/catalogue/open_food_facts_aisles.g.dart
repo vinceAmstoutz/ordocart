@@ -13910,6 +13910,7 @@ const Map<SpokenLanguage, Map<String, SeededSection>> openFoodFactsAisles = {
     'épinards hachés surgelés': SeededSection.produce,
     'épinards surgelés': SeededSection.produce,
     'époisses': SeededSection.dairy,
+    'éponges': SeededSection.household,
     'épuisettes pour aquariums': SeededSection.pets,
     'étoiles de badiane': SeededSection.dryGoods,
     'ġbejna': SeededSection.dairy,

@@ -97,7 +97,7 @@ extras:
   french:
     dryGoods: [sel, "huile d'olive", céréales]
     produce: [salade, persil]
-    household: [liquide vaisselle]
+    household: [liquide vaisselle, éponges]
     pets: [croquettes, pâtée pour chat]
 
 # Brands shoppers say instead of the product, in every language. A word a
