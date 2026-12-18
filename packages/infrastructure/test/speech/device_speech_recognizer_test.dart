@@ -12,6 +12,9 @@ import 'package:speech_to_text_platform_interface/speech_to_text_platform_interf
 class _FakeSpeechPlatform extends SpeechToTextPlatform
     with MockPlatformInterfaceMixin {
   bool available = true;
+
+  /// False when the device is still busy and silently refuses to start.
+  bool starts = true;
   String? heard;
   String? failure;
   String? listenedIn;
@@ -36,8 +39,11 @@ class _FakeSpeechPlatform extends SpeechToTextPlatform
     SpeechListenOptions? options,
   }) async {
     listenedIn = options?.localeId ?? localeId;
+    if (!starts) return false;
     unawaited(
       Future<void>.microtask(() {
+        // As the device does once its microphone is open.
+        onStatus?.call('listening');
         if (failure case final String error) {
           onError?.call(
             jsonEncode(<String, Object>{'errorMsg': error, 'permanent': true}),
@@ -69,7 +75,10 @@ void main() {
   setUp(() {
     platform = _FakeSpeechPlatform();
     SpeechToTextPlatform.instance = platform;
-    recognizer = DeviceSpeechRecognizer(SpeechToText.withMethodChannel());
+    recognizer = DeviceSpeechRecognizer(
+      speech: SpeechToText.withMethodChannel(),
+      startGrace: const Duration(milliseconds: 50),
+    );
   });
 
   group('DeviceSpeechRecognizer', () {
@@ -79,6 +88,15 @@ void main() {
       expect(
         await recognizer.listen(SpokenLocale.englishUs),
         'two litres of milk',
+      );
+    });
+
+    test('listens through the device plugin by default', () async {
+      platform.heard = 'milk';
+
+      expect(
+        await DeviceSpeechRecognizer().listen(SpokenLocale.englishUs),
+        'milk',
       );
     });
 
@@ -119,6 +137,17 @@ void main() {
       expect(
         await recognizer
             .listen(SpokenLocale.frenchFrance)
+            .timeout(const Duration(seconds: 1)),
+        isNull,
+      );
+    });
+
+    test('stops waiting when the device never starts listening', () async {
+      platform.starts = false;
+
+      expect(
+        await recognizer
+            .listen(SpokenLocale.englishUs)
             .timeout(const Duration(seconds: 1)),
         isNull,
       );
