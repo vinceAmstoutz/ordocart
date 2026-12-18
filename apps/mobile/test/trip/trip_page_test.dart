@@ -611,6 +611,68 @@ void main() {
       );
     });
 
+    testWidgets('asks before dropping what is not in the basket', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      await tapMicrophone(tester);
+
+      await tester.tapAndSettle(find.byTooltip('Finish shopping'));
+
+      expect(find.text('Finish shopping?'), findsOneWidget);
+    });
+
+    testWidgets('offers no finish before there is a list', (tester) async {
+      await pumpShoppingApp(tester);
+
+      final finish = tester.widget<IconButton>(
+        find.widgetWithIcon(IconButton, Icons.done_all),
+      );
+
+      expect(finish.onPressed, isNull);
+    });
+
+    testWidgets('says how many items finishing drops', (tester) async {
+      await pumpShoppingApp(
+        tester,
+        speech: ScriptedSpeech()..heard = 'milk and bread',
+      );
+      await tapMicrophone(tester);
+
+      await tester.tapAndSettle(find.byTooltip('Finish shopping'));
+
+      expect(
+        find.text('2 items not in the basket will be dropped.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('finishes once the shopper agrees to drop the rest', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      await tapMicrophone(tester);
+      await tester.tapAndSettle(find.byTooltip('Finish shopping'));
+
+      await tester.tapAndSettle(
+        find.widgetWithText(TextButton, 'Finish shopping'),
+      );
+
+      expect(find.widgetWithText(ListTile, 'Milk'), findsNothing);
+    });
+
+    testWidgets('keeps the list when the shopper changes their mind', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      await tapMicrophone(tester);
+      await tester.tapAndSettle(find.byTooltip('Finish shopping'));
+
+      await tester.tapAndSettle(find.text('Cancel'));
+
+      expect(find.widgetWithText(ListTile, 'Milk'), findsOneWidget);
+    });
+
     testWidgets('carries what the shop lacked to the next list', (
       tester,
     ) async {

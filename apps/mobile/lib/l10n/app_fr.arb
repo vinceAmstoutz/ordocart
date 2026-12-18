@@ -7,6 +7,8 @@
   "itemInCans": "{count, plural, =1{1 boîte · {label}} other{{count} boîtes · {label}}}",
   "itemInJars": "{count, plural, =1{1 pot · {label}} other{{count} pots · {label}}}",
   "itemInBags": "{count, plural, =1{1 sachet · {label}} other{{count} sachets · {label}}}",
+  "finishTripQuestion": "Terminer les courses ?",
+  "finishTripDrops": "{count, plural, =1{1 article pas encore dans le panier sera retiré.} other{{count} articles pas encore dans le panier seront retirés.}}",
   "speak": "Ajouter à la voix",
   "listening": "À l'écoute…",
   "pickUp": "Dans le panier",

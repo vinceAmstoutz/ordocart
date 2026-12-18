@@ -53,10 +53,16 @@ class TripPage extends StatelessWidget {
                 MaterialPageRoute<void>(builder: (_) => const SettingsPage()),
               ),
             ),
-            IconButton(
-              tooltip: strings.finishTrip,
-              icon: const Icon(Icons.done_all),
-              onPressed: () => context.read<ShoppingTripCubit>().finish(),
+            // Nothing to finish before a list is open.
+            BlocBuilder<ShoppingTripCubit, TripState>(
+              builder: (context, trip) => IconButton(
+                tooltip: strings.finishTrip,
+                icon: const Icon(Icons.done_all),
+                onPressed: switch (trip.list) {
+                  final list? => () => _finish(context, list),
+                  null => null,
+                },
+              ),
             ),
           ],
           // The list's name gets the whole width, under the actions, so long
@@ -159,6 +165,37 @@ class TripPage extends StatelessWidget {
       }
     }
     return stops;
+  }
+
+  /// Ends the trip, once the shopper agreed to drop what is still to be
+  /// found: it is not carried to the next list.
+  Future<void> _finish(BuildContext context, ShoppingList list) async {
+    final trip = context.read<ShoppingTripCubit>();
+    final dropped = list.items
+        .where((item) => item.status == ItemStatus.pending)
+        .length;
+    if (dropped > 0) {
+      final strings = AppLocalizations.of(context);
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(strings.finishTripQuestion),
+          content: Text(strings.finishTripDrops(dropped)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(strings.cancel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(strings.finishTrip),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true) return;
+    }
+    await trip.finish();
   }
 
   Future<void> _rename(BuildContext context, ShoppingList list) async {
