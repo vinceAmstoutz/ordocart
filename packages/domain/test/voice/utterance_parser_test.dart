@@ -214,6 +214,19 @@ void main() {
       );
     });
 
+    test('drops "puis" before the next thing to buy', () {
+      expect(
+        [
+          for (final item in _parse(
+            'du lait et puis des œufs',
+            SpokenLanguage.french,
+          ))
+            item.label.value,
+        ],
+        ['lait', 'œufs'],
+      );
+    });
+
     test('drops an article joined to the word by an apostrophe', () {
       expect(
         _parse("j'ai besoin d'œufs", SpokenLanguage.french).single.label.value,
