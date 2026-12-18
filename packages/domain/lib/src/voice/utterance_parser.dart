@@ -60,13 +60,12 @@ class UtteranceParser {
     var nameEnd = 0;
     for (var index = 0; index < fragment.length; index++) {
       if (index >= nameEnd) {
-        final length = _catalogue.longestNameAt(fragment, index, language);
+        final length = _nameLengthAt(fragment, index, language, lexicon);
         final determiner = _determinerLength(fragment, index, lexicon);
         final opensAnother =
             afterName &&
             determiner > 0 &&
-            _catalogue.longestNameAt(fragment, index + determiner, language) >
-                0;
+            _nameLengthAt(fragment, index + determiner, language, lexicon) > 0;
         if ((length > 0 && afterName) || opensAnother) {
           yield current;
           current = <String>[];
@@ -79,18 +78,34 @@ class UtteranceParser {
     yield current;
   }
 
+  /// How many words of [fragment] from [index] name a product the catalogue
+  /// knows, an article elided onto the first one aside: "l'huile".
+  int _nameLengthAt(
+    List<String> fragment,
+    int index,
+    SpokenLanguage language,
+    Lexicon lexicon,
+  ) {
+    if (index >= fragment.length) return 0;
+    final bare = [...fragment];
+    bare[index] = _elidedFiller(fragment[index], lexicon) ?? fragment[index];
+    return _catalogue.longestNameAt(bare, index, language);
+  }
+
   /// How many words of [fragment] from [index] introduce a thing to buy:
   /// one for an article, "**des** œufs", two for a partitive, "**de la**
-  /// farine", and none otherwise.
+  /// farine", one for a partitive before an elided article, "**de** l'huile",
+  /// and none otherwise.
   int _determinerLength(List<String> fragment, int index, Lexicon lexicon) {
     bool isArticle(int at) =>
-        at < fragment.length &&
         lexicon.articles.contains(fragment[at].toLowerCase());
     if (isArticle(index)) return 1;
     final partitive = lexicon.partitives.contains(
       fragment[index].toLowerCase(),
     );
-    return partitive && isArticle(index + 1) ? 2 : 0;
+    if (!partitive || index + 1 >= fragment.length) return 0;
+    if (isArticle(index + 1)) return 2;
+    return _elidedFiller(fragment[index + 1], lexicon) == null ? 0 : 1;
   }
 
   List<List<String>> _split(String piece, Lexicon lexicon) {

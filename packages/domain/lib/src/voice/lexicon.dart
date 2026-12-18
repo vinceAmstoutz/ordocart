@@ -192,7 +192,7 @@ class Lexicon {
       articles: <String>{'du', 'des', 'un', 'une', 'le', 'la', 'les'},
       singularArticles: <String>{'du', 'le', 'la'},
       partitives: <String>{'de'},
-      fillers: <String>{'de', 'du', 'des', "d'", 'la', 'le', 'les'},
+      fillers: <String>{'de', 'du', 'des', "d'", "l'", 'la', 'le', 'les'},
       numbers: <String, double>{
         'un': 1,
         'une': 1,

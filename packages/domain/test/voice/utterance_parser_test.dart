@@ -129,6 +129,13 @@ void main() {
       );
     });
 
+    test('drops the elided article of "de l\'"', () {
+      expect(
+        _parse("de l'huile", SpokenLanguage.french).single.label.value,
+        'huile',
+      );
+    });
+
     test('reads a typographic apostrophe like a plain one', () {
       expect(
         _parse('j’ai besoin d’œufs', SpokenLanguage.french).single.label.value,
@@ -221,6 +228,7 @@ void main() {
           'pain de mie': SeededSection.bakery,
           'café': SeededSection.dryGoods,
           'tomate': SeededSection.produce,
+          'huile': SeededSection.dryGoods,
         },
       },
     );
@@ -242,6 +250,14 @@ void main() {
 
     test('starts a new line at "de la" before another product', () {
       expect(labels('lait de la tomate'), ['lait', 'tomate']);
+    });
+
+    test('knows a product said with an elided article', () {
+      expect(labels("de l'huile du lait"), ['huile', 'lait']);
+    });
+
+    test('starts a new line at "de l\'" before another product', () {
+      expect(labels("lait de l'huile"), ['lait', 'huile']);
     });
 
     test('keeps an article that a word it does not know follows', () {
