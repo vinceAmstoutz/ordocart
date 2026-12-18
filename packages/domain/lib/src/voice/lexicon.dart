@@ -141,6 +141,10 @@ class Lexicon {
         'packets': MeasurementUnit.pack,
         'bottle': MeasurementUnit.bottle,
         'bottles': MeasurementUnit.bottle,
+        'can': MeasurementUnit.can,
+        'cans': MeasurementUnit.can,
+        'tin': MeasurementUnit.can,
+        'tins': MeasurementUnit.can,
       },
     ),
     SpokenLanguage.french: Lexicon(

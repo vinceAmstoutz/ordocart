@@ -347,6 +347,13 @@ void main() {
       expect(item.label, ItemLabel('Wein'));
     });
 
+    test('counts a can in English', () {
+      final item = _parse('two cans of tuna').single;
+
+      expect(item.quantity, Quantity(2, MeasurementUnit.can));
+      expect(item.label, ItemLabel('tuna'));
+    });
+
     test('keeps a unit word asked for alone', () {
       expect(_parse('a bottle').single.label.value, 'bottle');
     });
