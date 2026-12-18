@@ -5,6 +5,74 @@ import 'package:infrastructure/src/catalogue/open_food_facts_aisles.g.dart';
 /// What a shopper says, and the lines it must give, in every language.
 const Map<SpokenLanguage, Map<String, List<String>>> _said = {
   SpokenLanguage.french: {
+    'poulet rôti x2 et lardon x2': ['poulet rôti x2', 'lardon x2'],
+    '2 poulets rôtis et 2 lardons': ['poulets rôtis', 'lardons'],
+    'lait pain lardons tomates': ['lait', 'pain', 'lardons', 'tomates'],
+    'il me faut de la crème fraîche et des lardons': [
+      'crème fraîche',
+      'lardons',
+    ],
+    'crème fraîche lardons gruyère râpé': [
+      'crème fraîche',
+      'lardons',
+      'gruyère râpé',
+    ],
+    'pomme de terre oignon carotte': ['pomme de terre', 'oignon', 'carotte'],
+    'oignons rouges ail échalotes': ['oignons rouges', 'ail', 'échalotes'],
+    'gousses d\'ail persil basilic': ['gousses d\'ail', 'persil', 'basilic'],
+    'sirop de menthe jus d\'orange': ['sirop de menthe', 'jus d\'orange'],
+    'menthe fraîche et sirop de menthe': ['menthe fraîche', 'sirop de menthe'],
+    'bouillon de poulet et bouillon de légumes': [
+      'bouillon de poulet',
+      'bouillon de légumes',
+    ],
+    'pizza surgelée et pâte à pizza': ['pizza surgelée', 'pâte à pizza'],
+    'sauce pizza et mozzarella': ['sauce pizza', 'mozzarella'],
+    'noix de cajou noix de coco': ['noix de cajou', 'noix de coco'],
+    'chou fleur chou de bruxelles': ['chou fleur', 'chou de bruxelles'],
+    'saucisson chorizo jambon de bayonne': [
+      'saucisson',
+      'chorizo',
+      'jambon de bayonne',
+    ],
+    'crème fraîche crème solaire': ['crème fraîche', 'crème solaire'],
+    'beurre de cacahuète beurre doux': ['beurre de cacahuète', 'beurre doux'],
+    'mousse au chocolat et mousse à raser': [
+      'mousse au chocolat',
+      'mousse à raser',
+    ],
+    'canard wc et magret de canard': ['canard wc', 'magret de canard'],
+    'capsules de café et capsules de lessive': [
+      'capsules de café',
+      'capsules de lessive',
+    ],
+    'brosse à dents dentifrice': ['brosse à dents', 'dentifrice'],
+    'papier toilette pq essuie-tout': ['papier toilette', 'pq', 'essuie-tout'],
+    'frites surgelées pommes noisettes': [
+      'frites surgelées',
+      'pommes noisettes',
+    ],
+    'thon en boîte et sardines en boîte': [
+      'thon en boîte',
+      'sardines en boîte',
+    ],
+    'pains à burger steaks hachés cheddar': [
+      'pains à burger',
+      'steaks hachés',
+      'cheddar',
+    ],
+    'fraises tagada carambar': ['fraises tagada', 'carambar'],
+    'lait demi écrémé oeufs bio beurre doux': [
+      'lait demi écrémé',
+      'oeufs bio',
+      'beurre doux',
+    ],
+    'patate douce citron vert coriandre': [
+      'patate douce',
+      'citron vert',
+      'coriandre',
+    ],
+    'litière croquettes pour chat': ['litière', 'croquettes pour chat'],
     'lait pain œufs': ['lait', 'pain', 'œufs'],
     'champignon banane': ['champignon', 'banane'],
     'lait des œufs la farine': ['lait', 'œufs', 'farine'],
