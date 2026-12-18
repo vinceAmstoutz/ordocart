@@ -214,6 +214,7 @@ class Lexicon {
         'plait',
         'merci',
         'puis',
+        'avec',
       },
       numbers: <String, double>{
         'un': 1,

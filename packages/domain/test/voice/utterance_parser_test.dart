@@ -227,6 +227,13 @@ void main() {
       );
     });
 
+    test('drops "avec" before what to buy', () {
+      expect(
+        _parse('avec des œufs', SpokenLanguage.french).single.label.value,
+        'œufs',
+      );
+    });
+
     test('drops an article joined to the word by an apostrophe', () {
       expect(
         _parse("j'ai besoin d'œufs", SpokenLanguage.french).single.label.value,
