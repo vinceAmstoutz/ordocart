@@ -83,6 +83,14 @@ const Map<SpokenLanguage, Map<String, List<String>>> _said = {
     'des yeux de la farine': ['œufs', 'farine'],
     'du beurre et puis des œufs': ['beurre', 'œufs'],
     'avec des oeufs et du sucre': ['oeufs', 'sucre'],
+    'une bouteille de vin rouge et un pot de confiture': [
+      'vin rouge',
+      'confiture',
+    ],
+    'un sachet de gruyère râpé et deux boîtes de thon': [
+      'gruyère râpé',
+      'thon',
+    ],
   },
   SpokenLanguage.english: {
     'milk bread eggs': ['milk', 'bread', 'eggs'],
@@ -97,6 +105,7 @@ const Map<SpokenLanguage, Map<String, List<String>>> _said = {
     'minced beef onions and garlic': ['minced beef', 'onions', 'garlic'],
     'two dozen eggs and some milk': ['eggs', 'milk'],
     "don't forget the bread": ['bread'],
+    'a bottle of wine and a can of tuna': ['wine', 'tuna'],
   },
   SpokenLanguage.spanish: {
     'leche pan huevos': ['leche', 'pan', 'huevos'],
@@ -109,6 +118,7 @@ const Map<SpokenLanguage, Map<String, List<String>>> _said = {
     'unas manzanas plátanos y naranjas': ['manzanas', 'plátanos', 'naranjas'],
     'no olvides el pan': ['pan'],
     'un litro de leche y una docena de huevos': ['leche', 'huevos'],
+    'una botella de vino y una lata de atún': ['vino', 'atún'],
   },
   SpokenLanguage.german: {
     'Milch Brot Eier': ['Milch', 'Brot', 'Eier'],
@@ -120,6 +130,7 @@ const Map<SpokenLanguage, Map<String, List<String>>> _said = {
     'vergiss das Brot nicht': ['Brot'],
     'bitte Milch hinzufügen': ['Milch'],
     'ein Liter Milch und ein Dutzend Eier': ['Milch', 'Eier'],
+    'eine Flasche Wein und ein Glas Honig': ['Wein', 'Honig'],
   },
 };
 
