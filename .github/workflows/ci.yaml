@@ -470,4 +470,4 @@ jobs:
           gh release delete snapshot --repo "$REPOSITORY" --cleanup-tag --yes || true
           gh release create snapshot "$apk" --repo "$REPOSITORY" \
             --prerelease --target "$SHA" --title "Snapshot $BUILD_NUMBER" \
-            --notes "Test build of ${SHA:0:7}, not a store release. Install the APK on any Android device; it updates the previous snapshot."
+            --notes "Test build of ${SHA:0:7}, not a store release. Install the APK on any 64-bit Arm Android device; it updates the previous snapshot."
