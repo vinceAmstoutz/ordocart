@@ -148,6 +148,23 @@ void main() {
     });
   }
 
+  for (final brightness in Brightness.values) {
+    testWidgets('trip_heard_nothing in ${brightness.name} mode', (
+      tester,
+    ) async {
+      await showOnPhone(tester, brightness: brightness);
+      await pumpShoppingApp(tester, speech: ScriptedSpeech());
+      await tester.tap(find.byIcon(Icons.mic));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('goldens/trip_heard_nothing_${brightness.name}.png'),
+      );
+    });
+  }
+
   testWidgets('trip_list in German, whose long words overflow first', (
     tester,
   ) async {

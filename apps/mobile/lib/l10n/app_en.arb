@@ -67,6 +67,10 @@
       }
     }
   },
+  "heardNothing": "Nothing heard. Tap the microphone and try again.",
+  "@heardNothing": {
+    "description": "Shown when the microphone ended without hearing anything to list."
+  },
   "finishTripQuestion": "Finish shopping?",
   "@finishTripQuestion": {
     "description": "Asks the shopper to confirm ending the trip."

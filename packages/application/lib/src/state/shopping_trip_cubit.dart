@@ -111,9 +111,17 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   final MarkItemNotStocked _markNotStocked;
 
   /// Reads the list being shopped.
-  Future<void> load() async {
+  Future<void> load() => _load();
+
+  Future<void> _load({bool heardNothing = false}) async {
     final shop = await _layouts.findActive();
-    emit(TripState(list: await _lists.openFor(shop?.id), items: await _walk()));
+    emit(
+      TripState(
+        list: await _lists.openFor(shop?.id),
+        items: await _walk(),
+        heardNothing: heardNothing,
+      ),
+    );
   }
 
   /// Opens the list of the shop being walked, empty for now, so the shop
@@ -129,7 +137,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     emit(state.listening());
     final heard = await _hear(locale);
     try {
-      await (heard == null ? load() : type(heard, locale));
+      await (heard == null ? _load(heardNothing: true) : type(heard, locale));
     } finally {
       // Whatever went wrong listing it, the microphone is no longer on.
       if (state.isListening) {

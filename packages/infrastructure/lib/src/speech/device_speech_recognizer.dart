@@ -7,11 +7,23 @@ import 'package:speech_to_text/speech_to_text.dart';
 /// The device's own speech recognition, through the platform plugin.
 final class DeviceSpeechRecognizer implements SpeechRecognizer {
   /// Creates the recognizer over [speech], the device plugin by default.
-  new([SpeechToText? speech]) : _speech = speech ?? SpeechToText();
+  ///
+  /// A device that has not said it is listening within `startGrace` never
+  /// will: still busy with the listen before, it refuses without a word.
+  ///
+  /// Stopped, it waits `stopGrace` for what was said, then for nothing.
+  new({
+    SpeechToText? speech,
+    this._startGrace = const Duration(seconds: 4),
+    this._stopGrace = const Duration(seconds: 2),
+  }) : _speech = speech ?? SpeechToText();
 
   final SpeechToText _speech;
+  final Duration _startGrace;
+  final Duration _stopGrace;
 
   Completer<String?>? _heard;
+  bool _started = false;
 
   @override
   Future<String?> listen(SpokenLocale locale) async {
@@ -25,7 +37,11 @@ final class DeviceSpeechRecognizer implements SpeechRecognizer {
     )) {
       return null;
     }
+    // A listen still waiting would never be answered: the device reports to
+    // this one now.
+    _finish(null);
     final heard = _heard = Completer<String?>();
+    _started = false;
     await _speech.listen(
       onResult: (result) {
         if (result.finalResult) {
@@ -38,11 +54,19 @@ final class DeviceSpeechRecognizer implements SpeechRecognizer {
         listenMode: ListenMode.dictation,
       ),
     );
+    unawaited(
+      Future<void>.delayed(_startGrace, () {
+        // Only this listen: a later one has its own time to start.
+        if (!_started && identical(_heard, heard)) _finish(null);
+      }),
+    );
     return await heard.future;
   }
 
   void _onStatus(String status) {
-    if (status == SpeechToText.doneStatus) {
+    if (status == SpeechToText.listeningStatus) {
+      _started = true;
+    } else if (status == SpeechToText.doneStatus) {
       _finish(null);
     }
   }
@@ -55,5 +79,16 @@ final class DeviceSpeechRecognizer implements SpeechRecognizer {
   }
 
   @override
-  Future<void> stop() => _speech.stop();
+  Future<void> stop() async {
+    final stopped = _heard;
+    await _speech.stop();
+    // The device normally answers a stop with what it heard and "done"; a
+    // device that stopped listening on its own says nothing more.
+    // Only the listen stopped: one started since has its own time.
+    unawaited(
+      Future<void>.delayed(_stopGrace, () {
+        if (identical(_heard, stopped)) _finish(null);
+      }),
+    );
+  }
 }

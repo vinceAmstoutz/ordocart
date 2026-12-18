@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:domain/domain.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:infrastructure/infrastructure.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
@@ -12,6 +13,12 @@ import 'package:speech_to_text_platform_interface/speech_to_text_platform_interf
 class _FakeSpeechPlatform extends SpeechToTextPlatform
     with MockPlatformInterfaceMixin {
   bool available = true;
+
+  /// False when the device is still busy and silently refuses to start.
+  bool starts = true;
+
+  /// True when the device opens its microphone and then says nothing more.
+  bool hangs = false;
   String? heard;
   String? failure;
   String? listenedIn;
@@ -36,8 +43,12 @@ class _FakeSpeechPlatform extends SpeechToTextPlatform
     SpeechListenOptions? options,
   }) async {
     listenedIn = options?.localeId ?? localeId;
+    if (!starts) return false;
     unawaited(
       Future<void>.microtask(() {
+        // As the device does once its microphone is open.
+        onStatus?.call('listening');
+        if (hangs) return;
         if (failure case final String error) {
           onError?.call(
             jsonEncode(<String, Object>{'errorMsg': error, 'permanent': true}),
@@ -69,7 +80,11 @@ void main() {
   setUp(() {
     platform = _FakeSpeechPlatform();
     SpeechToTextPlatform.instance = platform;
-    recognizer = DeviceSpeechRecognizer(SpeechToText.withMethodChannel());
+    recognizer = DeviceSpeechRecognizer(
+      speech: SpeechToText.withMethodChannel(),
+      startGrace: const Duration(milliseconds: 50),
+      stopGrace: const Duration(milliseconds: 50),
+    );
   });
 
   group('DeviceSpeechRecognizer', () {
@@ -79,6 +94,15 @@ void main() {
       expect(
         await recognizer.listen(SpokenLocale.englishUs),
         'two litres of milk',
+      );
+    });
+
+    test('listens through the device plugin by default', () async {
+      platform.heard = 'milk';
+
+      expect(
+        await DeviceSpeechRecognizer().listen(SpokenLocale.englishUs),
+        'milk',
       );
     });
 
@@ -122,6 +146,74 @@ void main() {
             .timeout(const Duration(seconds: 1)),
         isNull,
       );
+    });
+
+    test('stops waiting when the device never starts listening', () async {
+      platform.starts = false;
+
+      expect(
+        await recognizer
+            .listen(SpokenLocale.englishUs)
+            .timeout(const Duration(seconds: 1)),
+        isNull,
+      );
+    });
+
+    test(
+      'stops waiting once stopped, even if the device says nothing',
+      () async {
+        platform.hangs = true;
+        final heard = recognizer.listen(SpokenLocale.englishUs);
+        await pumpEventQueue();
+
+        await recognizer.stop();
+
+        expect(await heard.timeout(const Duration(seconds: 1)), isNull);
+      },
+    );
+
+    test('ends a listen still waiting when another starts', () async {
+      platform.hangs = true;
+      final first = recognizer.listen(SpokenLocale.englishUs);
+      await pumpEventQueue();
+
+      unawaited(recognizer.listen(SpokenLocale.englishUs));
+
+      expect(await first.timeout(const Duration(seconds: 1)), isNull);
+    });
+
+    test('keeps a new listen open when the one before gives up', () {
+      fakeAsync((time) {
+        platform.starts = false;
+        unawaited(recognizer.listen(SpokenLocale.englishUs));
+        time.elapse(const Duration(milliseconds: 30));
+        var ended = false;
+        unawaited(
+          recognizer.listen(SpokenLocale.englishUs).then((_) => ended = true),
+        );
+
+        time.elapse(const Duration(milliseconds: 30));
+
+        expect(ended, isFalse);
+      });
+    });
+
+    test('keeps a new listen open when the one before was stopped', () {
+      fakeAsync((time) {
+        platform.hangs = true;
+        unawaited(recognizer.listen(SpokenLocale.englishUs));
+        time.flushMicrotasks();
+        unawaited(recognizer.stop());
+        time.elapse(const Duration(milliseconds: 10));
+        var ended = false;
+        unawaited(
+          recognizer.listen(SpokenLocale.englishUs).then((_) => ended = true),
+        );
+
+        time.elapse(const Duration(milliseconds: 60));
+
+        expect(ended, isFalse);
+      });
     });
 
     test('stops listening when the shopper is done', () async {

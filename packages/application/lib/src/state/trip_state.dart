@@ -10,6 +10,7 @@ final class TripState {
     this.items = const <ShoppingItem>[],
     this.isLoading = false,
     this.isListening = false,
+    this.heardNothing = false,
   });
 
   /// Nothing known yet: the stored list is still being read.
@@ -26,6 +27,9 @@ final class TripState {
 
   /// Whether the microphone is listening to the shopper.
   final bool isListening;
+
+  /// Whether the microphone just ended without hearing anything to list.
+  final bool heardNothing;
 
   /// This state with the microphone listening.
   TripState listening() =>

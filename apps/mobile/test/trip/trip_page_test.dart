@@ -130,6 +130,17 @@ void main() {
       expect(find.text('1,250 mL Milk'), findsOneWidget);
     });
 
+    testWidgets('says when the microphone heard nothing', (tester) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech());
+
+      await tapMicrophone(tester);
+
+      expect(
+        find.text('Nothing heard. Tap the microphone and try again.'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('shows that it is listening', (tester) async {
       final speech = ScriptedSpeech()..pending = Completer();
       await pumpShoppingApp(tester, speech: speech);
