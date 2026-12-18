@@ -30,4 +30,7 @@ final class TripState {
   /// This state with the microphone listening.
   TripState listening() =>
       TripState(list: list, items: items, isListening: true);
+
+  /// This state with the microphone off.
+  TripState notListening() => TripState(list: list, items: items);
 }
