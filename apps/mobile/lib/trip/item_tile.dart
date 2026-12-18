@@ -7,6 +7,7 @@ import 'package:ordocart/shop/aisle_picker.dart';
 import 'package:ordocart/shop/shop_picker.dart';
 import 'package:ordocart/spoken_locale_of.dart';
 import 'package:ordocart/text_prompt.dart';
+import 'package:ordocart/trip/carried_item.dart';
 import 'package:ordocart/trip/item_title.dart';
 
 /// One thing to buy, with what the shopper can do about it.
@@ -21,6 +22,8 @@ class ItemTile extends StatelessWidget {
   Widget build(BuildContext context) => LongPressDraggable<ShoppingItem>(
     // Held down, the item can be carried onto the card of another aisle.
     data: item,
+    onDragStarted: () => CarriedItem.of(context).value = item,
+    onDragEnd: (_) => CarriedItem.of(context).value = null,
     feedback: Material(
       elevation: 6,
       borderRadius: BorderRadius.circular(12),

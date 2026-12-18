@@ -90,9 +90,10 @@ Future<void> dragOnto(
   required String aisle,
 }) async {
   final from = tester.getCenter(find.text(item));
-  final to = tester.getCenter(find.widgetWithText(Card, aisle));
   final hold = await tester.startGesture(from);
   await tester.pump(const Duration(seconds: 1));
+  // Aisles that hold nothing yet only show once an item is carried.
+  final to = tester.getCenter(find.widgetWithText(Card, aisle));
   for (var step = 1; step <= 5; step++) {
     await hold.moveTo(Offset.lerp(from, to, step / 5)!);
     await tester.pump(const Duration(milliseconds: 50));

@@ -27,7 +27,11 @@ class AisleCard extends StatelessWidget {
         );
       }
     },
-    builder: (context, _, _) => Card(
+    builder: (context, hovering, _) => Card(
+      // The aisle an item would land in if dropped now stands out.
+      color: hovering.isEmpty
+          ? null
+          : Theme.of(context).colorScheme.secondaryContainer,
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: Padding(
         padding: const EdgeInsets.only(top: 8, bottom: 4),

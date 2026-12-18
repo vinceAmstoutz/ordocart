@@ -12,6 +12,7 @@ import 'package:ordocart/trip/add_bar.dart';
 import 'package:ordocart/trip/aisle_card.dart';
 import 'package:ordocart/trip/all_in_basket.dart';
 import 'package:ordocart/trip/basket_progress.dart';
+import 'package:ordocart/trip/carried_item.dart';
 import 'package:ordocart/trip/list_title.dart';
 import 'package:ordocart/trip/shop_switcher.dart';
 import 'package:ordocart/trip/swipe_tour.dart';
@@ -126,23 +127,26 @@ class TripPage extends StatelessWidget {
           child: Column(
             children: [
               Expanded(
-                child: BlocBuilder<ShoppingTripCubit, TripState>(
-                  builder: (context, trip) => trip.items.isEmpty
-                      ? const _EmptyTrip()
-                      : ListView(
-                          padding: clearOfAddButtons,
-                          children: [
-                            if (trip.items.every(
-                              (item) => item.status != ItemStatus.pending,
-                            ))
-                              const AllInBasket(),
-                            for (final (aisle, items) in _byAisle(
-                              trip.items,
-                              context.watch<ShopCubit>().state.active,
-                            ))
-                              AisleCard(aisle: aisle, items: items),
-                          ],
-                        ),
+                child: CarriedItem(
+                  child: BlocBuilder<ShoppingTripCubit, TripState>(
+                    builder: (context, trip) => trip.items.isEmpty
+                        ? const _EmptyTrip()
+                        : ListView(
+                            padding: clearOfAddButtons,
+                            children: [
+                              if (trip.items.every(
+                                (item) => item.status != ItemStatus.pending,
+                              ))
+                                const AllInBasket(),
+                              for (final (aisle, items) in _byAisle(
+                                trip.items,
+                                context.watch<ShopCubit>().state.active,
+                                carrying: CarriedItem.of(context).value != null,
+                              ))
+                                AisleCard(aisle: aisle, items: items),
+                            ],
+                          ),
+                  ),
                 ),
               ),
             ],
@@ -164,10 +168,13 @@ class TripPage extends StatelessWidget {
 
   /// The walk, one stop per aisle: items in walking order are cut wherever
   /// the aisle changes.
+  /// While an item is carried, the aisles holding nothing yet follow, empty,
+  /// to be dropped on.
   static List<(StoreSection?, List<ShoppingItem>)> _byAisle(
     List<ShoppingItem> items,
-    StoreLayout? shop,
-  ) {
+    StoreLayout? shop, {
+    required bool carrying,
+  }) {
     final stops = <(StoreSection?, List<ShoppingItem>)>[];
     for (final item in items) {
       final aisle = shop?.sections
@@ -177,6 +184,12 @@ class TripPage extends StatelessWidget {
         taken.add(item);
       } else {
         stops.add((aisle, [item]));
+      }
+    }
+    if (carrying) {
+      final held = {for (final item in items) item.sectionId};
+      for (final section in shop?.sections ?? const <StoreSection>[]) {
+        if (!held.contains(section.id)) stops.add((section, []));
       }
     }
     return stops;
