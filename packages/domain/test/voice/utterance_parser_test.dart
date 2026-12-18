@@ -150,6 +150,13 @@ void main() {
       );
     });
 
+    test('drops the article "unos" before what to buy', () {
+      expect(
+        _parse('unos huevos', SpokenLanguage.spanish).single.label.value,
+        'huevos',
+      );
+    });
+
     test('drops an article joined to the word by an apostrophe', () {
       expect(
         _parse("j'ai besoin d'œufs", SpokenLanguage.french).single.label.value,
