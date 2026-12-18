@@ -22,6 +22,21 @@ void main() {
       ]);
     });
 
+    test('takes a new name and keeps its aisles', () {
+      final layout = StoreLayout(
+        id: Id<StoreLayout>('s1'),
+        name: SectionName('Corner market'),
+        sections: <StoreSection>[
+          StoreSection(id: Id<StoreSection>('a'), name: SectionName('Dairy')),
+        ],
+      );
+
+      final renamed = layout.renamed(SectionName('Lidl'));
+
+      expect(renamed.name, SectionName('Lidl'));
+      expect(renamed.sections, layout.sections);
+    });
+
     test('reports where a section falls in the walk', () {
       final layout = StoreLayout(
         id: Id<StoreLayout>('l1'),

@@ -15,7 +15,26 @@ class ShopPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(strings.shops)),
+      appBar: AppBar(
+        title: Text(strings.shops),
+        actions: [
+          BlocBuilder<ShopCubit, ShopState>(
+            builder: (context, shop) => switch (shop.active) {
+              null => const SizedBox.shrink(),
+              final StoreLayout active => PopupMenuButton<_ShopAction>(
+                tooltip: strings.shopOptions,
+                onSelected: (_) => _rename(context, active),
+                itemBuilder: (_) => [
+                  PopupMenuItem(
+                    value: _ShopAction.rename,
+                    child: Text(strings.renameShop),
+                  ),
+                ],
+              ),
+            },
+          ),
+        ],
+      ),
       body: BlocBuilder<ShopCubit, ShopState>(
         builder: (context, shop) => switch (shop.active) {
           null => Center(
@@ -65,4 +84,19 @@ class ShopPage extends StatelessWidget {
     );
     if (name != null) await shop.create(name);
   }
+
+  Future<void> _rename(BuildContext context, StoreLayout active) async {
+    final shop = context.read<ShopCubit>();
+    final strings = AppLocalizations.of(context);
+    final name = await NamePrompt.ask(
+      context,
+      title: strings.renameShop,
+      fieldLabel: strings.shopName,
+      confirmLabel: strings.save,
+      initial: active.name,
+    );
+    if (name != null) await shop.rename(name);
+  }
 }
+
+enum _ShopAction { rename }

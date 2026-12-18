@@ -9,6 +9,8 @@
   "itemInBags": "{count, plural, =1{1 Beutel · {label}} other{{count} Beutel · {label}}}",
   "finishTripQuestion": "Einkauf beenden?",
   "finishTripDrops": "{count, plural, =1{1 Artikel, der nicht im Korb ist, wird entfernt.} other{{count} Artikel, die nicht im Korb sind, werden entfernt.}}",
+  "shopOptions": "Ladenoptionen",
+  "renameShop": "Umbenennen",
   "speak": "Per Sprache hinzufügen",
   "listening": "Ich höre zu…",
   "pickUp": "Im Wagen",

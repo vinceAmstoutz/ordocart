@@ -17,6 +17,20 @@ void main() {
       expect(find.text('Frozen'), findsOneWidget);
     });
 
+    testWidgets('renames the shop being walked', (tester) async {
+      await pumpShoppingApp(tester);
+      await mapShop(tester);
+
+      await tester.tapAndSettle(find.byTooltip('Shop options'));
+      await tester.tapAndSettle(find.text('Rename'));
+      await tester.enterText(find.byType(TextField), 'Lidl');
+      await tester.pump();
+      await tester.tapAndSettle(find.text('Save'));
+
+      expect(find.text('Lidl'), findsOneWidget);
+      expect(find.text(mappedShop), findsNothing);
+    });
+
     testWidgets('moves an aisle to where it is walked', (tester) async {
       await pumpShoppingApp(tester);
       await mapShop(tester);

@@ -108,6 +108,15 @@ final Map<String, _Scene> _scenes = {
     await tester.scrollUntilVisible(find.text('Add aisle'), 200);
     await tester.tapAndSettle(find.text('Add aisle'));
   },
+  'shop_options': (tester) async {
+    await mapShop(tester);
+    await tester.tapAndSettle(find.byTooltip('Shop options'));
+  },
+  'shop_rename': (tester) async {
+    await mapShop(tester);
+    await tester.tapAndSettle(find.byTooltip('Shop options'));
+    await tester.tapAndSettle(find.text('Rename'));
+  },
   'settings': (tester) async {
     await tester.tapAndSettle(find.byTooltip('Settings'));
   },

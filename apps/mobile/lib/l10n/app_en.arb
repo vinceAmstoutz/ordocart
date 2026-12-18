@@ -80,6 +80,14 @@
       }
     }
   },
+  "shopOptions": "Shop options",
+  "@shopOptions": {
+    "description": "Tooltip of the menu acting on the shop being walked"
+  },
+  "renameShop": "Rename",
+  "@renameShop": {
+    "description": "Menu entry giving the shop being walked another name"
+  },
   "speak": "Add by voice",
   "listening": "Listening…",
   "pickUp": "In the basket",

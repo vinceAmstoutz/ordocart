@@ -76,6 +76,18 @@ void main() {
     });
   });
 
+  group('RenameShop', () {
+    test('gives a shop another name', () async {
+      final shop = await CreateShop(layouts: layouts, ids: ids)(
+        SectionName('Corner market'),
+      );
+
+      await RenameShop(layouts: layouts)(shop.id, SectionName('Lidl'));
+
+      expect((await layouts.findAll()).single.name, SectionName('Lidl'));
+    });
+  });
+
   group('ChooseShop', () {
     test('changes which shop is being walked', () async {
       final createShop = CreateShop(layouts: layouts, ids: ids);

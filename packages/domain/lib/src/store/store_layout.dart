@@ -47,6 +47,10 @@ class StoreLayout {
     return StoreLayout(id: id, name: name, sections: rearranged);
   }
 
+  /// Returns this shop called [newName], its aisles unchanged.
+  StoreLayout renamed(SectionName newName) =>
+      StoreLayout(id: id, name: newName, sections: sections);
+
   /// Returns this layout with [section] walked last.
   StoreLayout withSection(StoreSection section) => StoreLayout(
     id: id,

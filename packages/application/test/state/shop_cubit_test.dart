@@ -88,6 +88,23 @@ void main() {
     );
 
     blocTest<ShopCubit, ShopState>(
+      'renames the shop being walked',
+      build: shops,
+      act: (cubit) async {
+        await cubit.create(SectionName('Corner market'));
+        await cubit.rename(SectionName('Lidl'));
+      },
+      skip: 1,
+      expect: () => <Matcher>[
+        isA<ShopState>().having(
+          (state) => state.active?.name,
+          'name',
+          SectionName('Lidl'),
+        ),
+      ],
+    );
+
+    blocTest<ShopCubit, ShopState>(
       'stops walking an aisle the shop does not have',
       build: shops,
       act: (cubit) async {
