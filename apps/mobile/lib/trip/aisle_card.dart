@@ -18,30 +18,30 @@ class AisleCard extends StatelessWidget {
   final List<ShoppingItem> items;
 
   @override
-  Widget build(BuildContext context) => DragTarget<ShoppingItem>(
-    onAcceptWithDetails: (dropped) async {
-      if (aisle case final StoreSection known) {
-        await context.read<ShoppingTripCubit>().fileUnder(
-          dropped.data.id,
-          known.id,
-        );
-      }
-    },
-    builder: (context, hovering, _) => Card(
-      // The aisle an item would land in if dropped now stands out.
-      color: hovering.isEmpty
-          ? null
-          : Theme.of(context).colorScheme.secondaryContainer,
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      child: Padding(
-        padding: const EdgeInsets.only(top: 8, bottom: 4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (aisle case final StoreSection known) _Heading(known),
-            for (final item in items) ItemTile(item),
-          ],
-        ),
+  Widget build(BuildContext context) => switch (aisle) {
+    // Items in no known aisle are not a place to drop anything.
+    null => _card(context, hovered: false),
+    final StoreSection known => DragTarget<ShoppingItem>(
+      onAcceptWithDetails: (dropped) => context
+          .read<ShoppingTripCubit>()
+          .fileUnder(dropped.data.id, known.id),
+      builder: (context, hovering, _) =>
+          _card(context, hovered: hovering.isNotEmpty),
+    ),
+  };
+
+  /// The card; the aisle an item would land in if dropped now stands out.
+  Widget _card(BuildContext context, {required bool hovered}) => Card(
+    color: hovered ? Theme.of(context).colorScheme.secondaryContainer : null,
+    margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+    child: Padding(
+      padding: const EdgeInsets.only(top: 8, bottom: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (aisle case final StoreSection known) _Heading(known),
+          for (final item in items) ItemTile(item),
+        ],
       ),
     ),
   );

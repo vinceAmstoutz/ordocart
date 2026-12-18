@@ -453,6 +453,36 @@ void main() {
       );
     });
 
+    testWidgets('does not offer items with no aisle as a place to drop', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester);
+      await mapShop(tester);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.text('Type items'));
+      await tester.enterText(find.byType(TextField), 'milk, candles');
+      await tester.pump();
+      await tester.tapAndSettle(find.text('Add'));
+
+      final hold = await tester.startGesture(
+        tester.getCenter(find.text('Milk')),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      final unfiled = tester.getCenter(find.widgetWithText(Card, 'Candles'));
+      await hold.moveTo(unfiled);
+      await tester.pump(const Duration(milliseconds: 50));
+      await hold.moveTo(unfiled + const Offset(0, 1));
+      await tester.pump(const Duration(milliseconds: 50));
+
+      expect(
+        tester.widget<Card>(find.widgetWithText(Card, 'Candles')).color,
+        isNull,
+      );
+      await hold.up();
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('asks which shop only once, even when nothing was heard', (
       tester,
     ) async {
