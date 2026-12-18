@@ -367,6 +367,39 @@ void main() {
       expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
     });
 
+    testWidgets('offers a new list once everything is in the basket', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      await tapMicrophone(tester);
+
+      await tester.tapAndSettle(find.byType(Checkbox));
+
+      expect(find.text('Start a new list'), findsOneWidget);
+    });
+
+    testWidgets('starts the new list it offered', (tester) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      await tapMicrophone(tester);
+      await tester.tapAndSettle(find.byType(Checkbox));
+
+      await tester.tapAndSettle(find.text('Start a new list'));
+
+      expect(find.text('milk'), findsNothing);
+    });
+
+    testWidgets('offers no new list while something is left to find', (
+      tester,
+    ) async {
+      final speech = ScriptedSpeech()..heard = 'milk and bread';
+      await pumpShoppingApp(tester, speech: speech);
+      await tapMicrophone(tester);
+
+      await tester.tapAndSettle(find.byType(Checkbox).first);
+
+      expect(find.text('Start a new list'), findsNothing);
+    });
+
     testWidgets('shows how much of the list is in the basket', (tester) async {
       final speech = ScriptedSpeech()..heard = 'milk and bread';
       await pumpShoppingApp(tester, speech: speech);

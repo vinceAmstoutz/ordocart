@@ -10,6 +10,7 @@ import 'package:ordocart/spoken_locale_of.dart';
 import 'package:ordocart/text_prompt.dart';
 import 'package:ordocart/trip/add_bar.dart';
 import 'package:ordocart/trip/aisle_card.dart';
+import 'package:ordocart/trip/all_in_basket.dart';
 import 'package:ordocart/trip/basket_progress.dart';
 import 'package:ordocart/trip/list_title.dart';
 import 'package:ordocart/trip/shop_switcher.dart';
@@ -96,6 +97,10 @@ class TripPage extends StatelessWidget {
                     : ListView(
                         padding: clearOfAddButtons,
                         children: [
+                          if (trip.items.every(
+                            (item) => item.status != ItemStatus.pending,
+                          ))
+                            const AllInBasket(),
                           for (final (aisle, items) in _byAisle(
                             trip.items,
                             context.watch<ShopCubit>().state.active,
