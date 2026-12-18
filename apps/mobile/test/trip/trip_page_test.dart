@@ -161,6 +161,65 @@ void main() {
       expect(find.text('3 packs of Crisps'), findsOneWidget);
     });
 
+    testWidgets('counts bottles as bottles', (tester) async {
+      await pumpShoppingApp(
+        tester,
+        deviceLocale: const Locale('fr', 'FR'),
+        speech: ScriptedSpeech()..heard = 'une bouteille de vin rouge',
+      );
+
+      await tapMicrophone(tester);
+
+      expect(find.text('1 bouteille · Vin rouge'), findsOneWidget);
+    });
+
+    testWidgets('counts a bottle asked with "a"', (tester) async {
+      await pumpShoppingApp(
+        tester,
+        speech: ScriptedSpeech()..heard = 'a bottle of wine',
+      );
+
+      await tapMicrophone(tester);
+
+      expect(find.text('1 bottle · Wine'), findsOneWidget);
+    });
+
+    testWidgets('counts cans as cans', (tester) async {
+      await pumpShoppingApp(
+        tester,
+        deviceLocale: const Locale('fr', 'FR'),
+        speech: ScriptedSpeech()..heard = 'deux boîtes de thon',
+      );
+
+      await tapMicrophone(tester);
+
+      expect(find.text('2 boîtes · Thon'), findsOneWidget);
+    });
+
+    testWidgets('counts jars as jars', (tester) async {
+      await pumpShoppingApp(
+        tester,
+        deviceLocale: const Locale('fr', 'FR'),
+        speech: ScriptedSpeech()..heard = 'un pot de confiture',
+      );
+
+      await tapMicrophone(tester);
+
+      expect(find.text('1 pot · Confiture'), findsOneWidget);
+    });
+
+    testWidgets('counts bags as bags', (tester) async {
+      await pumpShoppingApp(
+        tester,
+        deviceLocale: const Locale('fr', 'FR'),
+        speech: ScriptedSpeech()..heard = 'un sachet de gruyère râpé',
+      );
+
+      await tapMicrophone(tester);
+
+      expect(find.text('1 sachet · Gruyère râpé'), findsOneWidget);
+    });
+
     testWidgets('names a new list after the month it was opened in', (
       tester,
     ) async {

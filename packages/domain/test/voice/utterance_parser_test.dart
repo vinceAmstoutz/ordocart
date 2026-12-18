@@ -333,6 +333,104 @@ void main() {
       expect(item.quantity, Quantity(2, MeasurementUnit.litre));
     });
 
+    test('counts a bottle in Spanish', () {
+      final item = _parse('una botella de vino', SpokenLanguage.spanish).single;
+
+      expect(item.quantity, Quantity(1, MeasurementUnit.bottle));
+      expect(item.label, ItemLabel('vino'));
+    });
+
+    test('counts a bottle in German', () {
+      final item = _parse('eine Flasche Wein', SpokenLanguage.german).single;
+
+      expect(item.quantity, Quantity(1, MeasurementUnit.bottle));
+      expect(item.label, ItemLabel('Wein'));
+    });
+
+    test('counts a can in English', () {
+      final item = _parse('two cans of tuna').single;
+
+      expect(item.quantity, Quantity(2, MeasurementUnit.can));
+      expect(item.label, ItemLabel('tuna'));
+    });
+
+    test('counts a can in Spanish', () {
+      final item = _parse('una lata de atún', SpokenLanguage.spanish).single;
+
+      expect(item.quantity, Quantity(1, MeasurementUnit.can));
+      expect(item.label, ItemLabel('atún'));
+    });
+
+    test('counts a can in German', () {
+      final item = _parse('eine Dose Thunfisch', SpokenLanguage.german).single;
+
+      expect(item.quantity, Quantity(1, MeasurementUnit.can));
+      expect(item.label, ItemLabel('Thunfisch'));
+    });
+
+    test('counts a jar in English', () {
+      final item = _parse('a jar of jam').single;
+
+      expect(item.quantity, Quantity(1, MeasurementUnit.jar));
+      expect(item.label, ItemLabel('jam'));
+    });
+
+    test('counts a jar in Spanish', () {
+      final item = _parse('un tarro de miel', SpokenLanguage.spanish).single;
+
+      expect(item.quantity, Quantity(1, MeasurementUnit.jar));
+      expect(item.label, ItemLabel('miel'));
+    });
+
+    test('counts a jar in German', () {
+      final item = _parse('ein Glas Honig', SpokenLanguage.german).single;
+
+      expect(item.quantity, Quantity(1, MeasurementUnit.jar));
+      expect(item.label, ItemLabel('Honig'));
+    });
+
+    test('counts a bag in English', () {
+      final item = _parse('a bag of crisps').single;
+
+      expect(item.quantity, Quantity(1, MeasurementUnit.bag));
+      expect(item.label, ItemLabel('crisps'));
+    });
+
+    test('counts a bag in Spanish', () {
+      final item = _parse(
+        'una bolsa de patatas fritas',
+        SpokenLanguage.spanish,
+      ).single;
+
+      expect(item.quantity, Quantity(1, MeasurementUnit.bag));
+      expect(item.label, ItemLabel('patatas fritas'));
+    });
+
+    test('counts a bag in German', () {
+      final item = _parse('ein Beutel Chips', SpokenLanguage.german).single;
+
+      expect(item.quantity, Quantity(1, MeasurementUnit.bag));
+      expect(item.label, ItemLabel('Chips'));
+    });
+
+    test('counts a box as a pack', () {
+      final item = _parse('a box of cereal').single;
+
+      expect(item.quantity, Quantity(1, MeasurementUnit.pack));
+      expect(item.label, ItemLabel('cereal'));
+    });
+
+    test('keeps a unit word that names part of the thing', () {
+      final item = _parse('a bottle opener').single;
+
+      expect(item.label, ItemLabel('bottle opener'));
+      expect(item.quantity, Quantity.single);
+    });
+
+    test('keeps a unit word asked for alone', () {
+      expect(_parse('a bottle').single.label.value, 'bottle');
+    });
+
     test('keeps a unit word that no amount comes before', () {
       expect(_parse('packet soup').single.label.value, 'packet soup');
     });

@@ -15,6 +15,58 @@
       }
     }
   },
+  "itemInBottles": "{count, plural, =1{1 bottle · {label}} other{{count} bottles · {label}}}",
+  "@itemInBottles": {
+    "description": "An item bought by the bottle, after how many bottles.",
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "itemInCans": "{count, plural, =1{1 can · {label}} other{{count} cans · {label}}}",
+  "@itemInCans": {
+    "description": "An item bought by the can, after how many.",
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "itemInJars": "{count, plural, =1{1 jar · {label}} other{{count} jars · {label}}}",
+  "@itemInJars": {
+    "description": "An item bought by the jar, after how many.",
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "itemInBags": "{count, plural, =1{1 bag · {label}} other{{count} bags · {label}}}",
+  "@itemInBags": {
+    "description": "An item bought by the bag, after how many.",
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "speak": "Add by voice",
   "listening": "Listening…",
   "pickUp": "In the basket",

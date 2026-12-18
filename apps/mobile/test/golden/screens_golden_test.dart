@@ -18,6 +18,17 @@ final Map<String, _Scene> _scenes = {
     await tester.pump();
   },
   'trip_list': _shoppedList,
+  'trip_containers': (tester) async {
+    await mapShop(tester);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tapAndSettle(find.text('Type items'));
+    await _confirmTyped(
+      tester,
+      'a bottle of wine, two cans of tuna, a jar of jam, a bag of crisps, '
+      '3 packs of pasta',
+    );
+  },
   'trip_all_in_basket': (tester) async {
     await _shoppedList(tester);
     for (final item in ['Milk', '500 g Butter']) {
