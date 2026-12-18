@@ -76,7 +76,7 @@ make verify
 | Static analysis | `melos run analyze` | Zero infos, warnings or errors |
 | Architecture | `melos run architecture` | Zero violations of `architecture.yaml` |
 | Tests + coverage | `melos run test:coverage` | See `tool/check_coverage.dart` |
-| Mutation | `melos run mutation` | 100% MSI on `packages/domain` |
+| Mutation | `melos run mutation` | 100% MSI on `packages/domain`, `packages/application` and `packages/infrastructure` |
 | Dependency freshness | `melos run deps:check` | No direct dependency behind latest |
 
 ### On the mutation gate
@@ -86,10 +86,12 @@ would have noticed if that line were wrong. Mutation testing changes the code
 underneath your tests and asks whether they complain; a surviving mutant is a
 line your suite covers but does not actually verify.
 
-The gate is scoped to `packages/domain` at 100% MSI because the domain is pure
-Dart with no I/O, so every surviving mutant there is a genuine gap in the
-specification rather than an artefact of an untestable boundary. Adapters are
-verified by integration tests against real infrastructure instead.
+The gate covers `packages/domain`, `packages/application` and
+`packages/infrastructure` at 100% MSI: below the UI, every surviving mutant is a
+genuine gap in the tests rather than an artefact of an untestable boundary.
+Infrastructure runs its suite with `flutter test` (the `command` of its entry in
+`quality_gates.yaml`), against an in-memory database, and generated code
+(`*.g.dart`) is never mutated.
 
 ## Commits
 

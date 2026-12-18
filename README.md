@@ -85,7 +85,7 @@ Every one of these blocks a merge. None is advisory.
 | Static analysis | zero infos, warnings or errors, with strict casts, inference and raw types |
 | Architecture | zero violations of `architecture.yaml` |
 | Coverage | 100% in every package |
-| Mutation | 100% MSI on the domain |
+| Mutation | 100% MSI on the domain, application and infrastructure |
 | Dependency freshness | no direct dependency behind its latest release |
 | Gate self-check | each gate is proven to reject a deliberate violation |
 

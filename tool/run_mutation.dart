@@ -31,8 +31,10 @@ Future<void> main(List<String> args) async {
 }
 
 Future<void> _copyWorkspace(String from, String to) async {
+  // Generated code is ignored by git but needed to build: bring it along.
   const copyTracked =
-      'git ls-files -z --cached --others --exclude-standard '
+      '{ git ls-files -z --cached --others --exclude-standard; '
+      "git ls-files -z --others --ignored --exclude-standard -- '*.g.dart'; } "
       r'| xargs -0 cp --parents -t "$1"';
   final result = await Process.run('bash', <String>[
     '-c',
@@ -54,8 +56,10 @@ Future<void> _run(String root, String sandbox) async {
   var failed = false;
   for (final entry in packages.entries) {
     final name = entry.key as String;
-    final minMsi = (entry.value as YamlMap)['minMsi'] as num;
-    failed = !await _mutate(root, sandbox, name, minMsi) || failed;
+    final gate = entry.value as YamlMap;
+    final minMsi = gate['minMsi'] as num;
+    final command = gate['command'] as String? ?? 'dart test';
+    failed = !await _mutate(root, sandbox, name, minMsi, command) || failed;
   }
 
   if (failed) {
@@ -69,12 +73,13 @@ Future<bool> _mutate(
   String sandbox,
   String package,
   num minMsi,
+  String command,
 ) async {
   final packagePath = p.join('packages', package);
   final reportDir = p.join(root, _reportRoot, package);
   final config = File(p.join(root, _reportRoot, '$package.xml'))
     ..createSync(recursive: true)
-    ..writeAsStringSync(_configFor(packagePath, minMsi));
+    ..writeAsStringSync(_configFor(packagePath, minMsi, command));
 
   stdout.writeln('Mutating $packagePath (minimum MSI $minMsi%)...');
   final process = await Process.start(
@@ -96,17 +101,19 @@ Future<bool> _mutate(
   return await process.exitCode == 0;
 }
 
-String _configFor(String packagePath, num minMsi) =>
+/// Generated code (`*.g.dart`) is left alone: nobody wrote it, so a mutant
+/// there says nothing about the tests.
+String _configFor(String packagePath, num minMsi, String command) =>
     '''
 <?xml version="1.0" encoding="UTF-8"?>
 <mutations version="1.2">
   <directories>
     <directory recursive="true">$packagePath/lib
-      <matching pattern="\\.dart\$"/>
+      <matching pattern="(?<!\\.g)\\.dart\$"/>
     </directory>
   </directories>
   <commands>
-    <command group="test" expected-return="0" working-directory="$packagePath" timeout="300">dart test</command>
+    <command group="test" expected-return="0" working-directory="$packagePath" timeout="600">$command</command>
   </commands>
   <threshold failure="$minMsi">
     <rating over="99" name="A"/>
