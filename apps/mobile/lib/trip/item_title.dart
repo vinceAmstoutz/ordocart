@@ -32,6 +32,15 @@ extension ItemTitle on AppLocalizations {
     return symbol == null ? '$amount $label' : '$amount $symbol $label';
   }
 
+  /// How [item] reads in the field that corrects it: its title, in words
+  /// the parser reads back, so saving it unchanged keeps it as it was.
+  String itemText(ShoppingItem item) =>
+      itemTitle(item).replaceFirst(_separator, ' ');
+
+  /// What sets a counted amount apart from its label in a title: "2 bottles
+  /// · Wine".
+  static const String _separator = ' · ';
+
   /// [label] as a list writes it: with a capital letter, "Lait", whatever
   /// the microphone or the keyboard gave.
   static String _capitalised(String label) =>
