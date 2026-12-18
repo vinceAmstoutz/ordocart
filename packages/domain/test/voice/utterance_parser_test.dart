@@ -333,6 +333,10 @@ void main() {
       expect(item.quantity, Quantity(2, MeasurementUnit.litre));
     });
 
+    test('keeps a unit word asked for alone', () {
+      expect(_parse('a bottle').single.label.value, 'bottle');
+    });
+
     test('keeps a unit word that no amount comes before', () {
       expect(_parse('packet soup').single.label.value, 'packet soup');
     });

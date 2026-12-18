@@ -139,6 +139,8 @@ class Lexicon {
         'packs': MeasurementUnit.pack,
         'packet': MeasurementUnit.pack,
         'packets': MeasurementUnit.pack,
+        'bottle': MeasurementUnit.bottle,
+        'bottles': MeasurementUnit.bottle,
       },
     ),
     SpokenLanguage.french: Lexicon(

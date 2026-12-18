@@ -212,6 +212,14 @@ class UtteranceParser {
       }
     }
 
+    // "a bottle of wine" asks for one bottle; "a bottle" alone is the thing.
+    if (amount == null &&
+        tokens.length > 1 &&
+        lexicon.singularArticles.contains(fragment.first.toLowerCase()) &&
+        lexicon.units.containsKey(tokens.first.toLowerCase())) {
+      amount = 1;
+    }
+
     // A unit is only read directly after an amount. "two litres milk" has one;
     // "two apples" does not, and treating the thing itself as a unit would
     // leave the line with nothing to buy.
