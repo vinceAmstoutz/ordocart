@@ -923,6 +923,40 @@ void main() {
       );
     });
 
+    testWidgets('files what was listed in a shop with no aisles once it '
+        'has its usual one', (tester) async {
+      await pumpShoppingApp(tester, deviceLocale: const Locale('fr', 'FR'));
+      await tester.tapAndSettle(find.byTooltip('Plan du magasin'));
+      await tester.tapAndSettle(find.text('Nouveau magasin'));
+      await tester.enterText(find.byType(TextField), 'Leclerc');
+      await tester.pump();
+      await tester.tapAndSettle(find.text('Créer'));
+      while (find.byTooltip('Retirer le rayon').evaluate().isNotEmpty) {
+        await tester.tapAndSettle(find.byTooltip('Retirer le rayon').first);
+      }
+      await tester.tapAndSettle(find.byType(BackButton));
+      await tester.tapAndSettle(find.text('Saisir des articles'));
+      await tester.enterText(find.byType(TextField), 'tomates pommes de terre');
+      await tester.pump();
+      await tester.tapAndSettle(find.text('Ajouter'));
+
+      await tester.tapAndSettle(find.byTooltip('Plan du magasin'));
+      await tester.tapAndSettle(
+        find.widgetWithText(ActionChip, 'Fruits et légumes'),
+      );
+      await tester.tapAndSettle(find.byType(BackButton));
+
+      for (final product in ['Tomates', 'Pommes de terre']) {
+        expect(
+          find.descendant(
+            of: find.widgetWithText(Card, 'Fruits et légumes'),
+            matching: find.text(product),
+          ),
+          findsOneWidget,
+        );
+      }
+    });
+
     testWidgets('puts common products in walking order unfiled', (
       tester,
     ) async {
