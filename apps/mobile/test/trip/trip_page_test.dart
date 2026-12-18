@@ -408,6 +408,81 @@ void main() {
       );
     });
 
+    testWidgets('files an item under the aisle it is dragged onto', (
+      tester,
+    ) async {
+      final speech = ScriptedSpeech();
+      await pumpShoppingApp(tester, speech: speech);
+      await mapShop(tester);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      for (final heard in ['milk', 'bread']) {
+        speech.heard = heard;
+        await tapMicrophone(tester);
+      }
+
+      await dragOnto(tester, 'Milk', aisle: 'Bakery');
+
+      expect(
+        find.descendant(
+          of: find.widgetWithText(Card, 'Bakery'),
+          matching: find.text('Milk'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('files an item under an aisle that held nothing yet', (
+      tester,
+    ) async {
+      final speech = ScriptedSpeech()..heard = 'milk';
+      await pumpShoppingApp(tester, speech: speech);
+      await mapShop(tester);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tapMicrophone(tester);
+
+      await dragOnto(tester, 'Milk', aisle: 'Bakery');
+
+      expect(
+        find.descendant(
+          of: find.widgetWithText(Card, 'Bakery'),
+          matching: find.text('Milk'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('does not offer items with no aisle as a place to drop', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester);
+      await mapShop(tester);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.text('Type items'));
+      await tester.enterText(find.byType(TextField), 'milk, candles');
+      await tester.pump();
+      await tester.tapAndSettle(find.text('Add'));
+
+      final hold = await tester.startGesture(
+        tester.getCenter(find.text('Milk')),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      final unfiled = tester.getCenter(find.widgetWithText(Card, 'Candles'));
+      await hold.moveTo(unfiled);
+      await tester.pump(const Duration(milliseconds: 50));
+      await hold.moveTo(unfiled + const Offset(0, 1));
+      await tester.pump(const Duration(milliseconds: 50));
+
+      expect(
+        tester.widget<Card>(find.widgetWithText(Card, 'Candles')).color,
+        isNull,
+      );
+      await hold.up();
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('asks which shop only once, even when nothing was heard', (
       tester,
     ) async {

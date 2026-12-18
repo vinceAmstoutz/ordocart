@@ -66,6 +66,18 @@ final Map<String, _Scene> _scenes = {
     await _shoppedList(tester);
     await tester.tapAndSettle(find.byTooltip('Finish shopping'));
   },
+  'trip_drag_item': (tester) async {
+    await _shoppedList(tester);
+    // Held over the bakery, not yet dropped: the aisles holding nothing
+    // show, and the one under the item stands out.
+    final hold = await tester.startGesture(tester.getCenter(find.text('Milk')));
+    await tester.pump(const Duration(seconds: 1));
+    final bakery = tester.getCenter(find.widgetWithText(Card, 'Bakery'));
+    await hold.moveTo(bakery);
+    await tester.pump(const Duration(milliseconds: 50));
+    await hold.moveTo(bakery + const Offset(0, 1));
+    await tester.pump(const Duration(milliseconds: 50));
+  },
   'trip_rename_list': (tester) async {
     await _shoppedList(tester);
     await tester.tapAndSettle(find.text('Dec 2026'));

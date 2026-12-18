@@ -1,4 +1,6 @@
+import 'package:application/application.dart';
 import 'package:domain/domain.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordocart/l10n/generated/app_localizations.dart';
 import 'package:ordocart/shop/section_title.dart';
@@ -16,7 +18,21 @@ class AisleCard extends StatelessWidget {
   final List<ShoppingItem> items;
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => switch (aisle) {
+    // Items in no known aisle are not a place to drop anything.
+    null => _card(context, hovered: false),
+    final StoreSection known => DragTarget<ShoppingItem>(
+      onAcceptWithDetails: (dropped) => context
+          .read<ShoppingTripCubit>()
+          .fileUnder(dropped.data.id, known.id),
+      builder: (context, hovering, _) =>
+          _card(context, hovered: hovering.isNotEmpty),
+    ),
+  };
+
+  /// The card; the aisle an item would land in if dropped now stands out.
+  Widget _card(BuildContext context, {required bool hovered}) => Card(
+    color: hovered ? Theme.of(context).colorScheme.secondaryContainer : null,
     margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
     child: Padding(
       padding: const EdgeInsets.only(top: 8, bottom: 4),

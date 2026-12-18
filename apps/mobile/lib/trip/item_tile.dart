@@ -7,6 +7,7 @@ import 'package:ordocart/shop/aisle_picker.dart';
 import 'package:ordocart/shop/shop_picker.dart';
 import 'package:ordocart/spoken_locale_of.dart';
 import 'package:ordocart/text_prompt.dart';
+import 'package:ordocart/trip/carried_item.dart';
 import 'package:ordocart/trip/item_title.dart';
 
 /// One thing to buy, with what the shopper can do about it.
@@ -18,7 +19,24 @@ class ItemTile extends StatelessWidget {
   final ShoppingItem item;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LongPressDraggable<ShoppingItem>(
+    // Held down, the item can be carried onto the card of another aisle.
+    data: item,
+    onDragStarted: () => CarriedItem.of(context).value = item,
+    onDragEnd: (_) => CarriedItem.of(context).value = null,
+    feedback: Material(
+      elevation: 6,
+      borderRadius: BorderRadius.circular(12),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Text(AppLocalizations.of(context).itemTitle(item)),
+      ),
+    ),
+    childWhenDragging: Opacity(opacity: .4, child: _tile(context)),
+    child: _tile(context),
+  );
+
+  Widget _tile(BuildContext context) {
     final trip = context.read<ShoppingTripCubit>();
     final deletes = context.watch<GestureCubit>().state == SwipeSide.left
         ? DismissDirection.endToStart
