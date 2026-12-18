@@ -12,6 +12,13 @@ const Map<SpokenLanguage, Map<String, List<String>>> _said = {
     'Du laits des oeufs': ['lait', 'oeufs'],
     'côte de porc viande hachée': ['côte de porc', 'viande hachée'],
     'sauce à la tomate': ['sauce à la tomate'],
+    'Du rhum du lait des œufs de la farine et de la viande hachée': [
+      'rhum',
+      'lait',
+      'œufs',
+      'farine',
+      'viande hachée',
+    ],
     'sauce tomate': ['sauce tomate'],
     'pommes de terre': ['pommes de terre'],
     'café au lait': ['café au lait'],

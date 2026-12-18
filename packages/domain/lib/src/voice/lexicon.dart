@@ -17,6 +17,7 @@ class Lexicon {
     required this.numbers,
     required this.units,
     this.singularArticles = const <String>{},
+    this.partitives = const <String>{},
     this.homophones = const <String, String>{},
   });
 
@@ -40,6 +41,10 @@ class Lexicon {
   /// What follows is written in the singular, whatever was heard: "du
   /// laits" is milk.
   final Set<String> singularArticles;
+
+  /// Words that, put before an article, ask for some of a thing: "**de**
+  /// la farine".
+  final Set<String> partitives;
 
   /// Words carrying no meaning on a shopping list: "a", "of", "du".
   final Set<String> fillers;
@@ -186,6 +191,7 @@ class Lexicon {
       },
       articles: <String>{'du', 'des', 'un', 'une', 'le', 'la', 'les'},
       singularArticles: <String>{'du', 'le', 'la'},
+      partitives: <String>{'de'},
       fillers: <String>{'de', 'du', 'des', "d'", 'la', 'le', 'les'},
       numbers: <String, double>{
         'un': 1,

@@ -230,6 +230,10 @@ void main() {
       expect(labels('lait le pain'), ['lait', 'pain']);
     });
 
+    test('starts a new line at "de la" before another product', () {
+      expect(labels('lait de la tomate'), ['lait', 'tomate']);
+    });
+
     test('keeps an article that a word it does not know follows', () {
       expect(labels('café le moins cher'), ['café le moins cher']);
     });

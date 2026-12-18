@@ -61,10 +61,12 @@ class UtteranceParser {
     for (var index = 0; index < fragment.length; index++) {
       if (index >= nameEnd) {
         final length = _catalogue.longestNameAt(fragment, index, language);
+        final determiner = _determinerLength(fragment, index, lexicon);
         final opensAnother =
             afterName &&
-            lexicon.articles.contains(fragment[index].toLowerCase()) &&
-            _catalogue.longestNameAt(fragment, index + 1, language) > 0;
+            determiner > 0 &&
+            _catalogue.longestNameAt(fragment, index + determiner, language) >
+                0;
         if ((length > 0 && afterName) || opensAnother) {
           yield current;
           current = <String>[];
@@ -75,6 +77,20 @@ class UtteranceParser {
       current.add(fragment[index]);
     }
     yield current;
+  }
+
+  /// How many words of [fragment] from [index] introduce a thing to buy:
+  /// one for an article, "**des** œufs", two for a partitive, "**de la**
+  /// farine", and none otherwise.
+  int _determinerLength(List<String> fragment, int index, Lexicon lexicon) {
+    bool isArticle(int at) =>
+        at < fragment.length &&
+        lexicon.articles.contains(fragment[at].toLowerCase());
+    if (isArticle(index)) return 1;
+    final partitive = lexicon.partitives.contains(
+      fragment[index].toLowerCase(),
+    );
+    return partitive && isArticle(index + 1) ? 2 : 0;
   }
 
   List<List<String>> _split(String piece, Lexicon lexicon) {
