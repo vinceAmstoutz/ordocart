@@ -298,6 +298,24 @@ void main() {
       );
     });
 
+    testWidgets('asks which shop only once, even when nothing was heard', (
+      tester,
+    ) async {
+      final speech = ScriptedSpeech();
+      await pumpShoppingApp(tester, speech: speech);
+      await tester.tapAndSettle(find.byTooltip('Shop map'));
+      await createShop(tester, 'Market');
+      await createShop(tester, 'Leclerc');
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tapMicrophone(tester);
+      await pickShop(tester, 'Leclerc');
+
+      await tapMicrophone(tester);
+
+      expect(find.byType(ShopPicker), findsNothing);
+    });
+
     testWidgets('adds nothing when the shop question is dismissed', (
       tester,
     ) async {

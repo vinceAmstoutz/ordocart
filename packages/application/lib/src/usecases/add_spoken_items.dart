@@ -4,6 +4,7 @@ import 'package:application/src/ports/section_memory.dart';
 import 'package:application/src/ports/shopping_list_repository.dart';
 import 'package:application/src/ports/store_layout_repository.dart';
 import 'package:application/src/usecases/aisle_finder.dart';
+import 'package:application/src/usecases/open_list.dart';
 import 'package:application/src/usecases/open_lists.dart';
 import 'package:domain/domain.dart';
 
@@ -43,7 +44,14 @@ class AddSpokenItems {
       return open;
     }
 
-    var list = open ?? _openList(shop?.id);
+    var list =
+        open ??
+        await OpenList(
+          lists: _lists,
+          layouts: _layouts,
+          clock: _clock,
+          ids: _ids,
+        )();
 
     for (final item in spoken) {
       list = list.add(
@@ -62,14 +70,5 @@ class AddSpokenItems {
 
     await _lists.save(list);
     return list;
-  }
-
-  ShoppingList _openList(Id<StoreLayout>? shopId) {
-    final now = _clock.now();
-    return ShoppingList.opened(
-      id: _ids.create<ShoppingList>(),
-      name: PeriodListName(month: now.month, year: now.year),
-      shopId: shopId,
-    );
   }
 }
