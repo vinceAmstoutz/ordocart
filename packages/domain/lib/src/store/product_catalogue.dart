@@ -64,7 +64,8 @@ class ProductCatalogue {
       (name.endsWith('s')
           ? aisles[name.substring(0, name.length - 1)]
           : null) ??
-      _missingALetter(aisles, name);
+      _missingALetter(aisles, name) ??
+      _missingALetter(aisles, '${name}s');
 
   /// The aisle of the listed name [name] is written from with one letter
   /// missing, as a hurried shopper types it: "champigons" is "champignons".
