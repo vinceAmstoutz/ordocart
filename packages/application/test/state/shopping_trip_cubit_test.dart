@@ -235,6 +235,26 @@ void main() {
     );
 
     blocTest<ShoppingTripCubit, TripState>(
+      'opens an empty list before anything is said',
+      build: trip,
+      act: (cubit) => cubit.open(),
+      expect: () => <Matcher>[
+        isA<TripState>()
+            .having((trip) => trip.list, 'list', isNotNull)
+            .having((trip) => trip.items, 'items', isEmpty),
+      ],
+    );
+
+    blocTest<ShoppingTripCubit, TripState>(
+      'keeps the list being shopped when asked to open one',
+      build: trip,
+      setUp: seedMilk,
+      act: (cubit) => cubit.open(),
+      verify: (_) async =>
+          expect((await lists.findOpen()).single.id, Id<ShoppingList>('l1')),
+    );
+
+    blocTest<ShoppingTripCubit, TripState>(
       'puts an item in the basket',
       build: trip,
       setUp: seedMilk,
@@ -300,6 +320,14 @@ void main() {
               ItemStatus.pending,
             ),
       ],
+    );
+
+    blocTest<ShoppingTripCubit, TripState>(
+      'walks the list again once what waited for an aisle is filed',
+      build: trip,
+      setUp: seedMilk,
+      act: (cubit) => cubit.fileUnfiled(SpokenLocale.englishUs),
+      expect: () => <Matcher>[milkIs(ItemStatus.pending)],
     );
 
     blocTest<ShoppingTripCubit, TripState>(

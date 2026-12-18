@@ -128,8 +128,3 @@ void main() {
     });
   });
 }
-
-Future<void> scrollToLastAisle(WidgetTester tester) async {
-  await tester.drag(find.byType(ReorderableListView), const Offset(0, -800));
-  await tester.pumpAndSettle();
-}

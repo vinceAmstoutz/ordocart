@@ -31,16 +31,16 @@ final Map<String, _Scene> _scenes = {
   },
   'trip_item_menu': (tester) async {
     await _shoppedList(tester);
-    await _openMenuOf(tester, 'milk');
+    await _openMenuOf(tester, 'Milk');
   },
   'trip_aisle_picker': (tester) async {
     await _shoppedList(tester);
-    await _openMenuOf(tester, 'milk');
+    await _openMenuOf(tester, 'Milk');
     await tester.tapAndSettle(find.text('Aisle'));
   },
   'trip_edit_item': (tester) async {
     await _shoppedList(tester);
-    await _openMenuOf(tester, 'milk');
+    await _openMenuOf(tester, 'Milk');
     await tester.tapAndSettle(find.text('Edit'));
   },
   'trip_rename_list': (tester) async {
@@ -61,7 +61,7 @@ final Map<String, _Scene> _scenes = {
     await tester.tapAndSettle(find.text('Type items'));
     await tester.tapAndSettle(find.text('Market').last);
     await _confirmTyped(tester, 'bread');
-    await _openMenuOf(tester, 'bread');
+    await _openMenuOf(tester, 'Bread');
     await tester.tapAndSettle(find.text('Move to another shop'));
   },
   'shop_none': (tester) async {
@@ -160,11 +160,11 @@ Future<void> _shoppedList(WidgetTester tester) async {
   await _confirmTyped(tester, 'milk, 2 bread, 500 g butter, candles');
   await tester.tapAndSettle(
     find.descendant(
-      of: find.widgetWithText(ListTile, '2 bread'),
+      of: find.widgetWithText(ListTile, '2 Bread'),
       matching: find.byType(Checkbox),
     ),
   );
-  await _openMenuOf(tester, 'candles');
+  await _openMenuOf(tester, 'Candles');
   await tester.tapAndSettle(find.text('Not in the shop today'));
 }
 

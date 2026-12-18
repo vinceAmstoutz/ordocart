@@ -246,6 +246,18 @@ void main() {
       expect(labels('pain de mie lait'), ['pain de mie', 'lait']);
     });
 
+    test('writes one product as the catalogue does when one is asked', () {
+      expect(labels('du laits'), ['lait']);
+    });
+
+    test('keeps a name of several words as it was said', () {
+      expect(labels('du café au lait'), ['café au lait']);
+    });
+
+    test('keeps the last letter of a name the catalogue lacks', () {
+      expect(labels('du riz'), ['riz']);
+    });
+
     test('keeps an amount with the product said after it', () {
       final items = const UtteranceParser(catalogue: catalogue).parse(
         const Utterance(

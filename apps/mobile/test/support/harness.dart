@@ -73,3 +73,9 @@ Future<void> moveAisle(
   );
   await tester.pumpAndSettle();
 }
+
+/// Scrolls the shop map down to its last aisle and the missing ones.
+Future<void> scrollToLastAisle(WidgetTester tester) async {
+  await tester.drag(find.byType(ReorderableListView), const Offset(0, -800));
+  await tester.pumpAndSettle();
+}

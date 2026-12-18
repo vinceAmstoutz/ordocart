@@ -35,7 +35,7 @@ void main() {
 
       await tapMicrophone(tester);
 
-      expect(find.text('2 pommes'), findsOneWidget);
+      expect(find.text('2 Pommes'), findsOneWidget);
     });
 
     testWidgets('listens in the English of the device region', (tester) async {

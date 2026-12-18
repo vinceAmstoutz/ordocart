@@ -4,6 +4,7 @@ import 'package:application/src/ports/section_memory.dart';
 import 'package:application/src/ports/shopping_list_repository.dart';
 import 'package:application/src/ports/store_layout_repository.dart';
 import 'package:application/src/usecases/aisle_finder.dart';
+import 'package:application/src/usecases/open_list.dart';
 import 'package:application/src/usecases/open_lists.dart';
 import 'package:domain/domain.dart';
 
@@ -13,19 +14,24 @@ import 'package:domain/domain.dart';
 /// trip: nothing has to be created first.
 class AddSpokenItems {
   /// Creates the use case.
-  const new({
+  new({
     required this._lists,
     required this._layouts,
     required this._memory,
-    required this._clock,
+    required Clock clock,
     required this._ids,
     required this._catalogue,
-  });
+  }) : _openList = OpenList(
+         lists: _lists,
+         layouts: _layouts,
+         clock: clock,
+         ids: _ids,
+       );
 
   final ShoppingListRepository _lists;
   final StoreLayoutRepository _layouts;
   final SectionMemory _memory;
-  final Clock _clock;
+  final OpenList _openList;
   final IdFactory _ids;
   final ProductCatalogue _catalogue;
 
@@ -43,7 +49,7 @@ class AddSpokenItems {
       return open;
     }
 
-    var list = open ?? _openList(shop?.id);
+    var list = open ?? await _openList.startFor(shop);
 
     for (final item in spoken) {
       list = list.add(
@@ -62,14 +68,5 @@ class AddSpokenItems {
 
     await _lists.save(list);
     return list;
-  }
-
-  ShoppingList _openList(Id<StoreLayout>? shopId) {
-    final now = _clock.now();
-    return ShoppingList.opened(
-      id: _ids.create<ShoppingList>(),
-      name: PeriodListName(month: now.month, year: now.year),
-      shopId: shopId,
-    );
   }
 }
