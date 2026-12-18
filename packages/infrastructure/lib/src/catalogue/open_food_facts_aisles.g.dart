@@ -10886,6 +10886,7 @@ const Map<SpokenLanguage, Map<String, SeededSection>> openFoodFactsAisles = {
     'laurier vrai': SeededSection.dryGoods,
     'lavaret': SeededSection.fishmonger,
     'lavazza': SeededSection.dryGoods,
+    'lave-vaisselle': SeededSection.household,
     'lecsó': SeededSection.dryGoods,
     'leerdammer': SeededSection.dairy,
     'lemongrass': SeededSection.dryGoods,

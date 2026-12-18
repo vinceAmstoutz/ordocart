@@ -64,7 +64,12 @@ const Map<SeededSection, Map<String, List<String>>> _typical = {
   },
   SeededSection.household: {
     'en': ['laundry detergent', 'dishwashing liquid'],
-    'fr': ['lessive', 'liquide vaisselle', 'éponge vaisselle'],
+    'fr': [
+      'lessive',
+      'liquide vaisselle',
+      'éponge vaisselle',
+      'liquide lave-vaisselle',
+    ],
     'es': ['detergente'],
     'de': ['Waschmittel', 'Spülmittel', 'Persil'],
   },
