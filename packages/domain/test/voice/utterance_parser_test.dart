@@ -413,6 +413,13 @@ void main() {
       expect(item.label, ItemLabel('Chips'));
     });
 
+    test('counts a box as a pack', () {
+      final item = _parse('a box of cereal').single;
+
+      expect(item.quantity, Quantity(1, MeasurementUnit.pack));
+      expect(item.label, ItemLabel('cereal'));
+    });
+
     test('keeps a unit word asked for alone', () {
       expect(_parse('a bottle').single.label.value, 'bottle');
     });
