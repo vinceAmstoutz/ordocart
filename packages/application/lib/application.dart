@@ -14,6 +14,7 @@ export 'src/state/language_cubit.dart';
 export 'src/state/shop_cubit.dart';
 export 'src/state/shop_state.dart';
 export 'src/state/shopping_trip_cubit.dart';
+export 'src/state/swipe_tour_cubit.dart';
 export 'src/state/trip_state.dart';
 export 'src/usecases/add_section.dart';
 export 'src/usecases/add_spoken_items.dart';

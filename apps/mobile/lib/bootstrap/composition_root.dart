@@ -70,6 +70,9 @@ final class CompositionRoot {
   /// How items are swiped away.
   GestureCubit gestures() => GestureCubit(settings: gestureSettings);
 
+  /// The tour of the swipes, shown once.
+  SwipeTourCubit swipeTour() => SwipeTourCubit(settings: gestureSettings);
+
   /// Releases the store.
   Future<void> dispose() => _database.close();
 }

@@ -15,4 +15,10 @@ abstract interface class GestureSettings {
 
   /// Records [side] as the one a swipe deletes on.
   Future<void> deleteOn(SwipeSide side);
+
+  /// Whether the shopper was already shown what the swipes do.
+  Future<bool> hasSeenSwipeTour();
+
+  /// Records that the shopper was shown what the swipes do.
+  Future<void> sawSwipeTour();
 }

@@ -24,6 +24,28 @@
   "fileUnder": "Aisle",
   "unfiled": "Not sorted yet",
   "finishTrip": "Finish shopping",
+  "swipeTourTitle": "Swipe to go faster",
+  "swipeTourDelete": "{swipe} to delete",
+  "@swipeTourDelete": {
+    "description": "Explains a swipe; swipe is the gesture, such as Swipe left.",
+    "placeholders": {
+      "swipe": {
+        "type": "String"
+      }
+    }
+  },
+  "swipeTourCarry": "{swipe} to carry it to the next list",
+  "@swipeTourCarry": {
+    "description": "Explains a swipe; swipe is the gesture, such as Swipe left.",
+    "placeholders": {
+      "swipe": {
+        "type": "String"
+      }
+    }
+  },
+  "swipeTourMenu": "The ⋮ menu holds every other action.",
+  "swipeTourSettings": "Swap the sides in Settings.",
+  "gotIt": "Got it",
   "deleteBySwipe": "Delete with a swipe",
   "swipeLeft": "Swipe left",
   "swipeRight": "Swipe right",

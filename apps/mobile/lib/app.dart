@@ -41,6 +41,9 @@ class ShoppingApp extends StatelessWidget {
       BlocProvider(
         create: (_) => _started(root.gestures(), (gestures) => gestures.load()),
       ),
+      BlocProvider(
+        create: (_) => _started(root.swipeTour(), (tour) => tour.load()),
+      ),
     ],
     child: DeviceLocaleListener(
       child: BlocBuilder<LanguageCubit, AppLanguage?>(
