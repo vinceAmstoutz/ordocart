@@ -1,0 +1,29 @@
+import 'package:application/application.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:infrastructure/infrastructure.dart';
+
+void main() {
+  late AppDatabase database;
+  late DriftGestureSettings settings;
+
+  setUp(() {
+    database = AppDatabase.inMemory();
+    settings = DriftGestureSettings(database);
+  });
+
+  tearDown(() => database.close());
+
+  group('DriftGestureSettings', () {
+    test('deletes on the left until the shopper picks a side', () async {
+      expect(await settings.deleteSide(), SwipeSide.left);
+    });
+
+    test('remembers the side the shopper picked last', () async {
+      await settings.deleteOn(SwipeSide.right);
+      await settings.deleteOn(SwipeSide.left);
+      await settings.deleteOn(SwipeSide.right);
+
+      expect(await settings.deleteSide(), SwipeSide.right);
+    });
+  });
+}

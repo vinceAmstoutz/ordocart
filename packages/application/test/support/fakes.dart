@@ -121,6 +121,17 @@ class InMemoryLanguageSettings implements LanguageSettings {
 }
 
 /// A microphone that hears whatever the test says it heard.
+/// Swipe preferences held in memory.
+class InMemoryGestureSettings implements GestureSettings {
+  SwipeSide? _deleteSide;
+
+  @override
+  Future<SwipeSide> deleteSide() async => _deleteSide ?? SwipeSide.left;
+
+  @override
+  Future<void> deleteOn(SwipeSide side) async => _deleteSide = side;
+}
+
 class ScriptedSpeech implements SpeechRecognizer {
   String? heard;
   Exception? failure;
