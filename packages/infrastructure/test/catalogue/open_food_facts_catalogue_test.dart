@@ -126,6 +126,7 @@ const Map<SeededSection, List<String>> _brands = {
   ],
   SeededSection.drinks: [
     'Coca-Cola',
+    'Coca',
     'Coca Cola',
     'Pepsi',
     'Fanta',
