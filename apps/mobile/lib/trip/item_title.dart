@@ -14,7 +14,7 @@ extension ItemTitle on AppLocalizations {
 
   /// How [item] reads on screen.
   String itemTitle(ShoppingItem item) {
-    final label = item.label.value;
+    final label = _capitalised(item.label.value);
     final quantity = item.quantity;
     if (quantity == Quantity.single) return label;
     if (quantity.unit == MeasurementUnit.pack) {
@@ -25,4 +25,9 @@ extension ItemTitle on AppLocalizations {
     final symbol = _symbols[quantity.unit];
     return symbol == null ? '$amount $label' : '$amount $symbol $label';
   }
+
+  /// [label] as a list writes it: with a capital letter, "Lait", whatever
+  /// the microphone or the keyboard gave.
+  static String _capitalised(String label) =>
+      label[0].toUpperCase() + label.substring(1);
 }

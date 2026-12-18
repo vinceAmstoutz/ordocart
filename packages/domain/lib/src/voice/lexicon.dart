@@ -16,6 +16,7 @@ class Lexicon {
     required this.fillers,
     required this.numbers,
     required this.units,
+    this.singularArticles = const <String>{},
     this.homophones = const <String, String>{},
   });
 
@@ -34,6 +35,11 @@ class Lexicon {
   /// Words a thing to buy starts with, however it was asked for: "can you
   /// add **some** milk", "peux-tu rajouter **du** lait".
   final Set<String> articles;
+
+  /// The articles that ask for one thing, or some of one: "**du** lait".
+  /// What follows is written in the singular, whatever was heard: "du
+  /// laits" is milk.
+  final Set<String> singularArticles;
 
   /// Words carrying no meaning on a shopping list: "a", "of", "du".
   final Set<String> fillers;
@@ -85,6 +91,7 @@ class Lexicon {
         'some',
       },
       articles: <String>{'a', 'an', 'the', 'some'},
+      singularArticles: <String>{'a', 'an'},
       fillers: <String>{'a', 'an', 'the', 'of', 'some', 'please'},
       numbers: <String, double>{
         'one': 1,
@@ -178,6 +185,7 @@ class Lexicon {
         "n'",
       },
       articles: <String>{'du', 'des', 'un', 'une', 'le', 'la', 'les'},
+      singularArticles: <String>{'du', 'le', 'la'},
       fillers: <String>{'de', 'du', 'des', "d'", 'la', 'le', 'les'},
       numbers: <String, double>{
         'un': 1,
@@ -244,6 +252,7 @@ class Lexicon {
         'podrías',
       },
       articles: <String>{'un', 'una', 'unos', 'unas', 'el', 'la', 'los', 'las'},
+      singularArticles: <String>{'el', 'la'},
       fillers: <String>{'de', 'del', 'la', 'el', 'los', 'las', 'por', 'favor'},
       numbers: <String, double>{
         'un': 1,

@@ -28,7 +28,9 @@ class UtteranceParser {
     return <ParsedItem>[
       for (final said in _fragments(utterance.text, lexicon))
         for (final fragment in _byProduct(said, utterance.language, lexicon))
-          if (_item(fragment, lexicon) case final ParsedItem item) item,
+          if (_item(fragment, utterance.language, lexicon)
+              case final ParsedItem item)
+            item,
     ];
   }
 
@@ -146,7 +148,11 @@ class UtteranceParser {
         lexicon.requestWords.contains(elided);
   }
 
-  ParsedItem? _item(List<String> fragment, Lexicon lexicon) {
+  ParsedItem? _item(
+    List<String> fragment,
+    SpokenLanguage language,
+    Lexicon lexicon,
+  ) {
     final tokens = _withoutLeadingFillers(fragment, lexicon);
     if (tokens.isEmpty) {
       return null;
@@ -177,8 +183,16 @@ class UtteranceParser {
       return null;
     }
 
+    final asksForOne =
+        amount == null &&
+        words.length == 1 &&
+        lexicon.singularArticles.contains(fragment.first.toLowerCase());
     return ParsedItem(
-      label: ItemLabel(words.join(' ')),
+      label: ItemLabel(
+        asksForOne
+            ? _catalogue.singularOf(words.single, language)
+            : words.join(' '),
+      ),
       quantity: amount == null
           ? Quantity.single
           : Quantity(amount, unit ?? MeasurementUnit.piece),

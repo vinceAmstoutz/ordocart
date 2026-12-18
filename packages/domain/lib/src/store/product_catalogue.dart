@@ -46,6 +46,14 @@ class ProductCatalogue {
     return 0;
   }
 
+  /// [name] in the singular when the catalogue lists it so: "laits" is
+  /// "lait"; [name] itself otherwise, so "riz" keeps its last letter.
+  String singularOf(String name, SpokenLanguage language) {
+    final singular = name.replaceFirst(RegExp(r's$'), '');
+    final listed = _aisles[language] ?? const <String, SeededSection>{};
+    return listed.containsKey(singular) ? singular : name;
+  }
+
   /// A name is listed in the plural ("breads") or the singular
   /// ("croissant"), whichever the shopper says: "bread", "croissants".
   SeededSection? _named(Map<String, SeededSection> aisles, String name) =>
