@@ -14,19 +14,24 @@ import 'package:domain/domain.dart';
 /// trip: nothing has to be created first.
 class AddSpokenItems {
   /// Creates the use case.
-  const new({
+  new({
     required this._lists,
     required this._layouts,
     required this._memory,
-    required this._clock,
+    required Clock clock,
     required this._ids,
     required this._catalogue,
-  });
+  }) : _openList = OpenList(
+         lists: _lists,
+         layouts: _layouts,
+         clock: clock,
+         ids: _ids,
+       );
 
   final ShoppingListRepository _lists;
   final StoreLayoutRepository _layouts;
   final SectionMemory _memory;
-  final Clock _clock;
+  final OpenList _openList;
   final IdFactory _ids;
   final ProductCatalogue _catalogue;
 
@@ -44,14 +49,7 @@ class AddSpokenItems {
       return open;
     }
 
-    var list =
-        open ??
-        await OpenList(
-          lists: _lists,
-          layouts: _layouts,
-          clock: _clock,
-          ids: _ids,
-        )();
+    var list = open ?? await _openList.startFor(shop);
 
     for (final item in spoken) {
       list = list.add(

@@ -25,9 +25,11 @@ class OpenList {
   /// Returns the list being shopped, opening it first when there is none.
   Future<ShoppingList> call() async {
     final shop = await _layouts.findActive();
-    if (await _lists.openFor(shop?.id) case final ShoppingList open) {
-      return open;
-    }
+    return await _lists.openFor(shop?.id) ?? await startFor(shop);
+  }
+
+  /// Opens a new list for [shop], the caller knowing none is open for it.
+  Future<ShoppingList> startFor(StoreLayout? shop) async {
     final now = _clock.now();
     final opened = ShoppingList.opened(
       id: _ids.create<ShoppingList>(),
