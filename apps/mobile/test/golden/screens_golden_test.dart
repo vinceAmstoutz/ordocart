@@ -240,14 +240,14 @@ Future<void> _shoppedList(WidgetTester tester) async {
   await tester.pageBack();
   await tester.pumpAndSettle();
   await tester.tapAndSettle(find.text('Type items'));
-  await _confirmTyped(tester, 'milk, 2 bread, 500 g butter, candles');
+  await _confirmTyped(tester, 'milk, 2 bread, 500 g butter, birthday card');
   await tester.tapAndSettle(
     find.descendant(
       of: find.widgetWithText(ListTile, '2 Bread'),
       matching: find.byType(Checkbox),
     ),
   );
-  await _openMenuOf(tester, 'Candles');
+  await _openMenuOf(tester, 'Birthday card');
   await tester.tapAndSettle(find.text('Not in the shop today'));
 }
 

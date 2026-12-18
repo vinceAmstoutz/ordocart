@@ -461,7 +461,7 @@ void main() {
       await tester.pageBack();
       await tester.pumpAndSettle();
       await tester.tapAndSettle(find.text('Type items'));
-      await tester.enterText(find.byType(TextField), 'milk, candles');
+      await tester.enterText(find.byType(TextField), 'milk, birthday card');
       await tester.pump();
       await tester.tapAndSettle(find.text('Add'));
 
@@ -469,14 +469,16 @@ void main() {
         tester.getCenter(find.text('Milk')),
       );
       await tester.pump(const Duration(seconds: 1));
-      final unfiled = tester.getCenter(find.widgetWithText(Card, 'Candles'));
+      final unfiled = tester.getCenter(
+        find.widgetWithText(Card, 'Birthday card'),
+      );
       await hold.moveTo(unfiled);
       await tester.pump(const Duration(milliseconds: 50));
       await hold.moveTo(unfiled + const Offset(0, 1));
       await tester.pump(const Duration(milliseconds: 50));
 
       expect(
-        tester.widget<Card>(find.widgetWithText(Card, 'Candles')).color,
+        tester.widget<Card>(find.widgetWithText(Card, 'Birthday card')).color,
         isNull,
       );
       await hold.up();
