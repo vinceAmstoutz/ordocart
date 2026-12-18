@@ -80,9 +80,15 @@ final class DeviceSpeechRecognizer implements SpeechRecognizer {
 
   @override
   Future<void> stop() async {
+    final stopped = _heard;
     await _speech.stop();
     // The device normally answers a stop with what it heard and "done"; a
     // device that stopped listening on its own says nothing more.
-    unawaited(Future<void>.delayed(_stopGrace, () => _finish(null)));
+    // Only the listen stopped: one started since has its own time.
+    unawaited(
+      Future<void>.delayed(_stopGrace, () {
+        if (identical(_heard, stopped)) _finish(null);
+      }),
+    );
   }
 }

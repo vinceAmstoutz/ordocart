@@ -198,6 +198,24 @@ void main() {
       });
     });
 
+    test('keeps a new listen open when the one before was stopped', () {
+      fakeAsync((time) {
+        platform.hangs = true;
+        unawaited(recognizer.listen(SpokenLocale.englishUs));
+        time.flushMicrotasks();
+        unawaited(recognizer.stop());
+        time.elapse(const Duration(milliseconds: 10));
+        var ended = false;
+        unawaited(
+          recognizer.listen(SpokenLocale.englishUs).then((_) => ended = true),
+        );
+
+        time.elapse(const Duration(milliseconds: 60));
+
+        expect(ended, isFalse);
+      });
+    });
+
     test('stops listening when the shopper is done', () async {
       platform.heard = 'milk';
       await recognizer.listen(SpokenLocale.englishUs);
