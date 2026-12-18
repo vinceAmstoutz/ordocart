@@ -19,6 +19,9 @@ enum MeasurementUnit {
 
   /// A packaged unit: two packs of pasta.
   pack,
+
+  /// A bottle: a bottle of wine.
+  bottle,
 }
 
 /// Raised when an amount is zero or below.

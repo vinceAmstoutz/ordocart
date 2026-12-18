@@ -3,6 +3,7 @@
   "appTitle": "OrdoCart",
   "emptyTrip": "Tippe auf das Mikrofon und sag, was du brauchst.",
   "itemInPacks": "{count, plural, =1{1 Packung {label}} other{{count} Packungen {label}}}",
+  "itemInBottles": "{count, plural, =1{1 Flasche · {label}} other{{count} Flaschen · {label}}}",
   "speak": "Per Sprache hinzufügen",
   "listening": "Ich höre zu…",
   "pickUp": "Im Wagen",

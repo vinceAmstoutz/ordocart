@@ -3,6 +3,7 @@
   "appTitle": "OrdoCart",
   "emptyTrip": "Toca el micrófono y di lo que necesitas.",
   "itemInPacks": "{count, plural, =1{1 paquete de {label}} other{{count} paquetes de {label}}}",
+  "itemInBottles": "{count, plural, =1{1 botella · {label}} other{{count} botellas · {label}}}",
   "speak": "Añadir por voz",
   "listening": "Escuchando…",
   "pickUp": "En el carrito",

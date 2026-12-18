@@ -248,6 +248,8 @@ class Lexicon {
         'kilogrammes': MeasurementUnit.kilogram,
         'paquet': MeasurementUnit.pack,
         'paquets': MeasurementUnit.pack,
+        'bouteille': MeasurementUnit.bottle,
+        'bouteilles': MeasurementUnit.bottle,
       },
       homophones: <String, String>{'e': 'œufs', 'eux': 'œufs', 'yeux': 'œufs'},
     ),

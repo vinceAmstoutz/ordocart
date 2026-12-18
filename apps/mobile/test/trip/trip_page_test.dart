@@ -161,6 +161,18 @@ void main() {
       expect(find.text('3 packs of Crisps'), findsOneWidget);
     });
 
+    testWidgets('counts bottles as bottles', (tester) async {
+      await pumpShoppingApp(
+        tester,
+        deviceLocale: const Locale('fr', 'FR'),
+        speech: ScriptedSpeech()..heard = 'une bouteille de vin rouge',
+      );
+
+      await tapMicrophone(tester);
+
+      expect(find.text('1 bouteille · Vin rouge'), findsOneWidget);
+    });
+
     testWidgets('names a new list after the month it was opened in', (
       tester,
     ) async {

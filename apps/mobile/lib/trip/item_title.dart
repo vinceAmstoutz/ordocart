@@ -20,6 +20,9 @@ extension ItemTitle on AppLocalizations {
     if (quantity.unit == MeasurementUnit.pack) {
       return itemInPacks(quantity.amount, label);
     }
+    if (quantity.unit == MeasurementUnit.bottle) {
+      return itemInBottles(quantity.amount, label);
+    }
     final amount = NumberFormat.decimalPattern(localeName)
         .format(quantity.amount);
     final symbol = _symbols[quantity.unit];
