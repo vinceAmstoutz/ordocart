@@ -28,6 +28,9 @@ categories:
   - {category: Fresh vegetables, aisle: produce}
   - {category: Fruits, aisle: produce}
   - {category: Vegetables, aisle: produce}
+  - {category: Frozen mushrooms, aisle: frozen}
+  - {category: Canned mushrooms, aisle: dryGoods}
+  - {category: Mushrooms, aisle: produce}
   - {category: Potatoes, aisle: produce}
   - {category: Breads, aisle: bakery}
   - {category: Viennoiseries, aisle: bakery}

@@ -15,6 +15,7 @@ const Map<SeededSection, Map<String, List<String>>> _typical = {
       'poireaux',
       'légumes',
       'persil',
+      'champignons',
     ],
     'es': ['manzanas', 'plátanos', 'tomates', 'zanahorias', 'patatas'],
     'de': ['Äpfel', 'Bananen', 'Tomaten', 'Karotten', 'Kartoffeln'],
@@ -45,7 +46,7 @@ const Map<SeededSection, Map<String, List<String>>> _typical = {
   },
   SeededSection.frozen: {
     'en': ['ice cream', 'frozen pizza'],
-    'fr': ['glace', 'surgelés'],
+    'fr': ['glace', 'surgelés', 'champignons surgelés'],
     'es': ['helado'],
     'de': ['Eiscreme'],
   },
