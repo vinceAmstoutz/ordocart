@@ -26,6 +26,23 @@ cleanup() {
 }
 trap cleanup EXIT
 
+# Asserts that running <command> exits zero on the untouched tree. Without it a
+# gate that fails for any reason, such as a missing input, would pass as
+# "rejected".
+expect_acceptance() {
+  local description="$1"
+  local command="$2"
+
+  printf '  %-52s' "$description"
+
+  if eval "$command" >/dev/null 2>&1; then
+    printf 'accepted\n'
+  else
+    printf 'NOT ACCEPTED\n'
+    FAILURES=$((FAILURES + 1))
+  fi
+}
+
 # Asserts that running <command> exits non-zero while <file> exists.
 expect_rejection() {
   local description="$1"
@@ -102,6 +119,8 @@ expect_rejection "tests reject a failing test in a pure Dart package" \
 rm -f "$VIOLATION"
 
 # ------------------------------------------------------------------ coverage
+expect_acceptance "coverage accepts the untouched tree" \
+  "dart run tool/check_coverage.dart"
 VIOLATION="packages/domain/lib/src/_gate_probe_uncovered.dart"
 CREATED_FILES+=("$VIOLATION")
 cat > "$VIOLATION" <<'DART'
