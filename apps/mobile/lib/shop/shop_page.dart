@@ -23,11 +23,18 @@ class ShopPage extends StatelessWidget {
               null => const SizedBox.shrink(),
               final StoreLayout active => PopupMenuButton<_ShopAction>(
                 tooltip: strings.shopOptions,
-                onSelected: (_) => _rename(context, active),
+                onSelected: (action) => switch (action) {
+                  _ShopAction.rename => _rename(context, active),
+                  _ShopAction.duplicate => _duplicate(context, active),
+                },
                 itemBuilder: (_) => [
                   PopupMenuItem(
                     value: _ShopAction.rename,
                     child: Text(strings.renameShop),
+                  ),
+                  PopupMenuItem(
+                    value: _ShopAction.duplicate,
+                    child: Text(strings.duplicateShop),
                   ),
                 ],
               ),
@@ -97,6 +104,19 @@ class ShopPage extends StatelessWidget {
     );
     if (name != null) await shop.rename(name);
   }
+
+  Future<void> _duplicate(BuildContext context, StoreLayout active) async {
+    final shop = context.read<ShopCubit>();
+    final strings = AppLocalizations.of(context);
+    final name = await NamePrompt.ask(
+      context,
+      title: strings.duplicateShop,
+      fieldLabel: strings.shopName,
+      confirmLabel: strings.duplicateShop,
+      initial: active.name,
+    );
+    if (name != null) await shop.duplicate(name);
+  }
 }
 
-enum _ShopAction { rename }
+enum _ShopAction { rename, duplicate }

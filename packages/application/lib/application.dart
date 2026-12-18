@@ -23,6 +23,7 @@ export 'src/usecases/choose_shop.dart';
 export 'src/usecases/close_trip.dart';
 export 'src/usecases/correct_item.dart';
 export 'src/usecases/create_shop.dart';
+export 'src/usecases/duplicate_shop.dart';
 export 'src/usecases/file_item_under_section.dart';
 export 'src/usecases/file_unfiled_items.dart';
 export 'src/usecases/follow_device_language.dart';

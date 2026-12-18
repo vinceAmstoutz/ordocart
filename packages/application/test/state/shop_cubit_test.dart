@@ -105,6 +105,21 @@ void main() {
     );
 
     blocTest<ShopCubit, ShopState>(
+      'walks a copy of the shop being walked',
+      build: shops,
+      act: (cubit) async {
+        await cubit.create(SectionName('Corner market'));
+        await cubit.duplicate(SectionName('Lidl'));
+      },
+      skip: 1,
+      expect: () => <Matcher>[
+        isA<ShopState>()
+            .having((state) => state.active?.name, 'name', SectionName('Lidl'))
+            .having((state) => state.shops, 'shops', hasLength(2)),
+      ],
+    );
+
+    blocTest<ShopCubit, ShopState>(
       'stops walking an aisle the shop does not have',
       build: shops,
       act: (cubit) async {

@@ -31,6 +31,20 @@ void main() {
       expect(find.text(mappedShop), findsNothing);
     });
 
+    testWidgets('walks a copy of the shop with its aisles', (tester) async {
+      await pumpShoppingApp(tester);
+      await mapShop(tester);
+
+      await tester.tapAndSettle(find.byTooltip('Shop options'));
+      await tester.tapAndSettle(find.text('Duplicate'));
+      await tester.enterText(find.byType(TextField), 'Lidl');
+      await tester.pump();
+      await tester.tapAndSettle(find.widgetWithText(FilledButton, 'Duplicate'));
+
+      expect(find.text('Lidl'), findsOneWidget);
+      expect(find.text('Fish'), findsOneWidget);
+    });
+
     testWidgets('moves an aisle to where it is walked', (tester) async {
       await pumpShoppingApp(tester);
       await mapShop(tester);

@@ -88,6 +88,54 @@ void main() {
     });
   });
 
+  group('DuplicateShop', () {
+    late StoreLayout original;
+
+    setUp(() async {
+      original = await CreateShop(layouts: layouts, ids: ids)(
+        SectionName('Corner market'),
+      );
+      await RemoveSection(layouts: layouts)(
+        original.id,
+        original.sections.first.id,
+      );
+    });
+
+    test('walks a copy with the same aisles in the same order', () async {
+      await DuplicateShop(layouts: layouts, ids: ids)(
+        original.id,
+        SectionName('Lidl'),
+      );
+
+      final copy = (await layouts.findActive())!;
+      final kept = (await layouts.shop(original.id)).sections;
+      expect(copy.name, SectionName('Lidl'));
+      expect(copy.sections.map((s) => s.name), kept.map((s) => s.name));
+      expect(
+        copy.sections.map((s) => s.seededFrom),
+        kept.map((s) => s.seededFrom),
+      );
+    });
+
+    test('gives the copy aisles of its own', () async {
+      await DuplicateShop(layouts: layouts, ids: ids)(
+        original.id,
+        SectionName('Lidl'),
+      );
+
+      final copy = (await layouts.findActive())!;
+      final kept = (await layouts.shop(original.id)).sections;
+      expect(copy.id, isNot(original.id));
+      expect(
+        copy.sections
+            .map((s) => s.id)
+            .toSet()
+            .intersection(kept.map((s) => s.id).toSet()),
+        isEmpty,
+      );
+    });
+  });
+
   group('ChooseShop', () {
     test('changes which shop is being walked', () async {
       final createShop = CreateShop(layouts: layouts, ids: ids);

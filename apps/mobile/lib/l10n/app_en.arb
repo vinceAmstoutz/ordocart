@@ -88,6 +88,10 @@
   "@renameShop": {
     "description": "Menu entry giving the shop being walked another name"
   },
+  "duplicateShop": "Duplicate",
+  "@duplicateShop": {
+    "description": "Menu entry and button walking a copy of the shop being walked"
+  },
   "speak": "Add by voice",
   "listening": "Listening…",
   "pickUp": "In the basket",

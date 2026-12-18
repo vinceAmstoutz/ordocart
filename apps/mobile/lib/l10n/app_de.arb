@@ -11,6 +11,7 @@
   "finishTripDrops": "{count, plural, =1{1 Artikel, der nicht im Korb ist, wird entfernt.} other{{count} Artikel, die nicht im Korb sind, werden entfernt.}}",
   "shopOptions": "Ladenoptionen",
   "renameShop": "Umbenennen",
+  "duplicateShop": "Duplizieren",
   "speak": "Per Sprache hinzufügen",
   "listening": "Ich höre zu…",
   "pickUp": "Im Wagen",

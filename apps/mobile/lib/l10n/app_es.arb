@@ -11,6 +11,7 @@
   "finishTripDrops": "{count, plural, =1{1 artículo que no está en la cesta se quitará.} other{{count} artículos que no están en la cesta se quitarán.}}",
   "shopOptions": "Opciones de la tienda",
   "renameShop": "Cambiar el nombre",
+  "duplicateShop": "Duplicar",
   "speak": "Añadir por voz",
   "listening": "Escuchando…",
   "pickUp": "En el carrito",

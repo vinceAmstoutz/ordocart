@@ -11,6 +11,7 @@
   "finishTripDrops": "{count, plural, =1{1 article pas encore dans le panier sera retiré.} other{{count} articles pas encore dans le panier seront retirés.}}",
   "shopOptions": "Options du magasin",
   "renameShop": "Renommer",
+  "duplicateShop": "Dupliquer",
   "speak": "Ajouter à la voix",
   "listening": "À l'écoute…",
   "pickUp": "Dans le panier",
