@@ -615,6 +615,20 @@ void main() {
       );
     });
 
+    testWidgets('finishes once the shopper agrees to drop the rest', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      await tapMicrophone(tester);
+      await tester.tapAndSettle(find.byTooltip('Finish shopping'));
+
+      await tester.tapAndSettle(
+        find.widgetWithText(TextButton, 'Finish shopping'),
+      );
+
+      expect(find.widgetWithText(ListTile, 'Milk'), findsNothing);
+    });
+
     testWidgets('keeps the list when the shopper changes their mind', (
       tester,
     ) async {
