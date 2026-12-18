@@ -353,6 +353,13 @@ void main() {
       expect(item.quantity, Quantity(2, MeasurementUnit.piece));
     });
 
+    test('reads "x2" written after the product as how many to buy', () {
+      final item = _parse('lardons x2', SpokenLanguage.french).single;
+
+      expect(item.label.value, 'lardons');
+      expect(item.quantity, Quantity(2, MeasurementUnit.piece));
+    });
+
     test('counts a bottle in Spanish', () {
       final item = _parse('una botella de vino', SpokenLanguage.spanish).single;
 

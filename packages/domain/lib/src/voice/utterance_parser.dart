@@ -344,9 +344,9 @@ class UtteranceParser {
     return amount != null && amount > 0 ? amount : null;
   }
 
-  /// The words of [fragment]. A count written "x 2" is the count 2.
+  /// The words of [fragment]. A count written "x 2" or "x2" is the count 2.
   List<String> _tokens(String fragment) => fragment
-      .replaceAll(RegExp(r'(?<!\S)[x×]\s(?=\d)'), '')
+      .replaceAll(RegExp(r'(?<!\S)[x×]\s*(?=\d)'), '')
       .split(RegExp(r'\s+'))
       .map((token) => token.replaceAll(RegExp(r'[.!?]+$'), ''))
       .where((token) => token.isNotEmpty)
