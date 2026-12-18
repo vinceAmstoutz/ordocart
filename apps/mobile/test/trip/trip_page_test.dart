@@ -29,7 +29,7 @@ void main() {
 
       await tapMicrophone(tester);
 
-      expect(find.text('milk'), findsOneWidget);
+      expect(find.text('Milk'), findsOneWidget);
     });
 
     testWidgets('lists what the shopper types', (tester) async {
@@ -40,8 +40,8 @@ void main() {
       await tester.pump();
       await tester.tapAndSettle(find.text('Add'));
 
-      expect(find.text('milk'), findsOneWidget);
-      expect(find.text('bread'), findsOneWidget);
+      expect(find.text('Milk'), findsOneWidget);
+      expect(find.text('Bread'), findsOneWidget);
     });
 
     testWidgets('lists nothing when the shopper cancels typing', (
@@ -55,7 +55,7 @@ void main() {
       await tester.tapAndSettle(find.text('Cancel'));
 
       expect(find.byType(TextField), findsNothing);
-      expect(find.text('milk'), findsNothing);
+      expect(find.text('Milk'), findsNothing);
     });
 
     testWidgets('corrects an item to what the shopper types', (tester) async {
@@ -68,8 +68,8 @@ void main() {
       await tester.pump();
       await tester.tapAndSettle(find.text('Save'));
 
-      expect(find.text('2 oat milk'), findsOneWidget);
-      expect(find.text('milk'), findsNothing);
+      expect(find.text('2 Oat milk'), findsOneWidget);
+      expect(find.text('Milk'), findsNothing);
     });
 
     testWidgets('lists each product an edit names on its own line', (
@@ -84,8 +84,8 @@ void main() {
       await tester.pump();
       await tester.tapAndSettle(find.text('Save'));
 
-      expect(find.widgetWithText(ListTile, 'milk'), findsOneWidget);
-      expect(find.widgetWithText(ListTile, 'bread'), findsOneWidget);
+      expect(find.widgetWithText(ListTile, 'Milk'), findsOneWidget);
+      expect(find.widgetWithText(ListTile, 'Bread'), findsOneWidget);
     });
 
     testWidgets('offers the item as it stands to correct', (tester) async {
@@ -95,7 +95,7 @@ void main() {
       await tester.tapAndSettle(find.byIcon(Icons.more_vert));
       await tester.tapAndSettle(find.text('Edit'));
 
-      expect(find.widgetWithText(TextField, '2 milk'), findsOneWidget);
+      expect(find.widgetWithText(TextField, '2 Milk'), findsOneWidget);
     });
 
     testWidgets('shows that it is listening', (tester) async {
@@ -120,6 +120,14 @@ void main() {
       expect(find.text('Add by voice'), findsOneWidget);
     });
 
+    testWidgets('writes each item with a capital letter', (tester) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+
+      await tapMicrophone(tester);
+
+      expect(find.text('Milk'), findsOneWidget);
+    });
+
     testWidgets('shows how many the shopper asked for', (tester) async {
       await pumpShoppingApp(
         tester,
@@ -128,7 +136,7 @@ void main() {
 
       await tapMicrophone(tester);
 
-      expect(find.text('2 apples'), findsOneWidget);
+      expect(find.text('2 Apples'), findsOneWidget);
     });
 
     testWidgets('shows the unit the shopper asked in', (tester) async {
@@ -139,7 +147,7 @@ void main() {
 
       await tapMicrophone(tester);
 
-      expect(find.text('2 kg potatoes'), findsOneWidget);
+      expect(find.text('2 kg Potatoes'), findsOneWidget);
     });
 
     testWidgets('counts packs as packs', (tester) async {
@@ -150,7 +158,7 @@ void main() {
 
       await tapMicrophone(tester);
 
-      expect(find.text('3 packs of crisps'), findsOneWidget);
+      expect(find.text('3 packs of Crisps'), findsOneWidget);
     });
 
     testWidgets('names a new list after the month it was opened in', (
@@ -214,13 +222,13 @@ void main() {
         ),
       );
 
-      expect(find.text('bread'), findsNothing);
+      expect(find.text('Bread'), findsNothing);
       await tester.tapAndSettle(find.byTooltip('Shop map'));
       await tester.tapAndSettle(find.text('Market'));
       await tester.tapAndSettle(find.text('Bakery').last);
       await tester.pageBack();
       await tester.pumpAndSettle();
-      expect(find.text('bread'), findsOneWidget);
+      expect(find.text('Bread'), findsOneWidget);
     });
 
     testWidgets("switches to another shop's list", (tester) async {
@@ -241,7 +249,7 @@ void main() {
         ),
       );
 
-      expect(find.text('bread'), findsNothing);
+      expect(find.text('Bread'), findsNothing);
     });
 
     testWidgets('asks which shop a new list is for', (tester) async {
@@ -255,7 +263,7 @@ void main() {
       await tapMicrophone(tester);
       await pickShop(tester, 'Bakery');
 
-      expect(find.text('bread'), findsOneWidget);
+      expect(find.text('Bread'), findsOneWidget);
       expect(
         find.descendant(
           of: find.byType(ShopSwitcher),
@@ -292,7 +300,7 @@ void main() {
       expect(
         find.descendant(
           of: find.widgetWithText(Card, 'Dairy'),
-          matching: find.text('milk'),
+          matching: find.text('Milk'),
         ),
         findsOneWidget,
       );
@@ -312,7 +320,7 @@ void main() {
       await tester.tapAt(const Offset(8, 8));
       await tester.pumpAndSettle();
 
-      expect(find.text('bread'), findsNothing);
+      expect(find.text('Bread'), findsNothing);
     });
 
     testWidgets('asks which shop before typing a new list', (tester) async {
@@ -329,7 +337,7 @@ void main() {
       await tester.pump();
       await tester.tapAndSettle(find.text('Add'));
 
-      expect(find.text('bread'), findsOneWidget);
+      expect(find.text('Bread'), findsOneWidget);
     });
 
     testWidgets('ticks an item off once it is in the basket', (tester) async {
@@ -368,7 +376,7 @@ void main() {
       await tester.tapAndSettle(find.byIcon(Icons.more_vert));
       await tester.tapAndSettle(find.text('Delete'));
 
-      expect(find.text('milk'), findsNothing);
+      expect(find.text('Milk'), findsNothing);
     });
 
     testWidgets('reaches the last item of a long list', (tester) async {
@@ -383,13 +391,13 @@ void main() {
 
       await tester.tapAndSettle(
         find.descendant(
-          of: find.widgetWithText(ListTile, 'item12'),
+          of: find.widgetWithText(ListTile, 'Item12'),
           matching: find.byIcon(Icons.more_vert),
         ),
       );
       await tester.tapAndSettle(find.text('Delete'));
 
-      expect(find.text('item12'), findsNothing);
+      expect(find.text('Item12'), findsNothing);
     });
 
     testWidgets('flags an item the shop does not have today', (tester) async {
@@ -415,7 +423,7 @@ void main() {
 
       await tester.tapAndSettle(find.byTooltip('Finish shopping'));
 
-      expect(find.widgetWithText(ListTile, 'milk'), findsOneWidget);
+      expect(find.widgetWithText(ListTile, 'Milk'), findsOneWidget);
       expect(find.text('Not in the shop today'), findsNothing);
     });
 
@@ -431,7 +439,7 @@ void main() {
       expect(
         find.descendant(
           of: find.widgetWithText(Card, 'Household'),
-          matching: find.text('candles'),
+          matching: find.text('Candles'),
         ),
         findsOneWidget,
       );
@@ -448,8 +456,8 @@ void main() {
       await sayAndFile(tester, speech, 'bread', aisle: 'Bakery');
 
       expect(
-        tester.getTopLeft(find.text('bread')).dy,
-        lessThan(tester.getTopLeft(find.text('milk')).dy),
+        tester.getTopLeft(find.text('Bread')).dy,
+        lessThan(tester.getTopLeft(find.text('Milk')).dy),
       );
     });
 
@@ -466,7 +474,7 @@ void main() {
       expect(find.text('Dairy'), findsOneWidget);
       expect(
         tester.getTopLeft(find.text('Dairy')).dy,
-        lessThan(tester.getTopLeft(find.text('milk')).dy),
+        lessThan(tester.getTopLeft(find.text('Milk')).dy),
       );
     });
 
@@ -483,8 +491,8 @@ void main() {
       await tapMicrophone(tester);
 
       expect(
-        tester.getTopLeft(find.text('bread')).dy,
-        lessThan(tester.getTopLeft(find.text('milk')).dy),
+        tester.getTopLeft(find.text('Bread')).dy,
+        lessThan(tester.getTopLeft(find.text('Milk')).dy),
       );
     });
 
@@ -503,7 +511,7 @@ void main() {
       expect(
         find.descendant(
           of: find.widgetWithText(Card, 'Dairy'),
-          matching: find.text('milk'),
+          matching: find.text('Milk'),
         ),
         findsOneWidget,
       );
@@ -524,8 +532,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        tester.getTopLeft(find.text('milk')).dy,
-        lessThan(tester.getTopLeft(find.text('bread')).dy),
+        tester.getTopLeft(find.text('Milk')).dy,
+        lessThan(tester.getTopLeft(find.text('Bread')).dy),
       );
     });
   });
@@ -541,7 +549,10 @@ Future<void> sayAndFile(
   await tapMicrophone(tester);
   await tester.tapAndSettle(
     find.descendant(
-      of: find.widgetWithText(ListTile, heard),
+      of: find.widgetWithText(
+        ListTile,
+        heard[0].toUpperCase() + heard.substring(1),
+      ),
       matching: find.byIcon(Icons.more_vert),
     ),
   );
