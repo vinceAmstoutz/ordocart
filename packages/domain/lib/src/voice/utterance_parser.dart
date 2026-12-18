@@ -127,7 +127,8 @@ class UtteranceParser {
     Lexicon lexicon,
   ) {
     final fragments = <List<String>>[<String>[]];
-    for (final token in _withoutRequest(_tokens(piece), language, lexicon)) {
+    final spoken = _withoutDestination(_tokens(piece), lexicon);
+    for (final token in _withoutRequest(spoken, language, lexicon)) {
       final joins = lexicon.conjunctions.contains(token.toLowerCase());
       final opensAnother =
           _amount(token, lexicon) != null &&
@@ -166,6 +167,18 @@ class UtteranceParser {
       fragment
           .skip(1)
           .every((token) => lexicon.units.containsKey(token.toLowerCase()));
+
+  /// Drops where the shopper said to put what they asked for: "add milk
+  /// **to the list**".
+  List<String> _withoutDestination(List<String> spoken, Lexicon lexicon) {
+    if (!lexicon.lists.contains(spoken.lastOrNull?.toLowerCase())) {
+      return spoken;
+    }
+    final destination = spoken.lastIndexWhere(
+      (token) => lexicon.destinations.contains(token.toLowerCase()),
+    );
+    return destination < 0 ? spoken : spoken.sublist(0, destination);
+  }
 
   /// Drops however the shopper asked. Requests are made of pronouns and
   /// verbs of asking, which product names lack: when an article or an amount

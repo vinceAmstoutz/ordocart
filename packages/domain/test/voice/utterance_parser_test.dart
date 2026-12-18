@@ -41,6 +41,10 @@ void main() {
       expect(item.label, ItemLabel('apples'));
     });
 
+    test('drops where the shopper said to put it', () {
+      expect(_parse('add milk to the list').single.label, ItemLabel('milk'));
+    });
+
     test('takes a spelled-out number as the amount', () {
       final item = _parse('three apples').single;
 
