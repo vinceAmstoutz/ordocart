@@ -114,7 +114,7 @@ class ItemTile extends StatelessWidget {
       fieldLabel: strings.items,
       confirmLabel: strings.save,
       read: typedText,
-      initialText: strings.itemTitle(item),
+      initialText: strings.itemText(item),
     );
     if (typed != null) await trip.correct(item.id, typed, language);
   }
