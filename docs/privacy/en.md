@@ -2,7 +2,7 @@
 
 Effective date: 16 December 2026
 
-OrdoCart is a shopping list app for Android and iOS. This policy explains what
+OrdoCart is a shopping list app for Android. This policy explains what
 happens to your information when you use it. In short: OrdoCart collects
 nothing, and your lists never leave your device.
 
@@ -19,7 +19,7 @@ shop or aisle from inside the app at any time.
 
 When you tap the microphone, OrdoCart asks for microphone and speech
 recognition permission and uses your device's speech recognition service
-(provided by Apple on iOS, and by Google or your device maker on Android) to
+(provided by Google or your device maker) to
 turn what you say into text. Depending on your device and settings, that
 service may process your voice on the device or send it to its provider's
 servers. That processing is governed by the provider's own privacy policy.
