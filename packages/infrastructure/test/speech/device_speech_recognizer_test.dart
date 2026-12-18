@@ -15,6 +15,9 @@ class _FakeSpeechPlatform extends SpeechToTextPlatform
 
   /// False when the device is still busy and silently refuses to start.
   bool starts = true;
+
+  /// True when the device opens its microphone and then says nothing more.
+  bool hangs = false;
   String? heard;
   String? failure;
   String? listenedIn;
@@ -44,6 +47,7 @@ class _FakeSpeechPlatform extends SpeechToTextPlatform
       Future<void>.microtask(() {
         // As the device does once its microphone is open.
         onStatus?.call('listening');
+        if (hangs) return;
         if (failure case final String error) {
           onError?.call(
             jsonEncode(<String, Object>{'errorMsg': error, 'permanent': true}),
@@ -78,6 +82,7 @@ void main() {
     recognizer = DeviceSpeechRecognizer(
       speech: SpeechToText.withMethodChannel(),
       startGrace: const Duration(milliseconds: 50),
+      stopGrace: const Duration(milliseconds: 50),
     );
   });
 
@@ -152,6 +157,19 @@ void main() {
         isNull,
       );
     });
+
+    test(
+      'stops waiting once stopped, even if the device says nothing',
+      () async {
+        platform.hangs = true;
+        final heard = recognizer.listen(SpokenLocale.englishUs);
+        await pumpEventQueue();
+
+        await recognizer.stop();
+
+        expect(await heard.timeout(const Duration(seconds: 1)), isNull);
+      },
+    );
 
     test('stops listening when the shopper is done', () async {
       platform.heard = 'milk';

@@ -10,11 +10,17 @@ final class DeviceSpeechRecognizer implements SpeechRecognizer {
   ///
   /// A device that has not said it is listening within `startGrace` never
   /// will: still busy with the listen before, it refuses without a word.
-  new({SpeechToText? speech, this._startGrace = const Duration(seconds: 4)})
-    : _speech = speech ?? SpeechToText();
+  ///
+  /// Stopped, it waits `stopGrace` for what was said, then for nothing.
+  new({
+    SpeechToText? speech,
+    this._startGrace = const Duration(seconds: 4),
+    this._stopGrace = const Duration(seconds: 2),
+  }) : _speech = speech ?? SpeechToText();
 
   final SpeechToText _speech;
   final Duration _startGrace;
+  final Duration _stopGrace;
 
   Completer<String?>? _heard;
   bool _started = false;
@@ -69,5 +75,10 @@ final class DeviceSpeechRecognizer implements SpeechRecognizer {
   }
 
   @override
-  Future<void> stop() => _speech.stop();
+  Future<void> stop() async {
+    await _speech.stop();
+    // The device normally answers a stop with what it heard and "done"; a
+    // device that stopped listening on its own says nothing more.
+    unawaited(Future<void>.delayed(_stopGrace, () => _finish(null)));
+  }
 }
