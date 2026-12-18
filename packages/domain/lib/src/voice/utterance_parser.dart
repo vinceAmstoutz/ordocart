@@ -73,7 +73,11 @@ class UtteranceParser {
             afterName &&
             determiner > 0 &&
             _nameLengthAt(fragment, index + determiner, language, lexicon) > 0;
-        if ((length > 0 && afterName) || opensAnother) {
+        final startsAnother =
+            length > 0 &&
+            afterName &&
+            !_isBrandAt(fragment, index, length, language);
+        if (startsAnother || opensAnother) {
           yield current;
           current = <String>[];
         }
@@ -84,6 +88,18 @@ class UtteranceParser {
     }
     yield current;
   }
+
+  /// Whether the [length] words of [fragment] from [index] name a brand,
+  /// which belongs with the product said before it: "jambon herta".
+  bool _isBrandAt(
+    List<String> fragment,
+    int index,
+    int length,
+    SpokenLanguage language,
+  ) => _catalogue.isBrand(
+    fragment.sublist(index, index + length).join(' ').toLowerCase(),
+    language,
+  );
 
   /// How many words of [fragment] from [index] name a product the catalogue
   /// knows, however the recogniser wrote the first one: "l'huile", "eux".

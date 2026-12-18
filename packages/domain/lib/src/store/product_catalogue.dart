@@ -11,10 +11,16 @@ import 'package:meta/meta.dart';
 @immutable
 class ProductCatalogue {
   /// Creates a catalogue over its aisles: for each language, lower-case
-  /// product names and the aisle each is found in.
-  const new(this._aisles);
+  /// product names and the aisle each is found in; and over the [_brands]
+  /// among those names, which a shopper says after the product they make.
+  const new(
+    this._aisles, {
+    this._brands = const <SpokenLanguage, Set<String>>{},
+  });
 
   final Map<SpokenLanguage, Map<String, SeededSection>> _aisles;
+
+  final Map<SpokenLanguage, Set<String>> _brands;
 
   /// The usual aisle of [label].
   ///
@@ -45,6 +51,11 @@ class ProductCatalogue {
     }
     return 0;
   }
+
+  /// Whether [name] is a brand rather than a product of its own:
+  /// "herta" in "jambon herta".
+  bool isBrand(String name, SpokenLanguage language) =>
+      _brands[language]?.contains(name) ?? false;
 
   /// [name] in the singular when the catalogue lists it so: "laits" is
   /// "lait"; [name] itself otherwise, so "riz" keeps its last letter.
