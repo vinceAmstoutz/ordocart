@@ -82,3 +82,21 @@ Future<void> scrollToLastAisle(WidgetTester tester) async {
   await tester.drag(find.byType(ReorderableListView), const Offset(0, -800));
   await tester.pumpAndSettle();
 }
+
+/// Holds [item] down and drops it on the card of [aisle].
+Future<void> dragOnto(
+  WidgetTester tester,
+  String item, {
+  required String aisle,
+}) async {
+  final from = tester.getCenter(find.text(item));
+  final to = tester.getCenter(find.widgetWithText(Card, aisle));
+  final hold = await tester.startGesture(from);
+  await tester.pump(const Duration(seconds: 1));
+  for (var step = 1; step <= 5; step++) {
+    await hold.moveTo(Offset.lerp(from, to, step / 5)!);
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+  await hold.up();
+  await tester.pumpAndSettle();
+}

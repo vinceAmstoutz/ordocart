@@ -408,6 +408,30 @@ void main() {
       );
     });
 
+    testWidgets('files an item under the aisle it is dragged onto', (
+      tester,
+    ) async {
+      final speech = ScriptedSpeech();
+      await pumpShoppingApp(tester, speech: speech);
+      await mapShop(tester);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      for (final heard in ['milk', 'bread']) {
+        speech.heard = heard;
+        await tapMicrophone(tester);
+      }
+
+      await dragOnto(tester, 'Milk', aisle: 'Bakery');
+
+      expect(
+        find.descendant(
+          of: find.widgetWithText(Card, 'Bakery'),
+          matching: find.text('Milk'),
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('asks which shop only once, even when nothing was heard', (
       tester,
     ) async {

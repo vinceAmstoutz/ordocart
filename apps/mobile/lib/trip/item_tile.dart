@@ -18,7 +18,22 @@ class ItemTile extends StatelessWidget {
   final ShoppingItem item;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LongPressDraggable<ShoppingItem>(
+    // Held down, the item can be carried onto the card of another aisle.
+    data: item,
+    feedback: Material(
+      elevation: 6,
+      borderRadius: BorderRadius.circular(12),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Text(AppLocalizations.of(context).itemTitle(item)),
+      ),
+    ),
+    childWhenDragging: Opacity(opacity: .4, child: _tile(context)),
+    child: _tile(context),
+  );
+
+  Widget _tile(BuildContext context) {
     final trip = context.read<ShoppingTripCubit>();
     final deletes = context.watch<GestureCubit>().state == SwipeSide.left
         ? DismissDirection.endToStart

@@ -1,4 +1,6 @@
+import 'package:application/application.dart';
 import 'package:domain/domain.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordocart/l10n/generated/app_localizations.dart';
 import 'package:ordocart/shop/section_title.dart';
@@ -16,16 +18,26 @@ class AisleCard extends StatelessWidget {
   final List<ShoppingItem> items;
 
   @override
-  Widget build(BuildContext context) => Card(
-    margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-    child: Padding(
-      padding: const EdgeInsets.only(top: 8, bottom: 4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (aisle case final StoreSection known) _Heading(known),
-          for (final item in items) ItemTile(item),
-        ],
+  Widget build(BuildContext context) => DragTarget<ShoppingItem>(
+    onAcceptWithDetails: (dropped) async {
+      if (aisle case final StoreSection known) {
+        await context.read<ShoppingTripCubit>().fileUnder(
+          dropped.data.id,
+          known.id,
+        );
+      }
+    },
+    builder: (context, _, _) => Card(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      child: Padding(
+        padding: const EdgeInsets.only(top: 8, bottom: 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (aisle case final StoreSection known) _Heading(known),
+            for (final item in items) ItemTile(item),
+          ],
+        ),
       ),
     ),
   );
