@@ -389,6 +389,13 @@ void main() {
       expect(item.label, ItemLabel('Honig'));
     });
 
+    test('counts a bag in English', () {
+      final item = _parse('a bag of crisps').single;
+
+      expect(item.quantity, Quantity(1, MeasurementUnit.bag));
+      expect(item.label, ItemLabel('crisps'));
+    });
+
     test('keeps a unit word asked for alone', () {
       expect(_parse('a bottle').single.label.value, 'bottle');
     });

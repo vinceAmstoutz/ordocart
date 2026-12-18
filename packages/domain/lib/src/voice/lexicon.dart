@@ -147,6 +147,8 @@ class Lexicon {
         'tins': MeasurementUnit.can,
         'jar': MeasurementUnit.jar,
         'jars': MeasurementUnit.jar,
+        'bag': MeasurementUnit.bag,
+        'bags': MeasurementUnit.bag,
       },
     ),
     SpokenLanguage.french: Lexicon(
