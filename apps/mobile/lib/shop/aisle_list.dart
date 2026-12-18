@@ -29,16 +29,21 @@ class AisleList extends StatelessWidget {
             title: Text(strings.addAisle),
             onTap: () => _addAisle(context),
           ),
-          Wrap(
-            spacing: 8,
-            children: [
-              for (final seed in _missingUsualAisles())
-                ActionChip(
-                  avatar: const Icon(Icons.add),
-                  label: Text(strings.seededTitle(seed)),
-                  onPressed: () => context.read<ShopCubit>().restoreAisle(seed),
-                ),
-            ],
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Wrap(
+              spacing: 8,
+              children: [
+                for (final seed in _missingUsualAisles())
+                  ActionChip(
+                    visualDensity: VisualDensity.compact,
+                    avatar: const Icon(Icons.add),
+                    label: Text(strings.seededTitle(seed)),
+                    onPressed: () =>
+                        context.read<ShopCubit>().restoreAisle(seed),
+                  ),
+              ],
+            ),
           ),
         ],
       ),
@@ -46,23 +51,33 @@ class AisleList extends StatelessWidget {
           context.read<ShopCubit>().move(shop.sections[from].id, to: to),
       children: [
         for (final (index, section) in shop.sections.indexed)
-          ListTile(
+          ReorderableDelayedDragStartListener(
             key: ValueKey(section.id),
-            title: Text(strings.sectionTitle(section)),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                IconButton(
-                  tooltip: strings.removeAisle,
-                  icon: const Icon(Icons.delete_outline),
-                  onPressed: () =>
-                      context.read<ShopCubit>().removeAisle(section.id),
+            index: index,
+            child: ListTile(
+              dense: true,
+              visualDensity: VisualDensity.compact,
+              leading: ReorderableDragStartListener(
+                index: index,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 12,
+                  children: [
+                    const Icon(Icons.drag_handle),
+                    SizedBox(
+                      width: 20,
+                      child: Text('${index + 1}', textAlign: TextAlign.end),
+                    ),
+                  ],
                 ),
-                ReorderableDragStartListener(
-                  index: index,
-                  child: const Icon(Icons.drag_handle),
-                ),
-              ],
+              ),
+              title: Text(strings.sectionTitle(section)),
+              trailing: IconButton(
+                tooltip: strings.removeAisle,
+                icon: const Icon(Icons.delete_outline),
+                onPressed: () =>
+                    context.read<ShopCubit>().removeAisle(section.id),
+              ),
             ),
           ),
       ],
