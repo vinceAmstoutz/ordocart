@@ -321,6 +321,7 @@ void main() {
           'café': SeededSection.dryGoods,
           'tomate': SeededSection.produce,
           'huile': SeededSection.dryGoods,
+          'œufs': SeededSection.dairy,
         },
       },
     );
@@ -358,6 +359,10 @@ void main() {
 
     test('keeps a partitive said last', () {
       expect(labels('lait de'), ['lait']);
+    });
+
+    test('knows a product the recogniser wrote as a homophone', () {
+      expect(labels('lait eux'), ['lait', 'œufs']);
     });
 
     test('keeps an article that a word it does not know follows', () {
