@@ -6,6 +6,11 @@ import 'package:infrastructure/src/catalogue/open_food_facts_aisles.g.dart';
 const Map<SpokenLanguage, Map<String, List<String>>> _said = {
   SpokenLanguage.french: {
     'lait pain œufs': ['lait', 'pain', 'œufs'],
+    'lait des œufs la farine': ['lait', 'œufs', 'farine'],
+    '2 lait des œufs': ['lait', 'œufs'],
+    'Du lait des oeufs': ['lait', 'oeufs'],
+    'Du laits des oeufs': ['laits', 'oeufs'],
+    'côte de porc viande hachée': ['côte de porc', 'viande hachée'],
     'sauce à la tomate': ['sauce à la tomate'],
     'sauce tomate': ['sauce tomate'],
     'pommes de terre': ['pommes de terre'],
