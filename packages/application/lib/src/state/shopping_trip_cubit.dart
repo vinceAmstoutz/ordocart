@@ -9,6 +9,7 @@ import 'package:application/src/usecases/add_spoken_items.dart';
 import 'package:application/src/usecases/close_trip.dart';
 import 'package:application/src/usecases/correct_item.dart';
 import 'package:application/src/usecases/file_item_under_section.dart';
+import 'package:application/src/usecases/file_unfiled_items.dart';
 import 'package:application/src/usecases/item_action.dart';
 import 'package:application/src/usecases/mark_item_not_stocked.dart';
 import 'package:application/src/usecases/move_item_to_shop.dart';
@@ -45,6 +46,12 @@ final class ShoppingTripCubit extends Cubit<TripState> {
          lists: lists,
          layouts: layouts,
          memory: memory,
+       ),
+       _fileUnfiled = FileUnfiledItems(
+         lists: lists,
+         layouts: layouts,
+         memory: memory,
+         catalogue: catalogue,
        ),
        _pickUp = PickUpItem(lists: lists),
        _correct = CorrectItem(
@@ -88,6 +95,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   final MoveItemToShop _moveToShop;
   final CloseTrip _closeTrip;
   final FileItemUnderSection _fileUnder;
+  final FileUnfiledItems _fileUnfiled;
   final RemoveItem _remove;
   final ReconsiderItem _reconsider;
   final MarkItemNotStocked _markNotStocked;
@@ -104,6 +112,13 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     emit(state.listening());
     final heard = await _hear(locale);
     await (heard == null ? load() : type(heard, locale));
+  }
+
+  /// Files what waited for its aisle, the shop map having changed, and
+  /// re-walks the list.
+  Future<void> fileUnfiled(SpokenLocale locale) async {
+    await _fileUnfiled(locale.language);
+    await load();
   }
 
   /// Puts what the shopper typed in [locale] on the list, opening one when
