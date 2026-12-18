@@ -425,6 +425,8 @@ class Lexicon {
         'packungen': MeasurementUnit.pack,
         'flasche': MeasurementUnit.bottle,
         'flaschen': MeasurementUnit.bottle,
+        'dose': MeasurementUnit.can,
+        'dosen': MeasurementUnit.can,
         'stück': MeasurementUnit.piece,
         'stueck': MeasurementUnit.piece,
       },

@@ -361,6 +361,13 @@ void main() {
       expect(item.label, ItemLabel('atún'));
     });
 
+    test('counts a can in German', () {
+      final item = _parse('eine Dose Thunfisch', SpokenLanguage.german).single;
+
+      expect(item.quantity, Quantity(1, MeasurementUnit.can));
+      expect(item.label, ItemLabel('Thunfisch'));
+    });
+
     test('keeps a unit word asked for alone', () {
       expect(_parse('a bottle').single.label.value, 'bottle');
     });
