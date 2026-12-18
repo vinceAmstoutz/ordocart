@@ -79,6 +79,10 @@ const Map<SpokenLanguage, Map<String, List<String>>> _said = {
       'salade',
       'concombres',
     ],
+    'du lait des eux et du pain': ['lait', 'œufs', 'pain'],
+    'des yeux de la farine': ['œufs', 'farine'],
+    'du beurre et puis des œufs': ['beurre', 'œufs'],
+    'avec des oeufs et du sucre': ['oeufs', 'sucre'],
   },
   SpokenLanguage.english: {
     'milk bread eggs': ['milk', 'bread', 'eggs'],
