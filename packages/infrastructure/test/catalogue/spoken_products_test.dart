@@ -59,6 +59,13 @@ const Map<SpokenLanguage, Map<String, List<String>>> _said = {
       'mayonnaise',
       'ketchup',
     ],
+    "de l'huile d'olive du sel et du poivre": [
+      "huile d'olive",
+      'sel',
+      'poivre',
+    ],
+    "de l'eau gazeuse et du jus d'orange": ['eau gazeuse', "jus d'orange"],
+    "des oignons de l'ail et du persil": ['oignons', 'ail', 'persil'],
   },
   SpokenLanguage.english: {
     'milk bread eggs': ['milk', 'bread', 'eggs'],

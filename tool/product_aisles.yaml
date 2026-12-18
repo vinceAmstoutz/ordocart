@@ -88,9 +88,12 @@ extras:
   spanish:
     bakery: [cruasán]
     fishmonger: [merluza]
+    dryGoods: [aceite de oliva]
   english:
     household: [dishwashing liquid]
   french:
+    dryGoods: [sel, "huile d'olive", céréales]
+    produce: [salade]
     household: [liquide vaisselle]
     pets: [croquettes, pâtée pour chat]
 
