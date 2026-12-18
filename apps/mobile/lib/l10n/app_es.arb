@@ -12,6 +12,8 @@
   "fileUnder": "Pasillo",
   "unfiled": "Sin ordenar",
   "finishTrip": "Terminar la compra",
+  "nothingLeftToFind": "No queda nada por buscar",
+  "startNewList": "Empezar una lista nueva",
   "shops": "Plano de la tienda",
   "noShop": "Aún no hay tienda. Crea una para ordenar la lista según tu recorrido.",
   "newShop": "Nueva tienda",

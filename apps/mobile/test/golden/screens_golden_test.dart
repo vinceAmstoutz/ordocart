@@ -18,6 +18,17 @@ final Map<String, _Scene> _scenes = {
     await tester.pump();
   },
   'trip_list': _shoppedList,
+  'trip_all_in_basket': (tester) async {
+    await _shoppedList(tester);
+    for (final item in ['milk', '500 g butter']) {
+      await tester.tapAndSettle(
+        find.descendant(
+          of: find.widgetWithText(ListTile, item),
+          matching: find.byType(Checkbox),
+        ),
+      );
+    }
+  },
   'trip_item_menu': (tester) async {
     await _shoppedList(tester);
     await _openMenuOf(tester, 'Milk');

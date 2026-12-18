@@ -24,6 +24,8 @@
   "fileUnder": "Aisle",
   "unfiled": "Not sorted yet",
   "finishTrip": "Finish shopping",
+  "nothingLeftToFind": "Nothing left to find",
+  "startNewList": "Start a new list",
   "shops": "Shop map",
   "noShop": "No shop yet. Create one to sort your list in walking order.",
   "newShop": "New shop",
