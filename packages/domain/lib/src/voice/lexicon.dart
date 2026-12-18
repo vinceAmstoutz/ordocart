@@ -342,6 +342,8 @@ class Lexicon {
         'paquetes': MeasurementUnit.pack,
         'botella': MeasurementUnit.bottle,
         'botellas': MeasurementUnit.bottle,
+        'lata': MeasurementUnit.can,
+        'latas': MeasurementUnit.can,
       },
     ),
     SpokenLanguage.german: Lexicon(
