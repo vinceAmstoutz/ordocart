@@ -24,8 +24,14 @@ class InMemoryShoppingLists implements ShoppingListRepository {
       .where((list) => list.status == ListStatus.open)
       .toList(growable: false);
 
+  /// What every write throws, as a database that went away would.
+  Error? writeFailure;
+
   @override
   Future<void> save(ShoppingList list) async {
+    if (writeFailure case final failure?) {
+      throw failure;
+    }
     _byId[list.id.value] = list;
   }
 

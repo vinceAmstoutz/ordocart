@@ -45,6 +45,15 @@ void main() {
       expect(_parse('add milk to the list').single.label, ItemLabel('milk'));
     });
 
+    test('reads a zero as part of the name, not as an amount', () {
+      final item = _parse(
+        'yaourt 0 % de matière grasse',
+        SpokenLanguage.french,
+      ).single;
+
+      expect(item.label, ItemLabel('yaourt 0 % de matière grasse'));
+    });
+
     test('takes a spelled-out number as the amount', () {
       final item = _parse('three apples').single;
 

@@ -228,6 +228,25 @@ void main() {
     );
 
     blocTest<ShoppingTripCubit, TripState>(
+      'stops listening when what was heard cannot be listed',
+      build: trip,
+      setUp: () {
+        speech.heard = 'milk';
+        lists.writeFailure = StateError('database closed');
+      },
+      act: (cubit) => cubit.listen(SpokenLocale.englishUs),
+      skip: 1,
+      expect: () => <Matcher>[
+        isA<TripState>().having(
+          (state) => state.isListening,
+          'listening',
+          isFalse,
+        ),
+      ],
+      errors: () => <Matcher>[isA<StateError>()],
+    );
+
+    blocTest<ShoppingTripCubit, TripState>(
       'stops the microphone when the shopper is done talking',
       build: trip,
       act: (cubit) => cubit.stopListening(),
