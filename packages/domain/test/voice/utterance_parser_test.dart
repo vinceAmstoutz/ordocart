@@ -346,6 +346,27 @@ void main() {
       expect(item.quantity, Quantity(2, MeasurementUnit.litre));
     });
 
+    test('reads "x 2" after the product as how many to buy', () {
+      final item = _parse('poulet rôti x 2', SpokenLanguage.french).single;
+
+      expect(item.label.value, 'poulet rôti');
+      expect(item.quantity, Quantity(2, MeasurementUnit.piece));
+    });
+
+    test('reads "x2" written after the product as how many to buy', () {
+      final item = _parse('lardons x2', SpokenLanguage.french).single;
+
+      expect(item.label.value, 'lardons');
+      expect(item.quantity, Quantity(2, MeasurementUnit.piece));
+    });
+
+    test('reads "2x" written before the product as how many to buy', () {
+      final item = _parse('2x lardons', SpokenLanguage.french).single;
+
+      expect(item.label.value, 'lardons');
+      expect(item.quantity, Quantity(2, MeasurementUnit.piece));
+    });
+
     test('counts a bottle in Spanish', () {
       final item = _parse('una botella de vino', SpokenLanguage.spanish).single;
 
