@@ -4,6 +4,7 @@ import 'package:application/src/ports/section_memory.dart';
 import 'package:application/src/ports/shopping_list_repository.dart';
 import 'package:application/src/ports/speech_recognizer.dart';
 import 'package:application/src/ports/store_layout_repository.dart';
+import 'package:application/src/state/serial_queue.dart';
 import 'package:application/src/state/trip_state.dart';
 import 'package:application/src/usecases/add_spoken_items.dart';
 import 'package:application/src/usecases/close_trip.dart';
@@ -91,6 +92,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
        ),
        super(const TripState.loading());
 
+  final SerialQueue _serial = SerialQueue();
   final ShoppingListRepository _lists;
   final StoreLayoutRepository _layouts;
   final SpeechRecognizer _speech;
@@ -116,10 +118,10 @@ final class ShoppingTripCubit extends Cubit<TripState> {
 
   /// Opens the list of the shop being walked, empty for now, so the shop
   /// picked for a new list is kept until something is said.
-  Future<void> open() async {
+  Future<void> open() => _serial.run(() async {
     await _openList();
     await load();
-  }
+  });
 
   /// Listens to the shopper in [locale] and puts what they said on the
   /// list, opening one when none is being shopped.
@@ -138,17 +140,17 @@ final class ShoppingTripCubit extends Cubit<TripState> {
 
   /// Files what waited for its aisle, the shop map having changed, and
   /// re-walks the list.
-  Future<void> fileUnfiled(SpokenLocale locale) async {
+  Future<void> fileUnfiled(SpokenLocale locale) => _serial.run(() async {
     await _fileUnfiled(locale.language);
     await load();
-  }
+  });
 
   /// Puts what the shopper typed in [locale] on the list, opening one when
   /// none is being shopped.
-  Future<void> type(String text, SpokenLocale locale) async {
+  Future<void> type(String text, SpokenLocale locale) => _serial.run(() async {
     await _addSpokenItems(Utterance(text: text, language: locale.language));
     await load();
-  }
+  });
 
   /// Stops the microphone: what was heard so far is listed.
   Future<void> stopListening() => _speech.stop();
@@ -168,26 +170,26 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     Id<ShoppingItem> itemId,
     String text,
     SpokenLocale locale,
-  ) async {
+  ) => _serial.run(() async {
     await _correct(itemId, Utterance(text: text, language: locale.language));
     await load();
-  }
+  });
 
   /// Calls the open list [name] from now on.
-  Future<void> rename(CustomListName name) async {
+  Future<void> rename(CustomListName name) => _serial.run(() async {
     await _rename(name);
     await load();
-  }
+  });
 
   /// Moves [itemId] to the list of the shop [shopId].
   Future<void> moveTo(
     Id<ShoppingItem> itemId,
     Id<StoreLayout> shopId,
     SpokenLocale locale,
-  ) async {
+  ) => _serial.run(() async {
     await _moveToShop(itemId, shopId, locale.language);
     await load();
-  }
+  });
 
   /// Ticks [itemId] off: it is in the basket.
   Future<void> pickUp(Id<ShoppingItem> itemId) => _act(_pickUp, itemId);
@@ -203,23 +205,22 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   Future<void> remove(Id<ShoppingItem> itemId) => _act(_remove, itemId);
 
   /// Files [itemId] under the aisle [sectionId] of the shop being walked.
-  Future<void> fileUnder(
-    Id<ShoppingItem> itemId,
-    Id<StoreSection> sectionId,
-  ) async {
-    await _fileUnder(itemId, sectionId);
-    await load();
-  }
+  Future<void> fileUnder(Id<ShoppingItem> itemId, Id<StoreSection> sectionId) =>
+      _serial.run(() async {
+        await _fileUnder(itemId, sectionId);
+        await load();
+      });
 
   /// Ends the trip: the list is closed and whatever the shop lacked is
   /// carried to a new one.
-  Future<void> finish() async {
+  Future<void> finish() => _serial.run(() async {
     await _closeTrip();
     await load();
-  }
+  });
 
-  Future<void> _act(ItemAction action, Id<ShoppingItem> itemId) async {
-    await action(itemId);
-    await load();
-  }
+  Future<void> _act(ItemAction action, Id<ShoppingItem> itemId) =>
+      _serial.run(() async {
+        await action(itemId);
+        await load();
+      });
 }

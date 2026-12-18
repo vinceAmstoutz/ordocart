@@ -40,6 +40,25 @@ void main() {
     ),
   );
 
+  Future<void> seedMilkAndBread() => lists.save(
+    ShoppingList.opened(
+          id: Id<ShoppingList>('l1'),
+          name: PeriodListName(month: 12, year: 2026),
+        )
+        .add(
+          ShoppingItem.pending(
+            id: Id<ShoppingItem>('milk'),
+            label: ItemLabel('milk'),
+          ),
+        )
+        .add(
+          ShoppingItem.pending(
+            id: Id<ShoppingItem>('bread'),
+            label: ItemLabel('bread'),
+          ),
+        ),
+  );
+
   Matcher milkIs(ItemStatus status) => isA<TripState>().having(
     (state) => state.items.single.status,
     'milk',
@@ -211,6 +230,52 @@ void main() {
             .having((state) => state.list, 'list', isNull),
       ],
     );
+
+    test('keeps both of two items ticked off at once', () async {
+      await seedMilkAndBread();
+      final cubit = trip();
+
+      await Future.wait([
+        cubit.pickUp(Id<ShoppingItem>('milk')),
+        cubit.pickUp(Id<ShoppingItem>('bread')),
+      ]);
+
+      final list = await lists.findOpen();
+      expect(list.single.items.map((item) => item.status), <ItemStatus>[
+        ItemStatus.inBasket,
+        ItemStatus.inBasket,
+      ]);
+    });
+
+    test('keeps what was typed while an item was ticked off', () async {
+      await seedMilk();
+      final cubit = trip();
+
+      await Future.wait([
+        cubit.type('eggs', SpokenLocale.englishUs),
+        cubit.pickUp(Id<ShoppingItem>('milk')),
+      ]);
+
+      final list = await lists.findOpen();
+      expect(list.single.items.map((item) => item.status), <ItemStatus>[
+        ItemStatus.inBasket,
+        ItemStatus.pending,
+      ]);
+    });
+
+    test('carries on with the next action after one fails', () async {
+      await seedMilkAndBread();
+      final cubit = trip();
+      lists.writeFailure = StateError('database closed');
+      final failed = cubit.pickUp(Id<ShoppingItem>('milk'));
+      await expectLater(failed, throwsStateError);
+      lists.writeFailure = null;
+
+      await cubit.pickUp(Id<ShoppingItem>('bread'));
+
+      final list = await lists.findOpen();
+      expect(list.single.items.last.status, ItemStatus.inBasket);
+    });
 
     blocTest<ShoppingTripCubit, TripState>(
       'stops listening when the microphone fails',
