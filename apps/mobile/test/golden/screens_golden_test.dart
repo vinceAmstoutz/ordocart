@@ -29,6 +29,14 @@ final Map<String, _Scene> _scenes = {
       );
     }
   },
+  'trip_swipe_delete': (tester) async {
+    await _shoppedList(tester);
+    await _swipeHalfway(tester, 'Milk', -1);
+  },
+  'trip_swipe_carry': (tester) async {
+    await _shoppedList(tester);
+    await _swipeHalfway(tester, 'Milk', 1);
+  },
   'trip_item_menu': (tester) async {
     await _shoppedList(tester);
     await _openMenuOf(tester, 'Milk');
@@ -196,3 +204,12 @@ Future<void> _openMenuOf(WidgetTester tester, String item) =>
         matching: find.byIcon(Icons.more_vert),
       ),
     );
+
+/// Holds [item] partway through a swipe, [side] -1 to the left and 1 to the
+/// right, so what the swipe does shows underneath.
+Future<void> _swipeHalfway(WidgetTester tester, String item, int side) async {
+  final swipe = await tester.startGesture(tester.getCenter(find.text(item)));
+  await swipe.moveBy(Offset(side * 40.0, 0));
+  await swipe.moveBy(Offset(side * 240.0, 0));
+  await tester.pump();
+}

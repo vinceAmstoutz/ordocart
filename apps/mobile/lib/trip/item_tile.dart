@@ -27,42 +27,65 @@ class ItemTile extends StatelessWidget {
       for (final candidate in shops.shops)
         if (candidate.id != shop?.id) candidate,
     ];
-    return ListTile(
-      leading: Checkbox(
-        value: item.status == ItemStatus.inBasket,
-        onChanged: (ticked) =>
-            ticked! ? trip.pickUp(item.id) : trip.reconsider(item.id),
+    return Dismissible(
+      key: ValueKey(item.id),
+      // Carried over, the item stays on this list until the trip ends, so
+      // it springs back; deleted, it goes.
+      confirmDismiss: (direction) async {
+        if (direction == DismissDirection.endToStart) return true;
+        await trip.markNotStocked(item.id);
+        return false;
+      },
+      onDismissed: (_) => trip.remove(item.id),
+      background: _SwipeAction(
+        icon: Icons.redo,
+        label: strings.nextList,
+        alignment: Alignment.centerLeft,
+        color: Theme.of(context).colorScheme.tertiaryContainer,
       ),
-      title: Text(strings.itemTitle(item)),
-      subtitle: item.status == ItemStatus.unavailable
-          ? Text(strings.notStocked)
-          : null,
-      trailing: PopupMenuButton<VoidCallback>(
-        onSelected: (action) => action(),
-        itemBuilder: (context) => [
-          PopupMenuItem(
-            value: () => _correct(context),
-            child: Text(strings.edit),
-          ),
-          PopupMenuItem(
-            enabled: shop != null,
-            value: () => _fileUnderAisle(context, shop!),
-            child: Text(strings.fileUnder),
-          ),
-          PopupMenuItem(
-            enabled: otherShops.isNotEmpty,
-            value: () => _moveToShop(context, otherShops),
-            child: Text(strings.moveToShop),
-          ),
-          PopupMenuItem(
-            value: () => trip.markNotStocked(item.id),
-            child: Text(strings.notStocked),
-          ),
-          PopupMenuItem(
-            value: () => trip.remove(item.id),
-            child: Text(strings.remove),
-          ),
-        ],
+      secondaryBackground: _SwipeAction(
+        icon: Icons.delete_outline,
+        label: strings.remove,
+        alignment: Alignment.centerRight,
+        color: Theme.of(context).colorScheme.errorContainer,
+      ),
+      child: ListTile(
+        leading: Checkbox(
+          value: item.status == ItemStatus.inBasket,
+          onChanged: (ticked) =>
+              ticked! ? trip.pickUp(item.id) : trip.reconsider(item.id),
+        ),
+        title: Text(strings.itemTitle(item)),
+        subtitle: item.status == ItemStatus.unavailable
+            ? Text(strings.notStocked)
+            : null,
+        trailing: PopupMenuButton<VoidCallback>(
+          onSelected: (action) => action(),
+          itemBuilder: (context) => [
+            PopupMenuItem(
+              value: () => _correct(context),
+              child: Text(strings.edit),
+            ),
+            PopupMenuItem(
+              enabled: shop != null,
+              value: () => _fileUnderAisle(context, shop!),
+              child: Text(strings.fileUnder),
+            ),
+            PopupMenuItem(
+              enabled: otherShops.isNotEmpty,
+              value: () => _moveToShop(context, otherShops),
+              child: Text(strings.moveToShop),
+            ),
+            PopupMenuItem(
+              value: () => trip.markNotStocked(item.id),
+              child: Text(strings.notStocked),
+            ),
+            PopupMenuItem(
+              value: () => trip.remove(item.id),
+              child: Text(strings.remove),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -104,4 +127,34 @@ class ItemTile extends StatelessWidget {
     );
     if (aisle != null) await trip.fileUnder(item.id, aisle.id);
   }
+}
+
+/// What a swipe does, shown under the item as it slides away.
+class _SwipeAction extends StatelessWidget {
+  const new({
+    required this.icon,
+    required this.label,
+    required this.alignment,
+    required this.color,
+  });
+
+  final IconData icon;
+  final String label;
+  final Alignment alignment;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: color,
+    child: Align(
+      alignment: alignment,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [Icon(icon), const SizedBox(width: 8), Text(label)],
+        ),
+      ),
+    ),
+  );
 }
