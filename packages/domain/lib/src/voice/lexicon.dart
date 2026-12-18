@@ -334,6 +334,8 @@ class Lexicon {
         'kilogramos': MeasurementUnit.kilogram,
         'paquete': MeasurementUnit.pack,
         'paquetes': MeasurementUnit.pack,
+        'botella': MeasurementUnit.bottle,
+        'botellas': MeasurementUnit.bottle,
       },
     ),
     SpokenLanguage.german: Lexicon(
