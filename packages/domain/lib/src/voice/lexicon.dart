@@ -287,6 +287,8 @@ class Lexicon {
     ),
     SpokenLanguage.spanish: Lexicon(
       conjunctions: <String>{'y', 'e'},
+      lists: <String>{'lista'},
+      destinations: <String>{'a'},
       requestWords: <String>{
         'yo',
         'tú',

@@ -13,6 +13,13 @@ void main() {
       );
     });
 
+    test('drops the list named as the destination in spanish', () {
+      expect(
+        _parse('añade leche a la lista', SpokenLanguage.spanish).single.label,
+        ItemLabel('leche'),
+      );
+    });
+
     test('understands an English list', () {
       expect(
         _parse('two litres of milk and bread', SpokenLanguage.english),
