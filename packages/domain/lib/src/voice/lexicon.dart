@@ -380,7 +380,7 @@ class Lexicon {
     ),
     SpokenLanguage.german: Lexicon(
       conjunctions: <String>{'und'},
-      lists: <String>{'einkaufsliste'},
+      lists: <String>{'einkaufsliste', 'liste'},
       destinations: <String>{'auf'},
       requestWords: <String>{
         'ich',

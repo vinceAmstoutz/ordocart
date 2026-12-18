@@ -30,6 +30,16 @@ void main() {
       );
     });
 
+    test('drops the bare list named as the destination in german', () {
+      expect(
+        _parse(
+          'schreib Milch auf die Liste',
+          SpokenLanguage.german,
+        ).single.label,
+        ItemLabel('Milch'),
+      );
+    });
+
     test('understands an English list', () {
       expect(
         _parse('two litres of milk and bread', SpokenLanguage.english),
