@@ -334,6 +334,8 @@ jobs:
         run: bash tool/check_release_signature_test.sh
       - name: Test the internet permission check
         run: bash tool/check_no_internet_permission_test.sh
+      - name: Test the app size check
+        run: bash tool/check_app_size_test.sh
       # Release builds are signed with the key from key.properties, never the
       # debug key. The snapshot key, when its secrets are set, keeps every
       # snapshot APK installable over the previous one; otherwise (Dependabot
@@ -371,14 +373,32 @@ jobs:
       # The privacy policy promises the app never asks for internet access.
       - name: Check the release App Bundle asks for no internet access
         run: bash tool/check_no_internet_permission.sh apps/mobile/build/app/outputs/bundle/release/app-release.aab
-      # A snapshot APK installs on any Android device, for testing before a
-      # store release. The run number is its version code, so each snapshot
-      # installs over the previous one.
-      - name: Build the snapshot APK
+      # A snapshot APK installs on any 64-bit Arm Android device, nearly every
+      # phone in use, for testing before a store release. Built for that one
+      # ABI, it carries a third of the native code of a universal APK, and
+      # Flutter breaks its size down by package and asset. The run number is
+      # its version code, so each snapshot installs over the previous one.
+      - name: Build the snapshot APK and analyse its size
         working-directory: apps/mobile
         env:
           BUILD_NUMBER: ${{ github.run_number }}
-        run: flutter build apk --release --build-number="$BUILD_NUMBER"
+        run: |
+          flutter build apk --release --build-number="$BUILD_NUMBER" \
+            --target-platform android-arm64 --analyze-size \
+            --code-size-directory="$RUNNER_TEMP/code-size"
+      # The budget keeps the app light to download and quick to start: raise
+      # it only for a reason worth the extra megabytes.
+      - name: Check the snapshot APK stays within its size budget
+        run: >-
+          bash tool/check_app_size.sh
+          apps/mobile/build/app/outputs/flutter-apk/app-release.apk 25
+      - name: Upload the size analysis
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ordocart-size-analysis
+          path: ${{ runner.temp }}/code-size
+          retention-days: 14
+          if-no-files-found: error
       - name: Upload the snapshot APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
