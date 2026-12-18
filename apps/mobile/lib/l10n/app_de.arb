@@ -44,5 +44,6 @@
   "sectionDrinks": "Getränke",
   "sectionHousehold": "Haushalt",
   "sectionHygiene": "Hygiene",
-  "sectionPets": "Tierbedarf"
+  "sectionPets": "Tierbedarf",
+  "basketProgress": "{inBasket} von {total} im Korb"
 }

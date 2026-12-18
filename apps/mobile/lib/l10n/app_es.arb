@@ -44,5 +44,6 @@
   "sectionDrinks": "Bebidas",
   "sectionHousehold": "Limpieza",
   "sectionHygiene": "Higiene",
-  "sectionPets": "Mascotas"
+  "sectionPets": "Mascotas",
+  "basketProgress": "{inBasket} de {total} en la cesta"
 }

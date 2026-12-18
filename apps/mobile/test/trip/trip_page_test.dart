@@ -188,7 +188,9 @@ void main() {
       await tester.pump();
 
       expect(
-        tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+        tester
+            .widget<FilledButton>(find.widgetWithText(FilledButton, 'Save'))
+            .onPressed,
         isNull,
       );
     });
@@ -306,6 +308,16 @@ void main() {
       expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
     });
 
+    testWidgets('shows how much of the list is in the basket', (tester) async {
+      final speech = ScriptedSpeech()..heard = 'milk and bread';
+      await pumpShoppingApp(tester, speech: speech);
+      await tapMicrophone(tester);
+
+      await tester.tapAndSettle(find.byType(Checkbox).first);
+
+      expect(find.text('1/2'), findsOneWidget);
+    });
+
     testWidgets('puts an item back on the list when unticked', (tester) async {
       await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
       await tapMicrophone(tester);
@@ -383,7 +395,13 @@ void main() {
 
       await sayAndFile(tester, speech, 'candles', aisle: 'Household');
 
-      expect(find.widgetWithText(ListTile, 'Household'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.widgetWithText(Card, 'Household'),
+          matching: find.text('candles'),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('lists items in the order the shop is walked', (tester) async {
@@ -398,6 +416,23 @@ void main() {
 
       expect(
         tester.getTopLeft(find.text('bread')).dy,
+        lessThan(tester.getTopLeft(find.text('milk')).dy),
+      );
+    });
+
+    testWidgets('names each aisle once, above its items', (tester) async {
+      final speech = ScriptedSpeech();
+      await pumpShoppingApp(tester, speech: speech);
+      await mapShop(tester);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      await sayAndFile(tester, speech, 'milk', aisle: 'Dairy');
+      await sayAndFile(tester, speech, 'cheese', aisle: 'Dairy');
+
+      expect(find.text('Dairy'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Dairy')).dy,
         lessThan(tester.getTopLeft(find.text('milk')).dy),
       );
     });
@@ -432,7 +467,13 @@ void main() {
 
       await tapMicrophone(tester);
 
-      expect(find.widgetWithText(ListTile, 'Dairy'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.widgetWithText(Card, 'Dairy'),
+          matching: find.text('milk'),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('follows the aisles once they are rearranged', (tester) async {

@@ -15,4 +15,16 @@ void main() {
       Brightness.dark,
     );
   });
+
+  testWidgets('writes in its own typeface', (tester) async {
+    await pumpShoppingApp(tester);
+
+    expect(
+      Theme.of(tester.element(find.byType(Scaffold)))
+          .textTheme
+          .bodyLarge
+          ?.fontFamily,
+      'PlusJakartaSans',
+    );
+  });
 }

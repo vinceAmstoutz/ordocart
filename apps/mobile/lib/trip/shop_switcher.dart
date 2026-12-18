@@ -18,11 +18,33 @@ class ShopSwitcher extends StatelessWidget {
     if (active == null) return const SizedBox.shrink();
     return Tooltip(
       message: strings.activeShop,
-      child: ListTile(
-        leading: const Icon(Icons.storefront),
-        title: Text(active.name.value),
-        trailing: const Icon(Icons.arrow_drop_down),
+      child: InkWell(
         onTap: () => _switch(context, shops.shops),
+        borderRadius: BorderRadius.circular(8),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 2,
+            children: [
+              Flexible(
+                child: Text(
+                  active.name.value,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    color: Theme.of(context).colorScheme.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              Icon(
+                Icons.expand_more,
+                size: 18,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
