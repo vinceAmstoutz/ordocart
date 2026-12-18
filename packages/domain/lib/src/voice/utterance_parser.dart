@@ -139,9 +139,15 @@ class UtteranceParser {
   /// verbs of asking, which product names lack: when an article or an amount
   /// follows such words, what to buy starts there ("est-ce que tu peux
   /// rajouter du lait"); otherwise the request words leading the sentence go
-  /// ("il me faut œufs").
+  /// ("il me faut œufs"). Only the first thing asked for is searched, so the
+  /// products said before the next one stay: "I need butter and some ham".
   List<String> _withoutRequest(List<String> spoken, Lexicon lexicon) {
-    final start = spoken.indexWhere((token) => _opensProduct(token, lexicon));
+    final firstThing = spoken.takeWhile(
+      (token) => !lexicon.conjunctions.contains(token.toLowerCase()),
+    );
+    final start = firstThing.toList().indexWhere(
+      (token) => _opensProduct(token, lexicon),
+    );
     if (start > 0 &&
         spoken.take(start).any((token) => _isRequest(token, lexicon))) {
       return spoken.sublist(start);

@@ -112,6 +112,16 @@ void main() {
       );
     });
 
+    test('keeps what was asked for before the next thing to buy', () {
+      expect(
+        [
+          for (final item in _parse('I need butter and some ham'))
+            item.label.value,
+        ],
+        ['butter', 'ham'],
+      );
+    });
+
     test('drops an article joined to the word by an apostrophe', () {
       expect(
         _parse("j'ai besoin d'œufs", SpokenLanguage.french).single.label.value,
