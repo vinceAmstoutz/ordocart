@@ -66,6 +66,19 @@ const Map<SpokenLanguage, Map<String, List<String>>> _said = {
     ],
     "de l'eau gazeuse et du jus d'orange": ['eau gazeuse', "jus d'orange"],
     "des oignons de l'ail et du persil": ['oignons', 'ail', 'persil'],
+    "un litre de lait et une douzaine d'œufs": ['lait', 'œufs'],
+    'du coca de la bière et du vin blanc': ['coca', 'bière', 'vin blanc'],
+    "ajoute du lait s'il te plaît": ['lait'],
+    'des céréales du chocolat et de la farine': [
+      'céréales',
+      'chocolat',
+      'farine',
+    ],
+    'des fraises de la salade et des concombres': [
+      'fraises',
+      'salade',
+      'concombres',
+    ],
   },
   SpokenLanguage.english: {
     'milk bread eggs': ['milk', 'bread', 'eggs'],
@@ -78,6 +91,8 @@ const Map<SpokenLanguage, Map<String, List<String>>> _said = {
     'pasta tomato sauce and parmesan': ['pasta', 'tomato sauce', 'parmesan'],
     'the milk the eggs and the flour': ['milk', 'eggs', 'flour'],
     'minced beef onions and garlic': ['minced beef', 'onions', 'garlic'],
+    'two dozen eggs and some milk': ['eggs', 'milk'],
+    "don't forget the bread": ['bread'],
   },
   SpokenLanguage.spanish: {
     'leche pan huevos': ['leche', 'pan', 'huevos'],
@@ -87,6 +102,9 @@ const Map<SpokenLanguage, Map<String, List<String>>> _said = {
     'dos kilos de patatas y un pollo': ['patatas', 'pollo'],
     'el pan la leche y los huevos': ['pan', 'leche', 'huevos'],
     'añade yogur y zumo de naranja': ['yogur', 'zumo de naranja'],
+    'unas manzanas plátanos y naranjas': ['manzanas', 'plátanos', 'naranjas'],
+    'no olvides el pan': ['pan'],
+    'un litro de leche y una docena de huevos': ['leche', 'huevos'],
   },
   SpokenLanguage.german: {
     'Milch Brot Eier': ['Milch', 'Brot', 'Eier'],
@@ -95,6 +113,9 @@ const Map<SpokenLanguage, Map<String, List<String>>> _said = {
     'zwei Kilo Kartoffeln und ein Hähnchen': ['Kartoffeln', 'Hähnchen'],
     'die Milch das Brot und die Eier': ['Milch', 'Brot', 'Eier'],
     'Milch die Eier das Mehl': ['Milch', 'Eier', 'Mehl'],
+    'vergiss das Brot nicht': ['Brot'],
+    'bitte Milch hinzufügen': ['Milch'],
+    'ein Liter Milch und ein Dutzend Eier': ['Milch', 'Eier'],
   },
 };
 
