@@ -97,7 +97,36 @@ extras:
   french:
     dryGoods: [sel, "huile d'olive", céréales]
     produce: [salade, persil]
-    household: [liquide vaisselle, éponges, lave-vaisselle]
+    household:
+      - liquide vaisselle
+      - éponges
+      - lave-vaisselle
+      - sel lave-vaisselle
+      - sac poubelle
+      - sacs poubelle
+      - essuie-tout
+      - papier toilette
+      - papier aluminium
+      - film alimentaire
+      - papier cuisson
+      - nettoyant
+      - adoucissant
+      - désodorisant
+      - gants ménage
+      - javel
+      - détachant
+      - serpillière
+      - dégraissant
+      - anticalcaire
+      - désinfectant
+      - produit vitres
+      - balai
+      - chiffons
+      - insecticide
+      - allumettes
+      - piles
+      - ampoules
+      - bougies
     pets: [croquettes, pâtée pour chat]
 
 # Brands shoppers say instead of the product, in every language. A word a
