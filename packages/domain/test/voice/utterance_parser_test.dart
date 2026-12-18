@@ -184,6 +184,16 @@ void main() {
       );
     });
 
+    test('drops a reminder not to forget what to buy in German', () {
+      expect(
+        _parse(
+          'vergiss das Brot nicht',
+          SpokenLanguage.german,
+        ).single.label.value,
+        'Brot',
+      );
+    });
+
     test('drops an article joined to the word by an apostrophe', () {
       expect(
         _parse("j'ai besoin d'œufs", SpokenLanguage.french).single.label.value,

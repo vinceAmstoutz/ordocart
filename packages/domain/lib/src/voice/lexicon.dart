@@ -371,6 +371,8 @@ class Lexicon {
             'muss',
             'müssen',
             'hinzufügen',
+            'vergiss',
+            'nicht',
           },
           articles: <String>{
             'ein',
