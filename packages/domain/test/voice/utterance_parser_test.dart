@@ -41,6 +41,10 @@ void main() {
       expect(item.label, ItemLabel('apples'));
     });
 
+    test('drops where the shopper said to put it', () {
+      expect(_parse('add milk to the list').single.label, ItemLabel('milk'));
+    });
+
     test('reads a zero as part of the name, not as an amount', () {
       final item = _parse(
         'yaourt 0 % de matière grasse',
@@ -517,6 +521,12 @@ void main() {
 
     test('writes one product as the catalogue does when one is asked', () {
       expect(labels('du laits'), ['lait']);
+    });
+
+    test('keeps a product said bare after the request', () {
+      expect(labels('il me faut tomate pour la sauce'), [
+        'tomate pour la sauce',
+      ]);
     });
 
     test('keeps a name of several words as it was said', () {
