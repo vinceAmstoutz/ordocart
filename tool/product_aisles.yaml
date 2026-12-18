@@ -28,6 +28,9 @@ categories:
   - {category: Fresh vegetables, aisle: produce}
   - {category: Fruits, aisle: produce}
   - {category: Vegetables, aisle: produce}
+  - {category: Frozen mushrooms, aisle: frozen}
+  - {category: Canned mushrooms, aisle: dryGoods}
+  - {category: Mushrooms, aisle: produce}
   - {category: Potatoes, aisle: produce}
   - {category: Breads, aisle: bakery}
   - {category: Viennoiseries, aisle: bakery}
@@ -80,33 +83,4423 @@ categories:
 # potato dish.
 extras:
   german:
-    hygiene: [shampoo]
-    frozen: [eiscreme]
-    butcher: [hähnchen, würstchen]
-    drinks: [wein]
-    household: [spülmittel]
+    produce:
+      - artischocke
+      - aubergine
+      - babyspinat
+      - banane
+      - basilikum
+      - birne
+      - blaubeere
+      - blaukraut
+      - brombeere
+      - chilischote
+      - chilischoten
+      - chinakohl
+      - clementine
+      - clementinen
+      - cocktailtomaten
+      - dill
+      - eierschwammerl
+      - erdbeere
+      - erdäpfel
+      - feige
+      - fenchel
+      - fisolen
+      - frische kräuter
+      - frühkartoffeln
+      - frühlingszwiebel
+      - gelbe paprika
+      - gelbe rüben
+      - gemüsezwiebel
+      - granatapfel
+      - granatäpfel
+      - grünkohl
+      - gurke
+      - himbeere
+      - hokkaido
+      - ingwer
+      - johannisbeere
+      - johannisbeeren
+      - karfiol
+      - karotte
+      - kartoffel
+      - kirsche
+      - knoblauch
+      - knoblauchzehe
+      - knoblauchzehen
+      - knollensellerie
+      - kohlrabi
+      - kokosnuss
+      - kopfsalat
+      - koriander
+      - kürbis
+      - kürbisse
+      - lauchzwiebel
+      - lauchzwiebeln
+      - limette
+      - maiskolben
+      - mandarine
+      - marille
+      - marillen
+      - melone
+      - minze
+      - möhre
+      - nektarine
+      - obst
+      - orange
+      - paprikaschote
+      - paprikaschoten
+      - paradeiser
+      - pastinake
+      - pastinaken
+      - petersilie
+      - pfifferlinge
+      - pfirsich
+      - pflaume
+      - physalis
+      - pilz
+      - rispentomaten
+      - rosmarin
+      - rote beete
+      - rote zwiebel
+      - rote zwiebeln
+      - rotkohl
+      - rüebli
+      - salat
+      - salat gurke
+      - salatgurke
+      - salatgurken
+      - salatkopf
+      - schalotte
+      - schalotten
+      - schnittlauch
+      - schwammerl
+      - spitzpaprika
+      - stachelbeere
+      - stangensellerie
+      - staudensellerie
+      - steckrübe
+      - strauchtomaten
+      - suppengrün
+      - süßkartoffel
+      - thymian
+      - traube
+      - trauben
+      - wassermelone
+      - weintraube
+      - weißkohl
+      - weißkraut
+      - wirsing
+      - zitrone
+      - zucchetti
+      - zuckerschoten
+      - zwetschge
+      - zwetschgen
+      - zwiebel
+      - zwiebeln
+    bakery:
+      - apfel kuchen
+      - apfelkuchen
+      - aufbackbrötchen
+      - bauernbrot
+      - berliner
+      - bienenstich
+      - breze
+      - brezel
+      - brezeln
+      - brezn
+      - dinkelbrot
+      - dinkelbrötchen
+      - donut
+      - donuts
+      - frankfurter kranz
+      - hamburgerbrötchen
+      - hefezopf
+      - krapfen
+      - kuchen
+      - käsekuchen
+      - körnerbrötchen
+      - laugenbrezel
+      - laugenbrezeln
+      - laugenbrötchen
+      - laugenstange
+      - mischbrot
+      - nussschnecke
+      - roggenbrot
+      - sandwichtoast
+      - sauerteigbrot
+      - schrippe
+      - schrippen
+      - semmel
+      - streuselkuchen
+      - toast
+      - toast brot
+      - torte
+      - torten
+      - vollkornbrötchen
+      - weckle
+      - wraps
+      - zimtschnecke
+      - zimtschnecken
+    butcher:
+      - aufschnitt
+      - bacon
+      - bierschinken
+      - bulette
+      - buletten
+      - cabanossi
+      - cevapcici
+      - chorizo
+      - cordon bleu
+      - currywurst
+      - faschiertes
+      - fleischkäse
+      - fleischpflanzerl
+      - fleischwurst
+      - frankfurter
+      - frikadelle
+      - frikadellen
+      - frühstücksspeck
+      - gans
+      - geflügelwurst
+      - gehacktes
+      - gelbwurst
+      - gemischtes hack
+      - geschnetzeltes
+      - grillfleisch
+      - grillhähnchen
+      - grillspieße
+      - grillwürstchen
+      - gulasch
+      - gulaschfleisch
+      - hack
+      - hack fleisch
+      - hähnchen
+      - hähnchenbrust
+      - hähnchenflügel
+      - hähnchengeschnetzeltes
+      - kasseler
+      - kassler
+      - kotelett
+      - koteletts
+      - lammfilet
+      - lammkeule
+      - lammkoteletts
+      - lardons
+      - leber
+      - leberkas
+      - leberkäs
+      - leberkäse
+      - leberwurst
+      - markknochen
+      - meica
+      - mett
+      - nackensteak
+      - nackensteaks
+      - nürnberger rostbratwürstchen
+      - nürnberger würstchen
+      - parmaschinken
+      - poulet
+      - pouletbrust
+      - pulled pork
+      - pute
+      - putenbrust
+      - putenbrustfilet
+      - rinderbraten
+      - rinderfilet
+      - rindergulasch
+      - rinderhack
+      - rinderrouladen
+      - rippchen
+      - rohschinken
+      - rostbratwurst
+      - rostbratwürstchen
+      - roulade
+      - rouladen
+      - rumpsteak
+      - rügenwalder
+      - salami
+      - schaschlik
+      - schinkenwürfel
+      - schnitzel
+      - schweinehack
+      - schweinekotelett
+      - schweinenacken
+      - schweineschnitzel
+      - schweineschulter
+      - serranoschinken
+      - spareribs
+      - speck
+      - speck würfel
+      - speckwürfel
+      - suppenfleisch
+      - thüringer bratwurst
+      - weißwurst
+      - weißwürste
+      - wiener
+      - wiener schnitzel
+      - wienerle
+      - wiesenhof
+      - wurstaufschnitt
+      - würstchen
+    fishmonger:
+      - backfisch
+      - brathering
+      - calamari
+      - dorsch
+      - heilbutt
+      - miesmuscheln
+      - nordseekrabben
+      - pangasius
+      - rotbarsch
+      - scampi
+      - scholle
+      - shrimp
+      - shrimps
+      - tintenfischringe
+      - wolfsbarsch
+      - zander
+    dairy:
+      - almette
+      - blätterteig
+      - bresso
+      - butterschmalz
+      - bärenmarke
+      - creme fraiche
+      - crème double
+      - crème fraîche
+      - ehrmann
+      - flammkuchenteig
+      - freilandeier
+      - fruchtzwerge
+      - grießbrei
+      - hefe
+      - hirtenkäse
+      - kerrygold
+      - knoblauchbutter
+      - kochsahne
+      - kräuterbutter
+      - käsescheiben
+      - landliebe
+      - lätta
+      - margarine
+      - maultaschen
+      - milchschnitte
+      - milram
+      - müllermilch
+      - mürbeteig
+      - obers
+      - philadelphia
+      - pizza käse
+      - pizzakäse
+      - pizzateig
+      - pudding
+      - rama
+      - reibekäse
+      - rote grütze
+      - sahnejoghurt
+      - saure sahne
+      - schlagobers
+      - schokoladenpudding
+      - schokopudding
+      - sojajoghurt
+      - streichfett
+      - streukäse
+      - tofu
+      - vanillepudding
+      - vanillesauce
+      - vanillesoße
+      - weihenstephan
+      - zott
+    frozen:
+      - backofenpommes
+      - blattspinat
+      - chicken nuggets
+      - eis
+      - eiscreme
+      - eiswürfel
+      - fischstäbchen
+      - frosta
+      - frühlingsrollen
+      - gemüsepfanne
+      - hähnchennuggets
+      - kartoffelpuffer
+      - kartoffelwedges
+      - kroketten
+      - langnese
+      - nuggets
+      - pizza
+      - pizza margherita
+      - pizza mozzarella
+      - pizza salami
+      - pizza schinken
+      - pizza spinat
+      - pizza thunfisch
+      - pommes
+      - pommes frites
+      - rahmspinat
+      - rösti
+      - schlemmerfilet
+      - schokoeis
+      - schöller
+      - tiefkühlbeeren
+      - tiefkühlerbsen
+      - tiefkühlgemüse
+      - tiefkühlkräuter
+      - tiefkühlpommes
+      - tk erbsen
+      - tk garnelen
+      - tk gemüse
+      - tk himbeeren
+      - tk kräuter
+      - tk lasagne
+      - tk pizza
+      - tk spinat
+      - tk-erbsen
+      - tk-garnelen
+      - tk-gemüse
+      - tk-pizza
+      - tk-spinat
+      - vanilleeis
+      - zwiebelringe
+    dryGoods:
+      - agavendicksaft
+      - ahornsirup
+      - apfelessig
+      - apfelmark
+      - apfelmus
+      - aptamil
+      - babybrei
+      - babymilch
+      - babynahrung
+      - backmischung
+      - backoblaten
+      - backpulver
+      - bahlsen
+      - baked beans
+      - balsamico
+      - bandnudeln
+      - basmatireis
+      - brausepulver
+      - brühe
+      - brühwürfel
+      - bulgur
+      - cashewkerne
+      - cashews
+      - cayennepfeffer
+      - cerealien
+      - chiasamen
+      - chilipulver
+      - chio
+      - couscous
+      - currypulver
+      - dallmayr
+      - develey
+      - dosentomaten
+      - duplo
+      - eier nudeln
+      - erasco
+      - erdnussbutter
+      - erdnussflips
+      - erdnüsse
+      - espresso
+      - essiggurken
+      - ferrero rocher
+      - fertiggerichte
+      - fischsauce
+      - flips
+      - früchtetee
+      - funny-frisch
+      - gehackte tomaten
+      - gelatine
+      - gemüsebrühe
+      - getrocknete tomaten
+      - gewürzgurken
+      - grieß
+      - grillsauce
+      - grillsoße
+      - gurken im glas
+      - götterspeise
+      - hagelzucker
+      - hanuta
+      - hartweizengrieß
+      - haselnüsse
+      - hela
+      - hengstenberg
+      - hipp
+      - hühnerbrühe
+      - instantnudeln
+      - jacobs
+      - jasminreis
+      - kaba
+      - kaffeekapseln
+      - kakaopulver
+      - kamillentee
+      - kapern
+      - kartoffelbrei
+      - kartoffelknödel
+      - kartoffelpüree
+      - katjes
+      - kidney bohnen
+      - kidneybohnen
+      - kinderschokolade
+      - knuspermüsli
+      - knödel
+      - kokosmilch
+      - kokosraspeln
+      - kren
+      - krokant
+      - kuvertüre
+      - kölln
+      - kürbis kerne
+      - kürbiskerne
+      - lakritz
+      - lakritze
+      - lasagneplatten
+      - lebensmittelfarbe
+      - leibniz
+      - leinsamen
+      - lorbeerblatt
+      - lorbeerblätter
+      - lorenz
+      - mais
+      - mandelblättchen
+      - mandeln
+      - mayonnaise
+      - meerrettich
+      - merci
+      - meßmer
+      - milupa
+      - miracoli
+      - mondamin
+      - muskat
+      - natron
+      - nesquik
+      - nori
+      - nüsse
+      - oliven
+      - onko
+      - oregano
+      - oryza
+      - paniermehl
+      - paprika chips
+      - pfefferminzbonbons
+      - pfefferminztee
+      - plätzchen
+      - polenta
+      - prinzen rolle
+      - puddingpulver
+      - quetschies
+      - quinoa
+      - raffaello
+      - rapsöl
+      - ravioli
+      - reiswaffeln
+      - remoulade
+      - rinderbrühe
+      - risottoreis
+      - ritter sport
+      - rosinen
+      - rotweinessig
+      - röstzwiebeln
+      - sahnesteif
+      - salsa
+      - salzstangen
+      - sauerkraut
+      - saure gurken
+      - schoki
+      - schokostreusel
+      - schokotropfen
+      - seitenbacher
+      - semmelbrösel
+      - semmelknödel
+      - sesam
+      - sirup
+      - sonnenblumenkerne
+      - sonnenblumenöl
+      - speisestärke
+      - storck
+      - stückige tomaten
+      - suppe
+      - sushireis
+      - taco shells
+      - tahin
+      - tahini
+      - tchibo
+      - teekanne
+      - thomy
+      - thunfischdose
+      - toffifee
+      - tomaten mark
+      - tomaten sauce
+      - tomaten soße
+      - tomatensauce
+      - tomatensoße
+      - tortilla chips
+      - traubenzucker
+      - trockenhefe
+      - trockenobst
+      - tütensuppe
+      - uncle ben's
+      - vanilleschote
+      - vanillezucker
+      - vollmilchschokolade
+      - wackelpudding
+      - walnüsse
+      - wasabi
+      - weizenmehl
+      - weißweinessig
+      - zartbitterschokolade
+      - zitronen saft
+      - zitronensaft
+      - öl
+      - ültje
+    drinks:
+      - apfel saft
+      - apollinaris
+      - augustiner
+      - beck's
+      - becks
+      - berliner weisse
+      - bionade
+      - bitburger
+      - brause
+      - capri sun
+      - capri-sun
+      - club-mate
+      - eis tee
+      - energy drink
+      - energy drinks
+      - energydrink
+      - erdinger
+      - franziskaner
+      - fritz-kola
+      - gerolsteiner
+      - granini
+      - hafer milch
+      - hohes c
+      - holundersaft
+      - jever
+      - johannisbeersaft
+      - kirschsaft
+      - krombacher
+      - limo
+      - mezzo mix
+      - multivitaminsaft
+      - orangen saft
+      - paulaner
+      - punica
+      - radeberger
+      - rosé
+      - rotwein
+      - saft
+      - saftschorle
+      - veltins
+      - warsteiner
+      - wein
+    household:
+      - abflussreiniger
+      - allzweckreiniger
+      - alufolie
+      - aluminiumfolie
+      - anzünder
+      - backofenreiniger
+      - backpapier
+      - badreiniger
+      - batterie
+      - batterien
+      - besen
+      - bioabfallbeutel
+      - biomüllbeutel
+      - bodenreiniger
+      - brennspiritus
+      - calgon
+      - chlorreiniger
+      - colorwaschmittel
+      - coral
+      - der general
+      - desinfektionsmittel
+      - desinfektionstücher
+      - duftkerze
+      - duftsteine
+      - eimer
+      - einmalhandschuhe
+      - entkalker
+      - entkalkungstabs
+      - essigreiniger
+      - farbfangtücher
+      - feinwaschmittel
+      - fensterreiniger
+      - feuerzeug
+      - filtertüten
+      - fleckentferner
+      - fliegenfänger
+      - frischhaltedosen
+      - frischhaltefolie
+      - fusselrolle
+      - gallseife
+      - gefrierbeutel
+      - geschirrspülmittel
+      - geschirrtabs
+      - glanzspüler
+      - glasreiniger
+      - glühbirne
+      - glühbirnen
+      - grillanzünder
+      - grillkohle
+      - gummihandschuhe
+      - hakle
+      - handschuhe
+      - haushaltshandschuhe
+      - haushaltsrolle
+      - holzkohle
+      - hygienespüler
+      - insektenspray
+      - kaffeefilter
+      - kalkreiniger
+      - kehrblech
+      - kerze
+      - kerzen
+      - klarspüler
+      - klopapier
+      - klostein
+      - küchen rolle
+      - küchenpapier
+      - küchenreiniger
+      - küchenrolle
+      - lappen
+      - leuchtmittel
+      - luftreiniger
+      - mausefalle
+      - meister proper
+      - mikrofasertücher
+      - mopp
+      - mottenschutz
+      - muffinförmchen
+      - müllbeutel
+      - müllsack
+      - müllsäcke
+      - mülltüte
+      - mülltüten
+      - pappteller
+      - partybecher
+      - perwoll
+      - plastikbecher
+      - pril
+      - putzeimer
+      - putzlappen
+      - putzmittel
+      - raumduft
+      - raumspray
+      - regeneriersalz
+      - reiniger
+      - reinigungstücher
+      - rohrreiniger
+      - sagrotan
+      - scheuermilch
+      - schuhcreme
+      - schwamm
+      - schwämme
+      - serviette
+      - servietten
+      - softis
+      - somat
+      - spee
+      - spülbürste
+      - spüllappen
+      - spülmaschinenpulver
+      - spülmaschinenreiniger
+      - spülmaschinensalz
+      - spülmaschinentabs
+      - spülmittel
+      - spülschwamm
+      - spülschwämme
+      - spültabs
+      - spültücher
+      - staubsaugerbeutel
+      - staubtuch
+      - staubtücher
+      - staubwedel
+      - streichhölzer
+      - strohhalme
+      - tabs
+      - teelicht
+      - teelichter
+      - toiletten papier
+      - toilettenpapier
+      - toilettenreiniger
+      - trinkhalme
+      - vollwaschmittel
+      - waschgel
+      - waschmaschinenreiniger
+      - waschmittelkapseln
+      - waschpulver
+      - wc reiniger
+      - wc steine
+      - wc-ente
+      - wc-papier
+      - wc-reiniger
+      - wc-steine
+      - weichspüler
+      - weißer riese
+      - wischmopp
+      - wollwaschmittel
+      - wäscheklammer
+      - wäscheklammern
+      - wäschestärke
+      - zahnstocher
+      - zewa
+      - zipbeutel
+    hygiene:
+      - abschminkpads
+      - abschminktücher
+      - aftershave
+      - alverde
+      - always
+      - aronal
+      - augencreme
+      - babytücher
+      - balea
+      - bebe
+      - blend-a-med
+      - bodylotion
+      - conditioner
+      - damenbinden
+      - duschdas
+      - feuchttücher
+      - flüssigseife
+      - gesichtscreme
+      - gesichtswasser
+      - gliss kur
+      - haarbürste
+      - haarfarbe
+      - haargel
+      - haargummis
+      - haarspray
+      - handcreme
+      - handseife
+      - inkontinenzeinlagen
+      - kamm
+      - kernseife
+      - kondom
+      - kondome
+      - labello
+      - lippenbalsam
+      - lippenpflege
+      - make-up entferner
+      - mundspülung
+      - mückenschutz
+      - mückenspray
+      - nachtcreme
+      - nagelfeile
+      - nagellackentferner
+      - odol
+      - papiertaschentücher
+      - penaten
+      - pflaster
+      - rasierer
+      - rasiergel
+      - rasierklinge
+      - rasierklingen
+      - rasierschaum
+      - rasierwasser
+      - rexona
+      - schauma
+      - seife
+      - shampoo
+      - slipeinlagen
+      - sonnencreme
+      - sonnenschutz
+      - spülung
+      - tagescreme
+      - taschentücher
+      - wattepads
+      - wattestäbchen
+      - wilkinson
+      - windel
+      - windeln
+      - zahnbürste
+      - zahnbürsten
+      - zahnpflegekaugummi
+      - zahnseide
+      - zahnzwischenraumbürsten
+    pets:
+      - catsan
+      - chappi
+      - einstreu
+      - frolic
+      - heu
+      - hundeknochen
+      - hundekotbeutel
+      - hundeleckerli
+      - kaninchenfutter
+      - katzenklo
+      - katzenleckerli
+      - kauknochen
+      - kitekat
+      - leckerlis
+      - nagerfutter
+      - nassfutter
+      - perfect fit
+      - trockenfutter
+      - vitakraft
+      - vogelsand
   spanish:
-    bakery: [cruasán]
-    fishmonger: [merluza]
-    dryGoods: [aceite de oliva]
+    produce:
+      - ajetes
+      - ajo
+      - ajos
+      - albahaca
+      - albahaca fresca
+      - bolsa de ensalada
+      - brotes de soja
+      - cabeza de ajo
+      - calabacin
+      - calabacín
+      - calabaza
+      - calabazas
+      - castaña
+      - castañas
+      - cebolla
+      - cebolla dulce
+      - cebolla morada
+      - cebollas
+      - cebollas dulces
+      - cebolleta
+      - cebolletas
+      - cebollino
+      - cebollino fresco
+      - chalota
+      - chalotas
+      - champiñon
+      - champiñón
+      - chirivía
+      - chirivías
+      - cilantro
+      - cilantro fresco
+      - clementina
+      - clementinas
+      - cogollo
+      - cogollos
+      - col
+      - coles
+      - eneldo
+      - eneldo fresco
+      - ensalada
+      - ensaladas
+      - frutos rojos
+      - hierbabuena
+      - hierbabuena fresca
+      - hinojo
+      - jengibre
+      - judía verde
+      - judías planas
+      - kale
+      - lechuga romana
+      - limon
+      - mazorca
+      - mazorca de maíz
+      - mazorcas
+      - mazorcas de maíz
+      - melocoton
+      - melon
+      - menta
+      - menta fresca
+      - paraguayo
+      - paraguayos
+      - patatas nuevas
+      - patatas para freír
+      - perejil
+      - perejil fresco
+      - pimiento amarillo
+      - pimiento italiano
+      - pimiento rojo
+      - pimiento verde
+      - pimientos italianos
+      - platano
+      - platanos
+      - plátano
+      - romero fresco
+      - tomate pera
+      - tomates pera
+      - tomillo fresco
+      - trigueros
+    bakery:
+      - bimbo
+      - bollería
+      - bollo
+      - bollos
+      - chapata
+      - chapatas
+      - cruasanes
+      - cruasán
+      - donut
+      - donuts
+      - empanada
+      - empanadas
+      - ensaimada
+      - ensaimadas
+      - hogaza
+      - napolitana
+      - napolitanas
+      - pan de leche
+      - pan de molde
+      - pan de molde integral
+      - pan de perrito
+      - pan de perritos
+      - pan de pueblo
+      - pan sin corteza
+      - pan sin gluten
+      - picatostes
+      - picos
+      - regañás
+      - rosquilla
+      - rosquillas
+      - sobao
+      - sobaos
+      - tarta
+      - tartas
+    butcher:
+      - albóndiga
+      - albóndigas
+      - alitas
+      - argal
+      - babilla
+      - bacon
+      - beicon
+      - butifarra
+      - butifarras
+      - callos
+      - campofrío
+      - carne picada
+      - carne picada mixta
+      - carrillada
+      - carrilladas
+      - cecina
+      - cerdo
+      - chistorra
+      - chopped
+      - chorizo
+      - chorizo ibérico
+      - chorizo picante
+      - chorizos
+      - chuleta
+      - chuletas
+      - chuletones
+      - chuletón
+      - churrasco
+      - codillo
+      - codornices
+      - codorniz
+      - conejo
+      - contramuslo
+      - contramuslos
+      - cordero
+      - costilla
+      - costillas
+      - elpozo
+      - entrecot
+      - fiambre
+      - fiambres
+      - fuet
+      - gallina
+      - hamburguesa
+      - hamburguesas
+      - hígado
+      - jamon
+      - jamón en lonchas
+      - jamón ibérico
+      - lacón
+      - lardones
+      - lardón
+      - longaniza
+      - morcillo
+      - muslo
+      - muslos
+      - navidul
+      - ossobuco
+      - panceta
+      - paté
+      - pavo en lonchas
+      - pechuga
+      - pechugas
+      - pepperoni
+      - pincho moruno
+      - pinchos morunos
+      - pollo de corral
+      - pollo entero
+      - pollos asados
+      - rabo de toro
+      - redondo de ternera
+      - salami
+      - salchichón
+      - salchichón ibérico
+      - sobrasada
+      - solomillo
+      - ternera
+      - tocino
+    fishmonger:
+      - almeja
+      - almejas
+      - atún fresco
+      - berberecho
+      - berberechos
+      - bogavante
+      - bonito
+      - boquerones
+      - boquerón
+      - calamar
+      - chipirones
+      - chipirón
+      - cigala
+      - cigalas
+      - dorada
+      - doradas
+      - emperador
+      - filete de merluza
+      - filetes de merluza
+      - gambas peladas
+      - gulas
+      - langostino
+      - langostinos
+      - langostinos cocidos
+      - lenguado
+      - lenguados
+      - lomo de bacalao
+      - lomo de salmón
+      - lomos de bacalao
+      - lomos de merluza
+      - lomos de salmón
+      - lubina
+      - lubinas
+      - marisco
+      - mariscos
+      - mejillón
+      - merluza
+      - navajas
+      - pez espada
+      - pulpo
+      - rape
+      - rodaballo
+      - salmon
+      - sepia
+      - sepias
+    dairy:
+      - arroz con leche
+      - bebida de almendras
+      - bebida de arroz
+      - bebida de avena
+      - bebida de soja
+      - bebida vegetal
+      - burrata
+      - bífidus
+      - central lechera asturiana
+      - danacol
+      - danonino
+      - flan
+      - huevos camperos
+      - huevos de corral
+      - kaiku
+      - margarina
+      - masa de empanada
+      - masa de pizza
+      - masa quebrada
+      - nata líquida
+      - nata para cocinar
+      - natilla
+      - natillas
+      - pascual
+      - philadelphia
+      - puleva
+      - queso de untar
+      - queso en lonchas
+      - queso en porciones
+      - queso en tranchetes
+      - queso para untar
+      - requesón
+      - tortilla de patata
+      - tortilla de patatas
+      - yogur griego
+      - yogur natural
+      - yogures griegos
+      - yogurt
+      - yogurts
+    frozen:
+      - bolsa de hielo
+      - calamares congelados
+      - croqueta
+      - croquetas
+      - cubitos de hielo
+      - espinacas congeladas
+      - fruta congelada
+      - gambas congeladas
+      - guisantes congelados
+      - hielo
+      - judías verdes congeladas
+      - langostinos congelados
+      - menestra
+      - menestra de verduras
+      - merluza congelada
+      - nuggets
+      - palitos de pescado
+      - patatas congeladas
+      - pescanova
+      - pizza
+      - pizza congelada
+      - pizzas
+      - polo
+      - polos
+      - rollitos de primavera
+      - salmón congelado
+      - salteado de verduras
+      - tarta helada
+      - varitas de merluza
+    dryGoods:
+      - aceite
+      - aceite de oliva
+      - aceite de oliva virgen
+      - aceite de oliva virgen extra
+      - aceituna
+      - aceitunas
+      - aceitunas negras
+      - aceitunas rellenas
+      - ajo en polvo
+      - alcaparras
+      - almendra
+      - almendras
+      - anacardos
+      - arroz bomba
+      - arroz integral
+      - arroz largo
+      - arroz redondo
+      - atun
+      - atún
+      - atún claro
+      - atún en aceite
+      - atún en lata
+      - avellanas
+      - avena
+      - azucar
+      - bechamel
+      - bicarbonato
+      - bollycao
+      - bolsa de patatas
+      - bolsas de patatas
+      - bonito del norte
+      - bonito en aceite
+      - bote de tomate
+      - cacahuete
+      - cacahuetes
+      - cacao
+      - cacao en polvo
+      - cacao soluble
+      - cafe
+      - café descafeinado
+      - café en grano
+      - café molido
+      - calamares en su tinta
+      - caldo
+      - caldo de carne
+      - caldo de cocido
+      - caldo de pescado
+      - caldo de pollo
+      - caldo de verduras
+      - caldos
+      - carbonell
+      - cebolla frita
+      - cereales
+      - champiñones en lata
+      - cheetos
+      - chocapic
+      - choco krispies
+      - chocolate blanco
+      - chocolate con leche
+      - chocolate negro
+      - chocolatina
+      - chocolatinas
+      - chuches
+      - chupa chups
+      - ciruelas pasas
+      - coco rallado
+      - cola cao
+      - colacao
+      - colorante
+      - compota
+      - compotas
+      - corn flakes
+      - cortezas
+      - cous cous
+      - crema de cacahuete
+      - curry
+      - cuscús
+      - cuétara
+      - descafeinado
+      - doritos
+      - dulce de leche
+      - edulcorante
+      - espárragos blancos
+      - fideuá
+      - filipinos
+      - fontaneda
+      - frutos secos
+      - galletas maría
+      - garbanzos cocidos
+      - gelatina
+      - gominola
+      - gominolas
+      - granola
+      - guindilla
+      - guindillas
+      - gullón
+      - gusanitos
+      - hellmann's
+      - infusiones
+      - infusión
+      - kellogg's
+      - kikos
+      - lata de atún
+      - lata de sardinas
+      - lata de tomate
+      - latas de atún
+      - latas de sardinas
+      - latas de tomate
+      - lays
+      - leche de coco
+      - levadura
+      - levadura de panadería
+      - maicena
+      - mantecado
+      - mantecados
+      - mantequilla de cacahuete
+      - manzanilla
+      - maíz
+      - maíz dulce
+      - melocotón en almíbar
+      - membrillo
+      - nachos
+      - nesquik
+      - nestlé
+      - nocilla
+      - nueces
+      - nuez
+      - orejones
+      - orlando
+      - orégano
+      - palomitas
+      - pan rallado
+      - papilla
+      - papillas
+      - pasas
+      - pastillas de caldo
+      - patatas chips
+      - patatas de bolsa
+      - patatas fritas
+      - pepinillo
+      - pepinillos
+      - perejil seco
+      - phoskitos
+      - pimientos del piquillo
+      - pipas
+      - pistachos
+      - placas de lasaña
+      - poleo menta
+      - polvorones
+      - polvorón
+      - potito
+      - potitos
+      - príncipe
+      - pure de patatas
+      - puré de patatas
+      - quinoa
+      - regaliz
+      - romero
+      - ruffles
+      - sacarina
+      - sal fina
+      - sal gorda
+      - sardinas en lata
+      - sardinillas
+      - sirope
+      - sobre de sopa
+      - sobres de sopa
+      - soletillas
+      - sopa
+      - sopa de fideos
+      - sopas
+      - special k
+      - tila
+      - tomate concentrado
+      - tomate natural
+      - tomate triturado
+      - tomates triturados
+      - tomillo
+      - tortitas de arroz
+      - tostas
+      - té negro
+      - té verde
+      - ybarra
+      - ñora
+      - ñoras
+    drinks:
+      - agua con gas
+      - agua mineral
+      - agua sin gas
+      - alhambra
+      - anís
+      - aquarius
+      - bezoya
+      - cava
+      - cerveza sin alcohol
+      - cerveza tostada
+      - coñac
+      - cruzcampo
+      - damm
+      - estrella damm
+      - estrella galicia
+      - font vella
+      - horchata
+      - kas
+      - lanjarón
+      - mahou
+      - mosto
+      - nestea
+      - san miguel
+      - solán de cabras
+      - tinto de verano
+      - trina
+      - vino blanco
+      - vino rosado
+      - zumo
+      - zumos
+    household:
+      - abrillantador
+      - abrillantador lavavajillas
+      - ambientador
+      - amoniaco
+      - antical
+      - antimosquitos
+      - bayeta
+      - bayetas
+      - bloque wc
+      - bolsa de basura
+      - bolsas de basura
+      - bolsas de congelación
+      - bolsas de congelar
+      - bolsas de plástico
+      - bolsas zip
+      - bombilla
+      - bombillas
+      - carbón
+      - carbón vegetal
+      - cerillas
+      - cubiertos de plástico
+      - cubo de fregar
+      - cápsulas de lavadora
+      - cápsulas lavadora
+      - desatascador
+      - detergente en polvo
+      - detergente lavadora
+      - detergente lavavajillas
+      - detergente líquido
+      - detergente para lavadora
+      - dixan
+      - don limpio
+      - encendedor
+      - escoba
+      - estropajo
+      - estropajos
+      - film transparente
+      - filtros de café
+      - fregasuelos
+      - fregona
+      - friegasuelos
+      - gel lavavajillas
+      - guantes
+      - insecticida
+      - jabón de lavadora
+      - jabón lavadora
+      - jabón lavavajillas
+      - jabón para lavadora
+      - lavavajillas
+      - lavavajillas a mano
+      - lejia
+      - lejía
+      - limpiacristales
+      - limpiador
+      - limpiahogar
+      - mechero
+      - micolor
+      - mistol
+      - mopa
+      - multiusos
+      - neutrex
+      - pajitas
+      - palillos
+      - papel albal
+      - papel de aluminio
+      - papel de cocina
+      - papel de horno
+      - papel de plata
+      - papel film
+      - papel higiénico
+      - papel vegetal
+      - pastillas de encendido
+      - pastillas lavavajillas
+      - pastillas para el lavavajillas
+      - pato wc
+      - paños de cocina
+      - pila
+      - pilas
+      - pinzas de la ropa
+      - platos de plástico
+      - platos desechables
+      - quitacal
+      - quitagrasas
+      - quitamanchas
+      - raid
+      - recogedor
+      - rollos de cocina
+      - sal lavavajillas
+      - sal para lavavajillas
+      - sanytol
+      - servilleta
+      - servilletas
+      - suavizante
+      - toallitas desinfectantes
+      - vasos de plástico
+      - vasos desechables
+      - vela
+      - velas
+      - vinagre de limpieza
+      - wipp
+    hygiene:
+      - acondicionador
+      - algodón
+      - ausonia
+      - axe
+      - bastoncillos
+      - cepillo de dientes
+      - cepillos de dientes
+      - champu
+      - clinex
+      - colonia
+      - compresas
+      - crema corporal
+      - crema de manos
+      - crema hidratante
+      - crema solar
+      - cuchillas
+      - cuchillas de afeitar
+      - dentífrico
+      - dodot
+      - espuma de afeitar
+      - evax
+      - gel
+      - gel hidroalcohólico
+      - gomina
+      - hilo dental
+      - jabon
+      - jabón
+      - jabón de manos
+      - laca
+      - listerine
+      - maquinillas de afeitar
+      - nenuco
+      - oral-b
+      - pantene
+      - pañal
+      - pañales
+      - pañuelos
+      - pañuelos de papel
+      - protector solar
+      - rexona
+      - salvaslips
+      - signal
+      - tampax
+      - tampones
+      - tiritas
+      - toallitas
+      - toallitas húmedas
+    pets:
+      - alpiste
+      - antipulgas
+      - arena
+      - arena de gato
+      - arena para gatos
+      - bolsas para excrementos
+      - collar antipulgas
+      - comida de gato
+      - comida de perro
+      - comida para peces
+      - huesos para perros
+      - latas de comida para gatos
+      - latas para gatos
+      - pienso
+      - pienso para perros
+      - royal canin
+      - snacks para perros
+      - sobres para gatos
   english:
-    household: [dishwashing liquid]
+    produce:
+      - avocadoes
+      - bagged salad
+      - basil
+      - bean sprouts
+      - beansprouts
+      - beef tomatoes
+      - bell pepper
+      - blueberry
+      - braeburn
+      - brussels sprouts
+      - butternut squash
+      - cavolo nero
+      - chili peppers
+      - chilies
+      - chilli peppers
+      - chillies
+      - chives
+      - cilantro
+      - clementine
+      - coleslaw
+      - coriander
+      - corn on the cob
+      - dill
+      - easy peelers
+      - fennel
+      - fresh basil
+      - fresh chilli
+      - fresh chillies
+      - fresh coriander
+      - fresh ginger
+      - fresh herbs
+      - fresh mint
+      - fresh veg
+      - fruit salad
+      - garlic
+      - garlic cloves
+      - ginger
+      - green chilli
+      - green pepper
+      - green peppers
+      - greens
+      - iceberg
+      - jalapeno
+      - kale
+      - king edward
+      - lemongrass
+      - little gem
+      - mangetout
+      - mango
+      - mangos
+      - maris piper
+      - mint
+      - mixed greens
+      - mixed salad
+      - onion
+      - onions
+      - parsley
+      - pasta salad
+      - peppers
+      - plantain
+      - potato
+      - potato salad
+      - pumpkin
+      - raspberry
+      - red chilli
+      - red onion
+      - red onions
+      - red pepper
+      - red peppers
+      - rice salad
+      - romaine
+      - rosemary
+      - runner beans
+      - sage
+      - salad
+      - salad bag
+      - salad leaves
+      - salad onions
+      - salad tomatoes
+      - satsuma
+      - shallot
+      - shallots
+      - side salad
+      - spring greens
+      - sprouts
+      - spuds
+      - strawberry
+      - sugar snap peas
+      - sugar snaps
+      - sweet pepper
+      - tangerine
+      - tarragon
+      - thyme
+      - tomato
+      - veg
+      - veggies
+      - yams
+      - yellow pepper
+      - yellow peppers
+    bakery:
+      - apple pie
+      - banana loaf
+      - birthday cake
+      - bloomer
+      - blueberry muffins
+      - chocolate muffins
+      - cinnamon buns
+      - cornbread
+      - cream cakes
+      - crepes
+      - cupcakes
+      - custard tarts
+      - danish pastries
+      - danish pastry
+      - donuts
+      - doughnuts
+      - flour tortillas
+      - focaccia
+      - french stick
+      - fruit bread
+      - fruit loaf
+      - garlic baguette
+      - garlic bread
+      - hovis
+      - hovis bread
+      - jam doughnuts
+      - kingsmill
+      - kingsmill bread
+      - loaf
+      - loaves
+      - mince pies
+      - muffin
+      - muffins
+      - pain au chocolat
+      - pain aux raisins
+      - pains au chocolat
+      - pancakes
+      - pasties
+      - potato bread
+      - raisin bread
+      - sausage rolls
+      - soda bread
+      - sourdough
+      - sourdough loaf
+      - sponge cake
+      - teacakes
+      - tortilla wraps
+      - victoria sponge
+      - warburtons
+      - warburtons bread
+      - wraps
+    butcher:
+      - bacon
+      - bacon lardons
+      - bacon rashers
+      - beef burgers
+      - beef meatballs
+      - beef mince
+      - bologna
+      - brisket
+      - burgers
+      - chicken burgers
+      - chicken meatballs
+      - chicken mince
+      - chorizo
+      - chuck roast
+      - cold cuts
+      - drumsticks
+      - frankfurters
+      - gammon
+      - hot dogs
+      - lamb burgers
+      - lamb meatballs
+      - lamb mince
+      - lardons
+      - liver
+      - liver sausage
+      - meatballs
+      - mince
+      - oscar mayer
+      - pate
+      - pepperoni
+      - pork burgers
+      - pork meatballs
+      - pork mince
+      - prosciutto
+      - pâté
+      - ribeye
+      - ribeye steak
+      - ribs
+      - salami
+      - scotch eggs
+      - smoked bacon
+      - spare ribs
+      - streaky bacon
+      - turkey bacon
+      - turkey burgers
+      - turkey meatballs
+      - turkey mince
+    fishmonger:
+      - anchovies
+      - basa
+      - coley
+      - kippers
+      - lemon sole
+      - monkfish
+      - plaice
+      - scallops
+      - seabass
+      - tuna steaks
+    dairy:
+      - activia yoghurts
+      - activia yogurts
+      - anchor butter
+      - butter spread
+      - cathedral city
+      - cathedral city cheddar
+      - cathedral city cheese
+      - cheese spread
+      - chobani
+      - coconut yoghurt
+      - creme fraiche
+      - crème fraîche
+      - dairylea
+      - danone yoghurts
+      - filo pastry
+      - flora
+      - flora butter
+      - flora spread
+      - fromage frais
+      - garlic butter
+      - go gurt
+      - gogurt
+      - gruyere
+      - half & half
+      - kraft singles
+      - land o lakes
+      - lard
+      - laughing cow
+      - lurpak
+      - lurpak butter
+      - margarine
+      - monterey jack
+      - muller
+      - muller corner
+      - muller rice
+      - muller yoghurts
+      - muller yogurts
+      - müller
+      - oat cream
+      - olive spread
+      - pastry
+      - pepper jack
+      - petits filous
+      - philadelphia
+      - philadelphia cream cheese
+      - puff pastry
+      - ready rolled pastry
+      - semi-skimmed milk
+      - shortcrust pastry
+      - soya yoghurt
+      - spread
+      - stilton
+      - velveeta
+      - wensleydale
+      - yakult
+      - yeo valley
+      - yeo valley yoghurt
+    frozen:
+      - ben & jerry's
+      - ben & jerrys
+      - birds eye
+      - birds eye fish fingers
+      - birds eye peas
+      - cheese pizza
+      - chicken dippers
+      - chicken nuggets
+      - chicken pizza
+      - choc ices
+      - chocolate ice cream
+      - cool whip
+      - cornetto
+      - edamame
+      - eggo
+      - fish cakes
+      - fish fingers
+      - fish sticks
+      - french fries
+      - fries
+      - frozen berries
+      - frozen fish
+      - frozen fruit
+      - frozen mixed vegetables
+      - frozen spinach
+      - garden peas
+      - haagen dazs
+      - haagen dazs ice cream
+      - ham pizza
+      - hash browns
+      - hot pockets
+      - ice
+      - ice cubes
+      - ice lollies
+      - magnum ice creams
+      - mccain
+      - mccain chips
+      - mccain oven chips
+      - mint choc chip ice cream
+      - mint ice cream
+      - mushroom pizza
+      - oven chips
+      - peas
+      - pepperoni pizza
+      - petits pois
+      - pizza
+      - potato smiles
+      - potato waffles
+      - potato wedges
+      - quorn
+      - quorn mince
+      - quorn nuggets
+      - quorn sausages
+      - scampi
+      - spring rolls
+      - strawberry ice cream
+      - sweet potato fries
+      - tater tots
+      - vanilla ice cream
+      - vegetable burgers
+      - vegetable pizza
+      - veggie burgers
+      - whipped topping
+      - yorkshire puddings
+    dryGoods:
+      - aero
+      - almonds
+      - alpen
+      - apple sauce
+      - applesauce
+      - bacon crisps
+      - baked beans
+      - baking powder
+      - baking soda
+      - bamboo shoots
+      - barilla pasta
+      - barilla spaghetti
+      - basmati
+      - bay leaf
+      - beans
+      - beef ravioli
+      - beef stock
+      - bicarb
+      - bicarbonate of soda
+      - bisquick
+      - bisto
+      - bisto gravy
+      - black olives
+      - bourbon biscuits
+      - bourbons
+      - bovril
+      - bran flakes
+      - branston
+      - breadcrumbs
+      - breadsticks
+      - brown rice
+      - bulgur
+      - bulgur wheat
+      - butter beans
+      - butternut squash soup
+      - cadbury
+      - cadbury chocolate
+      - cadbury dairy milk
+      - cadbury's
+      - cadburys
+      - cadburys chocolate
+      - canned beans
+      - canned corn
+      - canned peas
+      - canned pineapple
+      - canned salmon
+      - canned tomatoes
+      - canned tuna
+      - cappuccino sachets
+      - carrot and coriander soup
+      - cashew nuts
+      - cashews
+      - catsup
+      - cereal
+      - cheerios
+      - cheese and onion crisps
+      - cheese crackers
+      - cheese puffs
+      - cheese ravioli
+      - cheese tortellini
+      - cheetos
+      - cheez its
+      - cheez-its
+      - chia seeds
+      - chick peas
+      - chicken noodle soup
+      - chicken soup
+      - chicken stock
+      - chilli jam
+      - chocolate chip cookies
+      - chocolate cookies
+      - chocolate eggs
+      - chocolate spread
+      - chocolate syrup
+      - chopped tomatoes
+      - christmas pudding
+      - chutney
+      - coco pops
+      - cocoa
+      - cocoa powder
+      - coconut cream
+      - coconut milk
+      - colman's
+      - colman's mustard
+      - colmans
+      - colmans mustard
+      - condensed milk
+      - cooking chocolate
+      - corn starch
+      - corned beef
+      - cornflakes
+      - cornflour
+      - cornstarch
+      - cous cous
+      - couscous
+      - crackers
+      - cream crackers
+      - creamer
+      - crisco
+      - crispbread
+      - croutons
+      - custard creams
+      - custard powder
+      - dairy milk
+      - dark chocolate
+      - decaf
+      - desiccated coconut
+      - digestive biscuits
+      - digestives
+      - dolce gusto pods
+      - doritos
+      - dried fruit
+      - earl grey
+      - easter eggs
+      - english mustard
+      - espresso
+      - evaporated milk
+      - fajita kit
+      - fajita seasoning
+      - ferrero rocher
+      - fettuccine
+      - fish stock
+      - flaked almonds
+      - flapjacks
+      - flax seeds
+      - folgers
+      - food colouring
+      - french onion soup
+      - froot loops
+      - frosties
+      - fruit cocktail
+      - fruit pots
+      - fruit tea
+      - galaxy
+      - galaxy chocolate
+      - garlic mayo
+      - garlic sauce
+      - gelatine
+      - gherkins
+      - ginger biscuits
+      - ginger cake
+      - ginger nuts
+      - ginger tea
+      - glace cherries
+      - gnocchi
+      - golden syrup
+      - grape jelly
+      - gravy granules
+      - green olives
+      - grissini
+      - grits
+      - ground almonds
+      - ground coriander
+      - ground cumin
+      - ground ginger
+      - harissa
+      - hazelnuts
+      - heinz baked beans
+      - heinz beans
+      - heinz ketchup
+      - heinz soup
+      - heinz tomato ketchup
+      - heinz tomato soup
+      - hellmann's
+      - hellmann's mayo
+      - hellmann's mayonnaise
+      - hellmanns
+      - hellmanns mayo
+      - hellmanns mayonnaise
+      - hershey's
+      - hersheys
+      - hobnobs
+      - horlicks
+      - horseradish
+      - horseradish sauce
+      - hula hoops
+      - jacobs crackers
+      - jello
+      - jelly
+      - jelly babies
+      - jelly beans
+      - jelly sweets
+      - kellogg's
+      - kellogg's cornflakes
+      - kelloggs
+      - kelloggs corn flakes
+      - kelloggs cornflakes
+      - kettle chips
+      - kidney beans
+      - kitkat chocolate
+      - ladyfingers
+      - lamb stock
+      - lays
+      - leek and potato soup
+      - lemon curd
+      - lemon tea
+      - lentil soup
+      - lime jelly
+      - lime pickle
+      - lindt
+      - lindt chocolate
+      - liquorice
+      - lucky charms
+      - m&ms
+      - mac n cheese
+      - maltesers
+      - mandarin segments
+      - mango chutney
+      - maple syrup
+      - marmite
+      - mars
+      - maxwell house
+      - mcvitie's
+      - mcvities
+      - milk chocolate
+      - mincemeat
+      - mini cheddars
+      - mint jelly
+      - mints
+      - miso
+      - miso paste
+      - mixed nuts
+      - mixed peel
+      - monster munch
+      - mushroom ravioli
+      - mushroom soup
+      - mushroom tortellini
+      - mushy peas
+      - nachos
+      - nespresso
+      - nespresso pods
+      - nesquik
+      - noodle
+      - nutella spread
+      - nuts
+      - oatcakes
+      - oats
+      - olives
+      - onion chutney
+      - onion gravy
+      - onion soup
+      - oregano
+      - orzo
+      - ovaltine
+      - oxo
+      - oxo cubes
+      - pancake mix
+      - pancake syrup
+      - party rings
+      - pasta shells
+      - pea and ham soup
+      - pea soup
+      - peaches in syrup
+      - peanut butter
+      - peanuts
+      - pepper
+      - peppercorn sauce
+      - pg tips
+      - pg tips tea bags
+      - pickled beetroot
+      - pickled onions
+      - pickles
+      - pine nuts
+      - pineapple chunks
+      - pistachios
+      - plum tomatoes
+      - pop tarts
+      - poppadoms
+      - pork scratchings
+      - pot noodles
+      - potato gnocchi
+      - pretzels
+      - pringles crisps
+      - protein powder
+      - prunes
+      - pumpkin seeds
+      - quaker oats
+      - quaker porridge
+      - quavers
+      - quinoa
+      - raisins
+      - ramen
+      - raspberry jelly
+      - ravioli
+      - ready brek
+      - reese's
+      - reeses
+      - relish
+      - rice krispies
+      - rich tea biscuits
+      - ritz
+      - rolled oats
+      - salsa
+      - salsa dip
+      - salt and vinegar crisps
+      - saltines
+      - sandwich spread
+      - sauerkraut
+      - self-raising flour
+      - sesame seeds
+      - shortening
+      - shreddies
+      - skippy
+      - skittles
+      - smarties
+      - smuckers
+      - soba noodles
+      - soup
+      - spam
+      - special k
+      - spinach ravioli
+      - spinach tortellini
+      - sponge fingers
+      - sprinkles
+      - starbucks
+      - starburst
+      - stock
+      - stock cubes
+      - strawberry jelly
+      - stuffing
+      - suet
+      - sultanas
+      - sun dried tomatoes
+      - sundried tomatoes
+      - sunflower seeds
+      - sweet corn
+      - sweetcorn
+      - sweetener
+      - syrup
+      - tabasco
+      - taco kit
+      - taco seasoning
+      - taco shells
+      - tahini
+      - tassimo
+      - tassimo pods
+      - teabags
+      - tetley
+      - tetley tea
+      - tetley tea bags
+      - tinned carrots
+      - tinned fruit
+      - tinned mackerel
+      - tinned peaches
+      - tinned peas
+      - tinned pineapple
+      - tinned potatoes
+      - tinned salmon
+      - tinned sardines
+      - tinned soup
+      - tinned sweetcorn
+      - tinned tomatoes
+      - tinned tuna
+      - toffee
+      - tomato and basil soup
+      - tomato chutney
+      - tomato passata
+      - tomato salsa
+      - tomato soup
+      - tortellini
+      - tostitos
+      - trail mix
+      - tuc
+      - tuna chunks
+      - twiglets
+      - twinings
+      - twinings tea
+      - twirl
+      - udon noodles
+      - vanilla essence
+      - vegetable soup
+      - vegetable stock
+      - walkers
+      - walkers crisps
+      - walnuts
+      - water chestnuts
+      - weetabix
+      - white chocolate
+      - wotsits
+      - yeast
+    drinks:
+      - 7up
+      - alcohol free beer
+      - aperol
+      - bacardi
+      - baileys
+      - banana smoothie
+      - blackcurrant squash
+      - bourbon
+      - budweiser
+      - capri sun
+      - carling
+      - cava
+      - chardonnay
+      - coke
+      - coke cans
+      - coke zero
+      - coke zero sugar
+      - corona
+      - diet coke
+      - diet pepsi
+      - dr pepper
+      - fanta orange
+      - fizzy drink
+      - fizzy pop
+      - fruit juice
+      - fruit shoots
+      - gatorade
+      - ginger ale
+      - ginger beer
+      - gordon's
+      - gordons
+      - grapefruit juice
+      - guinness
+      - innocent
+      - innocent orange juice
+      - innocent smoothies
+      - irn bru
+      - juice
+      - kopparberg
+      - la croix
+      - lemon squash
+      - lucozade
+      - mango juice
+      - mango smoothie
+      - merlot
+      - mixers
+      - monster energy
+      - mountain dew
+      - non alcoholic beer
+      - oj
+      - orange juice with bits
+      - orange squash
+      - pepsi max
+      - peroni
+      - pimms
+      - pineapple juice
+      - pinot grigio
+      - protein shakes
+      - ribena
+      - robinsons
+      - robinsons squash
+      - rose
+      - rose wine
+      - rosé
+      - san pellegrino
+      - sauvignon blanc
+      - seltzer
+      - smirnoff
+      - sparkling wine
+      - stella
+      - stella artois
+      - strongbow
+      - tango
+      - tomato juice
+      - tonic
+      - tropicana orange juice
+    household:
+      - air freshener
+      - aluminium foil
+      - aluminum foil
+      - andrex
+      - andrex toilet roll
+      - ant killer
+      - anti bacterial spray
+      - antibacterial spray
+      - antibacterial wipes
+      - ariel pods
+      - ariel washing liquid
+      - ariel washing powder
+      - baking paper
+      - batteries
+      - bin bag
+      - bin bags
+      - bin liners
+      - bleach
+      - bog roll
+      - broom
+      - bucket
+      - bulbs
+      - candles
+      - carrier bags
+      - charcoal
+      - charmin
+      - cillit bang
+      - cleaner
+      - cleaning vinegar
+      - cleaning wipes
+      - cling film
+      - cling wrap
+      - clingfilm
+      - clorox
+      - clothes pegs
+      - cloths
+      - cocktail sticks
+      - colour catcher
+      - colour catchers
+      - compost bags
+      - cottonelle
+      - cushelle
+      - daz
+      - descaler
+      - dettol
+      - dettol spray
+      - dettol wipes
+      - dish soap
+      - dishcloths
+      - dishwasher gel
+      - dishwasher powder
+      - dishwasher salt
+      - dishwasher tablets
+      - dishwasher tabs
+      - dishwashing liquid
+      - disinfectant
+      - disinfectant wipes
+      - disposable gloves
+      - domestos bleach
+      - downy
+      - drain unblocker
+      - dryer sheets
+      - duster
+      - dustpan
+      - fabric conditioner
+      - fabric softener
+      - fairy liquid
+      - fairy washing up liquid
+      - febreze
+      - finish dishwasher tablets
+      - finish tablets
+      - firelighters
+      - fly spray
+      - foil
+      - food bags
+      - freezer bags
+      - furniture polish
+      - garbage bags
+      - glass spray
+      - greaseproof paper
+      - hangers
+      - harpic
+      - harpic toilet cleaner
+      - hefty
+      - hoover bags
+      - kitchen foil
+      - kitchen roll
+      - kitchen towel
+      - laundry bags
+      - laundry capsules
+      - laundry liquid
+      - laundry pods
+      - laundry soap
+      - lenor fabric conditioner
+      - light bulbs
+      - lightbulbs
+      - lighter
+      - limescale remover
+      - loo roll
+      - lysol
+      - marigolds
+      - matches
+      - microfibre cloths
+      - mop
+      - mould remover
+      - mould spray
+      - mouse traps
+      - mr muscle
+      - napkins
+      - oven gloves
+      - paper napkins
+      - paper plates
+      - paper towels
+      - parchment paper
+      - party plates
+      - pegs
+      - persil pods
+      - persil washing powder
+      - plastic cups
+      - plastic wrap
+      - recycling bags
+      - rinse aid
+      - rubber gloves
+      - rubbish bags
+      - sandwich bags
+      - saran wrap
+      - scourers
+      - scrubbing brush
+      - sellotape
+      - serviettes
+      - shoe polish
+      - skewers
+      - sponges
+      - stain remover
+      - steel wool
+      - straws
+      - superglue
+      - surface spray
+      - swiffer
+      - tea lights
+      - tea towels
+      - tide
+      - tin foil
+      - toilet blocks
+      - toilet brush
+      - toilet duck
+      - toilet paper
+      - toilet roll
+      - toilet tissue
+      - toothpicks
+      - trash bags
+      - vacuum bags
+      - washing capsules
+      - washing liquid
+      - washing pods
+      - washing powder
+      - washing up gloves
+      - washing up liquid
+      - washing-up liquid
+      - windex
+      - wire wool
+      - wrapping paper
+      - zip lock bags
+      - ziploc
+      - ziploc bags
+    hygiene:
+      - advil
+      - aftershave
+      - antihistamines
+      - antiperspirant
+      - aquafresh
+      - aspirin
+      - baby bath
+      - baby bottles
+      - baby lotion
+      - baby wipes
+      - band aids
+      - band-aids
+      - bandages
+      - bar of soap
+      - body lotion
+      - body scrub
+      - body wash
+      - calpol
+      - carex
+      - cleanser
+      - cod liver oil
+      - colgate toothpaste
+      - concealer
+      - conditioner
+      - condoms
+      - contact lens solution
+      - cotton buds
+      - cotton pads
+      - cotton wool
+      - cough sweets
+      - cough syrup
+      - crest
+      - deep heat
+      - dental floss
+      - denture tablets
+      - diapers
+      - dove shower gel
+      - dove soap
+      - electric toothbrush heads
+      - eye cream
+      - eye drops
+      - eyeliner
+      - face cream
+      - face mask
+      - face wash
+      - face wipes
+      - fish oil
+      - floss
+      - foot cream
+      - gaviscon
+      - gillette razors
+      - hair conditioner
+      - hairspray
+      - hand cream
+      - hand sanitiser
+      - hand sanitizer
+      - hand wash
+      - hayfever tablets
+      - head & shoulders
+      - huggies wipes
+      - ibuprofen
+      - imperial leather
+      - incontinence pads
+      - indigestion tablets
+      - interdental brushes
+      - johnson's
+      - johnsons
+      - kleenex tissues
+      - lemsip
+      - lip balm
+      - lipstick
+      - listerine
+      - lynx
+      - make up remover
+      - make up wipes
+      - makeup
+      - mascara
+      - micellar water
+      - moisturiser
+      - moisturizer
+      - multivitamins
+      - nail clippers
+      - nail file
+      - nail polish
+      - nail polish remover
+      - nappies
+      - nappy bags
+      - nasal spray
+      - neosporin
+      - night cream
+      - nivea cream
+      - nivea moisturiser
+      - nurofen
+      - oral b
+      - oral-b
+      - painkillers
+      - pampers nappies
+      - pampers wipes
+      - pantene
+      - panty liners
+      - paracetamol
+      - perfume
+      - plasters
+      - q tips
+      - q-tips
+      - radox
+      - razor blades
+      - razors
+      - rennie
+      - roll on
+      - sanitary pads
+      - sanitary products
+      - sanitary towels
+      - sensodyne
+      - shaving cream
+      - shaving foam
+      - shaving gel
+      - strepsils
+      - sudocrem
+      - sun cream
+      - sun lotion
+      - suncream
+      - sunscreen
+      - talc
+      - tampax
+      - teething gel
+      - throat lozenges
+      - tissues
+      - tooth paste
+      - toothbrush
+      - toothbrushes
+      - tweezers
+      - tylenol
+      - vaseline
+      - vicks
+      - vitamins
+    pets:
+      - bird feed
+      - bird food
+      - bird seed
+      - bonio
+      - cat milk
+      - cat pouches
+      - cat toys
+      - dentastix
+      - dog chews
+      - dog kibble
+      - dog poo bags
+      - dog pouches
+      - dog shampoo
+      - dog toys
+      - dreamies
+      - fat balls
+      - felix cat food
+      - fish flakes
+      - flea treatment
+      - go cat
+      - go-cat
+      - guinea pig food
+      - hamster food
+      - iams
+      - kibble
+      - kitten food
+      - kitty litter
+      - lily's kitchen
+      - litter
+      - markies
+      - pedigree chum
+      - pedigree dog food
+      - pet food
+      - pet shampoo
+      - poo bags
+      - puppy food
+      - rabbit food
+      - royal canin
+      - whiskas cat food
   french:
-    dryGoods: [sel, "huile d'olive", céréales]
-    produce: [salade, persil]
-    household: [liquide vaisselle]
-    pets: [croquettes, pâtée pour chat]
+    produce:
+      - ail
+      - aneth
+      - aneth frais
+      - basilic
+      - basilic frais
+      - bok choy
+      - butternut
+      - chou
+      - chou de bruxelles
+      - chou fleur
+      - choux fleurs
+      - ciboulette
+      - ciboulette fraîche
+      - citron vert
+      - citrouille
+      - clémentine
+      - clémentines
+      - coriandre
+      - coriandre fraiche
+      - coriandre fraîche
+      - courge
+      - courge butternut
+      - céleri branche
+      - céleri rave
+      - estragon
+      - estragon frais
+      - fenouil
+      - gingembre
+      - gingembre frais
+      - gousse d'ail
+      - gousses d'ail
+      - herbes fraîches
+      - jeunes pousses
+      - mangetout
+      - melon charentais
+      - menthe
+      - menthe fraîche
+      - oignon
+      - oignon blanc
+      - oignon jaune
+      - oignon rouge
+      - oignons
+      - oignons blancs
+      - oignons jaunes
+      - oignons rouges
+      - patate douce
+      - patates douces
+      - persil
+      - persil frais
+      - pois gourmands
+      - pomme de terre
+      - pommes de terre nouvelles
+      - potimarron
+      - potiron
+      - pousses d'épinard
+      - racine de gingembre
+      - racines de gingembre
+      - romarin
+      - romarin frais
+      - salade
+      - salade verte
+      - thym
+      - thym frais
+      - tête d'ail
+      - têtes d'ail
+      - échalote
+      - échalotes
+    bakery:
+      - crêpes
+      - crêpes bretonnes
+      - focaccia
+      - fougasse
+      - fougasses
+      - galette de sarrasin
+      - galettes de blé noir
+      - galettes de sarrasin
+      - pain au choc
+      - pain burger
+      - pain de mie brioché
+      - pain de mie complet
+      - pain de mie sans croûte
+      - pain de seigle
+      - pain viennois
+      - pain à burger
+      - pain à hamburger
+      - pains au choc
+      - pains burger
+      - pains à burger
+      - pains à hamburger
+      - pancakes
+      - quiche
+      - quiche lorraine
+      - tarte
+      - tartelettes
+      - wrap
+      - wraps
+    butcher:
+      - allumette de lardons
+      - allumettes de lardons
+      - andouillette
+      - bacon
+      - bavette
+      - boeuf
+      - boeuf bourguignon
+      - boeuf haché
+      - boudin
+      - boudin blanc
+      - boudin noir
+      - bourguignon
+      - brochettes
+      - bœuf haché
+      - charal
+      - charcuterie
+      - chipo
+      - chorizo
+      - cochonou
+      - coppa
+      - cordon bleu
+      - cordons bleus
+      - entrecôte
+      - escalope
+      - escalopes
+      - faux filet
+      - faux-filet
+      - filet mignon
+      - foie gras
+      - haut de cuisse
+      - hauts de cuisse
+      - justin bridou
+      - lardons
+      - lardons fumés
+      - lardons nature
+      - le gaulois
+      - madrange
+      - maître coq
+      - osso bucco
+      - osso buco
+      - paleron
+      - paupiettes
+      - pilon
+      - pilons
+      - plateau de charcuterie
+      - poitrine fumée
+      - pot au feu
+      - pot-au-feu
+      - poulet entier
+      - poulet fermier
+      - poulet rôti
+      - pâté
+      - pâté de campagne
+      - père dodu
+      - rillettes
+      - rosette
+      - rôti de boeuf
+      - saucisse de toulouse
+      - saucisses de toulouse
+      - saucisson
+      - saucisson sec
+      - steak de boeuf
+      - terrine
+      - viande de boeuf
+      - viande hachée
+    fishmonger:
+      - coquilles saint-jacques
+      - noix de saint jacques
+      - saint jacques
+      - saint-jacques
+    dairy:
+      - apéricube
+      - boursin
+      - boîte d'oeufs
+      - bridel
+      - café liégeois
+      - candia
+      - caprice des dieux
+      - chantilly
+      - chocolat liégeois
+      - chèvre
+      - chèvre frais
+      - coeur de lion
+      - crème chantilly
+      - crème dessert
+      - crème entière
+      - crème fleurette
+      - crème fraiche
+      - crème fraîche
+      - crème fraîche épaisse
+      - crème liquide entière
+      - cœur de lion
+      - danette
+      - douzaine d'oeufs
+      - douzaine d'œufs
+      - emmental râpé
+      - entremont
+      - fromage blanc
+      - fromage râpé
+      - gervais
+      - gruyère râpé
+      - la laitière
+      - lait bio
+      - lait chocolaté
+      - lait demi écrémé
+      - lait fermenté
+      - lait ribot
+      - liégeois
+      - margarine
+      - mousse au chocolat
+      - mousses au chocolat
+      - oeufs bio
+      - paysan breton
+      - petit suisse
+      - petits filous
+      - petits-suisses
+      - philadelphia
+      - pâte à pizza
+      - pâte à tarte
+      - pâtes à pizza
+      - richesmonts
+      - riz au lait
+      - saint agur
+      - saint moret
+      - st moret
+      - vache qui rit
+      - yaourt grec
+      - yaourts grecs
+      - yop
+      - œufs bio
+    frozen:
+      - bâtonnets de poisson
+      - croquettes de pommes de terre
+      - cônes
+      - esquimau
+      - frites
+      - fruits rouges surgelés
+      - haricots verts surgelés
+      - mccain
+      - nems
+      - petits pois surgelés
+      - pizza
+      - pizza surgelée
+      - poisson pané
+      - poissons panés
+      - pommes noisettes
+      - potatoes
+      - poêlée
+      - poêlée de légumes
+      - soupe surgelée
+      - épinards surgelés
+    dryGoods:
+      - abricots secs
+      - amandes
+      - andros
+      - baies de goji
+      - banania
+      - belvita
+      - benedicta
+      - beurre de cacahouète
+      - beurre de cacahuète
+      - beurre de cacahuètes
+      - biscuits à la cuillère
+      - bjorg
+      - blé
+      - bonduelle
+      - bouillon
+      - bouillon cube
+      - bouillon de boeuf
+      - bouillon de bœuf
+      - bouillon de légumes
+      - bouillon de poulet
+      - boulgour
+      - béchamel
+      - cacahouètes
+      - cacahuètes
+      - cacao
+      - cacao en poudre
+      - café soluble
+      - capsules
+      - capsules de café
+      - carambar
+      - carte noire
+      - cassegrain
+      - cassonade
+      - cassoulet
+      - chocapic
+      - chocolat en poudre
+      - chocolat noisettes
+      - chocolat pâtissier
+      - compote
+      - compote de pommes
+      - compote en gourde
+      - compotes en gourde
+      - connétable
+      - cornichons
+      - couscous
+      - crackers
+      - cranberries
+      - crème de coco
+      - crème de marrons
+      - cube de bouillon
+      - cubes de bouillon
+      - curry rouge
+      - curry vert
+      - câpres
+      - céréales
+      - côte d'or
+      - dosettes
+      - dosettes de café
+      - dragibus
+      - ebly
+      - ferrero rocher
+      - feuilles de gélatine
+      - feuilles de lasagne
+      - figues sèches
+      - flageolets
+      - fond de veau
+      - fond de volaille
+      - fonds de veau
+      - fraises tagada
+      - fruits secs
+      - fécule
+      - fécule de maïs
+      - gerblé
+      - gnocchi
+      - gnocchis
+      - graines de chia
+      - graines de courge
+      - graines de lin
+      - graines de sésame
+      - gélatine
+      - huile d'olive
+      - huile de tournesol
+      - infusion
+      - isio 4
+      - kellogg's
+      - kelloggs
+      - kinder
+      - kinder surprise
+      - lait de coco
+      - lait en poudre
+      - lasagne
+      - lasagnes
+      - lesieur
+      - levure
+      - levure boulangère
+      - levure chimique
+      - liebig
+      - lindt
+      - lustucru
+      - m&m's
+      - maille
+      - maizena
+      - maquereau en boîte
+      - maquereaux en boîte
+      - materne
+      - maïs
+      - maïzena
+      - miettes de thon
+      - mon chéri
+      - muscade
+      - nachos
+      - nespresso
+      - nesquik
+      - noisettes
+      - noix
+      - noix de cajou
+      - olives
+      - olives dénoyautées
+      - olives noires
+      - olives vertes
+      - petit navire
+      - petit écolier
+      - petits pois carottes
+      - petits pots
+      - pignons
+      - pignons de pin
+      - pistaches
+      - pom'potes
+      - pompotes
+      - poudre d'amande
+      - poudre d'amandes
+      - poulain
+      - pruneaux
+      - puget
+      - pulpe de tomate
+      - purée
+      - purée de pommes de terre
+      - purée en flocons
+      - pâte à tartiner
+      - pépito
+      - quinoa
+      - raffaello
+      - raisins secs
+      - raviolis
+      - ricoré
+      - royco
+      - sachet de levure
+      - sachets de levure
+      - saint michel
+      - sardine en boîte
+      - sardines en boîte
+      - sardines à l'huile
+      - sauce pizza
+      - sauce tomate basilic
+      - saupiquet
+      - savora
+      - sel
+      - semoule
+      - senseo
+      - sirop d'érable
+      - soupe
+      - soupe de légumes
+      - special k
+      - st mamet
+      - st michel
+      - stevia
+      - sucre vanillé
+      - tabasco
+      - tagada
+      - tassimo
+      - taureau ailé
+      - thon en boîte
+      - thon en conserve
+      - thé menthe
+      - thé à la menthe
+      - tisane
+      - tomates concassées
+      - tomates pelées
+      - tomates séchées
+      - tortellini
+      - tortellinis
+      - tuc
+      - uncle ben's
+      - uncle bens
+      - velouté
+      - vermicelle
+      - vinaigre balsamique
+      - wasabi
+      - william saurin
+      - édulcorant
+      - épices
+    drinks:
+      - badoit
+      - boisson énergisante
+      - bouteille d'eau
+      - bouteilles d'eau
+      - capri-sun
+      - caprisun
+      - coca light
+      - coca zero
+      - coca zéro
+      - contrex
+      - crémant
+      - desperados
+      - eau plate
+      - grenadine
+      - grimbergen
+      - hépar
+      - ice tea
+      - jus
+      - leffe
+      - martini
+      - monster
+      - oasis
+      - pack d'eau
+      - packs d'eau
+      - pago
+      - pelforth
+      - porto
+      - ricard
+      - rosé
+      - san pellegrino
+      - sirop
+      - sirop de citron
+      - sirop de fraise
+      - sirop de grenadine
+      - sirop de menthe
+      - tonic
+      - vin blanc sec
+      - vin de table
+    household:
+      - adoucissant
+      - allumettes
+      - alu
+      - ampoules
+      - anti-calcaire
+      - anticalcaire
+      - assiettes en carton
+      - assiettes en plastique
+      - balai
+      - bicarbonate
+      - bicarbonate de soude
+      - bloc wc
+      - bougie d'anniversaire
+      - bougies
+      - bougies d'anniversaire
+      - boîtes de conservation
+      - bref wc
+      - cajoline
+      - calgon
+      - canard wc
+      - capsule de lessive
+      - capsules de lessive
+      - charbon de bois
+      - chiffons
+      - cristaux de soude
+      - dash
+      - déboucheur
+      - dégraissant
+      - désinfectant
+      - désodorisant
+      - détachant
+      - essuie-tout
+      - film alimentaire
+      - film étirable
+      - gants ménage
+      - gel wc
+      - gobelets
+      - gobelets en plastique
+      - grattoir
+      - harpic
+      - insecticide
+      - javel
+      - lave-vaisselle
+      - lavettes
+      - lessive liquide
+      - lingettes désinfectantes
+      - lingettes ménagères
+      - liquide vaisselle
+      - microfibre
+      - mir
+      - monsieur propre
+      - mr propre
+      - nappe
+      - nettoyant
+      - nettoyant multi-usage
+      - nettoyant sol
+      - nettoyant wc
+      - omo
+      - pailles
+      - papier alu
+      - papier aluminium
+      - papier cuisson
+      - papier toilette
+      - papier wc
+      - piles
+      - pinces à linge
+      - pq
+      - produit vaisselle
+      - produit vitres
+      - sac congélation
+      - sac poubelle
+      - sachets congélation
+      - sacs congélation
+      - sacs poubelle
+      - saint marc
+      - savon noir
+      - sel lave-vaisselle
+      - serpillière
+      - serviettes
+      - serviettes de table
+      - serviettes en papier
+      - skip
+      - soupline
+      - st marc
+      - vinaigre blanc
+      - x-tra
+      - éponges
+    hygiene:
+      - always
+      - baume à lèvres
+      - brosse à dents
+      - brosses à dents
+      - cadum
+      - coton
+      - coton tige
+      - coton-tige
+      - cotons-tiges
+      - couches
+      - crème de jour
+      - crème hydratante
+      - crème pour les mains
+      - crème solaire
+      - crème visage
+      - disque démaquillant
+      - disques démaquillants
+      - disques à démaquiller
+      - dissolvant
+      - dop
+      - démaquillant
+      - eau de toilette
+      - elseve
+      - fil dentaire
+      - fluocaril
+      - fructis
+      - garnier
+      - gel hydroalcoolique
+      - gel à raser
+      - head & shoulders
+      - head and shoulders
+      - labell
+      - lait corporel
+      - lait démaquillant
+      - lames de rasoir
+      - laque
+      - le petit marseillais
+      - lingettes bébé
+      - lingettes démaquillantes
+      - mixa
+      - mouchoirs
+      - mouchoirs en papier
+      - mousse à raser
+      - narta
+      - pansements
+      - petit marseillais
+      - protège-slips
+      - préservatifs
+      - rasoir
+      - rasoirs jetables
+      - rexona
+      - sensodyne
+      - serviettes hygiéniques
+      - signal
+      - stick à lèvres
+      - tampax
+      - ultra doux
+      - vania
+      - vernis
+      - wilkinson
+    pets:
+      - croquettes
+      - croquettes chat
+      - croquettes chien
+      - graines pour oiseaux
+      - litière
+      - nourriture chat
+      - nourriture chien
+      - os à mâcher
+      - pâtée
+      - pâtée pour chat
+      - pâtée pour chien
+      - sachets pour chat
 
 # Brands shoppers say instead of the product, in every language. A word a
 # language already names a product with stays that product: "persil" is
 # parsley in French, not the washing powder.
 brands:
-  bakery: [harrys, pasquier, jacquet]
-  butcher: [herta, fleury michon]
-  dairy: [danone, activia, yoplait, babybel, actimel, kiri, président, lactel, alpro]
-  frozen: [magnum, häagen-dazs, findus, iglo]
-  dryGoods: [oreo, kinder bueno, nutella, barilla, panzani, pringles, milka, haribo, nescafé, lavazza, twix, snickers, kitkat, heinz, amora, knorr, maggi, bonne maman]
-  drinks: [coca-cola, coca cola, coca, pepsi, fanta, sprite, orangina, schweppes, evian, perrier, vittel, volvic, cristaline, red bull, heineken, kronenbourg, tropicana]
-  household: [ariel, persil, fairy, finish, sopalin, lenor, vanish, ajax, domestos, cif]
-  hygiene: [colgate, elmex, nivea, dove, gillette, pampers, huggies, sanex, kleenex, tempo]
-  pets: [whiskas, felix, pedigree, sheba, purina, friskies]
+  produce:
+    - chiquita
+    - florette
+    - zespri
+  bakery:
+    - allinson's
+    - bella easo
+    - bimbo
+    - bollycao
+    - brandt
+    - dave's killer bread
+    - donettes
+    - dulcesol
+    - entenmann's
+    - golden toast
+    - harrys
+    - heudebert
+    - hovis
+    - jacquet
+    - king's hawaiian
+    - kingsmill
+    - krisprolls
+    - lieken urkorn
+    - little debbie
+    - mestemacher
+    - nature's own
+    - panrico
+    - pantera rosa
+    - pasquier
+    - phoskitos
+    - ryvita
+    - sara lee
+    - tigretón
+    - warburtons
+    - wasa
+    - wonder bread
+  butcher:
+    - aoste
+    - argal
+    - ball park
+    - bernard matthews
+    - bifi
+    - bigard
+    - boar's head
+    - bob evans
+    - böklunder
+    - campofrio
+    - campofrío
+    - casa tarradellas
+    - charal
+    - cochonou
+    - elpozo
+    - espuña
+    - finissimas
+    - fleury michon
+    - gaulois
+    - gutfried
+    - hebrew national
+    - herta
+    - hillshire farm
+    - isla delice
+    - isla délice
+    - jean caby
+    - jimmy dean
+    - johnsonville
+    - justin bridou
+    - loué
+    - madrange
+    - maitre coq
+    - mattessons
+    - maître coq
+    - meica
+    - monique ranou
+    - navidul
+    - olida
+    - oscar mayer
+    - pavofrio
+    - pavofrío
+    - peperami
+    - pere dodu
+    - ponnath
+    - pozo
+    - père dodu
+    - reinert
+    - revilla
+    - richmond
+    - rügenwalder
+    - rügenwalder mühle
+    - smithfield
+    - socopa
+    - stoeffler
+    - tarradellas
+    - tyson
+    - wiesenhof
+    - zimbo
+  fishmonger:
+    - coraya
+    - delpierre
+    - guyader
+    - krissia
+    - labeyrie
+  dairy:
+    - actimel
+    - activia
+    - almette
+    - alpro
+    - anchor
+    - apericube
+    - apéricube
+    - arla
+    - asturiana
+    - babybel
+    - becel
+    - bergader
+    - boursin
+    - breakstone's
+    - bresso
+    - bridel
+    - buko
+    - bärenmarke
+    - cabot
+    - candia
+    - caprice des dieux
+    - cathedral city
+    - central lechera asturiana
+    - chavroux
+    - chobani
+    - clesa
+    - coeur de lion
+    - covap
+    - cravendale
+    - cœur de lion
+    - dairylea
+    - danet
+    - danette
+    - danio
+    - dannon
+    - danone
+    - danonino
+    - ehrmann
+    - entremont
+    - exquisa
+    - fage
+    - fairlife
+    - flor de esgueva
+    - flora
+    - frischli
+    - frube
+    - fruchtzwerge
+    - fruit d'or
+    - galbani
+    - garcía baquero
+    - gervais
+    - grünländer
+    - géramont
+    - hochland
+    - kaiku
+    - kerrygold
+    - kinder pingui
+    - kiri
+    - lactaid
+    - lactel
+    - laitière
+    - land o'lakes
+    - landliebe
+    - laughing cow
+    - lurpak
+    - lätta
+    - milchschnitte
+    - milram
+    - muller
+    - müller
+    - oatly
+    - obstgarten
+    - oikos
+    - onken
+    - pascual
+    - paysan breton
+    - petit filou
+    - petits filous
+    - philadelphia
+    - pilgrims choice
+    - president
+    - président
+    - puleva
+    - reddi-wip
+    - rondelé
+    - saint albray
+    - saint hubert
+    - saint moret
+    - sargento
+    - st hubert
+    - st moret
+    - taillefine
+    - tillamook
+    - utterly butterly
+    - vaca que ríe
+    - vache qui rit
+    - velveeta
+    - vitalínea
+    - weihenstephan
+    - yeo valley
+    - yoplait
+    - zott
+  frozen:
+    - aunt bessie's
+    - bagel bites
+    - ben & jerry's
+    - ben&jerry's
+    - birds eye
+    - blue bell
+    - bofrost
+    - breyers
+    - calippo
+    - carte d'or
+    - chicago town
+    - cool whip
+    - coppenrath
+    - coppenrath & wiese
+    - cornetto
+    - digiorno
+    - dreyer's
+    - edy's
+    - eggo
+    - eismann
+    - findus
+    - frigopie
+    - frosta
+    - frudesa
+    - goodfella's
+    - grom
+    - gustavo gusto
+    - haagen dazs
+    - haagen-dazs
+    - healthy choice
+    - hot pockets
+    - häagen dazs
+    - häagen-dazs
+    - iglo
+    - kalise
+    - klondike
+    - langnese
+    - lean cuisine
+    - magnum
+    - maheso
+    - marie callender's
+    - mccain
+    - miko
+    - ore-ida
+    - pescanova
+    - picard
+    - red baron
+    - schöller
+    - solero
+    - stouffer's
+    - talenti
+    - thiriet
+    - totino's
+    - viennetta
+    - wagner
+    - young's
+  dryGoods:
+    - aero
+    - airwaves
+    - albo
+    - alpen
+    - alsa
+    - ambrosia
+    - amora
+    - andros
+    - apis
+    - artiach
+    - aucy
+    - avecrem
+    - bahlsen
+    - banania
+    - barilla
+    - batchelors
+    - bautz'ner
+    - belin
+    - belvita
+    - ben's original
+    - best foods
+    - betty crocker
+    - beukelaer
+    - birkel
+    - bisquick
+    - bisto
+    - bjorg
+    - bledina
+    - blue diamond
+    - blue dragon
+    - blédina
+    - bn
+    - bonduelle
+    - bonne maman
+    - borges
+    - bovril
+    - branston
+    - brossard
+    - bush's
+    - bénédicta
+    - bénénuts
+    - cadbury
+    - cadburys
+    - calvo
+    - campbell's
+    - campbells
+    - cap'n crunch
+    - carambar
+    - carbonell
+    - carmencita
+    - carr's
+    - carte noire
+    - cassegrain
+    - cecco
+    - cheerios
+    - cheetos
+    - cheez-it
+    - chef boyardee
+    - chio
+    - chips ahoy
+    - chiquilín
+    - chocapic
+    - chovi
+    - chupa chups
+    - cirio
+    - clif
+    - coco pops
+    - cola cao
+    - colacao
+    - colman's
+    - conguitos
+    - connétable
+    - cote d'or
+    - crunchips
+    - crunchy nut
+    - cuetara
+    - cuétara
+    - côte d'or
+    - d'aucy
+    - dairy milk
+    - dallmayr
+    - de beukelaer
+    - de cecco
+    - develey
+    - dinosaurus
+    - dolce gusto
+    - dolmio
+    - doritos
+    - dorset cereals
+    - douwe egberts
+    - dr oetker
+    - ducros
+    - duncan hines
+    - ebly
+    - eduscho
+    - erasco
+    - facundo
+    - fallera
+    - ferrero küsschen
+    - ferrero rocher
+    - figolu
+    - folgers
+    - fontaneda
+    - fox's
+    - frank's redhot
+    - freedent
+    - french's
+    - frit ravich
+    - fritos
+    - froot loops
+    - frosties
+    - funny-frisch
+    - galak
+    - gallina blanca
+    - garbit
+    - garofalo
+    - gavottes
+    - gerblé
+    - gold medal
+    - golden grahams
+    - grand'mère
+    - grefusa
+    - gullon
+    - gullón
+    - géant vert
+    - hanuta
+    - haribo
+    - hartley's
+    - heinz
+    - hela
+    - helios
+    - hellmann's
+    - hellmanns
+    - hengstenberg
+    - hershey's
+    - hersheys
+    - hidden valley
+    - hobnobs
+    - hojiblanca
+    - homann
+    - homepride
+    - hula hoops
+    - hunt's
+    - isio
+    - jacob's
+    - jacobs
+    - jacques vabre
+    - jaffa cakes
+    - jell-o
+    - john west
+    - jordans
+    - kaba
+    - kallo
+    - katjes
+    - kellogg
+    - kellogg's
+    - kenco
+    - kinder bueno
+    - kinder country
+    - kinder délice
+    - kinder maxi
+    - kinder riegel
+    - kinder schokolade
+    - kinder surprise
+    - king arthur
+    - kit kat
+    - kitkat
+    - knoppers
+    - knorr
+    - koipe
+    - krema
+    - kusmi tea
+    - kölln
+    - kühne
+    - lacasa
+    - lavazza
+    - lay's
+    - lays
+    - lea & perrins
+    - leibniz
+    - lesieur
+    - libby's
+    - liebig
+    - ligeresa
+    - lindt
+    - lorenz
+    - loyd grossman
+    - lu
+    - lucky charms
+    - lustucru
+    - lutti
+    - lyle's
+    - löwensenf
+    - m&m's
+    - maggi
+    - maille
+    - maizena
+    - malabar
+    - maltesers
+    - marmite
+    - materne
+    - matutano
+    - maxwell house
+    - maïzena
+    - mccormick
+    - mccoy's
+    - mcdougalls
+    - mcvitie's
+    - mcvities
+    - mentos
+    - meßmer
+    - michoko
+    - miel pops
+    - mikado
+    - milford
+    - milka
+    - milky way
+    - miracle whip
+    - miracoli
+    - mon chéri
+    - mondamin
+    - monster munch
+    - mousline
+    - mr kipling
+    - mutti
+    - nabisco
+    - nairn's
+    - napolina
+    - napolitain
+    - nature valley
+    - nescafe
+    - nescafé
+    - nespresso
+    - nesquik
+    - nestle
+    - nestlé
+    - nocilla
+    - nomen
+    - nutella
+    - oatibix
+    - oetker
+    - old el paso
+    - onko
+    - oreo
+    - oryza
+    - ovomaltine
+    - oxo
+    - paille d'or
+    - panzani
+    - patak's
+    - pepito
+    - petit navire
+    - petit écolier
+    - pg tips
+    - pim's
+    - pims
+    - pom'pote
+    - pom'potes
+    - pom-bears
+    - pop-tarts
+    - pot noodle
+    - poulain
+    - prego
+    - pringles
+    - prinzenrolle
+    - progresso
+    - puget
+    - pépito
+    - quaker
+    - quality street
+    - quavers
+    - raffaello
+    - ragu
+    - ready brek
+    - reese's
+    - reeses
+    - reis-fit
+    - rianxeira
+    - rice krispies
+    - rice-a-roni
+    - ricola
+    - ricoré
+    - risi
+    - ritter sport
+    - ritz
+    - robertson's
+    - ronzoni
+    - rowntree's
+    - royco
+    - ruffles
+    - régilait
+    - saint michel
+    - sarson's
+    - saupiquet
+    - savora
+    - saxa
+    - schwartau
+    - schwartz
+    - seeberger
+    - seitenbacher
+    - senseo
+    - sharwood's
+    - shreddies
+    - silver spoon
+    - skippy
+    - skittles
+    - smarties
+    - smucker's
+    - snickers
+    - solís
+    - sonnen bassermann
+    - special k
+    - splenda
+    - st mamet
+    - st michel
+    - starburst
+    - starlux
+    - storck
+    - suchard
+    - sunchips
+    - swanson
+    - sweet baby ray's
+    - südzucker
+    - tassimo
+    - taureau ailé
+    - tchibo
+    - teekanne
+    - tetley
+    - thomy
+    - tic tac
+    - tilda
+    - tipiak
+    - toblerone
+    - toffifee
+    - tosta rica
+    - tostitos
+    - trebor
+    - triscuit
+    - trolli
+    - tuc
+    - tunnock's
+    - twiglets
+    - twinings
+    - twix
+    - twizzlers
+    - typhoo
+    - tyrrells
+    - uncle ben's
+    - uncle bens
+    - vahine
+    - vahiné
+    - vico
+    - walkers
+    - weetabix
+    - welch's
+    - werther's
+    - wheat thins
+    - william saurin
+    - wotsits
+    - wrigley's
+    - ybarra
+    - yogurette
+    - yorkie
+    - yorkshire tea
+    - zentis
+    - ültje
+  drinks:
+    - 7up
+    - adelholzener
+    - affligem
+    - afri-cola
+    - aperol
+    - apollinaris
+    - aquafina
+    - aquarius
+    - asbach
+    - augustiner
+    - bacardi
+    - badoit
+    - baileys
+    - ballantine's
+    - ballantines
+    - beck's
+    - becks
+    - berentzen
+    - bezoya
+    - bifrutas
+    - bionade
+    - bitburger
+    - blossom hill
+    - blue moon
+    - bombay sapphire
+    - bud light
+    - budweiser
+    - campari
+    - canada dry
+    - capri sun
+    - capri-sun
+    - caprisun
+    - captain morgan
+    - carling
+    - carlsberg
+    - chimay
+    - chouffe
+    - clan campbell
+    - club-mate
+    - coca
+    - coca cola
+    - coca-cola
+    - contrex
+    - coors
+    - corona
+    - cristaline
+    - cruzcampo
+    - crystal light
+    - dasani
+    - desperados
+    - don simon
+    - don simón
+    - dr pepper
+    - echo falls
+    - eckes
+    - erdinger
+    - eristoff
+    - estrella damm
+    - estrella galicia
+    - evian
+    - fanta
+    - fever-tree
+    - font vella
+    - fontvella
+    - foster's
+    - franziskaner
+    - freixenet
+    - fritz-kola
+    - fuze tea
+    - gatorade
+    - gerolsteiner
+    - gini
+    - gordon's
+    - gordons
+    - granini
+    - grant's
+    - grimbergen
+    - guinness
+    - hardys
+    - hasseröder
+    - havana club
+    - heineken
+    - hendrick's
+    - hendricks
+    - henkell
+    - highland spring
+    - hoegaarden
+    - hohes c
+    - hépar
+    - innocent
+    - irn bru
+    - irn-bru
+    - jack daniel's
+    - jack daniels
+    - jagermeister
+    - jameson
+    - jever
+    - jim beam
+    - joker
+    - juver
+    - jägermeister
+    - kas
+    - kleiner feigling
+    - kool-aid
+    - kopparberg
+    - krombacher
+    - kronenbourg
+    - köstritzer
+    - lacroix
+    - lanjaron
+    - lanjarón
+    - leffe
+    - licher
+    - lillet
+    - lucozade
+    - magners
+    - mahou
+    - malibu
+    - martini
+    - mezzo mix
+    - michelob
+    - miller lite
+    - minute maid
+    - mirinda
+    - moet
+    - mountain dew
+    - moët
+    - mumm
+    - nestea
+    - oasis
+    - oettinger
+    - orangina
+    - paulaner
+    - pelforth
+    - pepsi
+    - peroni
+    - perrier
+    - pimm's
+    - poland spring
+    - poliakov
+    - powerade
+    - pulco
+    - punica
+    - quézac
+    - radeberger
+    - red bull
+    - ribena
+    - ricard
+    - robinsons
+    - rotkäppchen
+    - rozana
+    - saint-yorre
+    - san miguel
+    - san pellegrino
+    - schweppes
+    - schwip schwap
+    - sinalco
+    - smartwater
+    - smirnoff
+    - snapple
+    - solán de cabras
+    - sprite
+    - st yorre
+    - stella artois
+    - strongbow
+    - suze
+    - teisseire
+    - thatchers
+    - tito's
+    - trina
+    - tropicana
+    - valensina
+    - veltins
+    - veuve clicquot
+    - vilsa
+    - vimto
+    - vittel
+    - voll-damm
+    - volvic
+    - warsteiner
+    - white claw
+    - yellow tail
+    - yuengling
+    - zumosol
+    - évian
+  household:
+    - air wick
+    - airwick
+    - ajax
+    - ambipur
+    - andrex
+    - angel soft
+    - arbre vert
+    - ariel
+    - arm & hammer
+    - asevi
+    - bacofoil
+    - baygon
+    - bonux
+    - brawny
+    - bref wc
+    - cajoline
+    - calgon
+    - canard wc
+    - charmin
+    - cif
+    - cillit bang
+    - clorox
+    - colhogar
+    - cottonelle
+    - cushelle
+    - daz
+    - denkmit
+    - destop
+    - dettol
+    - dixan
+    - domestos
+    - don limpio
+    - downy
+    - duracell
+    - ecover
+    - energizer
+    - fairy
+    - febreze
+    - fewa
+    - finish
+    - frosch
+    - glade
+    - hakle
+    - harpic
+    - hefty
+    - kh-7
+    - l'arbre vert
+    - lenor
+    - lysol
+    - meister proper
+    - micolor
+    - mimosín
+    - mistol
+    - moltonel
+    - monsieur propre
+    - mr clean
+    - mr muscle
+    - mr propre
+    - neutrex
+    - norit
+    - omo
+    - oxiclean
+    - paic
+    - persil
+    - perwoll
+    - pine-sol
+    - pril
+    - quilted northern
+    - rainett
+    - reynolds wrap
+    - sagrotan
+    - saint marc
+    - sanytol
+    - saran wrap
+    - scotch-brite
+    - scottex
+    - sidolin
+    - somat
+    - sopalin
+    - soupline
+    - spontex
+    - spüli
+    - st marc
+    - swiffer
+    - toppits
+    - vanish
+    - varta
+    - vernel
+    - viakal
+    - vileda
+    - wc net
+    - weißer riese
+    - wettex
+    - windex
+    - wipp
+    - wipp express
+    - x-tra
+    - zewa
+    - ziploc
+    - zoflora
+  hygiene:
+    - alverde
+    - aquafresh
+    - aronal
+    - ausonia
+    - aveeno
+    - babylove
+    - balea
+    - biactol
+    - bioderma
+    - blend-a-med
+    - bodyform
+    - bébé cadum
+    - bübchen
+    - cadum
+    - carex
+    - cerave
+    - cetaphil
+    - colgate
+    - corsodyl
+    - crest
+    - deliplus
+    - demak'up
+    - dodot
+    - dop
+    - dove
+    - durex
+    - duschdas
+    - e45
+    - elmex
+    - elseve
+    - elsève
+    - elvive
+    - eucerin
+    - evax
+    - fluocaril
+    - garnier
+    - gillette
+    - gliss
+    - gliss kur
+    - guhl
+    - h&s
+    - head & shoulders
+    - heno de pravia
+    - herbal essences
+    - huggies
+    - imperial leather
+    - isana
+    - johnson's
+    - johnsons
+    - kleenex
+    - kotex
+    - l'oreal
+    - l'oréal
+    - labell
+    - labello
+    - licor del polo
+    - listerine
+    - loreal
+    - loréal
+    - luvs
+    - lynx
+    - macleans
+    - manix
+    - mennen
+    - meridol
+    - mixa
+    - moussel
+    - mustela
+    - narta
+    - nenuco
+    - neutrogena
+    - nivea
+    - odol
+    - olay
+    - old spice
+    - oral b
+    - oral-b
+    - oreal
+    - original source
+    - oréal
+    - pampers
+    - pantene
+    - parodontax
+    - penaten
+    - petit marseillais
+    - playtex
+    - pétrole hahn
+    - q-tips
+    - radox
+    - rexona
+    - right guard
+    - roche-posay
+    - sanex
+    - schauma
+    - schick
+    - schwarzkopf
+    - sebamed
+    - sensodyne
+    - sudocrem
+    - syoss
+    - tahiti
+    - tampax
+    - tempo
+    - tena
+    - timotei
+    - toja
+    - tresemme
+    - tresemmé
+    - uriage
+    - ushuaïa
+    - vania
+    - vaseline
+    - veet
+    - wilkinson
+  pets:
+    - almo nature
+    - animonda
+    - applaws
+    - beneful
+    - blue buffalo
+    - bozita
+    - brekkies
+    - butcher's
+    - canigou
+    - cats best
+    - catsan
+    - chappi
+    - compy
+    - dentastix
+    - dreamies
+    - eukanuba
+    - fancy feast
+    - felix
+    - fido
+    - fresh step
+    - friskies
+    - frolic
+    - go-cat
+    - harringtons
+    - hill's
+    - iams
+    - kitekat
+    - lily's kitchen
+    - meow mix
+    - milk-bone
+    - pedigree
+    - perfect fit
+    - pro plan
+    - purina
+    - real nature
+    - rinti
+    - ronron
+    - royal canin
+    - sanicat
+    - schmackos
+    - select gold
+    - sheba
+    - tidy cats
+    - ultima
+    - vitakraft
+    - webbox
+    - whiskas
+    - winalot
