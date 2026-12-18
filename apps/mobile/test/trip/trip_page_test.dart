@@ -590,6 +590,16 @@ void main() {
       expect(find.text('Finish shopping?'), findsOneWidget);
     });
 
+    testWidgets('offers no finish before there is a list', (tester) async {
+      await pumpShoppingApp(tester);
+
+      final finish = tester.widget<IconButton>(
+        find.widgetWithIcon(IconButton, Icons.done_all),
+      );
+
+      expect(finish.onPressed, isNull);
+    });
+
     testWidgets('says how many items finishing drops', (tester) async {
       await pumpShoppingApp(
         tester,
