@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:domain/domain.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:infrastructure/infrastructure.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
@@ -179,6 +180,22 @@ void main() {
       unawaited(recognizer.listen(SpokenLocale.englishUs));
 
       expect(await first.timeout(const Duration(seconds: 1)), isNull);
+    });
+
+    test('keeps a new listen open when the one before gives up', () {
+      fakeAsync((time) {
+        platform.starts = false;
+        unawaited(recognizer.listen(SpokenLocale.englishUs));
+        time.elapse(const Duration(milliseconds: 30));
+        var ended = false;
+        unawaited(
+          recognizer.listen(SpokenLocale.englishUs).then((_) => ended = true),
+        );
+
+        time.elapse(const Duration(milliseconds: 30));
+
+        expect(ended, isFalse);
+      });
     });
 
     test('stops listening when the shopper is done', () async {

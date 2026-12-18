@@ -56,7 +56,8 @@ final class DeviceSpeechRecognizer implements SpeechRecognizer {
     );
     unawaited(
       Future<void>.delayed(_startGrace, () {
-        if (!_started) _finish(null);
+        // Only this listen: a later one has its own time to start.
+        if (!_started && identical(_heard, heard)) _finish(null);
       }),
     );
     return await heard.future;
