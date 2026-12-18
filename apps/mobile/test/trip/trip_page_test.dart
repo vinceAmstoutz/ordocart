@@ -522,7 +522,7 @@ void main() {
       expect(
         find.descendant(
           of: find.widgetWithText(Card, 'Dairy'),
-          matching: find.text('milk'),
+          matching: find.text('Milk'),
         ),
         findsOneWidget,
       );
