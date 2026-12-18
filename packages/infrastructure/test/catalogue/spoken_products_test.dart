@@ -6,14 +6,14 @@ import 'package:infrastructure/src/catalogue/open_food_facts_aisles.g.dart';
 const Map<SpokenLanguage, Map<String, List<String>>> _said = {
   SpokenLanguage.french: {
     'des knacki et du justin bridou': ['knacki', 'justin bridou'],
-    'de la côte d\'or et des ferrero rocher': ['côte d\'or', 'ferrero rocher'],
-    'du petit marseillais et du l\'oréal': ['petit marseillais', 'oréal'],
+    "de la côte d'or et des ferrero rocher": ["côte d'or", 'ferrero rocher'],
+    "du petit marseillais et du l'oréal": ['petit marseillais', 'oréal'],
     'canard wc, mr propre et du saint marc': [
       'canard wc',
       'mr propre',
       'saint marc',
     ],
-    'du d\'aucy et du géant vert': ['aucy', 'géant vert'],
+    "du d'aucy et du géant vert": ['aucy', 'géant vert'],
     'une bouteille de ricard et du badoit': ['ricard', 'badoit'],
     'des petits lu et du st michel': ['petits lu', 'st michel'],
     'de la vache qui rit, du président et du candia': [
@@ -36,8 +36,8 @@ const Map<SpokenLanguage, Map<String, List<String>>> _said = {
     ],
     'pomme de terre oignon carotte': ['pomme de terre', 'oignon', 'carotte'],
     'oignons rouges ail échalotes': ['oignons rouges', 'ail', 'échalotes'],
-    'gousses d\'ail persil basilic': ['gousses d\'ail', 'persil', 'basilic'],
-    'sirop de menthe jus d\'orange': ['sirop de menthe', 'jus d\'orange'],
+    "gousses d'ail persil basilic": ["gousses d'ail", 'persil', 'basilic'],
+    "sirop de menthe jus d'orange": ['sirop de menthe', "jus d'orange"],
     'menthe fraîche et sirop de menthe': ['menthe fraîche', 'sirop de menthe'],
     'bouillon de poulet et bouillon de légumes': [
       'bouillon de poulet',
@@ -180,9 +180,9 @@ const Map<SpokenLanguage, Map<String, List<String>>> _said = {
   },
   SpokenLanguage.english: {
     'arm & hammer and pine-sol': ['arm & hammer', 'pine-sol'],
-    'a jar of hellmann\'s and some pg tips': ['hellmann\'s', 'pg tips'],
+    "a jar of hellmann's and some pg tips": ["hellmann's", 'pg tips'],
     'head & shoulders and old spice': ['head & shoulders', 'old spice'],
-    'ben & jerry\'s and birds eye': ['ben & jerry\'s', 'birds eye'],
+    "ben & jerry's and birds eye": ["ben & jerry's", 'birds eye'],
     'dr pepper, mountain dew and lucozade': [
       'dr pepper',
       'mountain dew',
