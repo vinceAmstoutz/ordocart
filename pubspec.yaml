@@ -93,7 +93,7 @@ melos:
 
     # ------------------------------------------------------------- mutation
     mutation:
-      description: Mutation testing on the domain package, gated at 100% MSI.
+      description: Mutation testing on the domain, application and infrastructure packages, gated at 100% MSI.
       run: dart run tool/run_mutation.dart
 
     # ----------------------------------------------------------- freshness

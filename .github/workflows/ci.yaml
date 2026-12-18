@@ -134,8 +134,9 @@ jobs:
           retention-days: 7
 
   mutation:
-    name: Mutation (domain, 100% MSI)
+    name: Mutation (domain, application, infrastructure, 100% MSI)
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     outputs:
       badge: ${{ steps.badge.outputs.json }}
     steps:
