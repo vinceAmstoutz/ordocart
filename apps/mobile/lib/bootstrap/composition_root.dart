@@ -16,7 +16,8 @@ final class CompositionRoot {
        lists = DriftShoppingLists(database),
        layouts = DriftStoreLayouts(database),
        memory = DriftSectionMemory(database),
-       languageSettings = DriftLanguageSettings(database);
+       languageSettings = DriftLanguageSettings(database),
+       gestureSettings = DriftGestureSettings(database);
 
   /// Wires the app over the device's own store and microphone.
   new onDevice()
@@ -46,6 +47,9 @@ final class CompositionRoot {
   /// The chosen app language.
   final LanguageSettings languageSettings;
 
+  /// How the shopper swipes items away.
+  final GestureSettings gestureSettings;
+
   /// The trip the shopper drives.
   ShoppingTripCubit trip() => ShoppingTripCubit(
     lists: lists,
@@ -62,6 +66,12 @@ final class CompositionRoot {
 
   /// The language the app speaks and listens in.
   LanguageCubit language() => LanguageCubit(settings: languageSettings);
+
+  /// How items are swiped away.
+  GestureCubit gestures() => GestureCubit(settings: gestureSettings);
+
+  /// The tour of the swipes, shown once.
+  SwipeTourCubit swipeTour() => SwipeTourCubit(settings: gestureSettings);
 
   /// Releases the store.
   Future<void> dispose() => _database.close();

@@ -13,6 +13,7 @@ Future<CompositionRoot> pumpShoppingApp(
   ScriptedSpeech? speech,
   Locale deviceLocale = const Locale('en', 'US'),
   DateTime? today,
+  bool firstStart = false,
 }) async {
   final root = CompositionRoot(
     database: AppDatabase.inMemory(),
@@ -20,6 +21,8 @@ Future<CompositionRoot> pumpShoppingApp(
     clock: StoppedClock(today ?? DateTime(2026, 12, 14)),
   );
   addTearDown(root.dispose);
+  // Past the first start, the tour of the swipes was already seen.
+  if (!firstStart) await root.gestureSettings.sawSwipeTour();
   await tester.pumpWidget(ShoppingApp(root: root, deviceLocale: deviceLocale));
   await tester.pumpAndSettle();
   return root;

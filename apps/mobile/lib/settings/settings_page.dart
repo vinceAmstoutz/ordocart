@@ -22,23 +22,50 @@ class SettingsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     final language = context.watch<LanguageCubit>();
+    final gestures = context.watch<GestureCubit>();
     return Scaffold(
       appBar: AppBar(title: Text(strings.settings)),
-      body: ListTile(
-        title: Text(strings.language),
-        trailing: DropdownButton<SpokenLocale?>(
-          value: (language.state?.followsDevice ?? true)
-              ? null
-              : language.state?.locale,
-          onChanged: (chosen) => chosen == null
-              ? language.followDevice()
-              : language.choose(chosen),
-          items: [
-            DropdownMenuItem(child: Text(strings.systemLanguage)),
-            for (final MapEntry(key: value, value: name) in _endonyms.entries)
-              DropdownMenuItem(value: value, child: Text(name)),
-          ],
-        ),
+      body: ListView(
+        children: [
+          ListTile(
+            title: Text(strings.language),
+            trailing: DropdownButton<SpokenLocale?>(
+              value: (language.state?.followsDevice ?? true)
+                  ? null
+                  : language.state?.locale,
+              onChanged: (chosen) => chosen == null
+                  ? language.followDevice()
+                  : language.choose(chosen),
+              items: [
+                DropdownMenuItem(child: Text(strings.systemLanguage)),
+                for (final MapEntry(key: value, value: name)
+                    in _endonyms.entries)
+                  DropdownMenuItem(value: value, child: Text(name)),
+              ],
+            ),
+          ),
+          ListTile(
+            title: Text(strings.deleteBySwipe),
+            subtitle: Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: SegmentedButton<SwipeSide>(
+                segments: [
+                  ButtonSegment(
+                    value: SwipeSide.left,
+                    label: Text(strings.swipeLeft),
+                  ),
+                  ButtonSegment(
+                    value: SwipeSide.right,
+                    label: Text(strings.swipeRight),
+                  ),
+                ],
+                selected: {gestures.state},
+                onSelectionChanged: (chosen) =>
+                    gestures.deleteOn(chosen.single),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

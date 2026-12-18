@@ -3,6 +3,7 @@ library;
 
 export 'src/catalogue/open_food_facts_aisles.g.dart';
 export 'src/persistence/app_database.dart';
+export 'src/persistence/drift_gesture_settings.dart';
 export 'src/persistence/drift_language_settings.dart';
 export 'src/persistence/drift_section_memory.dart';
 export 'src/persistence/drift_shopping_lists.dart';

@@ -14,6 +14,7 @@ import 'package:ordocart/trip/all_in_basket.dart';
 import 'package:ordocart/trip/basket_progress.dart';
 import 'package:ordocart/trip/list_title.dart';
 import 'package:ordocart/trip/shop_switcher.dart';
+import 'package:ordocart/trip/swipe_tour.dart';
 
 /// The list being shopped, in the order the shop is walked.
 class TripPage extends StatelessWidget {
@@ -23,100 +24,114 @@ class TripPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(
-        actions: [
-          IconButton(
-            tooltip: strings.shops,
-            icon: const Icon(Icons.storefront),
-            onPressed: () => Navigator.of(
-              context,
-            ).push(MaterialPageRoute<void>(builder: (_) => const ShopPage())),
-          ),
-          IconButton(
-            tooltip: strings.settings,
-            icon: const Icon(Icons.settings),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const SettingsPage()),
+    return BlocListener<SwipeTourCubit, bool>(
+      // On the first start, what the swipes do is shown once.
+      listenWhen: (_, due) => due,
+      listener: (context, _) async {
+        final tour = context.read<SwipeTourCubit>();
+        await showModalBottomSheet<void>(
+          context: context,
+          isScrollControlled: true,
+          builder: (_) => const SwipeTour(),
+        );
+        await tour.seen();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          actions: [
+            IconButton(
+              tooltip: strings.shops,
+              icon: const Icon(Icons.storefront),
+              onPressed: () => Navigator.of(
+                context,
+              ).push(MaterialPageRoute<void>(builder: (_) => const ShopPage())),
             ),
-          ),
-          IconButton(
-            tooltip: strings.finishTrip,
-            icon: const Icon(Icons.done_all),
-            onPressed: () => context.read<ShoppingTripCubit>().finish(),
-          ),
-        ],
-        // The list's name gets the whole width, under the actions, so long
-        // names and long words still fit.
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(BasketProgress.size + 20),
-          child: BlocBuilder<ShoppingTripCubit, TripState>(
-            builder: (context, trip) => Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-              child: Row(
-                spacing: 14,
-                children: [
-                  if (trip.items.isNotEmpty) BasketProgress(trip.items),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        switch (trip.list) {
-                          null => Text(strings.appTitle, style: _titleStyle),
-                          final list => InkWell(
-                            onTap: () => _rename(context, list),
-                            child: Text(
-                              strings.listTitle(list.name),
-                              style: _titleStyle,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        },
-                        const ShopSwitcher(),
-                      ],
-                    ),
-                  ),
-                ],
+            IconButton(
+              tooltip: strings.settings,
+              icon: const Icon(Icons.settings),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const SettingsPage()),
               ),
             ),
-          ),
-        ),
-      ),
-      body: BlocListener<ShopCubit, ShopState>(
-        // The walking order follows the shop map, so re-walk the list
-        // whenever the map changes, filing what waited for a new aisle.
-        listener: (context, _) =>
-            context.read<ShoppingTripCubit>().fileUnfiled(context.spokenLocale),
-        child: Column(
-          children: [
-            Expanded(
-              child: BlocBuilder<ShoppingTripCubit, TripState>(
-                builder: (context, trip) => trip.items.isEmpty
-                    ? const _EmptyTrip()
-                    : ListView(
-                        padding: clearOfAddButtons,
-                        children: [
-                          if (trip.items.every(
-                            (item) => item.status != ItemStatus.pending,
-                          ))
-                            const AllInBasket(),
-                          for (final (aisle, items) in _byAisle(
-                            trip.items,
-                            context.watch<ShopCubit>().state.active,
-                          ))
-                            AisleCard(aisle: aisle, items: items),
-                        ],
-                      ),
-              ),
+            IconButton(
+              tooltip: strings.finishTrip,
+              icon: const Icon(Icons.done_all),
+              onPressed: () => context.read<ShoppingTripCubit>().finish(),
             ),
           ],
+          // The list's name gets the whole width, under the actions, so long
+          // names and long words still fit.
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(BasketProgress.size + 20),
+            child: BlocBuilder<ShoppingTripCubit, TripState>(
+              builder: (context, trip) => Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                child: Row(
+                  spacing: 14,
+                  children: [
+                    if (trip.items.isNotEmpty) BasketProgress(trip.items),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          switch (trip.list) {
+                            null => Text(strings.appTitle, style: _titleStyle),
+                            final list => InkWell(
+                              onTap: () => _rename(context, list),
+                              child: Text(
+                                strings.listTitle(list.name),
+                                style: _titleStyle,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          },
+                          const ShopSwitcher(),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
         ),
+        body: BlocListener<ShopCubit, ShopState>(
+          // The walking order follows the shop map, so re-walk the list
+          // whenever the map changes, filing what waited for a new aisle.
+          listener: (context, _) => context
+              .read<ShoppingTripCubit>()
+              .fileUnfiled(context.spokenLocale),
+          child: Column(
+            children: [
+              Expanded(
+                child: BlocBuilder<ShoppingTripCubit, TripState>(
+                  builder: (context, trip) => trip.items.isEmpty
+                      ? const _EmptyTrip()
+                      : ListView(
+                          padding: clearOfAddButtons,
+                          children: [
+                            if (trip.items.every(
+                              (item) => item.status != ItemStatus.pending,
+                            ))
+                              const AllInBasket(),
+                            for (final (aisle, items) in _byAisle(
+                              trip.items,
+                              context.watch<ShopCubit>().state.active,
+                            ))
+                              AisleCard(aisle: aisle, items: items),
+                          ],
+                        ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        // Both ways of adding share one bar along the thumb: speaking, the
+        // usual way, takes most of it.
+        floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+        floatingActionButton: const AddBar(),
       ),
-      // Both ways of adding share one bar along the thumb: speaking, the
-      // usual way, takes most of it.
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-      floatingActionButton: const AddBar(),
     );
   }
 

@@ -2,16 +2,19 @@
 library;
 
 export 'src/ports/clock.dart';
+export 'src/ports/gesture_settings.dart';
 export 'src/ports/id_factory.dart';
 export 'src/ports/language_settings.dart';
 export 'src/ports/section_memory.dart';
 export 'src/ports/shopping_list_repository.dart';
 export 'src/ports/speech_recognizer.dart';
 export 'src/ports/store_layout_repository.dart';
+export 'src/state/gesture_cubit.dart';
 export 'src/state/language_cubit.dart';
 export 'src/state/shop_cubit.dart';
 export 'src/state/shop_state.dart';
 export 'src/state/shopping_trip_cubit.dart';
+export 'src/state/swipe_tour_cubit.dart';
 export 'src/state/trip_state.dart';
 export 'src/usecases/add_section.dart';
 export 'src/usecases/add_spoken_items.dart';

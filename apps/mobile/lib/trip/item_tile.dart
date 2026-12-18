@@ -20,6 +20,9 @@ class ItemTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final trip = context.read<ShoppingTripCubit>();
+    final deletes = context.watch<GestureCubit>().state == SwipeSide.left
+        ? DismissDirection.endToStart
+        : DismissDirection.startToEnd;
     final strings = AppLocalizations.of(context);
     final shops = context.watch<ShopCubit>().state;
     final shop = shops.active;
@@ -27,28 +30,39 @@ class ItemTile extends StatelessWidget {
       for (final candidate in shops.shops)
         if (candidate.id != shop?.id) candidate,
     ];
+    final colors = Theme.of(context).colorScheme;
+    // What a swipe in [direction] does, shown from the edge it uncovers.
+    Widget swipeShown(DismissDirection direction) {
+      final alignment = direction == DismissDirection.startToEnd
+          ? Alignment.centerLeft
+          : Alignment.centerRight;
+      return direction == deletes
+          ? _SwipeAction(
+              icon: Icons.delete_outline,
+              label: strings.remove,
+              alignment: alignment,
+              color: colors.errorContainer,
+            )
+          : _SwipeAction(
+              icon: Icons.redo,
+              label: strings.nextList,
+              alignment: alignment,
+              color: colors.tertiaryContainer,
+            );
+    }
+
     return Dismissible(
       key: ValueKey(item.id),
       // Carried over, the item stays on this list until the trip ends, so
       // it springs back; deleted, it goes.
       confirmDismiss: (direction) async {
-        if (direction == DismissDirection.endToStart) return true;
+        if (direction == deletes) return true;
         await trip.markNotStocked(item.id);
         return false;
       },
       onDismissed: (_) => trip.remove(item.id),
-      background: _SwipeAction(
-        icon: Icons.redo,
-        label: strings.nextList,
-        alignment: Alignment.centerLeft,
-        color: Theme.of(context).colorScheme.tertiaryContainer,
-      ),
-      secondaryBackground: _SwipeAction(
-        icon: Icons.delete_outline,
-        label: strings.remove,
-        alignment: Alignment.centerRight,
-        color: Theme.of(context).colorScheme.errorContainer,
-      ),
+      background: swipeShown(DismissDirection.startToEnd),
+      secondaryBackground: swipeShown(DismissDirection.endToStart),
       child: ListTile(
         leading: Checkbox(
           value: item.status == ItemStatus.inBasket,
