@@ -65,6 +65,54 @@ void main() {
       expect(_parse('a dozen eggs').single.quantity.amount, 12);
     });
 
+    test('takes "une douzaine" as twelve', () {
+      final item = _parse("une douzaine d'œufs", SpokenLanguage.french).single;
+
+      expect(item.quantity.amount, 12);
+      expect(item.label, ItemLabel('œufs'));
+    });
+
+    test('takes "una docena" as twelve', () {
+      final item = _parse(
+        'una docena de huevos',
+        SpokenLanguage.spanish,
+      ).single;
+
+      expect(item.quantity.amount, 12);
+      expect(item.label, ItemLabel('huevos'));
+    });
+
+    test('takes "ein Dutzend" as twelve', () {
+      final item = _parse('ein Dutzend Eier', SpokenLanguage.german).single;
+
+      expect(item.quantity.amount, 12);
+      expect(item.label, ItemLabel('Eier'));
+    });
+
+    test('takes "two dozen" as twenty-four', () {
+      expect(_parse('two dozen eggs').single.quantity.amount, 24);
+    });
+
+    test('takes "deux douzaines" as twenty-four', () {
+      expect(
+        _parse(
+          "deux douzaines d'œufs",
+          SpokenLanguage.french,
+        ).single.quantity.amount,
+        24,
+      );
+    });
+
+    test('takes "dos docenas" as twenty-four', () {
+      expect(
+        _parse(
+          'dos docenas de huevos',
+          SpokenLanguage.spanish,
+        ).single.quantity.amount,
+        24,
+      );
+    });
+
     test('takes the word after the amount as its unit', () {
       final item = _parse('two litres milk').single;
 
@@ -112,10 +160,71 @@ void main() {
       );
     });
 
+    test('keeps what was asked for before the next thing to buy', () {
+      expect(
+        [
+          for (final item in _parse('I need butter and some ham'))
+            item.label.value,
+        ],
+        ['butter', 'ham'],
+      );
+    });
+
+    test('drops the article "unos" before what to buy', () {
+      expect(
+        _parse('unos huevos', SpokenLanguage.spanish).single.label.value,
+        'huevos',
+      );
+    });
+
+    test('drops "s\'il te plaît" after what to buy', () {
+      expect(
+        _parse(
+          "du lait s'il te plaît",
+          SpokenLanguage.french,
+        ).single.label.value,
+        'lait',
+      );
+    });
+
+    test('drops the verb said after what to buy in German', () {
+      expect(
+        _parse(
+          'bitte Milch hinzufügen',
+          SpokenLanguage.german,
+        ).single.label.value,
+        'Milch',
+      );
+    });
+
+    test('drops a reminder not to forget what to buy', () {
+      expect(
+        _parse('no olvides el pan', SpokenLanguage.spanish).single.label.value,
+        'pan',
+      );
+    });
+
+    test('drops a reminder not to forget what to buy in German', () {
+      expect(
+        _parse(
+          'vergiss das Brot nicht',
+          SpokenLanguage.german,
+        ).single.label.value,
+        'Brot',
+      );
+    });
+
     test('drops an article joined to the word by an apostrophe', () {
       expect(
         _parse("j'ai besoin d'œufs", SpokenLanguage.french).single.label.value,
         'œufs',
+      );
+    });
+
+    test('drops the elided article of "de l\'"', () {
+      expect(
+        _parse("de l'huile", SpokenLanguage.french).single.label.value,
+        'huile',
       );
     });
 
@@ -211,6 +320,7 @@ void main() {
           'pain de mie': SeededSection.bakery,
           'café': SeededSection.dryGoods,
           'tomate': SeededSection.produce,
+          'huile': SeededSection.dryGoods,
         },
       },
     );
@@ -228,6 +338,26 @@ void main() {
 
     test('starts a new line at an article before another product', () {
       expect(labels('lait le pain'), ['lait', 'pain']);
+    });
+
+    test('starts a new line at "de la" before another product', () {
+      expect(labels('lait de la tomate'), ['lait', 'tomate']);
+    });
+
+    test('knows a product said with an elided article', () {
+      expect(labels("de l'huile du lait"), ['huile', 'lait']);
+    });
+
+    test('starts a new line at "de l\'" before another product', () {
+      expect(labels("lait de l'huile"), ['lait', 'huile']);
+    });
+
+    test('keeps an article after a word that is not a partitive', () {
+      expect(labels('café sans la tomate'), ['café sans la tomate']);
+    });
+
+    test('keeps a partitive said last', () {
+      expect(labels('lait de'), ['lait']);
     });
 
     test('keeps an article that a word it does not know follows', () {

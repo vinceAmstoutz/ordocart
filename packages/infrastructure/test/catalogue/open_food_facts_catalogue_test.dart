@@ -7,7 +7,15 @@ import 'package:infrastructure/infrastructure.dart';
 const Map<SeededSection, Map<String, List<String>>> _typical = {
   SeededSection.produce: {
     'en': ['apples', 'bananas', 'tomatoes', 'carrots', 'potatoes', 'lettuce'],
-    'fr': ['pommes', 'bananes', 'tomates', 'carottes', 'poireaux', 'légumes'],
+    'fr': [
+      'pommes',
+      'bananes',
+      'tomates',
+      'carottes',
+      'poireaux',
+      'légumes',
+      'persil',
+    ],
     'es': ['manzanas', 'plátanos', 'tomates', 'zanahorias', 'patatas'],
     'de': ['Äpfel', 'Bananen', 'Tomaten', 'Karotten', 'Kartoffeln'],
   },
@@ -57,7 +65,7 @@ const Map<SeededSection, Map<String, List<String>>> _typical = {
     'en': ['laundry detergent', 'dishwashing liquid'],
     'fr': ['lessive', 'liquide vaisselle'],
     'es': ['detergente'],
-    'de': ['Waschmittel', 'Spülmittel'],
+    'de': ['Waschmittel', 'Spülmittel', 'Persil'],
   },
   SeededSection.hygiene: {
     'en': ['shampoo', 'toothpaste', 'deodorant'],
@@ -118,6 +126,7 @@ const Map<SeededSection, List<String>> _brands = {
   ],
   SeededSection.drinks: [
     'Coca-Cola',
+    'Coca',
     'Coca Cola',
     'Pepsi',
     'Fanta',
@@ -136,7 +145,6 @@ const Map<SeededSection, List<String>> _brands = {
   ],
   SeededSection.household: [
     'Ariel',
-    'Persil',
     'Fairy',
     'Finish',
     'Sopalin',

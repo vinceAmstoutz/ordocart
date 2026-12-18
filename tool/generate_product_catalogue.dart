@@ -72,7 +72,10 @@ Future<void> main() async {
   for (final MapEntry(key: aisle, value: names) in brands.entries) {
     for (final name in (names as YamlList).cast<String>()) {
       for (final language in languages.values) {
-        aisles[language]![name.toLowerCase()] = aisle as String;
+        aisles[language]!.putIfAbsent(
+          name.toLowerCase(),
+          () => aisle as String,
+        );
       }
     }
   }

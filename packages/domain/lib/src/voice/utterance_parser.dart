@@ -60,11 +60,12 @@ class UtteranceParser {
     var nameEnd = 0;
     for (var index = 0; index < fragment.length; index++) {
       if (index >= nameEnd) {
-        final length = _catalogue.longestNameAt(fragment, index, language);
+        final length = _nameLengthAt(fragment, index, language, lexicon);
+        final determiner = _determinerLength(fragment, index, lexicon);
         final opensAnother =
             afterName &&
-            lexicon.articles.contains(fragment[index].toLowerCase()) &&
-            _catalogue.longestNameAt(fragment, index + 1, language) > 0;
+            determiner > 0 &&
+            _nameLengthAt(fragment, index + determiner, language, lexicon) > 0;
         if ((length > 0 && afterName) || opensAnother) {
           yield current;
           current = <String>[];
@@ -75,6 +76,36 @@ class UtteranceParser {
       current.add(fragment[index]);
     }
     yield current;
+  }
+
+  /// How many words of [fragment] from [index] name a product the catalogue
+  /// knows, an article elided onto the first one aside: "l'huile".
+  int _nameLengthAt(
+    List<String> fragment,
+    int index,
+    SpokenLanguage language,
+    Lexicon lexicon,
+  ) {
+    final bare = [
+      for (final (at, word) in fragment.indexed)
+        if (at == index) _elidedFiller(word, lexicon) ?? word else word,
+    ];
+    return _catalogue.longestNameAt(bare, index, language);
+  }
+
+  /// How many words of [fragment] from [index] introduce a thing to buy:
+  /// one for an article, "**des** œufs", two for a partitive, "**de la**
+  /// farine", one for a partitive before an elided article, "**de** l'huile",
+  /// and none otherwise.
+  int _determinerLength(List<String> fragment, int index, Lexicon lexicon) {
+    if (lexicon.articles.contains(fragment[index].toLowerCase())) return 1;
+    final partitive = lexicon.partitives.contains(
+      fragment[index].toLowerCase(),
+    );
+    final next = fragment.skip(index + 1).firstOrNull;
+    if (!partitive || next == null) return 0;
+    if (lexicon.articles.contains(next.toLowerCase())) return 2;
+    return _elidedFiller(next, lexicon) == null ? 0 : 1;
   }
 
   List<List<String>> _split(String piece, Lexicon lexicon) {
@@ -123,9 +154,15 @@ class UtteranceParser {
   /// verbs of asking, which product names lack: when an article or an amount
   /// follows such words, what to buy starts there ("est-ce que tu peux
   /// rajouter du lait"); otherwise the request words leading the sentence go
-  /// ("il me faut œufs").
+  /// ("il me faut œufs"). Only the first thing asked for is searched, so the
+  /// products said before the next one stay: "I need butter and some ham".
   List<String> _withoutRequest(List<String> spoken, Lexicon lexicon) {
-    final start = spoken.indexWhere((token) => _opensProduct(token, lexicon));
+    final firstThing = spoken.takeWhile(
+      (token) => !lexicon.conjunctions.contains(token.toLowerCase()),
+    );
+    final start = firstThing.toList().indexWhere(
+      (token) => _opensProduct(token, lexicon),
+    );
     if (start > 0 &&
         spoken.take(start).any((token) => _isRequest(token, lexicon))) {
       return spoken.sublist(start);
@@ -158,8 +195,15 @@ class UtteranceParser {
       return null;
     }
 
-    final amount = _amount(tokens.first, lexicon);
+    var amount = _amount(tokens.first, lexicon);
     var index = amount == null ? 0 : 1;
+    if (amount != null && index < tokens.length) {
+      final multiplier = lexicon.multipliers[tokens[index].toLowerCase()];
+      if (multiplier != null) {
+        amount *= multiplier;
+        index += 1;
+      }
+    }
 
     // A unit is only read directly after an amount. "two litres milk" has one;
     // "two apples" does not, and treating the thing itself as a unit would
@@ -199,12 +243,17 @@ class UtteranceParser {
     );
   }
 
-  /// Drops the courtesy said after a product: "pan por favor".
+  /// Drops the courtesy said after a product, "pan por favor", and the end
+  /// of a request said last, as German puts its verbs: "Milch hinzufügen".
   Iterable<String> _withoutTrailingFillers(
     List<String> tokens,
     Lexicon lexicon,
   ) => tokens.reversed
-      .skipWhile((token) => lexicon.fillers.contains(token.toLowerCase()))
+      .skipWhile(
+        (token) =>
+            lexicon.fillers.contains(token.toLowerCase()) ||
+            _isRequest(token, lexicon),
+      )
       .toList()
       .reversed;
 
