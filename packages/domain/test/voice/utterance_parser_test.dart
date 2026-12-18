@@ -65,6 +65,34 @@ void main() {
       expect(_parse('a dozen eggs').single.quantity.amount, 12);
     });
 
+    test('takes "une douzaine" as twelve', () {
+      final item = _parse("une douzaine d'œufs", SpokenLanguage.french).single;
+
+      expect(item.quantity.amount, 12);
+      expect(item.label, ItemLabel('œufs'));
+    });
+
+    test('takes "una docena" as twelve', () {
+      final item = _parse(
+        'una docena de huevos',
+        SpokenLanguage.spanish,
+      ).single;
+
+      expect(item.quantity.amount, 12);
+      expect(item.label, ItemLabel('huevos'));
+    });
+
+    test('takes "ein Dutzend" as twelve', () {
+      final item = _parse('ein Dutzend Eier', SpokenLanguage.german).single;
+
+      expect(item.quantity.amount, 12);
+      expect(item.label, ItemLabel('Eier'));
+    });
+
+    test('takes "two dozen" as twenty-four', () {
+      expect(_parse('two dozen eggs').single.quantity.amount, 24);
+    });
+
     test('takes the word after the amount as its unit', () {
       final item = _parse('two litres milk').single;
 

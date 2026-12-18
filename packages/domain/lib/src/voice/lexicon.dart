@@ -18,6 +18,7 @@ class Lexicon {
     required this.units,
     this.singularArticles = const <String>{},
     this.partitives = const <String>{},
+    this.multipliers = const <String, double>{},
     this.homophones = const <String, String>{},
   });
 
@@ -51,6 +52,9 @@ class Lexicon {
 
   /// Numbers as they are spoken.
   final Map<String, double> numbers;
+
+  /// Words multiplying the amount said before them: "une **douzaine**".
+  final Map<String, double> multipliers;
 
   /// Units as they are spoken, including their abbreviations.
   final Map<String, MeasurementUnit> units;
@@ -98,6 +102,7 @@ class Lexicon {
       articles: <String>{'a', 'an', 'the', 'some'},
       singularArticles: <String>{'a', 'an'},
       fillers: <String>{'a', 'an', 'the', 'of', 'some', 'please'},
+      multipliers: <String, double>{'dozen': 12},
       numbers: <String, double>{
         'one': 1,
         'two': 2,
@@ -192,6 +197,7 @@ class Lexicon {
       articles: <String>{'du', 'des', 'un', 'une', 'le', 'la', 'les'},
       singularArticles: <String>{'du', 'le', 'la'},
       partitives: <String>{'de'},
+      multipliers: <String, double>{'douzaine': 12, 'douzaines': 12},
       fillers: <String>{'de', 'du', 'des', "d'", "l'", 'la', 'le', 'les'},
       numbers: <String, double>{
         'un': 1,
@@ -259,6 +265,7 @@ class Lexicon {
       },
       articles: <String>{'un', 'una', 'unos', 'unas', 'el', 'la', 'los', 'las'},
       singularArticles: <String>{'el', 'la'},
+      multipliers: <String, double>{'docena': 12, 'docenas': 12},
       fillers: <String>{'de', 'del', 'la', 'el', 'los', 'las', 'por', 'favor'},
       numbers: <String, double>{
         'un': 1,
@@ -338,6 +345,7 @@ class Lexicon {
         'den',
       },
       fillers: <String>{'der', 'die', 'das', 'von', 'bitte'},
+      multipliers: <String, double>{'dutzend': 12},
       numbers: <String, double>{
         'ein': 1,
         'eine': 1,
