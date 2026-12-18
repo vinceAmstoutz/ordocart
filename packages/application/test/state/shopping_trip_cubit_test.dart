@@ -247,6 +247,22 @@ void main() {
       ]);
     });
 
+    test('keeps what was typed while an item was ticked off', () async {
+      await seedMilk();
+      final cubit = trip();
+
+      await Future.wait([
+        cubit.type('eggs', SpokenLocale.englishUs),
+        cubit.pickUp(Id<ShoppingItem>('milk')),
+      ]);
+
+      final list = await lists.findOpen();
+      expect(list.single.items.map((item) => item.status), <ItemStatus>[
+        ItemStatus.inBasket,
+        ItemStatus.pending,
+      ]);
+    });
+
     test('carries on with the next action after one fails', () async {
       await seedMilkAndBread();
       final cubit = trip();
