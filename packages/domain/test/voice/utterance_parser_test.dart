@@ -406,6 +406,13 @@ void main() {
       expect(item.label, ItemLabel('patatas fritas'));
     });
 
+    test('counts a bag in German', () {
+      final item = _parse('ein Beutel Chips', SpokenLanguage.german).single;
+
+      expect(item.quantity, Quantity(1, MeasurementUnit.bag));
+      expect(item.label, ItemLabel('Chips'));
+    });
+
     test('keeps a unit word asked for alone', () {
       expect(_parse('a bottle').single.label.value, 'bottle');
     });
