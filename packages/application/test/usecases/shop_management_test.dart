@@ -142,9 +142,29 @@ void main() {
       final gone = await create(SectionName('Corner market'));
       final kept = await create(SectionName('Lidl'));
 
-      await DeleteShop(layouts: layouts)(gone.id);
+      await DeleteShop(layouts: layouts, lists: InMemoryShoppingLists())(
+        gone.id,
+      );
 
       expect((await layouts.findAll()).map((s) => s.id), [kept.id]);
+    });
+
+    test('keeps its lists, tied to no shop', () async {
+      final lists = InMemoryShoppingLists();
+      final gone = await CreateShop(layouts: layouts, ids: ids)(
+        SectionName('Corner market'),
+      );
+      await lists.save(
+        ShoppingList.opened(
+          id: Id<ShoppingList>('weekly'),
+          name: CustomListName('Weekly'),
+          shopId: gone.id,
+        ),
+      );
+
+      await DeleteShop(layouts: layouts, lists: lists)(gone.id);
+
+      expect((await lists.findAll()).single.shopId, isNull);
     });
   });
 

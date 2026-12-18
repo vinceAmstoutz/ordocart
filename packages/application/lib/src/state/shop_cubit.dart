@@ -1,4 +1,5 @@
 import 'package:application/src/ports/id_factory.dart';
+import 'package:application/src/ports/shopping_list_repository.dart';
 import 'package:application/src/ports/store_layout_repository.dart';
 import 'package:application/src/state/shop_state.dart';
 import 'package:application/src/usecases/add_section.dart';
@@ -15,18 +16,21 @@ import 'package:domain/domain.dart';
 /// The map of the shops: which aisles they have and in what order they are
 /// walked.
 final class ShopCubit extends Cubit<ShopState> {
-  /// Creates the cubit over the stored layouts.
-  new({required StoreLayoutRepository layouts, required IdFactory ids})
-    : _layouts = layouts,
-      _createShop = CreateShop(layouts: layouts, ids: ids),
-      _moveSection = MoveSection(layouts: layouts),
-      _chooseShop = ChooseShop(layouts: layouts),
-      _addSection = AddSection(layouts: layouts, ids: ids),
-      _removeSection = RemoveSection(layouts: layouts),
-      _renameShop = RenameShop(layouts: layouts),
-      _duplicateShop = DuplicateShop(layouts: layouts, ids: ids),
-      _deleteShop = DeleteShop(layouts: layouts),
-      super(const ShopState());
+  /// Creates the cubit over the stored layouts and lists.
+  new({
+    required StoreLayoutRepository layouts,
+    required ShoppingListRepository lists,
+    required IdFactory ids,
+  }) : _layouts = layouts,
+       _createShop = CreateShop(layouts: layouts, ids: ids),
+       _moveSection = MoveSection(layouts: layouts),
+       _chooseShop = ChooseShop(layouts: layouts),
+       _addSection = AddSection(layouts: layouts, ids: ids),
+       _removeSection = RemoveSection(layouts: layouts),
+       _renameShop = RenameShop(layouts: layouts),
+       _duplicateShop = DuplicateShop(layouts: layouts, ids: ids),
+       _deleteShop = DeleteShop(layouts: layouts, lists: lists),
+       super(const ShopState());
 
   final StoreLayoutRepository _layouts;
   final CreateShop _createShop;

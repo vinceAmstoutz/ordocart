@@ -10,7 +10,11 @@ void main() {
 
   setUp(() => layouts = InMemoryStoreLayouts());
 
-  ShopCubit shops() => ShopCubit(layouts: layouts, ids: SequentialIds());
+  ShopCubit shops() => ShopCubit(
+    layouts: layouts,
+    lists: InMemoryShoppingLists(),
+    ids: SequentialIds(),
+  );
 
   group('ShopCubit', () {
     blocTest<ShopCubit, ShopState>(

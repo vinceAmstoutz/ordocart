@@ -164,6 +164,21 @@ void main() {
       expect(list.items.single.label, ItemLabel('milk'));
     });
 
+    test('leaves its shop, keeping its name, state and items', () {
+      final walked = _openList()
+          .renamed(CustomListName('Party'))
+          .add(_item('i1', 'milk'))
+          .walkedIn(Id<StoreLayout>('s1'));
+
+      final list = walked.close().list.withoutShop();
+
+      expect(list.shopId, isNull);
+      expect(list.id, walked.id);
+      expect(list.name, CustomListName('Party'));
+      expect(list.status, ListStatus.closed);
+      expect(list.items.single.label, ItemLabel('milk'));
+    });
+
     test('stays tied to the shop it was opened for', () {
       final list = ShoppingList.opened(
         id: Id<ShoppingList>('l1'),
