@@ -93,7 +93,28 @@ extras:
     fishmonger: [merluza]
     dryGoods: [aceite de oliva]
   english:
-    household: [dishwashing liquid]
+    household:
+      - dishwashing liquid
+      - washing up liquid
+      - dish soap
+      - dishwasher tablets
+      - bin bags
+      - trash bags
+      - kitchen roll
+      - paper towels
+      - toilet paper
+      - aluminium foil
+      - cling film
+      - baking paper
+      - sponges
+      - bleach
+      - fabric softener
+      - cleaner
+      - air freshener
+      - rubber gloves
+      - disinfectant
+      - batteries
+      - light bulbs
   french:
     dryGoods: [sel, "huile d'olive", céréales]
     produce: [salade, persil]
