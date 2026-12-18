@@ -78,8 +78,8 @@ class AddBar extends StatelessWidget {
   /// the shopper first says which shop the new list is for.
   Future<bool> _shopChosenFor(BuildContext context) async {
     final shops = context.read<ShopCubit>();
-    if (context.read<ShoppingTripCubit>().state.list != null ||
-        shops.state.shops.length < 2) {
+    final trip = context.read<ShoppingTripCubit>();
+    if (trip.state.list != null || shops.state.shops.length < 2) {
       return true;
     }
     final strings = AppLocalizations.of(context);
@@ -90,6 +90,8 @@ class AddBar extends StatelessWidget {
     );
     if (chosen == null) return false;
     await shops.choose(chosen.id);
+    // The list is opened now, so the answer holds even if nothing is said.
+    await trip.open();
     return true;
   }
 
