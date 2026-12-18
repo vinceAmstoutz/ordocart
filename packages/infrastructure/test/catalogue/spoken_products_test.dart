@@ -9,7 +9,7 @@ const Map<SpokenLanguage, Map<String, List<String>>> _said = {
     'lait des œufs la farine': ['lait', 'œufs', 'farine'],
     '2 lait des œufs': ['lait', 'œufs'],
     'Du lait des oeufs': ['lait', 'oeufs'],
-    'Du laits des oeufs': ['laits', 'oeufs'],
+    'Du laits des oeufs': ['lait', 'oeufs'],
     'côte de porc viande hachée': ['côte de porc', 'viande hachée'],
     'sauce à la tomate': ['sauce à la tomate'],
     'sauce tomate': ['sauce tomate'],
