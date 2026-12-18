@@ -279,6 +279,13 @@ void main() {
       expect(item.quantity, Quantity(14, MeasurementUnit.piece));
     });
 
+    test('reads eggs the recogniser wrote as "yeux"', () {
+      expect(
+        _parse('des yeux', SpokenLanguage.french).single.label.value,
+        'œufs',
+      );
+    });
+
     test('keeps what follows the amount, however the request was put', () {
       final item = _parse(
         'il me faudrait vraiment 2 bananes',
