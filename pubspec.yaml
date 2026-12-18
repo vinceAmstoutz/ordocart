@@ -83,7 +83,10 @@ melos:
       description: Run every suite with coverage and enforce the thresholds.
       run: |
         set -e
-        melos exec --no-flutter --dir-exists=test -- dart test --coverage=coverage
+        # One package at a time, and a suite that cannot load fails instead of
+        # waiting for ever: under load, the VM service that gathers coverage
+        # can drop a suite's connection, and the runner then never exits.
+        melos exec --concurrency=1 --no-flutter --dir-exists=test -- dart test --coverage=coverage --suite-load-timeout=2m
         melos exec --no-flutter --dir-exists=test -- dart run coverage:format_coverage --lcov --in=coverage --out=coverage/lcov.info --report-on=lib
         melos exec --flutter --dir-exists=test -- flutter test --coverage
         dart run tool/check_coverage.dart
