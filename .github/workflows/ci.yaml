@@ -96,6 +96,9 @@ jobs:
   test:
     name: Tests and coverage
     runs-on: ubuntu-latest
+    # A run takes about three minutes; a hung one fails here instead of
+    # holding the runner for six hours.
+    timeout-minutes: 15
     outputs:
       badge: ${{ steps.badge.outputs.json }}
     steps:
