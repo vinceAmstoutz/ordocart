@@ -188,5 +188,32 @@ void main() {
         ItemLabel('milk'),
       );
     });
+
+    test('lists every list with its items in their order', () async {
+      await lists.save(
+        _list('l1')
+            .add(
+              ShoppingItem.pending(
+                id: Id<ShoppingItem>('i1'),
+                label: ItemLabel('milk'),
+              ),
+            )
+            .add(
+              ShoppingItem.pending(
+                id: Id<ShoppingItem>('i2'),
+                label: ItemLabel('bread'),
+              ),
+            ),
+      );
+      // Rows are stored in any order; only their position says which is first.
+      await database.customStatement(
+        'UPDATE shopping_items SET position = 1 - position',
+      );
+
+      expect(
+        [for (final item in (await lists.findAll()).single.items) item.label],
+        [ItemLabel('bread'), ItemLabel('milk')],
+      );
+    });
   });
 }
