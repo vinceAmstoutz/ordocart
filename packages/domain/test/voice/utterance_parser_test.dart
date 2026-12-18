@@ -157,6 +157,16 @@ void main() {
       );
     });
 
+    test('drops "s\'il te plaît" after what to buy', () {
+      expect(
+        _parse(
+          "du lait s'il te plaît",
+          SpokenLanguage.french,
+        ).single.label.value,
+        'lait',
+      );
+    });
+
     test('drops an article joined to the word by an apostrophe', () {
       expect(
         _parse("j'ai besoin d'œufs", SpokenLanguage.french).single.label.value,
