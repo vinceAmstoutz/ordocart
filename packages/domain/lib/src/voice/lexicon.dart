@@ -356,6 +356,8 @@ class Lexicon {
         'tarros': MeasurementUnit.jar,
         'bote': MeasurementUnit.jar,
         'botes': MeasurementUnit.jar,
+        'bolsa': MeasurementUnit.bag,
+        'bolsas': MeasurementUnit.bag,
       },
     ),
     SpokenLanguage.german: Lexicon(

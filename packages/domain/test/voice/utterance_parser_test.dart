@@ -396,6 +396,16 @@ void main() {
       expect(item.label, ItemLabel('crisps'));
     });
 
+    test('counts a bag in Spanish', () {
+      final item = _parse(
+        'una bolsa de patatas fritas',
+        SpokenLanguage.spanish,
+      ).single;
+
+      expect(item.quantity, Quantity(1, MeasurementUnit.bag));
+      expect(item.label, ItemLabel('patatas fritas'));
+    });
+
     test('keeps a unit word asked for alone', () {
       expect(_parse('a bottle').single.label.value, 'bottle');
     });
