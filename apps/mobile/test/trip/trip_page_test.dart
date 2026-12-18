@@ -114,6 +114,22 @@ void main() {
       expect(find.text('2 bottles · Wine'), findsOneWidget);
     });
 
+    testWidgets('keeps a large amount as it was when saved unchanged', (
+      tester,
+    ) async {
+      await pumpShoppingApp(
+        tester,
+        speech: ScriptedSpeech()..heard = '1250 ml milk',
+      );
+      await tapMicrophone(tester);
+
+      await tester.tapAndSettle(find.byIcon(Icons.more_vert));
+      await tester.tapAndSettle(find.text('Edit'));
+      await tester.tapAndSettle(find.text('Save'));
+
+      expect(find.text('1,250 mL Milk'), findsOneWidget);
+    });
+
     testWidgets('shows that it is listening', (tester) async {
       final speech = ScriptedSpeech()..pending = Completer();
       await pumpShoppingApp(tester, speech: speech);

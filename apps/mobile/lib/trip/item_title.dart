@@ -13,7 +13,10 @@ extension ItemTitle on AppLocalizations {
   };
 
   /// How [item] reads on screen.
-  String itemTitle(ShoppingItem item) {
+  String itemTitle(ShoppingItem item) =>
+      _title(item, NumberFormat.decimalPattern(localeName));
+
+  String _title(ShoppingItem item, NumberFormat amounts) {
     final label = _capitalised(item.label.value);
     final quantity = item.quantity;
     if (quantity == Quantity.single) return label;
@@ -26,16 +29,18 @@ extension ItemTitle on AppLocalizations {
       _ => null,
     };
     if (counted != null) return counted(quantity.amount, label);
-    final amount = NumberFormat.decimalPattern(localeName)
-        .format(quantity.amount);
+    final amount = amounts.format(quantity.amount);
     final symbol = _symbols[quantity.unit];
     return symbol == null ? '$amount $label' : '$amount $symbol $label';
   }
 
   /// How [item] reads in the field that corrects it: its title, in words
   /// the parser reads back, so saving it unchanged keeps it as it was.
-  String itemText(ShoppingItem item) =>
-      itemTitle(item).replaceFirst(_separator, ' ');
+  /// Its amount is not grouped: the parser would take "1,250" for 1.25.
+  String itemText(ShoppingItem item) => _title(
+    item,
+    NumberFormat.decimalPattern(localeName)..turnOffGrouping(),
+  ).replaceFirst(_separator, ' ');
 
   /// What sets a counted amount apart from its label in a title: "2 bottles
   /// · Wine".
