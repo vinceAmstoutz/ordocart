@@ -167,6 +167,8 @@ class Lexicon {
     ),
     SpokenLanguage.french: Lexicon(
       conjunctions: <String>{'et'},
+      lists: <String>{'liste'},
+      destinations: <String>{'à'},
       requestWords: <String>{
         'je',
         "j'",

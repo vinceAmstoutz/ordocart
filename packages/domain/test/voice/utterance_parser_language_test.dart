@@ -6,6 +6,13 @@ List<ParsedItem> _parse(String text, SpokenLanguage language) =>
 
 void main() {
   group('UtteranceParser across the supported languages', () {
+    test('drops the list named as the destination in french', () {
+      expect(
+        _parse('ajoute du lait à la liste', SpokenLanguage.french).single.label,
+        ItemLabel('lait'),
+      );
+    });
+
     test('understands an English list', () {
       expect(
         _parse('two litres of milk and bread', SpokenLanguage.english),
