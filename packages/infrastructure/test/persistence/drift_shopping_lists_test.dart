@@ -110,6 +110,33 @@ void main() {
       expect(items.last.status, ItemStatus.inBasket);
     });
 
+    test('reads the items of an open list in their order', () async {
+      await lists.save(
+        _list('l1')
+            .add(
+              ShoppingItem.pending(
+                id: Id<ShoppingItem>('i1'),
+                label: ItemLabel('milk'),
+              ),
+            )
+            .add(
+              ShoppingItem.pending(
+                id: Id<ShoppingItem>('i2'),
+                label: ItemLabel('bread'),
+              ),
+            ),
+      );
+      // Rows are stored in any order; only their position says which is first.
+      await database.customStatement(
+        'UPDATE shopping_items SET position = 1 - position',
+      );
+
+      expect(
+        [for (final item in (await lists.findOpen()).single.items) item.label],
+        [ItemLabel('bread'), ItemLabel('milk')],
+      );
+    });
+
     test('forgets an item taken off the list', () async {
       final list = _list('l1').add(
         ShoppingItem.pending(
