@@ -27,7 +27,7 @@ class UtteranceParser {
 
     return <ParsedItem>[
       for (final said in _fragments(utterance.text, lexicon))
-        for (final fragment in _byProduct(said, utterance.language))
+        for (final fragment in _byProduct(said, utterance.language, lexicon))
           if (_item(fragment, lexicon) case final ParsedItem item) item,
     ];
   }
@@ -45,11 +45,13 @@ class UtteranceParser {
   }
 
   /// Splits [fragment] where a product the catalogue knows starts right
-  /// after another: "lait pain". A word it does not know never splits, so
-  /// "café au lait" and names it lacks stay whole.
+  /// after another, or after an article that follows another: "lait pain",
+  /// "lait des œufs". A word it does not know never splits, so "café au
+  /// lait" and names it lacks stay whole.
   Iterable<List<String>> _byProduct(
     List<String> fragment,
     SpokenLanguage language,
+    Lexicon lexicon,
   ) sync* {
     var current = <String>[];
     var afterName = false;
@@ -57,7 +59,11 @@ class UtteranceParser {
     for (var index = 0; index < fragment.length; index++) {
       if (index >= nameEnd) {
         final length = _catalogue.longestNameAt(fragment, index, language);
-        if (length > 0 && afterName) {
+        final opensAnother =
+            afterName &&
+            lexicon.articles.contains(fragment[index].toLowerCase()) &&
+            _catalogue.longestNameAt(fragment, index + 1, language) > 0;
+        if ((length > 0 && afterName) || opensAnother) {
           yield current;
           current = <String>[];
         }

@@ -210,6 +210,7 @@ void main() {
           'pain': SeededSection.bakery,
           'pain de mie': SeededSection.bakery,
           'café': SeededSection.dryGoods,
+          'tomate': SeededSection.produce,
         },
       },
     );
@@ -223,6 +224,18 @@ void main() {
 
     test('starts a new line at each product said in a row', () {
       expect(labels('lait pain'), ['lait', 'pain']);
+    });
+
+    test('starts a new line at an article before another product', () {
+      expect(labels('lait le pain'), ['lait', 'pain']);
+    });
+
+    test('keeps an article that a word it does not know follows', () {
+      expect(labels('café le moins cher'), ['café le moins cher']);
+    });
+
+    test('keeps an article that follows a word it does not know', () {
+      expect(labels('sauce à la tomate'), ['sauce à la tomate']);
     });
 
     test('never splits at a word it does not know', () {

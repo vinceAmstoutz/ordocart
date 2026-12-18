@@ -52,10 +52,10 @@ void main() {
       await mapShop(tester);
       await createShop(tester, 'Hypermarket');
 
-      await tester.tapAndSettle(find.text(mappedShop));
-      await tester.tapAndSettle(find.text('Hypermarket').last);
+      await tester.tapAndSettle(find.text('Hypermarket'));
+      await tester.tapAndSettle(find.text(mappedShop).last);
 
-      expect(find.text(mappedShop), findsNothing);
+      expect(find.text('Hypermarket'), findsNothing);
     });
 
     testWidgets('removes an aisle the shop does not have', (tester) async {
@@ -122,8 +122,6 @@ void main() {
       );
 
       await createShop(tester, 'Hypermarket');
-      await tester.tapAndSettle(find.text(mappedShop));
-      await tester.tapAndSettle(find.text('Hypermarket').last);
 
       await scrollToLastAisle(tester);
       expect(find.widgetWithText(ListTile, 'Pets'), findsOneWidget);

@@ -39,9 +39,11 @@ final class ShopCubit extends Cubit<ShopState> {
     );
   }
 
-  /// Maps a new shop called [name], seeded with the usual aisles.
+  /// Maps a new shop called [name], seeded with the usual aisles, and shows
+  /// it: the aisles the shopper sets up next are the new shop's.
   Future<void> create(SectionName name) async {
-    await _createShop(name);
+    final shop = await _createShop(name);
+    await _chooseShop(shop.id);
     await load();
   }
 
