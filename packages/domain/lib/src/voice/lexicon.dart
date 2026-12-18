@@ -277,6 +277,8 @@ class Lexicon {
             'favor',
             'puedes',
             'podrías',
+            'no',
+            'olvides',
           },
           articles: <String>{
             'un',

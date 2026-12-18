@@ -177,6 +177,13 @@ void main() {
       );
     });
 
+    test('drops a reminder not to forget what to buy', () {
+      expect(
+        _parse('no olvides el pan', SpokenLanguage.spanish).single.label.value,
+        'pan',
+      );
+    });
+
     test('drops an article joined to the word by an apostrophe', () {
       expect(
         _parse("j'ai besoin d'œufs", SpokenLanguage.french).single.label.value,
