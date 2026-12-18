@@ -415,6 +415,8 @@ class Lexicon {
         'kilogramm': MeasurementUnit.kilogram,
         'packung': MeasurementUnit.pack,
         'packungen': MeasurementUnit.pack,
+        'flasche': MeasurementUnit.bottle,
+        'flaschen': MeasurementUnit.bottle,
         'stück': MeasurementUnit.piece,
         'stueck': MeasurementUnit.piece,
       },

@@ -340,6 +340,13 @@ void main() {
       expect(item.label, ItemLabel('vino'));
     });
 
+    test('counts a bottle in German', () {
+      final item = _parse('eine Flasche Wein', SpokenLanguage.german).single;
+
+      expect(item.quantity, Quantity(1, MeasurementUnit.bottle));
+      expect(item.label, ItemLabel('Wein'));
+    });
+
     test('keeps a unit word asked for alone', () {
       expect(_parse('a bottle').single.label.value, 'bottle');
     });
