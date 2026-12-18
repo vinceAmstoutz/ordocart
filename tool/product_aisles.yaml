@@ -946,12 +946,700 @@ extras:
       - vitakraft
       - vogelsand
   spanish:
+    produce:
+      - ajetes
+      - ajo
+      - ajos
+      - albahaca
+      - albahaca fresca
+      - bolsa de ensalada
+      - brotes de soja
+      - cabeza de ajo
+      - calabacin
+      - calabacín
+      - calabaza
+      - calabazas
+      - castaña
+      - castañas
+      - cebolla
+      - cebolla dulce
+      - cebolla morada
+      - cebollas
+      - cebollas dulces
+      - cebolleta
+      - cebolletas
+      - cebollino
+      - cebollino fresco
+      - chalota
+      - chalotas
+      - champiñon
+      - champiñón
+      - chirivía
+      - chirivías
+      - cilantro
+      - cilantro fresco
+      - clementina
+      - clementinas
+      - cogollo
+      - cogollos
+      - col
+      - coles
+      - eneldo
+      - eneldo fresco
+      - ensalada
+      - ensaladas
+      - frutos rojos
+      - hierbabuena
+      - hierbabuena fresca
+      - hinojo
+      - jengibre
+      - judía verde
+      - judías planas
+      - kale
+      - lechuga romana
+      - limon
+      - mazorca
+      - mazorca de maíz
+      - mazorcas
+      - mazorcas de maíz
+      - melocoton
+      - melon
+      - menta
+      - menta fresca
+      - paraguayo
+      - paraguayos
+      - patatas nuevas
+      - patatas para freír
+      - perejil
+      - perejil fresco
+      - pimiento amarillo
+      - pimiento italiano
+      - pimiento rojo
+      - pimiento verde
+      - pimientos italianos
+      - platano
+      - platanos
+      - plátano
+      - romero fresco
+      - tomate pera
+      - tomates pera
+      - tomillo fresco
+      - trigueros
     bakery:
+      - bimbo
+      - bollería
+      - bollo
+      - bollos
+      - chapata
+      - chapatas
+      - cruasanes
       - cruasán
+      - donut
+      - donuts
+      - empanada
+      - empanadas
+      - ensaimada
+      - ensaimadas
+      - hogaza
+      - napolitana
+      - napolitanas
+      - pan de leche
+      - pan de molde
+      - pan de molde integral
+      - pan de perrito
+      - pan de perritos
+      - pan de pueblo
+      - pan sin corteza
+      - pan sin gluten
+      - picatostes
+      - picos
+      - regañás
+      - rosquilla
+      - rosquillas
+      - sobao
+      - sobaos
+      - tarta
+      - tartas
+    butcher:
+      - albóndiga
+      - albóndigas
+      - alitas
+      - argal
+      - babilla
+      - bacon
+      - beicon
+      - butifarra
+      - butifarras
+      - callos
+      - campofrío
+      - carne picada
+      - carne picada mixta
+      - carrillada
+      - carrilladas
+      - cecina
+      - cerdo
+      - chistorra
+      - chopped
+      - chorizo
+      - chorizo ibérico
+      - chorizo picante
+      - chorizos
+      - chuleta
+      - chuletas
+      - chuletones
+      - chuletón
+      - churrasco
+      - codillo
+      - codornices
+      - codorniz
+      - conejo
+      - contramuslo
+      - contramuslos
+      - cordero
+      - costilla
+      - costillas
+      - elpozo
+      - entrecot
+      - fiambre
+      - fiambres
+      - fuet
+      - gallina
+      - hamburguesa
+      - hamburguesas
+      - hígado
+      - jamon
+      - jamón en lonchas
+      - jamón ibérico
+      - lacón
+      - lardones
+      - lardón
+      - longaniza
+      - morcillo
+      - muslo
+      - muslos
+      - navidul
+      - ossobuco
+      - panceta
+      - paté
+      - pavo en lonchas
+      - pechuga
+      - pechugas
+      - pepperoni
+      - pincho moruno
+      - pinchos morunos
+      - pollo de corral
+      - pollo entero
+      - pollos asados
+      - rabo de toro
+      - redondo de ternera
+      - salami
+      - salchichón
+      - salchichón ibérico
+      - sobrasada
+      - solomillo
+      - ternera
+      - tocino
     fishmonger:
+      - almeja
+      - almejas
+      - atún fresco
+      - berberecho
+      - berberechos
+      - bogavante
+      - bonito
+      - boquerones
+      - boquerón
+      - calamar
+      - chipirones
+      - chipirón
+      - cigala
+      - cigalas
+      - dorada
+      - doradas
+      - emperador
+      - filete de merluza
+      - filetes de merluza
+      - gambas peladas
+      - gulas
+      - langostino
+      - langostinos
+      - langostinos cocidos
+      - lenguado
+      - lenguados
+      - lomo de bacalao
+      - lomo de salmón
+      - lomos de bacalao
+      - lomos de merluza
+      - lomos de salmón
+      - lubina
+      - lubinas
+      - marisco
+      - mariscos
+      - mejillón
       - merluza
+      - navajas
+      - pez espada
+      - pulpo
+      - rape
+      - rodaballo
+      - salmon
+      - sepia
+      - sepias
+    dairy:
+      - arroz con leche
+      - bebida de almendras
+      - bebida de arroz
+      - bebida de avena
+      - bebida de soja
+      - bebida vegetal
+      - burrata
+      - bífidus
+      - central lechera asturiana
+      - danacol
+      - danonino
+      - flan
+      - huevos camperos
+      - huevos de corral
+      - kaiku
+      - margarina
+      - masa de empanada
+      - masa de pizza
+      - masa quebrada
+      - nata líquida
+      - nata para cocinar
+      - natilla
+      - natillas
+      - pascual
+      - philadelphia
+      - puleva
+      - queso de untar
+      - queso en lonchas
+      - queso en porciones
+      - queso en tranchetes
+      - queso para untar
+      - requesón
+      - tortilla de patata
+      - tortilla de patatas
+      - yogur griego
+      - yogur natural
+      - yogures griegos
+      - yogurt
+      - yogurts
+    frozen:
+      - bolsa de hielo
+      - calamares congelados
+      - croqueta
+      - croquetas
+      - cubitos de hielo
+      - espinacas congeladas
+      - fruta congelada
+      - gambas congeladas
+      - guisantes congelados
+      - hielo
+      - judías verdes congeladas
+      - langostinos congelados
+      - menestra
+      - menestra de verduras
+      - merluza congelada
+      - nuggets
+      - palitos de pescado
+      - patatas congeladas
+      - pescanova
+      - pizza
+      - pizza congelada
+      - pizzas
+      - polo
+      - polos
+      - rollitos de primavera
+      - salmón congelado
+      - salteado de verduras
+      - tarta helada
+      - varitas de merluza
     dryGoods:
+      - aceite
       - aceite de oliva
+      - aceite de oliva virgen
+      - aceite de oliva virgen extra
+      - aceituna
+      - aceitunas
+      - aceitunas negras
+      - aceitunas rellenas
+      - ajo en polvo
+      - alcaparras
+      - almendra
+      - almendras
+      - anacardos
+      - arroz bomba
+      - arroz integral
+      - arroz largo
+      - arroz redondo
+      - atun
+      - atún
+      - atún claro
+      - atún en aceite
+      - atún en lata
+      - avellanas
+      - avena
+      - azucar
+      - bechamel
+      - bicarbonato
+      - bollycao
+      - bolsa de patatas
+      - bolsas de patatas
+      - bonito del norte
+      - bonito en aceite
+      - bote de tomate
+      - cacahuete
+      - cacahuetes
+      - cacao
+      - cacao en polvo
+      - cacao soluble
+      - cafe
+      - café descafeinado
+      - café en grano
+      - café molido
+      - calamares en su tinta
+      - caldo
+      - caldo de carne
+      - caldo de cocido
+      - caldo de pescado
+      - caldo de pollo
+      - caldo de verduras
+      - caldos
+      - carbonell
+      - cebolla frita
+      - cereales
+      - champiñones en lata
+      - cheetos
+      - chocapic
+      - choco krispies
+      - chocolate blanco
+      - chocolate con leche
+      - chocolate negro
+      - chocolatina
+      - chocolatinas
+      - chuches
+      - chupa chups
+      - ciruelas pasas
+      - coco rallado
+      - cola cao
+      - colacao
+      - colorante
+      - compota
+      - compotas
+      - corn flakes
+      - cortezas
+      - cous cous
+      - crema de cacahuete
+      - curry
+      - cuscús
+      - cuétara
+      - descafeinado
+      - doritos
+      - dulce de leche
+      - edulcorante
+      - espárragos blancos
+      - fideuá
+      - filipinos
+      - fontaneda
+      - frutos secos
+      - galletas maría
+      - garbanzos cocidos
+      - gelatina
+      - gominola
+      - gominolas
+      - granola
+      - guindilla
+      - guindillas
+      - gullón
+      - gusanitos
+      - hellmann's
+      - infusiones
+      - infusión
+      - kellogg's
+      - kikos
+      - lata de atún
+      - lata de sardinas
+      - lata de tomate
+      - latas de atún
+      - latas de sardinas
+      - latas de tomate
+      - lays
+      - leche de coco
+      - levadura
+      - levadura de panadería
+      - maicena
+      - mantecado
+      - mantecados
+      - mantequilla de cacahuete
+      - manzanilla
+      - maíz
+      - maíz dulce
+      - melocotón en almíbar
+      - membrillo
+      - nachos
+      - nesquik
+      - nestlé
+      - nocilla
+      - nueces
+      - nuez
+      - orejones
+      - orlando
+      - orégano
+      - palomitas
+      - pan rallado
+      - papilla
+      - papillas
+      - pasas
+      - pastillas de caldo
+      - patatas chips
+      - patatas de bolsa
+      - patatas fritas
+      - pepinillo
+      - pepinillos
+      - perejil seco
+      - phoskitos
+      - pimientos del piquillo
+      - pipas
+      - pistachos
+      - placas de lasaña
+      - poleo menta
+      - polvorones
+      - polvorón
+      - potito
+      - potitos
+      - príncipe
+      - pure de patatas
+      - puré de patatas
+      - quinoa
+      - regaliz
+      - romero
+      - ruffles
+      - sacarina
+      - sal fina
+      - sal gorda
+      - sardinas en lata
+      - sardinillas
+      - sirope
+      - sobre de sopa
+      - sobres de sopa
+      - soletillas
+      - sopa
+      - sopa de fideos
+      - sopas
+      - special k
+      - tila
+      - tomate concentrado
+      - tomate natural
+      - tomate triturado
+      - tomates triturados
+      - tomillo
+      - tortitas de arroz
+      - tostas
+      - té negro
+      - té verde
+      - ybarra
+      - ñora
+      - ñoras
+    drinks:
+      - agua con gas
+      - agua mineral
+      - agua sin gas
+      - alhambra
+      - anís
+      - aquarius
+      - bezoya
+      - cava
+      - cerveza sin alcohol
+      - cerveza tostada
+      - coñac
+      - cruzcampo
+      - damm
+      - estrella damm
+      - estrella galicia
+      - font vella
+      - horchata
+      - kas
+      - lanjarón
+      - mahou
+      - mosto
+      - nestea
+      - san miguel
+      - solán de cabras
+      - tinto de verano
+      - trina
+      - vino blanco
+      - vino rosado
+      - zumo
+      - zumos
+    household:
+      - abrillantador
+      - abrillantador lavavajillas
+      - ambientador
+      - amoniaco
+      - antical
+      - antimosquitos
+      - bayeta
+      - bayetas
+      - bloque wc
+      - bolsa de basura
+      - bolsas de basura
+      - bolsas de congelación
+      - bolsas de congelar
+      - bolsas de plástico
+      - bolsas zip
+      - bombilla
+      - bombillas
+      - carbón
+      - carbón vegetal
+      - cerillas
+      - cubiertos de plástico
+      - cubo de fregar
+      - cápsulas de lavadora
+      - cápsulas lavadora
+      - desatascador
+      - detergente en polvo
+      - detergente lavadora
+      - detergente lavavajillas
+      - detergente líquido
+      - detergente para lavadora
+      - dixan
+      - don limpio
+      - encendedor
+      - escoba
+      - estropajo
+      - estropajos
+      - film transparente
+      - filtros de café
+      - fregasuelos
+      - fregona
+      - friegasuelos
+      - gel lavavajillas
+      - guantes
+      - insecticida
+      - jabón de lavadora
+      - jabón lavadora
+      - jabón lavavajillas
+      - jabón para lavadora
+      - lavavajillas
+      - lavavajillas a mano
+      - lejia
+      - lejía
+      - limpiacristales
+      - limpiador
+      - limpiahogar
+      - mechero
+      - micolor
+      - mistol
+      - mopa
+      - multiusos
+      - neutrex
+      - pajitas
+      - palillos
+      - papel albal
+      - papel de aluminio
+      - papel de cocina
+      - papel de horno
+      - papel de plata
+      - papel film
+      - papel higiénico
+      - papel vegetal
+      - pastillas de encendido
+      - pastillas lavavajillas
+      - pastillas para el lavavajillas
+      - pato wc
+      - paños de cocina
+      - pila
+      - pilas
+      - pinzas de la ropa
+      - platos de plástico
+      - platos desechables
+      - quitacal
+      - quitagrasas
+      - quitamanchas
+      - raid
+      - recogedor
+      - rollos de cocina
+      - sal lavavajillas
+      - sal para lavavajillas
+      - sanytol
+      - servilleta
+      - servilletas
+      - suavizante
+      - toallitas desinfectantes
+      - vasos de plástico
+      - vasos desechables
+      - vela
+      - velas
+      - vinagre de limpieza
+      - wipp
+    hygiene:
+      - acondicionador
+      - algodón
+      - ausonia
+      - axe
+      - bastoncillos
+      - cepillo de dientes
+      - cepillos de dientes
+      - champu
+      - clinex
+      - colonia
+      - compresas
+      - crema corporal
+      - crema de manos
+      - crema hidratante
+      - crema solar
+      - cuchillas
+      - cuchillas de afeitar
+      - dentífrico
+      - dodot
+      - espuma de afeitar
+      - evax
+      - gel
+      - gel hidroalcohólico
+      - gomina
+      - hilo dental
+      - jabon
+      - jabón
+      - jabón de manos
+      - laca
+      - listerine
+      - maquinillas de afeitar
+      - nenuco
+      - oral-b
+      - pantene
+      - pañal
+      - pañales
+      - pañuelos
+      - pañuelos de papel
+      - protector solar
+      - rexona
+      - salvaslips
+      - signal
+      - tampax
+      - tampones
+      - tiritas
+      - toallitas
+      - toallitas húmedas
+    pets:
+      - alpiste
+      - antipulgas
+      - arena
+      - arena de gato
+      - arena para gatos
+      - bolsas para excrementos
+      - collar antipulgas
+      - comida de gato
+      - comida de perro
+      - comida para peces
+      - huesos para perros
+      - latas de comida para gatos
+      - latas para gatos
+      - pienso
+      - pienso para perros
+      - royal canin
+      - snacks para perros
+      - sobres para gatos
   english:
     produce:
       - avocadoes

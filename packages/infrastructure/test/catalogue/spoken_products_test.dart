@@ -227,6 +227,122 @@ const Map<SpokenLanguage, Map<String, List<String>>> _said = {
     'a bottle of wine and a can of tuna': ['wine', 'tuna'],
   },
   SpokenLanguage.spanish: {
+    'leche entera yogures naturales y queso rallado': [
+      'leche entera',
+      'yogures naturales',
+      'queso rallado',
+    ],
+    'pan de molde jamón york y queso en lonchas': [
+      'pan de molde',
+      'jamón york',
+      'queso en lonchas',
+    ],
+    'plátanos cebollas ajos y calabacines': [
+      'plátanos',
+      'cebollas',
+      'ajos',
+      'calabacines',
+    ],
+    'pechugas de pollo carne picada y chorizo': [
+      'pechugas de pollo',
+      'carne picada',
+      'chorizo',
+    ],
+    'dos pollos asados y dos paquetes de lardones': [
+      'pollos asados',
+      'lardones',
+    ],
+    'lomos de bacalao merluza congelada y langostinos': [
+      'lomos de bacalao',
+      'merluza congelada',
+      'langostinos',
+    ],
+    'tomate frito atún y aceite de oliva': [
+      'tomate frito',
+      'atún',
+      'aceite de oliva',
+    ],
+    'patatas fritas aceitunas y cacahuetes': [
+      'patatas fritas',
+      'aceitunas',
+      'cacahuetes',
+    ],
+    'café molido cola cao y galletas maría': [
+      'café molido',
+      'cola cao',
+      'galletas maría',
+    ],
+    'lejía friegasuelos estropajos y bayetas': [
+      'lejía',
+      'friegasuelos',
+      'estropajos',
+      'bayetas',
+    ],
+    'papel higiénico papel de cocina y servilletas': [
+      'papel higiénico',
+      'papel de cocina',
+      'servilletas',
+    ],
+    'gel lavavajillas sal lavavajillas y abrillantador': [
+      'gel lavavajillas',
+      'sal lavavajillas',
+      'abrillantador',
+    ],
+    'detergente lavadora suavizante y quitamanchas': [
+      'detergente lavadora',
+      'suavizante',
+      'quitamanchas',
+    ],
+    'papel de aluminio papel film y bolsas de basura': [
+      'papel de aluminio',
+      'papel film',
+      'bolsas de basura',
+    ],
+    'champú gel de ducha y cepillo de dientes': [
+      'champú',
+      'gel de ducha',
+      'cepillo de dientes',
+    ],
+    'pañales toallitas y potitos': ['pañales', 'toallitas', 'potitos'],
+    'cerveza sin alcohol vino blanco y agua con gas': [
+      'cerveza sin alcohol',
+      'vino blanco',
+      'agua con gas',
+    ],
+    'pienso para perros y arena para gatos': [
+      'pienso para perros',
+      'arena para gatos',
+    ],
+    'caldo de pollo garbanzos y espinacas': [
+      'caldo de pollo',
+      'garbanzos',
+      'espinacas',
+    ],
+    'tomate pera cebolla dulce y pimiento italiano': [
+      'tomate pera',
+      'cebolla dulce',
+      'pimiento italiano',
+    ],
+    'nata para cocinar bacon y champiñones': [
+      'nata para cocinar',
+      'bacon',
+      'champiñones',
+    ],
+    'tortilla de patatas croquetas y pizza': [
+      'tortilla de patatas',
+      'croquetas',
+      'pizza',
+    ],
+    'perejil albahaca y cilantro': ['perejil', 'albahaca', 'cilantro'],
+    'arroz bomba azafrán y judías verdes': [
+      'arroz bomba',
+      'azafrán',
+      'judías verdes',
+    ],
+    'cerveza tostada y patatas de bolsa': [
+      'cerveza tostada',
+      'patatas de bolsa',
+    ],
     'leche pan huevos': ['leche', 'pan', 'huevos'],
     'salsa de tomate': ['salsa de tomate'],
     'aceite de oliva': ['aceite de oliva'],
