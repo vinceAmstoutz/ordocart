@@ -16,6 +16,8 @@ class ProductCatalogue {
 
   final Map<SpokenLanguage, Map<String, SeededSection>> _aisles;
 
+  static const int _typoMinLength = 5;
+
   /// The usual aisle of [label].
   ///
   /// The longest name the catalogue knows decides, so "orange juice" is a
@@ -66,10 +68,13 @@ class ProductCatalogue {
 
   /// The aisle of the listed name [name] is written from with one letter
   /// missing, as a hurried shopper types it: "champigons" is "champignons".
+  /// Short words are words in their own right ("se" is not "sel"), so only a
+  /// name of [_typoMinLength] letters or more is read as a slip.
   SeededSection? _missingALetter(
     Map<String, SeededSection> aisles,
     String name,
   ) {
+    if (name.length < _typoMinLength) return null;
     for (final MapEntry(key: listed, value: aisle) in aisles.entries) {
       if (listed.length == name.length + 1 && _dropsALetter(listed, name)) {
         return aisle;

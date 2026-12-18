@@ -13,6 +13,7 @@ const ProductCatalogue _catalogue = ProductCatalogue(
       'œufs': SeededSection.dairy,
       'croissant': SeededSection.bakery,
       'champignons': SeededSection.produce,
+      'sel': SeededSection.dryGoods,
     },
     SpokenLanguage.spanish: <String, SeededSection>{
       'huevos': SeededSection.dairy,
@@ -67,6 +68,10 @@ void main() {
         _aisleOf('champigons', SpokenLanguage.french),
         SeededSection.produce,
       );
+    });
+
+    test('takes no short word for a product missing a letter', () {
+      expect(_aisleOf('se', SpokenLanguage.french), isNull);
     });
 
     test('recognises a product said in the plural', () {
