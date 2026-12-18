@@ -104,6 +104,52 @@ void main() {
       expect(names, containsAll([SectionName('Organic'), SectionName('Bio')]));
     });
 
+    test('keeps an aisle added while the shop is renamed', () async {
+      final cubit = shops();
+      await cubit.create(SectionName('Corner market'));
+
+      await Future.wait([
+        cubit.addAisle(SectionName('Organic')),
+        cubit.rename(SectionName('Lidl')),
+      ]);
+
+      final shop = (await layouts.findActive())!;
+      expect(shop.name, SectionName('Lidl'));
+      expect(
+        shop.sections.map((s) => s.name),
+        contains(SectionName('Organic')),
+      );
+    });
+
+    test('copies an aisle added just before the shop is duplicated', () async {
+      final cubit = shops();
+      await cubit.create(SectionName('Corner market'));
+
+      await Future.wait([
+        cubit.addAisle(SectionName('Organic')),
+        cubit.duplicate(SectionName('Lidl')),
+      ]);
+
+      final copy = (await layouts.findActive())!;
+      expect(copy.name, SectionName('Lidl'));
+      expect(
+        copy.sections.map((s) => s.name),
+        contains(SectionName('Organic')),
+      );
+    });
+
+    test('does not bring back a shop deleted as an aisle is added', () async {
+      final cubit = shops();
+      await cubit.create(SectionName('Corner market'));
+
+      await Future.wait([
+        cubit.delete(),
+        cubit.addAisle(SectionName('Organic')),
+      ]);
+
+      expect(await layouts.findAll(), isEmpty);
+    });
+
     blocTest<ShopCubit, ShopState>(
       'renames the shop being walked',
       build: shops,

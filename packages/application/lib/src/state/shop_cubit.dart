@@ -71,7 +71,10 @@ final class ShopCubit extends Cubit<ShopState> {
 
   /// Adds an aisle called [name] to the shop being walked, walked last.
   Future<void> addAisle(SectionName name) => _serial.run(() async {
-    await _addSection(state.active!.id, name);
+    // The shop may have been deleted while this waited its turn.
+    final active = state.active;
+    if (active == null) return;
+    await _addSection(active.id, name);
     await load();
   });
 
@@ -92,22 +95,22 @@ final class ShopCubit extends Cubit<ShopState> {
   });
 
   /// Calls the shop being walked [name] from now on.
-  Future<void> rename(SectionName name) async {
+  Future<void> rename(SectionName name) => _serial.run(() async {
     await _renameShop(state.active!.id, name);
     await load();
-  }
+  });
 
   /// Walks a copy of the shop being walked, called [name].
-  Future<void> duplicate(SectionName name) async {
+  Future<void> duplicate(SectionName name) => _serial.run(() async {
     await _duplicateShop(state.active!.id, name);
     await load();
-  }
+  });
 
   /// Forgets the shop being walked.
-  Future<void> delete() async {
+  Future<void> delete() => _serial.run(() async {
     await _deleteShop(state.active!.id);
     await load();
-  }
+  });
 
   /// Walks the shop [layoutId] from now on.
   Future<void> choose(Id<StoreLayout> layoutId) => _serial.run(() async {
