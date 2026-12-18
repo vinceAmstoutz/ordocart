@@ -121,6 +121,37 @@ void main() {
       expect(open.items, hasLength(2));
     });
 
+    test(
+      'files under its usual aisle what was last found in an aisle gone since',
+      () async {
+        final layout = StoreLayout(
+          id: Id<StoreLayout>('shop'),
+          name: SectionName('Corner shop'),
+          sections: <StoreSection>[
+            StoreSection(
+              id: Id<StoreSection>('fridge'),
+              name: SectionName('Fridge'),
+              seededFrom: SeededSection.dairy,
+            ),
+          ],
+        );
+        await layouts.save(layout);
+        await layouts.activate(layout.id);
+        await memory.remember(
+          ItemLabel('eggs'),
+          Id<StoreSection>('gone'),
+          layout.id,
+        );
+
+        await addSpokenItems(said('eggs'));
+
+        expect(
+          (await lists.findOpen()).single.items.single.sectionId,
+          Id<StoreSection>('fridge'),
+        );
+      },
+    );
+
     test('files a common product under its usual aisle in the shop', () async {
       final layout = StoreLayout(
         id: Id<StoreLayout>('shop'),

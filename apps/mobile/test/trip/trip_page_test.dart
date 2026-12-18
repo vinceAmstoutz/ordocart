@@ -461,7 +461,7 @@ void main() {
       await tester.pageBack();
       await tester.pumpAndSettle();
       await tester.tapAndSettle(find.text('Type items'));
-      await tester.enterText(find.byType(TextField), 'milk, candles');
+      await tester.enterText(find.byType(TextField), 'milk, birthday card');
       await tester.pump();
       await tester.tapAndSettle(find.text('Add'));
 
@@ -469,14 +469,16 @@ void main() {
         tester.getCenter(find.text('Milk')),
       );
       await tester.pump(const Duration(seconds: 1));
-      final unfiled = tester.getCenter(find.widgetWithText(Card, 'Candles'));
+      final unfiled = tester.getCenter(
+        find.widgetWithText(Card, 'Birthday card'),
+      );
       await hold.moveTo(unfiled);
       await tester.pump(const Duration(milliseconds: 50));
       await hold.moveTo(unfiled + const Offset(0, 1));
       await tester.pump(const Duration(milliseconds: 50));
 
       expect(
-        tester.widget<Card>(find.widgetWithText(Card, 'Candles')).color,
+        tester.widget<Card>(find.widgetWithText(Card, 'Birthday card')).color,
         isNull,
       );
       await hold.up();
@@ -889,6 +891,72 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+
+    testWidgets('files again what was listed once its aisle is back', (
+      tester,
+    ) async {
+      final speech = ScriptedSpeech();
+      await pumpShoppingApp(tester, speech: speech);
+      await mapShop(tester);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      speech.heard = 'milk';
+      await tapMicrophone(tester);
+
+      await tester.tapAndSettle(find.byTooltip('Shop map'));
+      await tester.tapAndSettle(
+        find.descendant(
+          of: find.widgetWithText(ListTile, 'Dairy'),
+          matching: find.byTooltip('Remove aisle'),
+        ),
+      );
+      await scrollToLastAisle(tester);
+      await tester.tapAndSettle(find.widgetWithText(ActionChip, 'Dairy'));
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      expect(
+        find.descendant(
+          of: find.widgetWithText(Card, 'Dairy'),
+          matching: find.text('Milk'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('files what was listed in a shop with no aisles once it '
+        'has its usual one', (tester) async {
+      await pumpShoppingApp(tester, deviceLocale: const Locale('fr', 'FR'));
+      await tester.tapAndSettle(find.byTooltip('Plan du magasin'));
+      await tester.tapAndSettle(find.text('Nouveau magasin'));
+      await tester.enterText(find.byType(TextField), 'Leclerc');
+      await tester.pump();
+      await tester.tapAndSettle(find.text('Créer'));
+      while (find.byTooltip('Retirer le rayon').evaluate().isNotEmpty) {
+        await tester.tapAndSettle(find.byTooltip('Retirer le rayon').first);
+      }
+      await tester.tapAndSettle(find.byType(BackButton));
+      await tester.tapAndSettle(find.text('Saisir des articles'));
+      await tester.enterText(find.byType(TextField), 'tomates pommes de terre');
+      await tester.pump();
+      await tester.tapAndSettle(find.text('Ajouter'));
+
+      await tester.tapAndSettle(find.byTooltip('Plan du magasin'));
+      await tester.tapAndSettle(
+        find.widgetWithText(ActionChip, 'Fruits et légumes'),
+      );
+      await tester.tapAndSettle(find.byType(BackButton));
+
+      for (final product in ['Tomates', 'Pommes de terre']) {
+        expect(
+          find.descendant(
+            of: find.widgetWithText(Card, 'Fruits et légumes'),
+            matching: find.text(product),
+          ),
+          findsOneWidget,
+        );
+      }
     });
 
     testWidgets('puts common products in walking order unfiled', (
