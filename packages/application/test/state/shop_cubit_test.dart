@@ -91,6 +91,19 @@ void main() {
       ],
     );
 
+    test('keeps both of two aisles added at once', () async {
+      final cubit = shops();
+      await cubit.create(SectionName('Lidl'));
+
+      await Future.wait([
+        cubit.addAisle(SectionName('Organic')),
+        cubit.addAisle(SectionName('Bio')),
+      ]);
+
+      final names = (await layouts.findActive())!.sections.map((s) => s.name);
+      expect(names, containsAll([SectionName('Organic'), SectionName('Bio')]));
+    });
+
     blocTest<ShopCubit, ShopState>(
       'renames the shop being walked',
       build: shops,
