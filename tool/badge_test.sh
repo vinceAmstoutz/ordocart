@@ -39,6 +39,14 @@ Success: false, Quality rating: A'
   '{"schemaVersion":1,"label":"mutation score","message":"99%","color":"green"}' ] \
   || fail 'the mutation score is the share of mutants the tests caught'
 
+two_packages_log='Total tests: 100
+Undetected Mutations: 0 (0.00%)
+Total tests: 50
+Undetected Mutations: 5 (10.00%)'
+[ "$(printf '%s' "$two_packages_log" | bash "$BADGE" mutation)" = \
+  '{"schemaVersion":1,"label":"mutation score","message":"96.7%","color":"green"}' ] \
+  || fail 'the mutation score counts the mutants of every package mutated'
+
 if printf 'Coverage gate failed.' | bash "$BADGE" coverage >/dev/null 2>&1; then
   fail 'a log without the figure is refused'
 fi

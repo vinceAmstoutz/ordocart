@@ -15,9 +15,11 @@ case "${1:-}" in
       END { if (total) printf "%.1f", 100 * covered / total }')"
     ;;
   mutation)
-    # The share of mutants the tests caught.
+    # The share of mutants the tests caught, across every package mutated.
     label='mutation score'
-    percent="$(awk -F'[()%]' '/^Undetected Mutations:/ { printf "%.1f", 100 - $2 }')"
+    percent="$(awk '/^Total tests:/ { total += $3 }
+      /^Undetected Mutations:/ { undetected += $3 }
+      END { if (total) printf "%.1f", 100 * (1 - undetected / total) }')"
     ;;
 esac
 
