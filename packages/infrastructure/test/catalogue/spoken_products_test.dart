@@ -23,6 +23,7 @@ const Map<SpokenLanguage, Map<String, List<String>>> _said = {
     ],
     'du saint moret et du boursin': ['saint moret', 'boursin'],
     'poulet rôti x2 et lardon x2': ['poulet rôti', 'lardon'],
+    'jambon herta et lait lactel': ['jambon herta', 'lait lactel'],
     '2 poulets rôtis et 2 lardons': ['poulets rôtis', 'lardons'],
     'lait pain lardons tomates': ['lait', 'pain', 'lardons', 'tomates'],
     'il me faut de la crème fraîche et des lardons': [
@@ -483,7 +484,10 @@ const Map<SpokenLanguage, Map<String, List<String>>> _said = {
 
 void main() {
   const parser = UtteranceParser(
-    catalogue: ProductCatalogue(openFoodFactsAisles),
+    catalogue: ProductCatalogue(
+      openFoodFactsAisles,
+      brands: openFoodFactsBrands,
+    ),
   );
 
   for (final MapEntry(key: language, value: phrases) in _said.entries) {
