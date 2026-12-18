@@ -93,6 +93,26 @@ void main() {
       expect(_parse('two dozen eggs').single.quantity.amount, 24);
     });
 
+    test('takes "deux douzaines" as twenty-four', () {
+      expect(
+        _parse(
+          "deux douzaines d'œufs",
+          SpokenLanguage.french,
+        ).single.quantity.amount,
+        24,
+      );
+    });
+
+    test('takes "dos docenas" as twenty-four', () {
+      expect(
+        _parse(
+          'dos docenas de huevos',
+          SpokenLanguage.spanish,
+        ).single.quantity.amount,
+        24,
+      );
+    });
+
     test('takes the word after the amount as its unit', () {
       final item = _parse('two litres milk').single;
 
@@ -330,6 +350,14 @@ void main() {
 
     test('starts a new line at "de l\'" before another product', () {
       expect(labels("lait de l'huile"), ['lait', 'huile']);
+    });
+
+    test('keeps an article after a word that is not a partitive', () {
+      expect(labels('café sans la tomate'), ['café sans la tomate']);
+    });
+
+    test('keeps a partitive said last', () {
+      expect(labels('lait de'), ['lait']);
     });
 
     test('keeps an article that a word it does not know follows', () {

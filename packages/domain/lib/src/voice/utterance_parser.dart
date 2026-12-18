@@ -86,9 +86,10 @@ class UtteranceParser {
     SpokenLanguage language,
     Lexicon lexicon,
   ) {
-    if (index >= fragment.length) return 0;
-    final bare = [...fragment];
-    bare[index] = _elidedFiller(fragment[index], lexicon) ?? fragment[index];
+    final bare = [
+      for (final (at, word) in fragment.indexed)
+        if (at == index) _elidedFiller(word, lexicon) ?? word else word,
+    ];
     return _catalogue.longestNameAt(bare, index, language);
   }
 
@@ -97,15 +98,14 @@ class UtteranceParser {
   /// farine", one for a partitive before an elided article, "**de** l'huile",
   /// and none otherwise.
   int _determinerLength(List<String> fragment, int index, Lexicon lexicon) {
-    bool isArticle(int at) =>
-        lexicon.articles.contains(fragment[at].toLowerCase());
-    if (isArticle(index)) return 1;
+    if (lexicon.articles.contains(fragment[index].toLowerCase())) return 1;
     final partitive = lexicon.partitives.contains(
       fragment[index].toLowerCase(),
     );
-    if (!partitive || index + 1 >= fragment.length) return 0;
-    if (isArticle(index + 1)) return 2;
-    return _elidedFiller(fragment[index + 1], lexicon) == null ? 0 : 1;
+    final next = fragment.skip(index + 1).firstOrNull;
+    if (!partitive || next == null) return 0;
+    if (lexicon.articles.contains(next.toLowerCase())) return 2;
+    return _elidedFiller(next, lexicon) == null ? 0 : 1;
   }
 
   List<List<String>> _split(String piece, Lexicon lexicon) {
