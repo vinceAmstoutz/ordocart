@@ -37,6 +37,9 @@ final class DeviceSpeechRecognizer implements SpeechRecognizer {
     )) {
       return null;
     }
+    // A listen still waiting would never be answered: the device reports to
+    // this one now.
+    _finish(null);
     final heard = _heard = Completer<String?>();
     _started = false;
     await _speech.listen(

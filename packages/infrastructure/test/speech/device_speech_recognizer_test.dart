@@ -171,6 +171,16 @@ void main() {
       },
     );
 
+    test('ends a listen still waiting when another starts', () async {
+      platform.hangs = true;
+      final first = recognizer.listen(SpokenLocale.englishUs);
+      await pumpEventQueue();
+
+      unawaited(recognizer.listen(SpokenLocale.englishUs));
+
+      expect(await first.timeout(const Duration(seconds: 1)), isNull);
+    });
+
     test('stops listening when the shopper is done', () async {
       platform.heard = 'milk';
       await recognizer.listen(SpokenLocale.englishUs);
