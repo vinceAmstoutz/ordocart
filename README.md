@@ -5,7 +5,7 @@
 [![Version](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FvinceAmstoutz%2Fordocart%2Fmain%2Fapps%2Fmobile%2Fpubspec.yaml&query=%24.version&label=version)](apps/mobile/pubspec.yaml)
 
 A shopping list you fill by talking to it, and walk in the order the shop is
-actually laid out. Android and iOS, one Flutter codebase.
+actually laid out. Android, built with Flutter.
 
 > **Status: first release candidate.** Every feature below works end to end
 > on the device's own storage and speech recognition.

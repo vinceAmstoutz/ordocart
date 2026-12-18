@@ -1,4 +1,4 @@
-# App icons for both stores, generated from assets/icon/ordocart.png.
+# The Android app icons, generated from assets/icon/ordocart.png.
 #
 # The generator is run as a global tool, not a dev dependency: its constraints
 # conflict with the workspace's. Regenerate after changing the source image:
@@ -8,8 +8,6 @@
 flutter_launcher_icons:
   image_path: assets/icon/ordocart.png
   android: true
-  ios: true
-  remove_alpha_ios: true
   # The logo is full bleed, so it is the adaptive background; an inset
   # foreground would show its square edges. Launcher masks keep only the
   # central circle, so this layer is the logo shrunk to 78% and feathered into

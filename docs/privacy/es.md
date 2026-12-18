@@ -2,7 +2,7 @@
 
 Fecha de entrada en vigor: 16 de diciembre de 2026
 
-OrdoCart es una aplicación de listas de la compra para Android e iOS. Esta
+OrdoCart es una aplicación de listas de la compra para Android. Esta
 política explica qué ocurre con tu información cuando la usas. En resumen:
 OrdoCart no recopila nada y tus listas nunca salen de tu dispositivo.
 
@@ -21,8 +21,7 @@ desde la aplicación.
 
 Cuando tocas el micrófono, OrdoCart solicita permiso para usar el micrófono y
 el reconocimiento de voz, y utiliza el servicio de reconocimiento de voz de tu
-dispositivo (proporcionado por Apple en iOS, y por Google o el fabricante de
-tu dispositivo en Android) para convertir lo que dices en texto. Según tu
+dispositivo (proporcionado por Google o el fabricante de tu dispositivo) para convertir lo que dices en texto. Según tu
 dispositivo y tu configuración, ese servicio puede procesar tu voz en el
 dispositivo o enviarla a los servidores de su proveedor. Ese tratamiento se
 rige por la política de privacidad del proveedor.

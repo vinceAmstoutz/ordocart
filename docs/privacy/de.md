@@ -2,7 +2,7 @@
 
 Gültig ab: 16. Dezember 2026
 
-OrdoCart ist eine Einkaufslisten-App für Android und iOS. Diese Erklärung
+OrdoCart ist eine Einkaufslisten-App für Android. Diese Erklärung
 beschreibt, was mit deinen Informationen geschieht, wenn du die App nutzt.
 Kurz gesagt: OrdoCart erhebt keine Daten, und deine Listen verlassen nie dein
 Gerät.
@@ -22,8 +22,7 @@ löschen.
 
 Wenn du auf das Mikrofon tippst, bittet OrdoCart um die Berechtigung für
 Mikrofon und Spracherkennung und nutzt den Spracherkennungsdienst deines
-Geräts (unter iOS von Apple, unter Android von Google oder dem Hersteller
-deines Geräts bereitgestellt), um das Gesagte in Text umzuwandeln. Je nach
+Geräts (von Google oder dem Hersteller deines Geräts bereitgestellt), um das Gesagte in Text umzuwandeln. Je nach
 Gerät und Einstellungen verarbeitet dieser Dienst deine Stimme auf dem Gerät
 oder sendet sie an die Server seines Anbieters. Für diese Verarbeitung gilt
 die Datenschutzerklärung des Anbieters.

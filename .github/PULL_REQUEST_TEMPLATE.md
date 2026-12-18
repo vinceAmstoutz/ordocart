@@ -21,7 +21,7 @@ expensive to reverse.
 <!--
 CI already runs formatting, the analyzer, the tests with their coverage
 thresholds, mutation testing, the architecture guard, dependency freshness,
-the Android and iOS builds and commit lint, so only what it cannot check is
+the Android build and commit lint, so only what it cannot check is
 listed. Tick what applies and delete the rest;
 the license box is required.
 -->
