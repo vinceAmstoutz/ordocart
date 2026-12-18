@@ -60,6 +60,18 @@ void main() {
       ]);
     });
 
+    test('lists again an item the shop lacked', () {
+      final list = _openList()
+          .add(_item('i1', 'milk'))
+          .markNotStocked(Id<ShoppingItem>('i1'))
+          .add(_item('i2', 'milk'));
+
+      expect(list.items.map((item) => item.status), <ItemStatus>[
+        ItemStatus.unavailable,
+        ItemStatus.pending,
+      ]);
+    });
+
     test('keeps the same label measured differently as its own line', () {
       final list = _openList()
           .add(
