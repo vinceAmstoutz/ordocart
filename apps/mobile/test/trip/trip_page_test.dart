@@ -265,6 +265,39 @@ void main() {
       );
     });
 
+    testWidgets('sets up the aisles of a new shop, not of the first one', (
+      tester,
+    ) async {
+      final speech = ScriptedSpeech();
+      await pumpShoppingApp(tester, speech: speech);
+      await mapShop(tester);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      speech.heard = 'milk';
+      await tapMicrophone(tester);
+
+      await tester.tapAndSettle(find.byTooltip('Shop map'));
+      await createShop(tester, 'Leclerc');
+      await tester.tapAndSettle(
+        find.descendant(
+          of: find.widgetWithText(ListTile, 'Dairy'),
+          matching: find.byTooltip('Remove aisle'),
+        ),
+      );
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.byTooltip('Shop'));
+      await pickShop(tester, mappedShop);
+
+      expect(
+        find.descendant(
+          of: find.widgetWithText(Card, 'Dairy'),
+          matching: find.text('milk'),
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('adds nothing when the shop question is dismissed', (
       tester,
     ) async {
