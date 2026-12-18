@@ -26,7 +26,7 @@ class UtteranceParser {
     final lexicon = Lexicon.of(utterance.language);
 
     return <ParsedItem>[
-      for (final said in _fragments(utterance.text, lexicon))
+      for (final said in _fragments(utterance, lexicon))
         for (final fragment in _byProduct(said, utterance.language, lexicon))
           if (_item(fragment, utterance.language, lexicon)
               case final ParsedItem item)
@@ -38,11 +38,17 @@ class UtteranceParser {
   /// the language's conjunction, and before each amount said after a product,
   /// which is how people dictate more than one thing in a breath:
   /// "pâte feuilletée 500 g gruyère 2 œufs".
-  Iterable<List<String>> _fragments(String text, Lexicon lexicon) sync* {
+  Iterable<List<String>> _fragments(
+    Utterance utterance,
+    Lexicon lexicon,
+  ) sync* {
     // Phones often write the typographic apostrophe of "j’ai".
-    final plain = text.replaceAll('\u2019', "'");
+    final plain = utterance.text.replaceAll('\u2019', "'");
     for (final piece in plain.split(RegExp('[,;]'))) {
-      yield* _withQuantitiesAttached(_split(piece, lexicon), lexicon);
+      yield* _withQuantitiesAttached(
+        _split(piece, utterance.language, lexicon),
+        lexicon,
+      );
     }
   }
 
@@ -115,9 +121,13 @@ class UtteranceParser {
     return _elidedFiller(next, lexicon) == null ? 0 : 1;
   }
 
-  List<List<String>> _split(String piece, Lexicon lexicon) {
+  List<List<String>> _split(
+    String piece,
+    SpokenLanguage language,
+    Lexicon lexicon,
+  ) {
     final fragments = <List<String>>[<String>[]];
-    for (final token in _withoutRequest(_tokens(piece), lexicon)) {
+    for (final token in _withoutRequest(_tokens(piece), language, lexicon)) {
       final joins = lexicon.conjunctions.contains(token.toLowerCase());
       final opensAnother =
           _amount(token, lexicon) != null &&
@@ -161,9 +171,14 @@ class UtteranceParser {
   /// verbs of asking, which product names lack: when an article or an amount
   /// follows such words, what to buy starts there ("est-ce que tu peux
   /// rajouter du lait"); otherwise the request words leading the sentence go
-  /// ("il me faut œufs"). Only the first thing asked for is searched, so the
+  /// ("il me faut œufs"), and so do they when a product the catalogue knows
+  /// comes first. Only the first thing asked for is searched, so the
   /// products said before the next one stay: "I need butter and some ham".
-  List<String> _withoutRequest(List<String> spoken, Lexicon lexicon) {
+  List<String> _withoutRequest(
+    List<String> spoken,
+    SpokenLanguage language,
+    Lexicon lexicon,
+  ) {
     final firstThing = spoken.takeWhile(
       (token) => !lexicon.conjunctions.contains(token.toLowerCase()),
     );
@@ -171,13 +186,25 @@ class UtteranceParser {
       (token) => _opensProduct(token, lexicon),
     );
     if (start > 0 &&
-        spoken.take(start).any((token) => _isRequest(token, lexicon))) {
+        spoken.take(start).any((token) => _isRequest(token, lexicon)) &&
+        !_namesProductBefore(spoken, start, language, lexicon)) {
       return spoken.sublist(start);
     }
     return spoken
         .skipWhile((token) => _isRequest(token, lexicon))
         .toList(growable: false);
   }
+
+  /// Whether a product the catalogue knows is said before [end]: "il me faut
+  /// tomate pour la sauce" asks for the tomato, not the sauce.
+  bool _namesProductBefore(
+    List<String> spoken,
+    int end,
+    SpokenLanguage language,
+    Lexicon lexicon,
+  ) =>
+      Iterable<int>.generate(end)
+          .any((index) => _nameLengthAt(spoken, index, language, lexicon) > 0);
 
   bool _opensProduct(String token, Lexicon lexicon) =>
       lexicon.articles.contains(token.toLowerCase()) ||

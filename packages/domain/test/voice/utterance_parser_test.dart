@@ -510,6 +510,12 @@ void main() {
       expect(labels('du laits'), ['lait']);
     });
 
+    test('keeps a product said bare after the request', () {
+      expect(labels('il me faut tomate pour la sauce'), [
+        'tomate pour la sauce',
+      ]);
+    });
+
     test('keeps a name of several words as it was said', () {
       expect(labels('du café au lait'), ['café au lait']);
     });
