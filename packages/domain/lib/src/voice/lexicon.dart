@@ -435,6 +435,8 @@ class Lexicon {
         'flaschen': MeasurementUnit.bottle,
         'dose': MeasurementUnit.can,
         'dosen': MeasurementUnit.can,
+        'glas': MeasurementUnit.jar,
+        'gläser': MeasurementUnit.jar,
         'stück': MeasurementUnit.piece,
         'stueck': MeasurementUnit.piece,
       },

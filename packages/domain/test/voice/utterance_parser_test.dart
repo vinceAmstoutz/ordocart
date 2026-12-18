@@ -382,6 +382,13 @@ void main() {
       expect(item.label, ItemLabel('miel'));
     });
 
+    test('counts a jar in German', () {
+      final item = _parse('ein Glas Honig', SpokenLanguage.german).single;
+
+      expect(item.quantity, Quantity(1, MeasurementUnit.jar));
+      expect(item.label, ItemLabel('Honig'));
+    });
+
     test('keeps a unit word asked for alone', () {
       expect(_parse('a bottle').single.label.value, 'bottle');
     });
