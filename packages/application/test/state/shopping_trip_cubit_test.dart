@@ -247,6 +247,20 @@ void main() {
       ]);
     });
 
+    test('carries on with the next action after one fails', () async {
+      await seedMilkAndBread();
+      final cubit = trip();
+      lists.writeFailure = StateError('database closed');
+      final failed = cubit.pickUp(Id<ShoppingItem>('milk'));
+      await expectLater(failed, throwsStateError);
+      lists.writeFailure = null;
+
+      await cubit.pickUp(Id<ShoppingItem>('bread'));
+
+      final list = await lists.findOpen();
+      expect(list.single.items.last.status, ItemStatus.inBasket);
+    });
+
     blocTest<ShoppingTripCubit, TripState>(
       'stops listening when the microphone fails',
       build: trip,
