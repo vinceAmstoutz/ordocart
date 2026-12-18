@@ -120,6 +120,21 @@ void main() {
     );
 
     blocTest<ShopCubit, ShopState>(
+      'forgets the shop being walked',
+      build: shops,
+      act: (cubit) async {
+        await cubit.create(SectionName('Corner market'));
+        await cubit.delete();
+      },
+      skip: 1,
+      expect: () => <Matcher>[
+        isA<ShopState>()
+            .having((state) => state.active, 'active', isNull)
+            .having((state) => state.shops, 'shops', isEmpty),
+      ],
+    );
+
+    blocTest<ShopCubit, ShopState>(
       'stops walking an aisle the shop does not have',
       build: shops,
       act: (cubit) async {

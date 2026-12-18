@@ -4,6 +4,7 @@ import 'package:application/src/state/shop_state.dart';
 import 'package:application/src/usecases/add_section.dart';
 import 'package:application/src/usecases/choose_shop.dart';
 import 'package:application/src/usecases/create_shop.dart';
+import 'package:application/src/usecases/delete_shop.dart';
 import 'package:application/src/usecases/duplicate_shop.dart';
 import 'package:application/src/usecases/move_section.dart';
 import 'package:application/src/usecases/remove_section.dart';
@@ -24,6 +25,7 @@ final class ShopCubit extends Cubit<ShopState> {
       _removeSection = RemoveSection(layouts: layouts),
       _renameShop = RenameShop(layouts: layouts),
       _duplicateShop = DuplicateShop(layouts: layouts, ids: ids),
+      _deleteShop = DeleteShop(layouts: layouts),
       super(const ShopState());
 
   final StoreLayoutRepository _layouts;
@@ -34,6 +36,7 @@ final class ShopCubit extends Cubit<ShopState> {
   final RemoveSection _removeSection;
   final RenameShop _renameShop;
   final DuplicateShop _duplicateShop;
+  final DeleteShop _deleteShop;
 
   /// Reads the shops.
   Future<void> load() async {
@@ -90,6 +93,12 @@ final class ShopCubit extends Cubit<ShopState> {
   /// Walks a copy of the shop being walked, called [name].
   Future<void> duplicate(SectionName name) async {
     await _duplicateShop(state.active!.id, name);
+    await load();
+  }
+
+  /// Forgets the shop being walked.
+  Future<void> delete() async {
+    await _deleteShop(state.active!.id);
     await load();
   }
 

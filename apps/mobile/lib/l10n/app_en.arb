@@ -92,6 +92,19 @@
   "@duplicateShop": {
     "description": "Menu entry and button walking a copy of the shop being walked"
   },
+  "deleteShopQuestion": "Delete {name}?",
+  "@deleteShopQuestion": {
+    "description": "Title of the dialog confirming that a shop is deleted",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteShopKeepsLists": "Its aisles are lost. Its lists are kept.",
+  "@deleteShopKeepsLists": {
+    "description": "Body of the dialog confirming that a shop is deleted"
+  },
   "speak": "Add by voice",
   "listening": "Listening…",
   "pickUp": "In the basket",

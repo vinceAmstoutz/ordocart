@@ -12,6 +12,8 @@
   "shopOptions": "Opciones de la tienda",
   "renameShop": "Cambiar el nombre",
   "duplicateShop": "Duplicar",
+  "deleteShopQuestion": "¿Eliminar {name}?",
+  "deleteShopKeepsLists": "Se perderán sus pasillos. Sus listas se conservan.",
   "speak": "Añadir por voz",
   "listening": "Escuchando…",
   "pickUp": "En el carrito",

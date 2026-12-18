@@ -45,6 +45,30 @@ void main() {
       expect(find.text('Fish'), findsOneWidget);
     });
 
+    testWidgets('deletes the shop being walked once confirmed', (tester) async {
+      await pumpShoppingApp(tester);
+      await mapShop(tester);
+
+      await tester.tapAndSettle(find.byTooltip('Shop options'));
+      await tester.tapAndSettle(find.text('Delete'));
+      await tester.tapAndSettle(find.widgetWithText(FilledButton, 'Delete'));
+
+      expect(find.text(mappedShop), findsNothing);
+    });
+
+    testWidgets('keeps the shop when its deletion is cancelled', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester);
+      await mapShop(tester);
+
+      await tester.tapAndSettle(find.byTooltip('Shop options'));
+      await tester.tapAndSettle(find.text('Delete'));
+      await tester.tapAndSettle(find.text('Cancel'));
+
+      expect(find.text(mappedShop), findsOneWidget);
+    });
+
     testWidgets('moves an aisle to where it is walked', (tester) async {
       await pumpShoppingApp(tester);
       await mapShop(tester);

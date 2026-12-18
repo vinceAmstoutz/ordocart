@@ -26,6 +26,7 @@ class ShopPage extends StatelessWidget {
                 onSelected: (action) => switch (action) {
                   _ShopAction.rename => _rename(context, active),
                   _ShopAction.duplicate => _duplicate(context, active),
+                  _ShopAction.delete => _delete(context, active),
                 },
                 itemBuilder: (_) => [
                   PopupMenuItem(
@@ -35,6 +36,10 @@ class ShopPage extends StatelessWidget {
                   PopupMenuItem(
                     value: _ShopAction.duplicate,
                     child: Text(strings.duplicateShop),
+                  ),
+                  PopupMenuItem(
+                    value: _ShopAction.delete,
+                    child: Text(strings.remove),
                   ),
                 ],
               ),
@@ -117,6 +122,29 @@ class ShopPage extends StatelessWidget {
     );
     if (name != null) await shop.duplicate(name);
   }
+
+  Future<void> _delete(BuildContext context, StoreLayout active) async {
+    final shop = context.read<ShopCubit>();
+    final strings = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(strings.deleteShopQuestion(active.name.value)),
+        content: Text(strings.deleteShopKeepsLists),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(false),
+            child: Text(strings.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialog).pop(true),
+            child: Text(strings.remove),
+          ),
+        ],
+      ),
+    );
+    if (confirmed ?? false) await shop.delete();
+  }
 }
 
-enum _ShopAction { rename, duplicate }
+enum _ShopAction { rename, duplicate, delete }

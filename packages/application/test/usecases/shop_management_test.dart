@@ -136,6 +136,18 @@ void main() {
     });
   });
 
+  group('DeleteShop', () {
+    test('forgets the shop and keeps the others', () async {
+      final create = CreateShop(layouts: layouts, ids: ids);
+      final gone = await create(SectionName('Corner market'));
+      final kept = await create(SectionName('Lidl'));
+
+      await DeleteShop(layouts: layouts)(gone.id);
+
+      expect((await layouts.findAll()).map((s) => s.id), [kept.id]);
+    });
+  });
+
   group('ChooseShop', () {
     test('changes which shop is being walked', () async {
       final createShop = CreateShop(layouts: layouts, ids: ids);

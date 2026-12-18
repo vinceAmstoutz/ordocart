@@ -122,6 +122,11 @@ final Map<String, _Scene> _scenes = {
     await tester.tapAndSettle(find.byTooltip('Shop options'));
     await tester.tapAndSettle(find.text('Duplicate'));
   },
+  'shop_delete': (tester) async {
+    await mapShop(tester);
+    await tester.tapAndSettle(find.byTooltip('Shop options'));
+    await tester.tapAndSettle(find.text('Delete'));
+  },
   'settings': (tester) async {
     await tester.tapAndSettle(find.byTooltip('Settings'));
   },

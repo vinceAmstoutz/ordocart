@@ -12,6 +12,8 @@
   "shopOptions": "Ladenoptionen",
   "renameShop": "Umbenennen",
   "duplicateShop": "Duplizieren",
+  "deleteShopQuestion": "{name} löschen?",
+  "deleteShopKeepsLists": "Seine Gänge gehen verloren. Seine Listen bleiben erhalten.",
   "speak": "Per Sprache hinzufügen",
   "listening": "Ich höre zu…",
   "pickUp": "Im Wagen",
