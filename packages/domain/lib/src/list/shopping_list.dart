@@ -64,7 +64,8 @@ class ShoppingList {
   ///
   /// An item whose label is already present has its quantity added to the
   /// existing line instead of producing a second line that reads the same in
-  /// the aisle.
+  /// the aisle. Only a line still to be found takes it: one already in the
+  /// basket was bought, and what is asked again is a new need.
   /// A line measured in a different unit stays its own line: two litres of
   /// milk and five hundred grams of milk are different purchases, and merging
   /// them would need a conversion nobody supplied.
@@ -75,6 +76,7 @@ class ShoppingList {
 
     final existing = items.indexWhere(
       (candidate) =>
+          candidate.status == ItemStatus.pending &&
           candidate.label == item.label &&
           candidate.quantity.unit == item.quantity.unit,
     );

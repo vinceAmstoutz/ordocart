@@ -48,6 +48,18 @@ void main() {
       },
     );
 
+    test('lists again an item already in the basket', () {
+      final list = _openList()
+          .add(_item('i1', 'milk'))
+          .pickUp(Id<ShoppingItem>('i1'))
+          .add(_item('i2', 'milk'));
+
+      expect(list.items.map((item) => item.status), <ItemStatus>[
+        ItemStatus.inBasket,
+        ItemStatus.pending,
+      ]);
+    });
+
     test('keeps the same label measured differently as its own line', () {
       final list = _openList()
           .add(
