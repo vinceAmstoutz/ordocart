@@ -96,12 +96,27 @@ class TripPage extends StatelessWidget {
             ),
           ),
         ),
-        body: BlocListener<ShopCubit, ShopState>(
-          // The walking order follows the shop map, so re-walk the list
-          // whenever the map changes, filing what waited for a new aisle.
-          listener: (context, _) => context
-              .read<ShoppingTripCubit>()
-              .fileUnfiled(context.spokenLocale),
+        body: MultiBlocListener(
+          listeners: [
+            // The walking order follows the shop map, so re-walk the list
+            // whenever the map changes, filing what waited for a new aisle.
+            BlocListener<ShopCubit, ShopState>(
+              listener: (context, _) => context
+                  .read<ShoppingTripCubit>()
+                  .fileUnfiled(context.spokenLocale),
+            ),
+            // A microphone that heard nothing says so, rather than going
+            // quiet as if it had not worked.
+            BlocListener<ShoppingTripCubit, TripState>(
+              listenWhen: (_, trip) => trip.heardNothing,
+              listener: (context, _) => ScaffoldMessenger.of(context)
+                  .showSnackBar(
+                    SnackBar(
+                      content: Text(AppLocalizations.of(context).heardNothing),
+                    ),
+                  ),
+            ),
+          ],
           child: Column(
             children: [
               Expanded(

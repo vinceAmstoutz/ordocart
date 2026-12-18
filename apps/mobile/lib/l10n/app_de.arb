@@ -7,6 +7,7 @@
   "itemInCans": "{count, plural, =1{1 Dose · {label}} other{{count} Dosen · {label}}}",
   "itemInJars": "{count, plural, =1{1 Glas · {label}} other{{count} Gläser · {label}}}",
   "itemInBags": "{count, plural, =1{1 Beutel · {label}} other{{count} Beutel · {label}}}",
+  "heardNothing": "Nichts gehört. Tippe auf das Mikrofon und versuche es noch einmal.",
   "speak": "Per Sprache hinzufügen",
   "listening": "Ich höre zu…",
   "pickUp": "Im Wagen",

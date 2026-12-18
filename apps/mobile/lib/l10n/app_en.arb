@@ -67,6 +67,10 @@
       }
     }
   },
+  "heardNothing": "Nothing heard. Tap the microphone and try again.",
+  "@heardNothing": {
+    "description": "Shown when the microphone ended without hearing anything to list."
+  },
   "speak": "Add by voice",
   "listening": "Listening…",
   "pickUp": "In the basket",
