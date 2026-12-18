@@ -17,12 +17,13 @@ extension ItemTitle on AppLocalizations {
     final label = _capitalised(item.label.value);
     final quantity = item.quantity;
     if (quantity == Quantity.single) return label;
-    if (quantity.unit == MeasurementUnit.pack) {
-      return itemInPacks(quantity.amount, label);
-    }
-    if (quantity.unit == MeasurementUnit.bottle) {
-      return itemInBottles(quantity.amount, label);
-    }
+    final counted = switch (quantity.unit) {
+      MeasurementUnit.pack => itemInPacks,
+      MeasurementUnit.bottle => itemInBottles,
+      MeasurementUnit.can => itemInCans,
+      _ => null,
+    };
+    if (counted != null) return counted(quantity.amount, label);
     final amount = NumberFormat.decimalPattern(localeName)
         .format(quantity.amount);
     final symbol = _symbols[quantity.unit];

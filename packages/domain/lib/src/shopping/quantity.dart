@@ -22,6 +22,9 @@ enum MeasurementUnit {
 
   /// A bottle: a bottle of wine.
   bottle,
+
+  /// A can or tin: a can of tuna.
+  can,
 }
 
 /// Raised when an amount is zero or below.

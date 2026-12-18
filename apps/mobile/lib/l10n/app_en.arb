@@ -28,6 +28,19 @@
       }
     }
   },
+  "itemInCans": "{count, plural, =1{1 can · {label}} other{{count} cans · {label}}}",
+  "@itemInCans": {
+    "description": "An item bought by the can, after how many.",
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "speak": "Add by voice",
   "listening": "Listening…",
   "pickUp": "In the basket",

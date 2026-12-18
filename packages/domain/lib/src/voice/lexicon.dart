@@ -252,6 +252,8 @@ class Lexicon {
         'paquets': MeasurementUnit.pack,
         'bouteille': MeasurementUnit.bottle,
         'bouteilles': MeasurementUnit.bottle,
+        'boîte': MeasurementUnit.can,
+        'boîtes': MeasurementUnit.can,
       },
       homophones: <String, String>{'e': 'œufs', 'eux': 'œufs', 'yeux': 'œufs'},
     ),
