@@ -7,21 +7,34 @@ final class DriftGestureSettings implements GestureSettings {
   const new(this._database);
 
   static const String _deleteSide = 'deleteSide';
+  static const String _swipeTour = 'swipeTourSeen';
 
   final AppDatabase _database;
 
   @override
   Future<SwipeSide> deleteSide() async {
-    final query = _database.select(_database.preferences)
-      ..where((preference) => preference.key.equals(_deleteSide));
-    final row = await query.getSingleOrNull();
-    return row == null ? SwipeSide.left : SwipeSide.values.byName(row.value);
+    final value = await _read(_deleteSide);
+    return value == null ? SwipeSide.left : SwipeSide.values.byName(value);
   }
 
   @override
-  Future<void> deleteOn(SwipeSide side) => _database
+  Future<void> deleteOn(SwipeSide side) => _write(_deleteSide, side.name);
+
+  @override
+  Future<bool> hasSeenSwipeTour() async => await _read(_swipeTour) != null;
+
+  @override
+  Future<void> sawSwipeTour() => _write(_swipeTour, 'yes');
+
+  Future<String?> _read(String key) async {
+    final query = _database.select(_database.preferences)
+      ..where((preference) => preference.key.equals(key));
+    return (await query.getSingleOrNull())?.value;
+  }
+
+  Future<void> _write(String key, String value) => _database
       .into(_database.preferences)
       .insertOnConflictUpdate(
-        PreferencesCompanion.insert(key: _deleteSide, value: side.name),
+        PreferencesCompanion.insert(key: key, value: value),
       );
 }

@@ -121,6 +121,18 @@ void main() {
     }
   }
 
+  for (final brightness in Brightness.values) {
+    testWidgets('swipe_tour in ${brightness.name} mode', (tester) async {
+      await showOnPhone(tester, brightness: brightness);
+      await pumpShoppingApp(tester, firstStart: true);
+
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('goldens/swipe_tour_${brightness.name}.png'),
+      );
+    });
+  }
+
   testWidgets('trip_list in German, whose long words overflow first', (
     tester,
   ) async {

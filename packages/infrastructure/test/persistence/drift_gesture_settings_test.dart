@@ -25,5 +25,15 @@ void main() {
 
       expect(await settings.deleteSide(), SwipeSide.right);
     });
+
+    test('has shown no tour of the swipes on the first start', () async {
+      expect(await settings.hasSeenSwipeTour(), isFalse);
+    });
+
+    test('remembers the tour of the swipes was seen', () async {
+      await settings.sawSwipeTour();
+
+      expect(await settings.hasSeenSwipeTour(), isTrue);
+    });
   });
 }

@@ -130,6 +130,14 @@ class InMemoryGestureSettings implements GestureSettings {
 
   @override
   Future<void> deleteOn(SwipeSide side) async => _deleteSide = side;
+
+  bool _sawSwipeTour = false;
+
+  @override
+  Future<bool> hasSeenSwipeTour() async => _sawSwipeTour;
+
+  @override
+  Future<void> sawSwipeTour() async => _sawSwipeTour = true;
 }
 
 class ScriptedSpeech implements SpeechRecognizer {
