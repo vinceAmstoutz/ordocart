@@ -79,7 +79,7 @@ class UtteranceParser {
   }
 
   /// How many words of [fragment] from [index] name a product the catalogue
-  /// knows, an article elided onto the first one aside: "l'huile".
+  /// knows, however the recogniser wrote the first one: "l'huile", "eux".
   int _nameLengthAt(
     List<String> fragment,
     int index,
@@ -88,10 +88,17 @@ class UtteranceParser {
   ) {
     final bare = [
       for (final (at, word) in fragment.indexed)
-        if (at == index) _elidedFiller(word, lexicon) ?? word else word,
+        if (at == index) _heard(word, lexicon) else word,
     ];
     return _catalogue.longestNameAt(bare, index, language);
   }
+
+  /// [word] as the shopper meant it: "eux" is "œufs", and "l'huile" is
+  /// "huile".
+  String _heard(String word, Lexicon lexicon) =>
+      lexicon.homophones[word.toLowerCase()] ??
+      _elidedFiller(word, lexicon) ??
+      word;
 
   /// How many words of [fragment] from [index] introduce a thing to buy:
   /// one for an article, "**des** œufs", two for a partitive, "**de la**

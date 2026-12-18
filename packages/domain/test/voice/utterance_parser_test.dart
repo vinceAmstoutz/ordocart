@@ -214,6 +214,26 @@ void main() {
       );
     });
 
+    test('drops "puis" before the next thing to buy', () {
+      expect(
+        [
+          for (final item in _parse(
+            'du lait et puis des œufs',
+            SpokenLanguage.french,
+          ))
+            item.label.value,
+        ],
+        ['lait', 'œufs'],
+      );
+    });
+
+    test('drops "avec" before what to buy', () {
+      expect(
+        _parse('avec des œufs', SpokenLanguage.french).single.label.value,
+        'œufs',
+      );
+    });
+
     test('drops an article joined to the word by an apostrophe', () {
       expect(
         _parse("j'ai besoin d'œufs", SpokenLanguage.french).single.label.value,
@@ -279,6 +299,13 @@ void main() {
       expect(item.quantity, Quantity(14, MeasurementUnit.piece));
     });
 
+    test('reads eggs the recogniser wrote as "yeux"', () {
+      expect(
+        _parse('des yeux', SpokenLanguage.french).single.label.value,
+        'œufs',
+      );
+    });
+
     test('keeps what follows the amount, however the request was put', () {
       final item = _parse(
         'il me faudrait vraiment 2 bananes',
@@ -321,6 +348,7 @@ void main() {
           'café': SeededSection.dryGoods,
           'tomate': SeededSection.produce,
           'huile': SeededSection.dryGoods,
+          'œufs': SeededSection.dairy,
         },
       },
     );
@@ -358,6 +386,10 @@ void main() {
 
     test('keeps a partitive said last', () {
       expect(labels('lait de'), ['lait']);
+    });
+
+    test('knows a product the recogniser wrote as a homophone', () {
+      expect(labels('lait eux'), ['lait', 'œufs']);
     });
 
     test('keeps an article that a word it does not know follows', () {
