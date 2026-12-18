@@ -149,6 +149,32 @@ void main() {
       expect((await layouts.findAll()).map((s) => s.id), [kept.id]);
     });
 
+    test('walks a shop that is left when the walked one goes', () async {
+      final create = CreateShop(layouts: layouts, ids: ids);
+      final gone = await create(SectionName('Corner market'));
+      final kept = await create(SectionName('Lidl'));
+
+      await DeleteShop(layouts: layouts, lists: InMemoryShoppingLists())(
+        gone.id,
+      );
+
+      expect((await layouts.findActive())?.id, kept.id);
+    });
+
+    test('keeps walking its shop when another one goes', () async {
+      final create = CreateShop(layouts: layouts, ids: ids);
+      await create(SectionName('Corner market'));
+      final walked = await create(SectionName('Lidl'));
+      final gone = await create(SectionName('Aldi'));
+      await layouts.activate(walked.id);
+
+      await DeleteShop(layouts: layouts, lists: InMemoryShoppingLists())(
+        gone.id,
+      );
+
+      expect((await layouts.findActive())?.id, walked.id);
+    });
+
     test('keeps its lists, tied to no shop', () async {
       final lists = InMemoryShoppingLists();
       final gone = await CreateShop(layouts: layouts, ids: ids)(
