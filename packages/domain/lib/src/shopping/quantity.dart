@@ -28,6 +28,9 @@ enum MeasurementUnit {
 
   /// A jar or pot: a jar of jam.
   jar,
+
+  /// A bag: a bag of grated cheese.
+  bag,
 }
 
 /// Raised when an amount is zero or below.

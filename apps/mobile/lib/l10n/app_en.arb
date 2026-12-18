@@ -54,6 +54,19 @@
       }
     }
   },
+  "itemInBags": "{count, plural, =1{1 bag · {label}} other{{count} bags · {label}}}",
+  "@itemInBags": {
+    "description": "An item bought by the bag, after how many.",
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "speak": "Add by voice",
   "listening": "Listening…",
   "pickUp": "In the basket",

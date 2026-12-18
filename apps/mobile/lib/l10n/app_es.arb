@@ -6,6 +6,7 @@
   "itemInBottles": "{count, plural, =1{1 botella · {label}} other{{count} botellas · {label}}}",
   "itemInCans": "{count, plural, =1{1 lata · {label}} other{{count} latas · {label}}}",
   "itemInJars": "{count, plural, =1{1 tarro · {label}} other{{count} tarros · {label}}}",
+  "itemInBags": "{count, plural, =1{1 bolsa · {label}} other{{count} bolsas · {label}}}",
   "speak": "Añadir por voz",
   "listening": "Escuchando…",
   "pickUp": "En el carrito",

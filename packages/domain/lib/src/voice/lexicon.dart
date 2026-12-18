@@ -262,6 +262,8 @@ class Lexicon {
         'boîtes': MeasurementUnit.can,
         'pot': MeasurementUnit.jar,
         'pots': MeasurementUnit.jar,
+        'sachet': MeasurementUnit.bag,
+        'sachets': MeasurementUnit.bag,
       },
       homophones: <String, String>{'e': 'œufs', 'eux': 'œufs', 'yeux': 'œufs'},
     ),

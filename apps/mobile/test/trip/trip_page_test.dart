@@ -208,6 +208,18 @@ void main() {
       expect(find.text('1 pot · Confiture'), findsOneWidget);
     });
 
+    testWidgets('counts bags as bags', (tester) async {
+      await pumpShoppingApp(
+        tester,
+        deviceLocale: const Locale('fr', 'FR'),
+        speech: ScriptedSpeech()..heard = 'un sachet de gruyère râpé',
+      );
+
+      await tapMicrophone(tester);
+
+      expect(find.text('1 sachet · Gruyère râpé'), findsOneWidget);
+    });
+
     testWidgets('names a new list after the month it was opened in', (
       tester,
     ) async {
