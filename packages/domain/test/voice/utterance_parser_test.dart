@@ -420,6 +420,13 @@ void main() {
       expect(item.label, ItemLabel('cereal'));
     });
 
+    test('keeps a unit word that names part of the thing', () {
+      final item = _parse('a bottle opener').single;
+
+      expect(item.label, ItemLabel('bottle opener'));
+      expect(item.quantity, Quantity.single);
+    });
+
     test('keeps a unit word asked for alone', () {
       expect(_parse('a bottle').single.label.value, 'bottle');
     });

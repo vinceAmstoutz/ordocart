@@ -212,11 +212,13 @@ class UtteranceParser {
       }
     }
 
-    // "a bottle of wine" asks for one bottle; "a bottle" alone is the thing.
+    // "a bottle of wine" asks for one bottle; "a bottle" alone and "a bottle
+    // opener" are the thing itself.
     if (amount == null &&
         tokens.length > 1 &&
         lexicon.singularArticles.contains(fragment.first.toLowerCase()) &&
-        lexicon.units.containsKey(tokens.first.toLowerCase())) {
+        lexicon.units.containsKey(tokens.first.toLowerCase()) &&
+        lexicon.fillers.contains(tokens[1].toLowerCase())) {
       amount = 1;
     }
 
