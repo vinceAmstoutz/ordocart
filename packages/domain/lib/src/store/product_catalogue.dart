@@ -59,5 +59,31 @@ class ProductCatalogue {
   SeededSection? _named(Map<String, SeededSection> aisles, String name) =>
       aisles[name] ??
       aisles['${name}s'] ??
-      (name.endsWith('s') ? aisles[name.substring(0, name.length - 1)] : null);
+      (name.endsWith('s')
+          ? aisles[name.substring(0, name.length - 1)]
+          : null) ??
+      _missingALetter(aisles, name);
+
+  /// The aisle of the listed name [name] is written from with one letter
+  /// missing, as a hurried shopper types it: "champigons" is "champignons".
+  SeededSection? _missingALetter(
+    Map<String, SeededSection> aisles,
+    String name,
+  ) {
+    for (final MapEntry(key: listed, value: aisle) in aisles.entries) {
+      if (listed.length == name.length + 1 && _dropsALetter(listed, name)) {
+        return aisle;
+      }
+    }
+    return null;
+  }
+
+  /// Whether [name] is [listed] with one letter left out.
+  bool _dropsALetter(String listed, String name) {
+    var same = 0;
+    while (same < name.length && listed[same] == name[same]) {
+      same++;
+    }
+    return listed.substring(same + 1) == name.substring(same);
+  }
 }
