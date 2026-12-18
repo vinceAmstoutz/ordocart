@@ -93,11 +93,13 @@ extras:
     household: [dishwashing liquid]
   french:
     dryGoods: [sel, "huile d'olive", céréales]
-    produce: [salade]
+    produce: [salade, persil]
     household: [liquide vaisselle]
     pets: [croquettes, pâtée pour chat]
 
-# Brands shoppers say instead of the product, in every language.
+# Brands shoppers say instead of the product, in every language. A word a
+# language already names a product with stays that product: "persil" is
+# parsley in French, not the washing powder.
 brands:
   bakery: [harrys, pasquier, jacquet]
   butcher: [herta, fleury michon]

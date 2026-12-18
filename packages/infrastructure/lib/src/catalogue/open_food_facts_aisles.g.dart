@@ -11683,7 +11683,7 @@ const Map<SpokenLanguage, Map<String, SeededSection>> openFoodFactsAisles = {
     'perlé': SeededSection.drinks,
     'perméat de lait': SeededSection.dairy,
     'perrier': SeededSection.drinks,
-    'persil': SeededSection.household,
+    'persil': SeededSection.produce,
     'persil en pot': SeededSection.dryGoods,
     'persil frais': SeededSection.dryGoods,
     'persil lyophilisée': SeededSection.dryGoods,
