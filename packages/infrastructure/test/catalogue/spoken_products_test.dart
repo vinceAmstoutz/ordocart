@@ -22,7 +22,7 @@ const Map<SpokenLanguage, Map<String, List<String>>> _said = {
       'candia',
     ],
     'du saint moret et du boursin': ['saint moret', 'boursin'],
-    'poulet rôti x2 et lardon x2': ['poulet rôti x2', 'lardon x2'],
+    'poulet rôti x2 et lardon x2': ['poulet rôti', 'lardon'],
     '2 poulets rôtis et 2 lardons': ['poulets rôtis', 'lardons'],
     'lait pain lardons tomates': ['lait', 'pain', 'lardons', 'tomates'],
     'il me faut de la crème fraîche et des lardons': [
