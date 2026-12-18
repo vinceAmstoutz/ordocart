@@ -12,6 +12,7 @@ const ProductCatalogue _catalogue = ProductCatalogue(
     SpokenLanguage.french: <String, SeededSection>{
       'œufs': SeededSection.dairy,
       'croissant': SeededSection.bakery,
+      'pommes de terre': SeededSection.produce,
     },
     SpokenLanguage.spanish: <String, SeededSection>{
       'huevos': SeededSection.dairy,
@@ -59,6 +60,13 @@ void main() {
 
     test('looks a product up in the language it was said in', () {
       expect(_aisleOf('frying pan'), isNull);
+    });
+
+    test('recognises a product of several words said in the singular', () {
+      expect(
+        _aisleOf('pomme de terre', SpokenLanguage.french),
+        SeededSection.produce,
+      );
     });
 
     test('recognises a product said in the plural', () {

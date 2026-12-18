@@ -55,9 +55,14 @@ class ProductCatalogue {
   }
 
   /// A name is listed in the plural ("breads") or the singular
-  /// ("croissant"), whichever the shopper says: "bread", "croissants".
+  /// ("croissant"), whichever the shopper says: "bread", "croissants". A
+  /// name of several words takes the plural on its first: "pomme de terre"
+  /// is "pommes de terre".
   SeededSection? _named(Map<String, SeededSection> aisles, String name) =>
       aisles[name] ??
       aisles['${name}s'] ??
-      (name.endsWith('s') ? aisles[name.substring(0, name.length - 1)] : null);
+      (name.endsWith('s')
+          ? aisles[name.substring(0, name.length - 1)]
+          : null) ??
+      aisles[name.replaceFirst(' ', 's ')];
 }
