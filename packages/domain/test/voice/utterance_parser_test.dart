@@ -167,6 +167,16 @@ void main() {
       );
     });
 
+    test('drops the verb said after what to buy in German', () {
+      expect(
+        _parse(
+          'bitte Milch hinzufügen',
+          SpokenLanguage.german,
+        ).single.label.value,
+        'Milch',
+      );
+    });
+
     test('drops an article joined to the word by an apostrophe', () {
       expect(
         _parse("j'ai besoin d'œufs", SpokenLanguage.french).single.label.value,

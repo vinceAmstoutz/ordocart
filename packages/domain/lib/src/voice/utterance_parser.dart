@@ -243,12 +243,17 @@ class UtteranceParser {
     );
   }
 
-  /// Drops the courtesy said after a product: "pan por favor".
+  /// Drops the courtesy said after a product, "pan por favor", and the end
+  /// of a request said last, as German puts its verbs: "Milch hinzufügen".
   Iterable<String> _withoutTrailingFillers(
     List<String> tokens,
     Lexicon lexicon,
   ) => tokens.reversed
-      .skipWhile((token) => lexicon.fillers.contains(token.toLowerCase()))
+      .skipWhile(
+        (token) =>
+            lexicon.fillers.contains(token.toLowerCase()) ||
+            _isRequest(token, lexicon),
+      )
       .toList()
       .reversed;
 
