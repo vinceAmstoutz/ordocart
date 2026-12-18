@@ -6,6 +6,40 @@ List<ParsedItem> _parse(String text, SpokenLanguage language) =>
 
 void main() {
   group('UtteranceParser across the supported languages', () {
+    test('drops the list named as the destination in french', () {
+      expect(
+        _parse('ajoute du lait à la liste', SpokenLanguage.french).single.label,
+        ItemLabel('lait'),
+      );
+    });
+
+    test('drops the list named as the destination in spanish', () {
+      expect(
+        _parse('añade leche a la lista', SpokenLanguage.spanish).single.label,
+        ItemLabel('leche'),
+      );
+    });
+
+    test('drops the list named as the destination in german', () {
+      expect(
+        _parse(
+          'schreib Milch auf die Einkaufsliste',
+          SpokenLanguage.german,
+        ).single.label,
+        ItemLabel('Milch'),
+      );
+    });
+
+    test('drops the bare list named as the destination in german', () {
+      expect(
+        _parse(
+          'schreib Milch auf die Liste',
+          SpokenLanguage.german,
+        ).single.label,
+        ItemLabel('Milch'),
+      );
+    });
+
     test('reads a decimal comma as part of the amount', () {
       expect(
         _parse('1,5 kg de pommes', SpokenLanguage.french).single.quantity,

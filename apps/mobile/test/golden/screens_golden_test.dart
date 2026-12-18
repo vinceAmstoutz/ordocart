@@ -62,6 +62,10 @@ final Map<String, _Scene> _scenes = {
     await _openMenuOf(tester, 'Milk');
     await tester.tapAndSettle(find.text('Edit'));
   },
+  'trip_finish': (tester) async {
+    await _shoppedList(tester);
+    await tester.tapAndSettle(find.byTooltip('Finish shopping'));
+  },
   'trip_rename_list': (tester) async {
     await _shoppedList(tester);
     await tester.tapAndSettle(find.text('Dec 2026'));

@@ -20,6 +20,8 @@ class Lexicon {
     this.partitives = const <String>{},
     this.multipliers = const <String, double>{},
     this.homophones = const <String, String>{},
+    this.lists = const <String>{},
+    this.destinations = const <String>{},
   });
 
   /// Returns the lexicon for [language].
@@ -59,6 +61,12 @@ class Lexicon {
   /// Units as they are spoken, including their abbreviations.
   final Map<String, MeasurementUnit> units;
 
+  /// Words naming the list itself: "add milk to the **list**".
+  final Set<String> lists;
+
+  /// Words saying where to put a thing: "add milk **to** the list".
+  final Set<String> destinations;
+
   /// What the recogniser writes for a product that sounds like something
   /// else: "quatorze œufs" sounds like "14 e" in French.
   final Map<String, String> homophones;
@@ -67,6 +75,8 @@ class Lexicon {
   _byLanguage = <SpokenLanguage, Lexicon>{
     SpokenLanguage.english: Lexicon(
       conjunctions: <String>{'and', 'plus'},
+      lists: <String>{'list'},
+      destinations: <String>{'to'},
       requestWords: <String>{
         'i',
         "i'd",
@@ -157,6 +167,8 @@ class Lexicon {
     ),
     SpokenLanguage.french: Lexicon(
       conjunctions: <String>{'et'},
+      lists: <String>{'liste'},
+      destinations: <String>{'à'},
       requestWords: <String>{
         'je',
         "j'",
@@ -275,6 +287,8 @@ class Lexicon {
     ),
     SpokenLanguage.spanish: Lexicon(
       conjunctions: <String>{'y', 'e'},
+      lists: <String>{'lista'},
+      destinations: <String>{'a'},
       requestWords: <String>{
         'yo',
         'tú',
@@ -366,6 +380,8 @@ class Lexicon {
     ),
     SpokenLanguage.german: Lexicon(
       conjunctions: <String>{'und'},
+      lists: <String>{'einkaufsliste', 'liste'},
+      destinations: <String>{'auf'},
       requestWords: <String>{
         'ich',
         'wir',

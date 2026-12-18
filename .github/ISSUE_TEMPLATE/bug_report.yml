@@ -33,7 +33,7 @@ body:
       label: Environment
       value: |
         - OrdoCart version:
-        - Device and OS (Android or iOS, with version):
+        - Device and Android version:
         - App language:
     validations:
       required: true

@@ -418,34 +418,6 @@ jobs:
           retention-days: 14
           if-no-files-found: error
 
-  build-ios:
-    name: Build iOS
-    # macOS minutes bill at ten times the Linux rate on private repositories, so
-    # this runs once a PR is genuinely up for review rather than on every draft
-    # push. main is always built.
-    if: github.event_name == 'push' || github.event.pull_request.draft == false
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
-        with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          channel: stable
-          cache: true
-      - name: Install Melos
-        run: dart pub global activate melos ${{ env.MELOS_VERSION }}
-      - name: Bootstrap
-        run: melos bootstrap
-      - name: Build without code signing
-        working-directory: apps/mobile
-        run: flutter build ios --release --no-codesign
-      - name: Test the app bundle check
-        run: bash tool/check_ios_app_bundle_test.sh
-      - name: Check the app bundle for App Store Connect
-        run: bash tool/check_ios_app_bundle.sh apps/mobile/build/ios/iphoneos/Runner.app
-
   # Every green push to main replaces the "snapshot" pre-release, so the latest
   # APK is always one tap away on a phone, without signing in to GitHub.
   snapshot:
@@ -461,7 +433,6 @@ jobs:
       - dependencies
       - gate-self-check
       - build-android
-      - build-ios
     runs-on: ubuntu-latest
     permissions:
       contents: write
