@@ -56,7 +56,7 @@ class TripPage extends StatelessWidget {
             IconButton(
               tooltip: strings.finishTrip,
               icon: const Icon(Icons.done_all),
-              onPressed: () => context.read<ShoppingTripCubit>().finish(),
+              onPressed: () => _finish(context),
             ),
           ],
           // The list's name gets the whole width, under the actions, so long
@@ -159,6 +159,32 @@ class TripPage extends StatelessWidget {
       }
     }
     return stops;
+  }
+
+  /// Ends the trip, once the shopper agreed to drop what is still to be
+  /// found: it is not carried to the next list.
+  Future<void> _finish(BuildContext context) async {
+    final trip = context.read<ShoppingTripCubit>();
+    final dropped = trip.state.list?.items.where(
+      (item) => item.status == ItemStatus.pending,
+    );
+    if (dropped?.isNotEmpty ?? false) {
+      final strings = AppLocalizations.of(context);
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(strings.finishTripQuestion),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(strings.finishTrip),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true) return;
+    }
+    await trip.finish();
   }
 
   Future<void> _rename(BuildContext context, ShoppingList list) async {

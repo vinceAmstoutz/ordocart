@@ -67,6 +67,10 @@
       }
     }
   },
+  "finishTripQuestion": "Finish shopping?",
+  "@finishTripQuestion": {
+    "description": "Asks the shopper to confirm ending the trip."
+  },
   "speak": "Add by voice",
   "listening": "Listening…",
   "pickUp": "In the basket",
