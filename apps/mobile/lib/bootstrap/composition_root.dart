@@ -57,7 +57,10 @@ final class CompositionRoot {
     memory: memory,
     clock: clock,
     ids: UuidIdFactory(),
-    catalogue: const ProductCatalogue(openFoodFactsAisles),
+    catalogue: const ProductCatalogue(
+      openFoodFactsAisles,
+      brands: openFoodFactsBrands,
+    ),
     speech: speech,
   );
 
