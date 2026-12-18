@@ -33,7 +33,12 @@ class FileUnfiledItems {
     }
     var filed = list;
     for (final item in list.items) {
-      if (item.sectionId != null) continue;
+      // An item filed under an aisle since taken off the shop waits for it
+      // like one never filed.
+      if (item.sectionId case final section?
+          when shop.positionOf(section) != null) {
+        continue;
+      }
       final aisle = await _aisles.aisleOf(item.label, language, shop);
       if (aisle != null) filed = filed.fileUnder(item.id, aisle);
     }

@@ -891,6 +891,38 @@ void main() {
       );
     });
 
+    testWidgets('files again what was listed once its aisle is back', (
+      tester,
+    ) async {
+      final speech = ScriptedSpeech();
+      await pumpShoppingApp(tester, speech: speech);
+      await mapShop(tester);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      speech.heard = 'milk';
+      await tapMicrophone(tester);
+
+      await tester.tapAndSettle(find.byTooltip('Shop map'));
+      await tester.tapAndSettle(
+        find.descendant(
+          of: find.widgetWithText(ListTile, 'Dairy'),
+          matching: find.byTooltip('Remove aisle'),
+        ),
+      );
+      await scrollToLastAisle(tester);
+      await tester.tapAndSettle(find.widgetWithText(ActionChip, 'Dairy'));
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      expect(
+        find.descendant(
+          of: find.widgetWithText(Card, 'Dairy'),
+          matching: find.text('Milk'),
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('puts common products in walking order unfiled', (
       tester,
     ) async {
