@@ -323,6 +323,14 @@ void main() {
     );
 
     blocTest<ShoppingTripCubit, TripState>(
+      'walks the list again once what waited for an aisle is filed',
+      build: trip,
+      setUp: seedMilk,
+      act: (cubit) => cubit.fileUnfiled(SpokenLocale.englishUs),
+      expect: () => <Matcher>[milkIs(ItemStatus.pending)],
+    );
+
+    blocTest<ShoppingTripCubit, TripState>(
       'files an item under an aisle of the shop',
       build: trip,
       setUp: seedMilk,

@@ -6,6 +6,7 @@ import 'package:ordocart/l10n/generated/app_localizations.dart';
 import 'package:ordocart/layout.dart';
 import 'package:ordocart/settings/settings_page.dart';
 import 'package:ordocart/shop/shop_page.dart';
+import 'package:ordocart/spoken_locale_of.dart';
 import 'package:ordocart/text_prompt.dart';
 import 'package:ordocart/trip/add_bar.dart';
 import 'package:ordocart/trip/aisle_card.dart';
@@ -83,8 +84,9 @@ class TripPage extends StatelessWidget {
       ),
       body: BlocListener<ShopCubit, ShopState>(
         // The walking order follows the shop map, so re-walk the list
-        // whenever the map changes.
-        listener: (context, _) => context.read<ShoppingTripCubit>().load(),
+        // whenever the map changes, filing what waited for a new aisle.
+        listener: (context, _) =>
+            context.read<ShoppingTripCubit>().fileUnfiled(context.spokenLocale),
         child: Column(
           children: [
             Expanded(
