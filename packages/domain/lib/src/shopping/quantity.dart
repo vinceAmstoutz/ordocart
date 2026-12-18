@@ -25,6 +25,9 @@ enum MeasurementUnit {
 
   /// A can or tin: a can of tuna.
   can,
+
+  /// A jar or pot: a jar of jam.
+  jar,
 }
 
 /// Raised when an amount is zero or below.

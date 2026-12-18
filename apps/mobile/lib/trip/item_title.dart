@@ -21,6 +21,7 @@ extension ItemTitle on AppLocalizations {
       MeasurementUnit.pack => itemInPacks,
       MeasurementUnit.bottle => itemInBottles,
       MeasurementUnit.can => itemInCans,
+      MeasurementUnit.jar => itemInJars,
       _ => null,
     };
     if (counted != null) return counted(quantity.amount, label);

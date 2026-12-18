@@ -41,6 +41,19 @@
       }
     }
   },
+  "itemInJars": "{count, plural, =1{1 jar · {label}} other{{count} jars · {label}}}",
+  "@itemInJars": {
+    "description": "An item bought by the jar, after how many.",
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "speak": "Add by voice",
   "listening": "Listening…",
   "pickUp": "In the basket",
