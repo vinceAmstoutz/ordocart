@@ -66,8 +66,8 @@ tdd: ## Replay every cycle without its implementation and assert it was red
 	$(RUN) "bash tool/verify_tdd_history.sh origin/main"
 
 .PHONY: platforms
-platforms: ## Generate the android/ and ios/ trees (run once, then commit)
-	$(RUN) "cd apps/mobile && flutter create --platforms=android,ios --project-name=ordocart --org=tech.vinceamstoutz ."
+platforms: ## Generate the android/ tree (run once, then commit)
+	$(RUN) "cd apps/mobile && flutter create --platforms=android --project-name=ordocart --org=tech.vinceamstoutz ."
 
 .PHONY: clean
 clean: ## Remove containers and cached volumes
