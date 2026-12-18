@@ -213,6 +213,20 @@ void main() {
     );
 
     blocTest<ShoppingTripCubit, TripState>(
+      'says when nothing was heard',
+      build: trip,
+      act: (cubit) => cubit.listen(SpokenLocale.englishUs),
+      skip: 1,
+      expect: () => <Matcher>[
+        isA<TripState>().having(
+          (state) => state.heardNothing,
+          'heard nothing',
+          isTrue,
+        ),
+      ],
+    );
+
+    blocTest<ShoppingTripCubit, TripState>(
       'stops listening when the microphone fails',
       build: trip,
       setUp: () => speech.failure = Exception('already listening'),
