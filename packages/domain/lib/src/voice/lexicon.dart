@@ -348,6 +348,10 @@ class Lexicon {
         'botellas': MeasurementUnit.bottle,
         'lata': MeasurementUnit.can,
         'latas': MeasurementUnit.can,
+        'tarro': MeasurementUnit.jar,
+        'tarros': MeasurementUnit.jar,
+        'bote': MeasurementUnit.jar,
+        'botes': MeasurementUnit.jar,
       },
     ),
     SpokenLanguage.german: Lexicon(

@@ -375,6 +375,13 @@ void main() {
       expect(item.label, ItemLabel('jam'));
     });
 
+    test('counts a jar in Spanish', () {
+      final item = _parse('un tarro de miel', SpokenLanguage.spanish).single;
+
+      expect(item.quantity, Quantity(1, MeasurementUnit.jar));
+      expect(item.label, ItemLabel('miel'));
+    });
+
     test('keeps a unit word asked for alone', () {
       expect(_parse('a bottle').single.label.value, 'bottle');
     });
