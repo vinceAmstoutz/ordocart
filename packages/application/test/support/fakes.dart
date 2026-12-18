@@ -69,6 +69,11 @@ class InMemoryStoreLayouts implements StoreLayoutRepository {
   Future<void> save(StoreLayout layout) async {
     _byId[layout.id.value] = layout;
   }
+
+  @override
+  Future<void> remove(Id<StoreLayout> layoutId) async {
+    _byId.remove(layoutId.value);
+  }
 }
 
 /// Remembered sections held in memory.

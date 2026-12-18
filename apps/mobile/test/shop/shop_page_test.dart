@@ -17,6 +17,71 @@ void main() {
       expect(find.text('Frozen'), findsOneWidget);
     });
 
+    testWidgets('renames the shop being walked', (tester) async {
+      await pumpShoppingApp(tester);
+      await mapShop(tester);
+
+      await tester.tapAndSettle(find.byTooltip('Shop options'));
+      await tester.tapAndSettle(find.text('Rename'));
+      await tester.enterText(find.byType(TextField), 'Lidl');
+      await tester.pump();
+      await tester.tapAndSettle(find.text('Save'));
+
+      expect(find.text('Lidl'), findsOneWidget);
+      expect(find.text(mappedShop), findsNothing);
+    });
+
+    testWidgets('walks a copy of the shop with its aisles', (tester) async {
+      await pumpShoppingApp(tester);
+      await mapShop(tester);
+
+      await tester.tapAndSettle(find.byTooltip('Shop options'));
+      await tester.tapAndSettle(find.text('Duplicate'));
+      await tester.enterText(find.byType(TextField), 'Lidl');
+      await tester.pump();
+      await tester.tapAndSettle(find.widgetWithText(FilledButton, 'Duplicate'));
+
+      expect(find.text('Lidl'), findsOneWidget);
+      expect(find.text('Fish'), findsOneWidget);
+    });
+
+    testWidgets('deletes the shop being walked once confirmed', (tester) async {
+      await pumpShoppingApp(tester);
+      await mapShop(tester);
+
+      await tester.tapAndSettle(find.byTooltip('Shop options'));
+      await tester.tapAndSettle(find.text('Delete'));
+      await tester.tapAndSettle(find.widgetWithText(FilledButton, 'Delete'));
+
+      expect(find.text(mappedShop), findsNothing);
+    });
+
+    testWidgets('keeps the shop when its deletion is cancelled', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester);
+      await mapShop(tester);
+
+      await tester.tapAndSettle(find.byTooltip('Shop options'));
+      await tester.tapAndSettle(find.text('Delete'));
+      await tester.tapAndSettle(find.text('Cancel'));
+
+      expect(find.text(mappedShop), findsOneWidget);
+    });
+
+    testWidgets('numbers each aisle in the order it is walked', (tester) async {
+      await pumpShoppingApp(tester);
+      await mapShop(tester);
+
+      expect(
+        find.descendant(
+          of: find.widgetWithText(ListTile, 'Bakery'),
+          matching: find.text('2'),
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('moves an aisle to where it is walked', (tester) async {
       await pumpShoppingApp(tester);
       await mapShop(tester);
@@ -29,6 +94,28 @@ void main() {
         Offset(0, tester.getSize(find.byType(ListTile).first).height * 1.5),
         const Duration(milliseconds: 300),
       );
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.getTopLeft(find.text('Bakery')).dy,
+        greaterThan(tester.getTopLeft(find.text('Butcher')).dy),
+      );
+    });
+
+    testWidgets('moves an aisle held down anywhere on its row', (tester) async {
+      await pumpShoppingApp(tester);
+      await mapShop(tester);
+      final rowHeight = tester.getSize(find.byType(ListTile).first).height;
+
+      final hold = await tester.startGesture(
+        tester.getCenter(find.text('Bakery')),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      for (var step = 0; step < 6; step++) {
+        await hold.moveBy(Offset(0, rowHeight / 4));
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      await hold.up();
       await tester.pumpAndSettle();
 
       expect(

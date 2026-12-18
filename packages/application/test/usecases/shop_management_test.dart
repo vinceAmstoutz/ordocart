@@ -76,6 +76,124 @@ void main() {
     });
   });
 
+  group('RenameShop', () {
+    test('gives a shop another name', () async {
+      final shop = await CreateShop(layouts: layouts, ids: ids)(
+        SectionName('Corner market'),
+      );
+
+      await RenameShop(layouts: layouts)(shop.id, SectionName('Lidl'));
+
+      expect((await layouts.findAll()).single.name, SectionName('Lidl'));
+    });
+  });
+
+  group('DuplicateShop', () {
+    late StoreLayout original;
+
+    setUp(() async {
+      original = await CreateShop(layouts: layouts, ids: ids)(
+        SectionName('Corner market'),
+      );
+      await RemoveSection(layouts: layouts)(
+        original.id,
+        original.sections.first.id,
+      );
+    });
+
+    test('walks a copy with the same aisles in the same order', () async {
+      await DuplicateShop(layouts: layouts, ids: ids)(
+        original.id,
+        SectionName('Lidl'),
+      );
+
+      final copy = (await layouts.findActive())!;
+      final kept = (await layouts.shop(original.id)).sections;
+      expect(copy.name, SectionName('Lidl'));
+      expect(copy.sections.map((s) => s.name), kept.map((s) => s.name));
+      expect(
+        copy.sections.map((s) => s.seededFrom),
+        kept.map((s) => s.seededFrom),
+      );
+    });
+
+    test('gives the copy aisles of its own', () async {
+      await DuplicateShop(layouts: layouts, ids: ids)(
+        original.id,
+        SectionName('Lidl'),
+      );
+
+      final copy = (await layouts.findActive())!;
+      final kept = (await layouts.shop(original.id)).sections;
+      expect(copy.id, isNot(original.id));
+      expect(
+        copy.sections
+            .map((s) => s.id)
+            .toSet()
+            .intersection(kept.map((s) => s.id).toSet()),
+        isEmpty,
+      );
+    });
+  });
+
+  group('DeleteShop', () {
+    test('forgets the shop and keeps the others', () async {
+      final create = CreateShop(layouts: layouts, ids: ids);
+      final gone = await create(SectionName('Corner market'));
+      final kept = await create(SectionName('Lidl'));
+
+      await DeleteShop(layouts: layouts, lists: InMemoryShoppingLists())(
+        gone.id,
+      );
+
+      expect((await layouts.findAll()).map((s) => s.id), [kept.id]);
+    });
+
+    test('walks a shop that is left when the walked one goes', () async {
+      final create = CreateShop(layouts: layouts, ids: ids);
+      final gone = await create(SectionName('Corner market'));
+      final kept = await create(SectionName('Lidl'));
+
+      await DeleteShop(layouts: layouts, lists: InMemoryShoppingLists())(
+        gone.id,
+      );
+
+      expect((await layouts.findActive())?.id, kept.id);
+    });
+
+    test('keeps walking its shop when another one goes', () async {
+      final create = CreateShop(layouts: layouts, ids: ids);
+      await create(SectionName('Corner market'));
+      final walked = await create(SectionName('Lidl'));
+      final gone = await create(SectionName('Aldi'));
+      await layouts.activate(walked.id);
+
+      await DeleteShop(layouts: layouts, lists: InMemoryShoppingLists())(
+        gone.id,
+      );
+
+      expect((await layouts.findActive())?.id, walked.id);
+    });
+
+    test('keeps its lists, tied to no shop', () async {
+      final lists = InMemoryShoppingLists();
+      final gone = await CreateShop(layouts: layouts, ids: ids)(
+        SectionName('Corner market'),
+      );
+      await lists.save(
+        ShoppingList.opened(
+          id: Id<ShoppingList>('weekly'),
+          name: CustomListName('Weekly'),
+          shopId: gone.id,
+        ),
+      );
+
+      await DeleteShop(layouts: layouts, lists: lists)(gone.id);
+
+      expect((await lists.findAll()).single.shopId, isNull);
+    });
+  });
+
   group('ChooseShop', () {
     test('changes which shop is being walked', () async {
       final createShop = CreateShop(layouts: layouts, ids: ids);

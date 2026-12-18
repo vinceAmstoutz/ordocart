@@ -10,7 +10,11 @@ void main() {
 
   setUp(() => layouts = InMemoryStoreLayouts());
 
-  ShopCubit shops() => ShopCubit(layouts: layouts, ids: SequentialIds());
+  ShopCubit shops() => ShopCubit(
+    layouts: layouts,
+    lists: InMemoryShoppingLists(),
+    ids: SequentialIds(),
+  );
 
   group('ShopCubit', () {
     blocTest<ShopCubit, ShopState>(
@@ -99,6 +103,99 @@ void main() {
       final names = (await layouts.findActive())!.sections.map((s) => s.name);
       expect(names, containsAll([SectionName('Organic'), SectionName('Bio')]));
     });
+
+    test('keeps an aisle added while the shop is renamed', () async {
+      final cubit = shops();
+      await cubit.create(SectionName('Corner market'));
+
+      await Future.wait([
+        cubit.addAisle(SectionName('Organic')),
+        cubit.rename(SectionName('Lidl')),
+      ]);
+
+      final shop = (await layouts.findActive())!;
+      expect(shop.name, SectionName('Lidl'));
+      expect(
+        shop.sections.map((s) => s.name),
+        contains(SectionName('Organic')),
+      );
+    });
+
+    test('copies an aisle added just before the shop is duplicated', () async {
+      final cubit = shops();
+      await cubit.create(SectionName('Corner market'));
+
+      await Future.wait([
+        cubit.addAisle(SectionName('Organic')),
+        cubit.duplicate(SectionName('Lidl')),
+      ]);
+
+      final copy = (await layouts.findActive())!;
+      expect(copy.name, SectionName('Lidl'));
+      expect(
+        copy.sections.map((s) => s.name),
+        contains(SectionName('Organic')),
+      );
+    });
+
+    test('does not bring back a shop deleted as an aisle is added', () async {
+      final cubit = shops();
+      await cubit.create(SectionName('Corner market'));
+
+      await Future.wait([
+        cubit.delete(),
+        cubit.addAisle(SectionName('Organic')),
+      ]);
+
+      expect(await layouts.findAll(), isEmpty);
+    });
+
+    blocTest<ShopCubit, ShopState>(
+      'renames the shop being walked',
+      build: shops,
+      act: (cubit) async {
+        await cubit.create(SectionName('Corner market'));
+        await cubit.rename(SectionName('Lidl'));
+      },
+      skip: 1,
+      expect: () => <Matcher>[
+        isA<ShopState>().having(
+          (state) => state.active?.name,
+          'name',
+          SectionName('Lidl'),
+        ),
+      ],
+    );
+
+    blocTest<ShopCubit, ShopState>(
+      'walks a copy of the shop being walked',
+      build: shops,
+      act: (cubit) async {
+        await cubit.create(SectionName('Corner market'));
+        await cubit.duplicate(SectionName('Lidl'));
+      },
+      skip: 1,
+      expect: () => <Matcher>[
+        isA<ShopState>()
+            .having((state) => state.active?.name, 'name', SectionName('Lidl'))
+            .having((state) => state.shops, 'shops', hasLength(2)),
+      ],
+    );
+
+    blocTest<ShopCubit, ShopState>(
+      'forgets the shop being walked',
+      build: shops,
+      act: (cubit) async {
+        await cubit.create(SectionName('Corner market'));
+        await cubit.delete();
+      },
+      skip: 1,
+      expect: () => <Matcher>[
+        isA<ShopState>()
+            .having((state) => state.active, 'active', isNull)
+            .having((state) => state.shops, 'shops', isEmpty),
+      ],
+    );
 
     blocTest<ShopCubit, ShopState>(
       'stops walking an aisle the shop does not have',

@@ -84,6 +84,31 @@
       }
     }
   },
+  "shopOptions": "Shop options",
+  "@shopOptions": {
+    "description": "Tooltip of the menu acting on the shop being walked"
+  },
+  "renameShop": "Rename",
+  "@renameShop": {
+    "description": "Menu entry giving the shop being walked another name"
+  },
+  "duplicateShop": "Duplicate",
+  "@duplicateShop": {
+    "description": "Menu entry and button walking a copy of the shop being walked"
+  },
+  "deleteShopQuestion": "Delete {name}?",
+  "@deleteShopQuestion": {
+    "description": "Title of the dialog confirming that a shop is deleted",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteShopKeepsLists": "Its aisles are lost. Its lists are kept.",
+  "@deleteShopKeepsLists": {
+    "description": "Body of the dialog confirming that a shop is deleted"
+  },
   "speak": "Add by voice",
   "listening": "Listening…",
   "pickUp": "In the basket",

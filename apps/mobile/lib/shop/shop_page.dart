@@ -15,7 +15,38 @@ class ShopPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(strings.shops)),
+      appBar: AppBar(
+        title: Text(strings.shops),
+        actions: [
+          BlocBuilder<ShopCubit, ShopState>(
+            builder: (context, shop) => switch (shop.active) {
+              null => const SizedBox.shrink(),
+              final StoreLayout active => PopupMenuButton<_ShopAction>(
+                tooltip: strings.shopOptions,
+                onSelected: (action) => switch (action) {
+                  _ShopAction.rename => _rename(context, active),
+                  _ShopAction.duplicate => _duplicate(context, active),
+                  _ShopAction.delete => _delete(context, active),
+                },
+                itemBuilder: (_) => [
+                  PopupMenuItem(
+                    value: _ShopAction.rename,
+                    child: Text(strings.renameShop),
+                  ),
+                  PopupMenuItem(
+                    value: _ShopAction.duplicate,
+                    child: Text(strings.duplicateShop),
+                  ),
+                  PopupMenuItem(
+                    value: _ShopAction.delete,
+                    child: Text(strings.remove),
+                  ),
+                ],
+              ),
+            },
+          ),
+        ],
+      ),
       body: BlocBuilder<ShopCubit, ShopState>(
         builder: (context, shop) => switch (shop.active) {
           null => Center(
@@ -65,4 +96,55 @@ class ShopPage extends StatelessWidget {
     );
     if (name != null) await shop.create(name);
   }
+
+  Future<void> _rename(BuildContext context, StoreLayout active) async {
+    final shop = context.read<ShopCubit>();
+    final strings = AppLocalizations.of(context);
+    final name = await NamePrompt.ask(
+      context,
+      title: strings.renameShop,
+      fieldLabel: strings.shopName,
+      confirmLabel: strings.save,
+      initial: active.name,
+    );
+    if (name != null) await shop.rename(name);
+  }
+
+  Future<void> _duplicate(BuildContext context, StoreLayout active) async {
+    final shop = context.read<ShopCubit>();
+    final strings = AppLocalizations.of(context);
+    final name = await NamePrompt.ask(
+      context,
+      title: strings.duplicateShop,
+      fieldLabel: strings.shopName,
+      confirmLabel: strings.duplicateShop,
+      initial: active.name,
+    );
+    if (name != null) await shop.duplicate(name);
+  }
+
+  Future<void> _delete(BuildContext context, StoreLayout active) async {
+    final shop = context.read<ShopCubit>();
+    final strings = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(strings.deleteShopQuestion(active.name.value)),
+        content: Text(strings.deleteShopKeepsLists),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(false),
+            child: Text(strings.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialog).pop(true),
+            child: Text(strings.remove),
+          ),
+        ],
+      ),
+    );
+    if (confirmed ?? false) await shop.delete();
+  }
 }
+
+enum _ShopAction { rename, duplicate, delete }

@@ -13,4 +13,7 @@ abstract interface class StoreLayoutRepository {
 
   /// Makes [layoutId] the shop currently being walked.
   Future<void> activate(Id<StoreLayout> layoutId);
+
+  /// Forgets the shop [layoutId] and its aisles.
+  Future<void> remove(Id<StoreLayout> layoutId);
 }

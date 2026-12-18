@@ -132,6 +132,10 @@ class ShoppingList {
   /// Returns this list, now walked in [shop].
   ShoppingList walkedIn(Id<StoreLayout> shop) => _copy(shopId: shop);
 
+  /// Returns this list, tied to no shop.
+  ShoppingList withoutShop() =>
+      ShoppingList.restored(id: id, name: name, status: status, items: items);
+
   ShoppingList _mapItem(
     Id<ShoppingItem> itemId,
     ShoppingItem Function(ShoppingItem item) change,

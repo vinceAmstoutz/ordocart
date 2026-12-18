@@ -49,6 +49,19 @@ void main() {
       expect((await layouts.findActive())?.id, Id<StoreLayout>('s2'));
     });
 
+    test('forgets a removed shop and its aisles, keeping the others', () async {
+      await layouts.save(_shop('s1'));
+      await layouts.save(_shop('s2'));
+
+      await layouts.remove(Id<StoreLayout>('s1'));
+
+      final aisles = await database.select(database.storeSections).get();
+      expect((await layouts.findAll()).map((shop) => shop.id.value), <String>[
+        's2',
+      ]);
+      expect(aisles.map((aisle) => aisle.layoutId).toSet(), <String>{'s2'});
+    });
+
     test('forgets an aisle the shop no longer has', () async {
       await layouts.save(_shop('s1'));
 

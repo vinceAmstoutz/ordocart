@@ -1,27 +1,37 @@
 import 'package:application/src/ports/id_factory.dart';
+import 'package:application/src/ports/shopping_list_repository.dart';
 import 'package:application/src/ports/store_layout_repository.dart';
 import 'package:application/src/state/serial_queue.dart';
 import 'package:application/src/state/shop_state.dart';
 import 'package:application/src/usecases/add_section.dart';
 import 'package:application/src/usecases/choose_shop.dart';
 import 'package:application/src/usecases/create_shop.dart';
+import 'package:application/src/usecases/delete_shop.dart';
+import 'package:application/src/usecases/duplicate_shop.dart';
 import 'package:application/src/usecases/move_section.dart';
 import 'package:application/src/usecases/remove_section.dart';
+import 'package:application/src/usecases/rename_shop.dart';
 import 'package:bloc/bloc.dart';
 import 'package:domain/domain.dart';
 
 /// The map of the shops: which aisles they have and in what order they are
 /// walked.
 final class ShopCubit extends Cubit<ShopState> {
-  /// Creates the cubit over the stored layouts.
-  new({required StoreLayoutRepository layouts, required IdFactory ids})
-    : _layouts = layouts,
-      _createShop = CreateShop(layouts: layouts, ids: ids),
-      _moveSection = MoveSection(layouts: layouts),
-      _chooseShop = ChooseShop(layouts: layouts),
-      _addSection = AddSection(layouts: layouts, ids: ids),
-      _removeSection = RemoveSection(layouts: layouts),
-      super(const ShopState());
+  /// Creates the cubit over the stored layouts and lists.
+  new({
+    required StoreLayoutRepository layouts,
+    required ShoppingListRepository lists,
+    required IdFactory ids,
+  }) : _layouts = layouts,
+       _createShop = CreateShop(layouts: layouts, ids: ids),
+       _moveSection = MoveSection(layouts: layouts),
+       _chooseShop = ChooseShop(layouts: layouts),
+       _addSection = AddSection(layouts: layouts, ids: ids),
+       _removeSection = RemoveSection(layouts: layouts),
+       _renameShop = RenameShop(layouts: layouts),
+       _duplicateShop = DuplicateShop(layouts: layouts, ids: ids),
+       _deleteShop = DeleteShop(layouts: layouts, lists: lists),
+       super(const ShopState());
 
   final SerialQueue _serial = SerialQueue();
   final StoreLayoutRepository _layouts;
@@ -30,6 +40,9 @@ final class ShopCubit extends Cubit<ShopState> {
   final ChooseShop _chooseShop;
   final AddSection _addSection;
   final RemoveSection _removeSection;
+  final RenameShop _renameShop;
+  final DuplicateShop _duplicateShop;
+  final DeleteShop _deleteShop;
 
   /// Reads the shops.
   Future<void> load() async {
@@ -58,7 +71,10 @@ final class ShopCubit extends Cubit<ShopState> {
 
   /// Adds an aisle called [name] to the shop being walked, walked last.
   Future<void> addAisle(SectionName name) => _serial.run(() async {
-    await _addSection(state.active!.id, name);
+    // The shop may have been deleted while this waited its turn.
+    final active = state.active;
+    if (active == null) return;
+    await _addSection(active.id, name);
     await load();
   });
 
@@ -75,6 +91,24 @@ final class ShopCubit extends Cubit<ShopState> {
   /// Takes [sectionId] off the shop being walked.
   Future<void> removeAisle(Id<StoreSection> sectionId) => _serial.run(() async {
     await _removeSection(state.active!.id, sectionId);
+    await load();
+  });
+
+  /// Calls the shop being walked [name] from now on.
+  Future<void> rename(SectionName name) => _serial.run(() async {
+    await _renameShop(state.active!.id, name);
+    await load();
+  });
+
+  /// Walks a copy of the shop being walked, called [name].
+  Future<void> duplicate(SectionName name) => _serial.run(() async {
+    await _duplicateShop(state.active!.id, name);
+    await load();
+  });
+
+  /// Forgets the shop being walked.
+  Future<void> delete() => _serial.run(() async {
+    await _deleteShop(state.active!.id);
     await load();
   });
 
