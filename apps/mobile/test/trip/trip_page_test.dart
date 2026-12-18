@@ -590,6 +590,21 @@ void main() {
       expect(find.text('Finish shopping?'), findsOneWidget);
     });
 
+    testWidgets('says how many items finishing drops', (tester) async {
+      await pumpShoppingApp(
+        tester,
+        speech: ScriptedSpeech()..heard = 'milk and bread',
+      );
+      await tapMicrophone(tester);
+
+      await tester.tapAndSettle(find.byTooltip('Finish shopping'));
+
+      expect(
+        find.text('2 items not in the basket will be dropped.'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('keeps the list when the shopper changes their mind', (
       tester,
     ) async {

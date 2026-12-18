@@ -71,6 +71,15 @@
   "@finishTripQuestion": {
     "description": "Asks the shopper to confirm ending the trip."
   },
+  "finishTripDrops": "{count, plural, =1{1 item not in the basket will be dropped.} other{{count} items not in the basket will be dropped.}}",
+  "@finishTripDrops": {
+    "description": "How many items still to find finishing the trip drops.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "speak": "Add by voice",
   "listening": "Listening…",
   "pickUp": "In the basket",

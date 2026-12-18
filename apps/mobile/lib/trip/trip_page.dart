@@ -165,15 +165,18 @@ class TripPage extends StatelessWidget {
   /// found: it is not carried to the next list.
   Future<void> _finish(BuildContext context) async {
     final trip = context.read<ShoppingTripCubit>();
-    final dropped = trip.state.list?.items.where(
-      (item) => item.status == ItemStatus.pending,
-    );
-    if (dropped?.isNotEmpty ?? false) {
+    final dropped =
+        trip.state.list?.items
+            .where((item) => item.status == ItemStatus.pending)
+            .length ??
+        0;
+    if (dropped > 0) {
       final strings = AppLocalizations.of(context);
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
           title: Text(strings.finishTripQuestion),
+          content: Text(strings.finishTripDrops(dropped)),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),

@@ -8,6 +8,7 @@
   "itemInJars": "{count, plural, =1{1 tarro · {label}} other{{count} tarros · {label}}}",
   "itemInBags": "{count, plural, =1{1 bolsa · {label}} other{{count} bolsas · {label}}}",
   "finishTripQuestion": "¿Terminar la compra?",
+  "finishTripDrops": "{count, plural, =1{1 artículo que no está en la cesta se quitará.} other{{count} artículos que no están en la cesta se quitarán.}}",
   "speak": "Añadir por voz",
   "listening": "Escuchando…",
   "pickUp": "En el carrito",
