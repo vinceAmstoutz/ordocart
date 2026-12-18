@@ -44,7 +44,8 @@ class UtteranceParser {
   ) sync* {
     // Phones often write the typographic apostrophe of "j’ai".
     final plain = utterance.text.replaceAll('\u2019', "'");
-    for (final piece in plain.split(RegExp('[,;]'))) {
+    // A comma between two figures is a decimal one: "1,5 kg".
+    for (final piece in plain.split(RegExp(r';|(?<!\d),|,(?!\d)'))) {
       yield* _withQuantitiesAttached(
         _split(piece, utterance.language, lexicon),
         lexicon,

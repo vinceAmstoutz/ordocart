@@ -40,6 +40,13 @@ void main() {
       );
     });
 
+    test('reads a decimal comma as part of the amount', () {
+      expect(
+        _parse('1,5 kg de pommes', SpokenLanguage.french).single.quantity,
+        Quantity(1.5, MeasurementUnit.kilogram),
+      );
+    });
+
     test('understands an English list', () {
       expect(
         _parse('two litres of milk and bread', SpokenLanguage.english),
