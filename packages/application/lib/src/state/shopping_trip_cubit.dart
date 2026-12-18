@@ -4,6 +4,7 @@ import 'package:application/src/ports/section_memory.dart';
 import 'package:application/src/ports/shopping_list_repository.dart';
 import 'package:application/src/ports/speech_recognizer.dart';
 import 'package:application/src/ports/store_layout_repository.dart';
+import 'package:application/src/state/serial_queue.dart';
 import 'package:application/src/state/trip_state.dart';
 import 'package:application/src/usecases/add_spoken_items.dart';
 import 'package:application/src/usecases/close_trip.dart';
@@ -91,6 +92,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
        ),
        super(const TripState.loading());
 
+  final SerialQueue _serial = SerialQueue();
   final ShoppingListRepository _lists;
   final StoreLayoutRepository _layouts;
   final SpeechRecognizer _speech;
@@ -218,8 +220,9 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     await load();
   }
 
-  Future<void> _act(ItemAction action, Id<ShoppingItem> itemId) async {
-    await action(itemId);
-    await load();
-  }
+  Future<void> _act(ItemAction action, Id<ShoppingItem> itemId) =>
+      _serial.run(() async {
+        await action(itemId);
+        await load();
+      });
 }
