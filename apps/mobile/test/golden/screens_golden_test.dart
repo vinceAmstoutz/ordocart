@@ -20,7 +20,7 @@ final Map<String, _Scene> _scenes = {
   'trip_list': _shoppedList,
   'trip_all_in_basket': (tester) async {
     await _shoppedList(tester);
-    for (final item in ['milk', '500 g butter']) {
+    for (final item in ['Milk', '500 g Butter']) {
       await tester.tapAndSettle(
         find.descendant(
           of: find.widgetWithText(ListTile, item),

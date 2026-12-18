@@ -385,7 +385,7 @@ void main() {
 
       await tester.tapAndSettle(find.text('Start a new list'));
 
-      expect(find.text('milk'), findsNothing);
+      expect(find.text('Milk'), findsNothing);
     });
 
     testWidgets('offers no new list while something is left to find', (
@@ -555,7 +555,7 @@ void main() {
       expect(
         find.descendant(
           of: find.widgetWithText(Card, 'Dairy'),
-          matching: find.text('milk'),
+          matching: find.text('Milk'),
         ),
         findsOneWidget,
       );
