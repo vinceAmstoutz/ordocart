@@ -99,6 +99,17 @@ class AisleList extends StatelessWidget {
       fieldLabel: strings.aisleName,
       confirmLabel: strings.add,
     );
-    if (name != null) await shop.addAisle(name);
+    if (name == null) return;
+    // Typed back, a usual aisle is that aisle again, so what waited for it is
+    // filed there.
+    final usual = _missingUsualAisles().where(
+      (seed) =>
+          strings.seededTitle(seed).toLowerCase() == name.value.toLowerCase(),
+    );
+    if (usual.firstOrNull case final SeededSection seed) {
+      await shop.restoreAisle(seed);
+    } else {
+      await shop.addAisle(name);
+    }
   }
 }
