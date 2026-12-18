@@ -126,7 +126,14 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   Future<void> listen(SpokenLocale locale) async {
     emit(state.listening());
     final heard = await _hear(locale);
-    await (heard == null ? load() : type(heard, locale));
+    try {
+      await (heard == null ? load() : type(heard, locale));
+    } finally {
+      // Whatever went wrong listing it, the microphone is no longer on.
+      if (state.isListening) {
+        emit(state.notListening());
+      }
+    }
   }
 
   /// Files what waited for its aisle, the shop map having changed, and

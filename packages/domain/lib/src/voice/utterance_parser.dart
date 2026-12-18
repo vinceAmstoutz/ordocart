@@ -294,9 +294,14 @@ class UtteranceParser {
     return lexicon.fillers.contains(elided) ? token.substring(joined) : null;
   }
 
-  double? _amount(String token, Lexicon lexicon) =>
-      double.tryParse(token.replaceAll(',', '.')) ??
-      lexicon.numbers[token.toLowerCase()];
+  /// The amount [token] says, or null when it says none. Nobody buys zero
+  /// of something: "yaourt 0 %" names the yoghurt.
+  double? _amount(String token, Lexicon lexicon) {
+    final amount =
+        double.tryParse(token.replaceAll(',', '.')) ??
+        lexicon.numbers[token.toLowerCase()];
+    return amount != null && amount > 0 ? amount : null;
+  }
 
   List<String> _tokens(String fragment) => fragment
       .split(RegExp(r'\s+'))
