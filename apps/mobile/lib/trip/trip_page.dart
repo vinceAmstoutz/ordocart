@@ -176,6 +176,10 @@ class TripPage extends StatelessWidget {
           title: Text(strings.finishTripQuestion),
           actions: [
             TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(strings.cancel),
+            ),
+            TextButton(
               onPressed: () => Navigator.of(context).pop(true),
               child: Text(strings.finishTrip),
             ),

@@ -590,6 +590,18 @@ void main() {
       expect(find.text('Finish shopping?'), findsOneWidget);
     });
 
+    testWidgets('keeps the list when the shopper changes their mind', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      await tapMicrophone(tester);
+      await tester.tapAndSettle(find.byTooltip('Finish shopping'));
+
+      await tester.tapAndSettle(find.text('Cancel'));
+
+      expect(find.widgetWithText(ListTile, 'Milk'), findsOneWidget);
+    });
+
     testWidgets('carries what the shop lacked to the next list', (
       tester,
     ) async {
