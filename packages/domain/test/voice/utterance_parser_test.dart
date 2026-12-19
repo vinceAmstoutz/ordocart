@@ -436,6 +436,16 @@ void main() {
       ]);
     });
 
+    test('adds a half only when a conjunction leads it', () {
+      final item = _parse(
+        'un litre de demi écrémé',
+        SpokenLanguage.french,
+      ).single;
+
+      expect(item.quantity, Quantity(1, MeasurementUnit.litre));
+      expect(item.label, ItemLabel('demi écrémé'));
+    });
+
     test('reads half a dozen in Spanish', () {
       final item = _parse(
         'media docena de huevos',
