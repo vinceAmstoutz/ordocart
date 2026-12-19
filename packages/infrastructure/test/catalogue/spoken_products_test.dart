@@ -180,6 +180,8 @@ const Map<SpokenLanguage, Map<String, List<String>>> _said = {
     ],
   },
   SpokenLanguage.english: {
+    'frozen peas': ['frozen peas'],
+    'beer 6 cans': ['beer'],
     'arm & hammer and pine-sol': ['arm & hammer', 'pine-sol'],
     "a jar of hellmann's and some pg tips": ["hellmann's", 'pg tips'],
     'head & shoulders and old spice': ['head & shoulders', 'old spice'],
