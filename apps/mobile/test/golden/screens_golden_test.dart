@@ -44,6 +44,11 @@ final Map<String, _Scene> _scenes = {
     await _shoppedList(tester);
     await _swipeHalfway(tester, 'Milk', -1);
   },
+  'trip_undo_delete': (tester) async {
+    await _shoppedList(tester);
+    await tester.drag(find.text('Milk'), const Offset(-600, 0));
+    await tester.pumpAndSettle();
+  },
   'trip_swipe_carry': (tester) async {
     await _shoppedList(tester);
     await _swipeHalfway(tester, 'Milk', 1);
