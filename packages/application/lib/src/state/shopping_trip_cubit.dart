@@ -144,7 +144,10 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     final heard = await _hear(locale);
     _microphoneOn = false;
     try {
-      await (heard == null ? _load(heardNothing: true) : type(heard, locale));
+      // A recogniser may write down silence as blanks: nothing was heard.
+      await (heard == null || heard.trim().isEmpty
+          ? _load(heardNothing: true)
+          : type(heard, locale));
     } finally {
       // Whatever went wrong listing it, the microphone is no longer on.
       if (state.isListening) {
