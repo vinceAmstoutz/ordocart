@@ -93,6 +93,12 @@ Infrastructure runs its suite with `flutter test` (the `command` of its entry in
 `quality_gates.yaml`), against an in-memory database, and generated code
 (`*.g.dart`) is never mutated.
 
+A pull request mutates only the `lib/` files it changes
+(`dart run tool/run_mutation.dart --since origin/main` does the same locally;
+add `--list` to see which files). A file is still mutated whole, so its every
+line must stay verified. Each push to `main` mutates everything, which also
+catches a test removed without touching the code it verified.
+
 ## Commits
 
 [Conventional Commits](https://www.conventionalcommits.org/). Enforced on every
