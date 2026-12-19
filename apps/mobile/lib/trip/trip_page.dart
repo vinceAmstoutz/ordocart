@@ -13,6 +13,7 @@ import 'package:ordocart/trip/aisle_card.dart';
 import 'package:ordocart/trip/all_in_basket.dart';
 import 'package:ordocart/trip/basket_progress.dart';
 import 'package:ordocart/trip/carried_item.dart';
+import 'package:ordocart/trip/item_title.dart';
 import 'package:ordocart/trip/list_title.dart';
 import 'package:ordocart/trip/shop_switcher.dart';
 import 'package:ordocart/trip/swipe_tour.dart';
@@ -52,6 +53,19 @@ class TripPage extends StatelessWidget {
               icon: const Icon(Icons.settings),
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(builder: (_) => const SettingsPage()),
+              ),
+            ),
+            // Nothing to share or finish before a list is open.
+            BlocBuilder<ShoppingTripCubit, TripState>(
+              builder: (context, trip) => IconButton(
+                tooltip: strings.shareList,
+                icon: const Icon(Icons.share),
+                onPressed: switch (trip.list) {
+                  final list? => () => context.read<ShoppingTripCubit>().share(
+                    _asText(strings, list, trip.items),
+                  ),
+                  null => null,
+                },
               ),
             ),
             // Nothing to finish before a list is open.
@@ -165,6 +179,18 @@ class TripPage extends StatelessWidget {
     fontWeight: FontWeight.w800,
     letterSpacing: -0.5,
   );
+
+  /// What is left to find on [list], one line each in walking order, under
+  /// the list's name: what a message to whoever does the shopping reads.
+  static String _asText(
+    AppLocalizations strings,
+    ShoppingList list,
+    List<ShoppingItem> items,
+  ) => [
+    strings.listTitle(list.name),
+    for (final item in items)
+      if (item.status == ItemStatus.pending) '- ${strings.itemTitle(item)}',
+  ].join('\n');
 
   /// The walk, one stop per aisle: items in walking order are cut wherever
   /// the aisle changes.

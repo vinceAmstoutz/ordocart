@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ordocart/app.dart';
 import 'package:ordocart/bootstrap/composition_root.dart';
 
+import 'recorded_sharing.dart';
 import 'scripted_speech.dart';
 import 'stopped_clock.dart';
 
@@ -11,6 +12,7 @@ import 'stopped_clock.dart';
 Future<CompositionRoot> pumpShoppingApp(
   WidgetTester tester, {
   ScriptedSpeech? speech,
+  RecordedSharing? sharing,
   Locale deviceLocale = const Locale('en', 'US'),
   DateTime? today,
   bool firstStart = false,
@@ -18,6 +20,7 @@ Future<CompositionRoot> pumpShoppingApp(
   final root = CompositionRoot(
     database: AppDatabase.inMemory(),
     speech: speech ?? ScriptedSpeech(),
+    sharing: sharing ?? RecordedSharing(),
     clock: StoppedClock(today ?? DateTime(2026, 12, 14)),
   );
   addTearDown(root.dispose);
