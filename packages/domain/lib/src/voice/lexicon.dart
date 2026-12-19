@@ -336,7 +336,6 @@ class Lexicon {
       },
       numbers: <String, double>{
         'medio': .5,
-        'media': .5,
         'un': 1,
         'uno': 1,
         'una': 1,

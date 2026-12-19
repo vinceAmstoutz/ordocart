@@ -368,9 +368,14 @@ class UtteranceParser {
   /// Whether [tokens] hold, from [index], a singular article and a word
   /// that measures out what is bought: "a dozen".
   bool _articleBeforeMeasure(List<String> tokens, int index, Lexicon lexicon) =>
-      index + 1 < tokens.length &&
-      lexicon.singularArticles.contains(tokens[index].toLowerCase()) &&
-      lexicon.multipliers.containsKey(tokens[index + 1].toLowerCase());
+      switch ([
+        for (final token in tokens.skip(index).take(2)) token.toLowerCase(),
+      ]) {
+        [final article, final measure] =>
+          lexicon.singularArticles.contains(article) &&
+              lexicon.multipliers.containsKey(measure),
+        _ => false,
+      };
 
   /// The amount [token] says, or null when it says none. Nobody buys zero
   /// of something: "yaourt 0 %" names the yoghurt.
