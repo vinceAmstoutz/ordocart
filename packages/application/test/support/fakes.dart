@@ -177,3 +177,18 @@ class ScriptedSpeech implements SpeechRecognizer {
   @override
   Future<void> stop() async => stopped = true;
 }
+
+/// A launcher that keeps the shortcut it was offered, for the test to use.
+class RecordedShortcuts implements LauncherShortcuts {
+  /// The title of the dictation shortcut, once offered.
+  String? title;
+
+  /// What the shortcut does when used.
+  void Function()? onDictate;
+
+  @override
+  Future<void> offerDictation(String title, void Function() onDictate) async {
+    this.title = title;
+    this.onDictate = onDictate;
+  }
+}

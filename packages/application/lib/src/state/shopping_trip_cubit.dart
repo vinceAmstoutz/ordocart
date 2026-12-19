@@ -1,5 +1,6 @@
 import 'package:application/src/ports/clock.dart';
 import 'package:application/src/ports/id_factory.dart';
+import 'package:application/src/ports/launcher_shortcuts.dart';
 import 'package:application/src/ports/section_memory.dart';
 import 'package:application/src/ports/shopping_list_repository.dart';
 import 'package:application/src/ports/speech_recognizer.dart';
@@ -37,6 +38,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     required IdFactory ids,
     required ProductCatalogue catalogue,
     required this._speech,
+    required this._shortcuts,
   }) : _lists = lists,
        _layouts = layouts,
        _closeTrip = CloseTrip(
@@ -98,6 +100,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   final ShoppingListRepository _lists;
   final StoreLayoutRepository _layouts;
   final SpeechRecognizer _speech;
+  final LauncherShortcuts _shortcuts;
   final WalkTheList _walk;
   final OpenList _openList;
   final AddSpokenItems _addSpokenItems;
@@ -176,6 +179,11 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     await _addSpokenItems(Utterance(text: text, language: locale.language));
     await load();
   });
+
+  /// Offers the launcher a shortcut titled [title] that starts listening in
+  /// [locale], so a thought can be listed without opening the app first.
+  Future<void> offerDictation(String title, SpokenLocale locale) =>
+      _shortcuts.offerDictation(title, () => listen(locale));
 
   /// Stops the microphone: what was heard so far is listed.
   Future<void> stopListening() => _speech.stop();

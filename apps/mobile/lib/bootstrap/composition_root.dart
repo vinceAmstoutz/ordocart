@@ -11,6 +11,7 @@ final class CompositionRoot {
   new({
     required AppDatabase database,
     required this.speech,
+    required this.shortcuts,
     required this.clock,
   }) : _database = database,
        lists = DriftShoppingLists(database),
@@ -24,6 +25,7 @@ final class CompositionRoot {
     : this(
         database: AppDatabase.onDevice(),
         speech: DeviceSpeechRecognizer(),
+        shortcuts: DeviceLauncherShortcuts(),
         clock: SystemClock(),
       );
 
@@ -31,6 +33,9 @@ final class CompositionRoot {
 
   /// The microphone.
   final SpeechRecognizer speech;
+
+  /// The launcher's shortcuts.
+  final LauncherShortcuts shortcuts;
 
   /// The time of day.
   final Clock clock;
@@ -62,6 +67,7 @@ final class CompositionRoot {
       brands: openFoodFactsBrands,
     ),
     speech: speech,
+    shortcuts: shortcuts,
   );
 
   /// The shops the shopper has mapped.
