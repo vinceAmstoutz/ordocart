@@ -150,7 +150,7 @@ class UtteranceParser {
       // "un kilo et demi": the half belongs to the amount before it.
       final joins =
           lexicon.conjunctions.contains(token.toLowerCase()) &&
-          !(_isMeasure(fragments.last, lexicon) &&
+          !(_measures(fragments.last.lastOrNull, lexicon) &&
               _addsHalf(tokens, index, lexicon));
       final opensAnother =
           _amount(token, lexicon) != null &&
@@ -401,13 +401,6 @@ class UtteranceParser {
               _articleBeforeMeasure(tokens, 1, lexicon))
       ? .5
       : null;
-
-  /// Whether [fragment] is only an amount and its measure: "un kilo".
-  bool _isMeasure(List<String> fragment, Lexicon lexicon) => switch (fragment) {
-    [final amount, final measure] =>
-      _amount(amount, lexicon) != null && _measures(measure, lexicon),
-    _ => false,
-  };
 
   /// Whether [token] measures out what is bought: "dozen", "kilo".
   bool _measures(String? token, Lexicon lexicon) =>
