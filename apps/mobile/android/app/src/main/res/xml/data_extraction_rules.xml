@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and later. Backs up the Drift database, where every list, shop
+     and setting lives, to the user's Google account, only when the device
+     encrypts it end to end (a screen lock is set). Checked by
+     tool/check_backup_rules.sh. -->
+<data-extraction-rules>
+    <cloud-backup disableIfNoEncryptionCapabilities="true">
+        <include domain="root" path="app_flutter/" />
+    </cloud-backup>
+</data-extraction-rules>
