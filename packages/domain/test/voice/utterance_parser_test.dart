@@ -427,6 +427,15 @@ void main() {
       expect(item.label, ItemLabel('lait demi écrémé'));
     });
 
+    test('starts another line at a half after a product', () {
+      final items = _parse('2 kilos of rice and half a dozen eggs');
+
+      expect(items.map((item) => item.label), [
+        ItemLabel('rice'),
+        ItemLabel('eggs'),
+      ]);
+    });
+
     test('reads half a dozen in Spanish', () {
       final item = _parse(
         'media docena de huevos',
