@@ -70,6 +70,28 @@ void main() {
       expect((await lists.findOpen()).single.items, isEmpty);
     });
 
+    test('put a removed item back on the list', () async {
+      await givenAnOpenListWith('milk');
+      final removal = await RemoveItem(lists: lists)(Id<ShoppingItem>('i1'));
+
+      await PutItemBack(lists: lists)(removal);
+
+      expect(
+        (await lists.findOpen()).single.items.single.label,
+        ItemLabel('milk'),
+      );
+    });
+
+    test('put nothing back once the trip it was on is over', () async {
+      await givenAnOpenListWith('milk');
+      final removal = await RemoveItem(lists: lists)(Id<ShoppingItem>('i1'));
+      await lists.save((await lists.findOpen()).single.close().list);
+
+      await PutItemBack(lists: lists)(removal);
+
+      expect((await lists.findAll()).single.items, isEmpty);
+    });
+
     test('flag an item the shop did not stock', () async {
       await givenAnOpenListWith('capers');
 
