@@ -11,11 +11,13 @@ void main() {
   late InMemoryShoppingLists lists;
   late InMemoryStoreLayouts layouts;
   late ScriptedSpeech speech;
+  late RecordedShortcuts shortcuts;
 
   setUp(() {
     lists = InMemoryShoppingLists();
     layouts = InMemoryStoreLayouts();
     speech = ScriptedSpeech();
+    shortcuts = RecordedShortcuts();
   });
 
   ShoppingTripCubit trip() => ShoppingTripCubit(
@@ -28,6 +30,7 @@ void main() {
       <SpokenLanguage, Map<String, SeededSection>>{},
     ),
     speech: speech,
+    shortcuts: shortcuts,
   );
 
   Future<void> seedMilk() => lists.save(
@@ -394,6 +397,18 @@ void main() {
       verify: (_) async =>
           expect((await lists.findOpen()).single.id, Id<ShoppingList>('l1')),
     );
+
+    test('offers the launcher a shortcut that starts listening', () async {
+      final cubit = trip();
+
+      await cubit.offerDictation('Add by voice', SpokenLocale.frenchFrance);
+      shortcuts.onDictate!();
+      await pumpEventQueue();
+
+      expect(shortcuts.title, 'Add by voice');
+      expect(speech.listenedIn, SpokenLocale.frenchFrance);
+      await cubit.close();
+    });
 
     blocTest<ShoppingTripCubit, TripState>(
       'puts an item in the basket',

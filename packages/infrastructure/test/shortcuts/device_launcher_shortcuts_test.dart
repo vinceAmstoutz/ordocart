@@ -1,0 +1,55 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:infrastructure/infrastructure.dart';
+import 'package:plugin_platform_interface/plugin_platform_interface.dart';
+import 'package:quick_actions_platform_interface/quick_actions_platform_interface.dart';
+
+/// The launcher, keeping what it was offered and who to call back.
+class _RecordingLauncher extends QuickActionsPlatform
+    with MockPlatformInterfaceMixin {
+  QuickActionHandler? handler;
+  List<ShortcutItem> offered = <ShortcutItem>[];
+
+  @override
+  Future<void> initialize(QuickActionHandler handler) async =>
+      this.handler = handler;
+
+  @override
+  Future<void> setShortcutItems(List<ShortcutItem> items) async =>
+      offered = items;
+}
+
+void main() {
+  late _RecordingLauncher launcher;
+
+  setUp(() => QuickActionsPlatform.instance = launcher = _RecordingLauncher());
+
+  test('offers a dictation shortcut under the given title', () async {
+    await DeviceLauncherShortcuts().offerDictation('Add by voice', () {});
+
+    expect(launcher.offered.single.localizedTitle, 'Add by voice');
+  });
+
+  test('calls back when the dictation shortcut is used', () async {
+    var dictated = 0;
+    await DeviceLauncherShortcuts().offerDictation(
+      'Add by voice',
+      () => dictated++,
+    );
+
+    launcher.handler!(launcher.offered.single.type);
+
+    expect(dictated, 1);
+  });
+
+  test('ignores a shortcut it did not offer', () async {
+    var dictated = 0;
+    await DeviceLauncherShortcuts().offerDictation(
+      'Add by voice',
+      () => dictated++,
+    );
+
+    launcher.handler!('something else');
+
+    expect(dictated, 0);
+  });
+}
