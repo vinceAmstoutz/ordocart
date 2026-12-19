@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+#
+# Rejects an Android source tree whose backup rules leave the database out.
+#
+# Android's Auto Backup copies the files the rules include to the user's Google
+# account, and restores them when the app is reinstalled. Every list, shop and
+# setting lives in one Drift database, under app_flutter/ (where
+# getApplicationDocumentsDirectory points on Android), so a rule that forgets
+# that folder silently restores an empty app.
+#
+# Usage:  bash tool/check_backup_rules.sh <android/app/src/main>
+
+set -Eeuo pipefail
+
+readonly SOURCE="$1"
+readonly MANIFEST="$SOURCE/AndroidManifest.xml"
+
+# The rules file a manifest attribute names, e.g. @xml/data_extraction_rules.
+rules_named_by() {
+  local attribute="$1" name
+  name="$(grep -o "android:$attribute=\"@xml/[a-z_]*\"" "$MANIFEST" \
+    | sed 's/.*@xml\/\([a-z_]*\)"/\1/')" || true
+  if [[ -z "$name" ]]; then
+    echo "$MANIFEST names no android:$attribute." >&2
+    exit 1
+  fi
+  echo "$SOURCE/res/xml/$name.xml"
+}
+
+# Succeeds when the given part of a rules file includes the database folder.
+holds_database() {
+  local rules="$1" part="$2"
+  sed -n "/<$part/,/<\/$part>/p" "$rules" \
+    | grep '<include' | grep 'domain="root"' | grep -q 'path="app_flutter/"'
+}
+
+cloud="$(rules_named_by dataExtractionRules)"
+if ! holds_database "$cloud" cloud-backup; then
+  echo "$cloud leaves the database (app_flutter/) out of the cloud backup." >&2
+  exit 1
+fi
+if ! grep -q '<cloud-backup[^>]*disableIfNoEncryptionCapabilities="true"' "$cloud"; then
+  echo "$cloud lets the cloud backup leave the device without end-to-end encryption." >&2
+  exit 1
+fi
+
+legacy="$(rules_named_by fullBackupContent)"
+if ! holds_database "$legacy" full-backup-content; then
+  echo "$legacy leaves the database (app_flutter/) out of the Android 11 and older backup." >&2
+  exit 1
+fi
+
+echo "$SOURCE backs the database up."

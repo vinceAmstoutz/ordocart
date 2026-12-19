@@ -1,10 +1,12 @@
 # Política de privacidad de OrdoCart
 
-Fecha de entrada en vigor: 16 de diciembre de 2026
+Fecha de entrada en vigor: 19 de diciembre de 2026
 
 OrdoCart es una aplicación de listas de la compra para Android. Esta
 política explica qué ocurre con tu información cuando la usas. En resumen:
-OrdoCart no recopila nada y tus listas nunca salen de tu dispositivo.
+OrdoCart no recopila nada y tus listas se quedan en tu dispositivo, salvo la
+copia de seguridad que Android hace en tu propia cuenta de Google si la
+activas.
 
 ## Qué guarda OrdoCart
 
@@ -13,9 +15,21 @@ dispositivo, en el almacenamiento privado de la aplicación. OrdoCart no tiene
 cuentas, servidores, analíticas, publicidad ni seguimiento. La aplicación ni
 siquiera solicita acceso a Internet.
 
-Al eliminar la aplicación se eliminan todos estos datos. También puedes
-eliminar en cualquier momento una lista, un artículo, una tienda o un pasillo
-desde la aplicación.
+Al eliminar la aplicación se eliminan todos estos datos de tu dispositivo.
+También puedes eliminar en cualquier momento una lista, un artículo, una tienda
+o un pasillo desde la aplicación.
+
+## Copia de seguridad
+
+Si la copia de seguridad está activada en los ajustes de tu dispositivo,
+Android copia estos datos en tu cuenta de Google, como hace con tus demás
+aplicaciones, y los restaura cuando configuras un dispositivo nuevo o vuelves a
+instalar la aplicación. OrdoCart no envía nada por sí misma y nunca ve esta
+copia: la hace Android, la guarda Google y se rige por la política de
+privacidad de Google. En Android 12 y versiones posteriores, la copia solo se
+hace si puede cifrarse de extremo a extremo con el bloqueo de pantalla. Para
+detenerla, desactiva la copia de seguridad en los ajustes de tu dispositivo;
+para borrarla, elimina la copia de seguridad de tu cuenta de Google.
 
 ## Micrófono y reconocimiento de voz
 
@@ -42,10 +56,10 @@ incluidos.
 
 ## Tus derechos
 
-Como OrdoCart no tiene ningún dato sobre ti, no hay nada que debamos
-consultar, rectificar o eliminar en tu nombre: todos tus datos están en tu
-dispositivo, bajo tu control. Si tienes alguna pregunta, contáctanos más
-abajo.
+Como OrdoCart no tiene ningún dato sobre ti, no hay nada que debamos consultar,
+rectificar o eliminar en tu nombre: todos tus datos están en tu dispositivo y,
+si activaste la copia de seguridad, en tu propia cuenta de Google, bajo tu
+control. Si tienes alguna pregunta, contáctanos más abajo.
 
 ## Cambios
 

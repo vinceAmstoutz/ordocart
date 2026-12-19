@@ -356,6 +356,10 @@ jobs:
         run: bash tool/check_release_signature_test.sh
       - name: Test the internet permission check
         run: bash tool/check_no_internet_permission_test.sh
+      - name: Test the backup rules check
+        run: bash tool/check_backup_rules_test.sh
+      - name: Check the backup rules
+        run: bash tool/check_backup_rules.sh apps/mobile/android/app/src/main
       - name: Test the app size check
         run: bash tool/check_app_size_test.sh
       # Release builds are signed with the key from key.properties, never the

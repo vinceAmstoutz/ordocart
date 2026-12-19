@@ -1,10 +1,11 @@
 # OrdoCart privacy policy
 
-Effective date: 16 December 2026
+Effective date: 19 December 2026
 
 OrdoCart is a shopping list app for Android. This policy explains what
 happens to your information when you use it. In short: OrdoCart collects
-nothing, and your lists never leave your device.
+nothing, and your lists stay on your device, except for the backup Android
+makes to your own Google account if you turn it on.
 
 ## What OrdoCart stores
 
@@ -12,8 +13,18 @@ Your lists, items, shops and aisles are stored only on your device, in the
 app's private storage. OrdoCart has no account, no server, no analytics, no
 advertising and no tracking. The app does not even request internet access.
 
-Deleting the app deletes all of this data. You can also delete any list, item,
-shop or aisle from inside the app at any time.
+Deleting the app deletes all of this data from your device. You can also
+delete any list, item, shop or aisle from inside the app at any time.
+
+## Backup
+
+If backup is turned on in your device settings, Android copies this data to
+your Google account, as it does for your other apps, and puts it back when you
+set up a new device or reinstall the app. OrdoCart sends nothing itself and
+never sees this copy: Android makes it, Google stores it, and Google's privacy
+policy governs it. On Android 12 and later, the copy is made only when it can
+be end-to-end encrypted with your screen lock. To stop it, turn backup off in
+your device settings; to erase it, delete the backup from your Google account.
 
 ## Microphone and speech recognition
 
@@ -41,8 +52,9 @@ children included.
 ## Your rights
 
 Because OrdoCart holds no data about you, there is nothing for us to access,
-correct or delete on your behalf: all your data is on your device, under your
-control. If you have a question, contact us below.
+correct or delete on your behalf: all your data is on your device and, if you
+turned backup on, in your own Google account, under your control. If you have a
+question, contact us below.
 
 ## Changes
 

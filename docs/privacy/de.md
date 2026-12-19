@@ -1,11 +1,12 @@
 # Datenschutzerklärung von OrdoCart
 
-Gültig ab: 16. Dezember 2026
+Gültig ab: 19. Dezember 2026
 
 OrdoCart ist eine Einkaufslisten-App für Android. Diese Erklärung
 beschreibt, was mit deinen Informationen geschieht, wenn du die App nutzt.
-Kurz gesagt: OrdoCart erhebt keine Daten, und deine Listen verlassen nie dein
-Gerät.
+Kurz gesagt: OrdoCart erhebt keine Daten, und deine Listen bleiben auf deinem
+Gerät, abgesehen von der Sicherung, die Android in deinem eigenen Google-Konto
+anlegt, wenn du sie einschaltest.
 
 ## Was OrdoCart speichert
 
@@ -14,9 +15,21 @@ Gerät gespeichert, im privaten Speicher der App. OrdoCart hat kein Konto,
 keinen Server, keine Analyse, keine Werbung und kein Tracking. Die App fordert
 nicht einmal Internetzugriff an.
 
-Wenn du die App löschst, werden alle diese Daten gelöscht. Du kannst außerdem
-jederzeit eine Liste, einen Artikel, ein Geschäft oder einen Gang in der App
-löschen.
+Wenn du die App löschst, werden alle diese Daten von deinem Gerät gelöscht. Du
+kannst außerdem jederzeit eine Liste, einen Artikel, ein Geschäft oder einen
+Gang in der App löschen.
+
+## Sicherung
+
+Ist die Sicherung in den Einstellungen deines Geräts eingeschaltet, kopiert
+Android diese Daten in dein Google-Konto, wie bei deinen anderen Apps, und
+stellt sie wieder her, wenn du ein neues Gerät einrichtest oder die App neu
+installierst. OrdoCart sendet selbst nichts und sieht diese Kopie nie: Android
+legt sie an, Google speichert sie, und es gilt die Datenschutzerklärung von
+Google. Ab Android 12 wird die Kopie nur angelegt, wenn sie mit deiner
+Displaysperre Ende-zu-Ende-verschlüsselt werden kann. Um sie zu beenden,
+schalte die Sicherung in den Einstellungen deines Geräts aus; um sie zu
+löschen, entferne die Sicherung aus deinem Google-Konto.
 
 ## Mikrofon und Spracherkennung
 
@@ -47,7 +60,8 @@ nicht von Kindern.
 
 Da OrdoCart keine Daten über dich besitzt, gibt es nichts, was wir für dich
 einsehen, berichtigen oder löschen müssten: Alle deine Daten befinden sich auf
-deinem Gerät und unter deiner Kontrolle. Bei Fragen kontaktiere uns wie unten
+deinem Gerät und, falls du die Sicherung eingeschaltet hast, in deinem eigenen
+Google-Konto, unter deiner Kontrolle. Bei Fragen kontaktiere uns wie unten
 beschrieben.
 
 ## Änderungen
