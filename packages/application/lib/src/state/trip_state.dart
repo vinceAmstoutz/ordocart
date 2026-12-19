@@ -8,6 +8,7 @@ final class TripState {
   const new({
     this.list,
     this.items = const <ShoppingItem>[],
+    this.suggestions = const <ItemLabel>[],
     this.isLoading = false,
     this.isListening = false,
     this.heardNothing = false,
@@ -22,6 +23,9 @@ final class TripState {
   /// What is on it, in the order the shop is walked.
   final List<ShoppingItem> items;
 
+  /// What past lists held and this one does not, most bought first.
+  final List<ItemLabel> suggestions;
+
   /// Whether the stored list is still being read.
   final bool isLoading;
 
@@ -32,9 +36,14 @@ final class TripState {
   final bool heardNothing;
 
   /// This state with the microphone listening.
-  TripState listening() =>
-      TripState(list: list, items: items, isListening: true);
+  TripState listening() => TripState(
+    list: list,
+    items: items,
+    suggestions: suggestions,
+    isListening: true,
+  );
 
   /// This state with the microphone off.
-  TripState notListening() => TripState(list: list, items: items);
+  TripState notListening() =>
+      TripState(list: list, items: items, suggestions: suggestions);
 }

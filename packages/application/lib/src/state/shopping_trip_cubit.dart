@@ -22,6 +22,7 @@ import 'package:application/src/usecases/put_item_back.dart';
 import 'package:application/src/usecases/reconsider_item.dart';
 import 'package:application/src/usecases/remove_item.dart';
 import 'package:application/src/usecases/rename_list.dart';
+import 'package:application/src/usecases/suggest_items.dart';
 import 'package:application/src/usecases/walk_the_list.dart';
 import 'package:bloc/bloc.dart';
 import 'package:domain/domain.dart';
@@ -77,6 +78,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
        ),
        _remove = RemoveItem(lists: lists),
        _putBack = PutItemBack(lists: lists),
+       _suggest = SuggestItems(lists: lists),
        _reconsider = ReconsiderItem(lists: lists),
        _markNotStocked = MarkItemNotStocked(lists: lists),
        _walk = WalkTheList(lists: lists, layouts: layouts),
@@ -113,6 +115,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   final FileUnfiledItems _fileUnfiled;
   final RemoveItem _remove;
   final PutItemBack _putBack;
+  final SuggestItems _suggest;
   final ReconsiderItem _reconsider;
   final MarkItemNotStocked _markNotStocked;
 
@@ -124,10 +127,12 @@ final class ShoppingTripCubit extends Cubit<TripState> {
 
   Future<void> _load({bool heardNothing = false}) async {
     final shop = await _layouts.findActive();
+    final list = await _lists.openFor(shop?.id);
     emit(
       TripState(
-        list: await _lists.openFor(shop?.id),
+        list: list,
         items: await _walk(),
+        suggestions: await _suggest(list),
         // A change made while the shopper talks leaves the microphone on.
         isListening: _microphoneOn,
         heardNothing: heardNothing,
