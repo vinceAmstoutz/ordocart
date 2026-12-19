@@ -19,6 +19,11 @@ class _FakeSpeechPlatform extends SpeechToTextPlatform
 
   /// True when the device opens its microphone and then says nothing more.
   bool hangs = false;
+
+  /// True when the device says it is done before it sends what it heard, as
+  /// Android does when stopped, or when its end-of-speech timer runs out
+  /// before the recogniser answers.
+  bool doneFirst = false;
   String? heard;
   String? failure;
   String? listenedIn;
@@ -55,22 +60,32 @@ class _FakeSpeechPlatform extends SpeechToTextPlatform
           );
           return;
         }
-        if (heard == null) {
+        if (heard == null || doneFirst) {
+          onStatus?.call('notListening');
           onStatus?.call('doneNoResult');
+        }
+        if (heard == null) return;
+        if (doneFirst) {
+          // What was heard comes a moment later.
+          unawaited(
+            Future<void>.delayed(const Duration(milliseconds: 10), hear),
+          );
           return;
         }
-        onTextRecognition?.call(
-          jsonEncode(<String, Object>{
-            'alternates': <Object>[
-              <String, Object>{'recognizedWords': heard!, 'confidence': 0.9},
-            ],
-            'resultType': 2,
-          }),
-        );
+        hear();
       }),
     );
     return true;
   }
+
+  void hear() => onTextRecognition?.call(
+    jsonEncode(<String, Object>{
+      'alternates': <Object>[
+        <String, Object>{'recognizedWords': heard!, 'confidence': 0.9},
+      ],
+      'resultType': 2,
+    }),
+  );
 }
 
 void main() {
@@ -95,6 +110,14 @@ void main() {
         await recognizer.listen(SpokenLocale.englishUs),
         'two litres of milk',
       );
+    });
+
+    test('keeps what was said when the device says it is done first', () async {
+      platform
+        ..heard = 'milk'
+        ..doneFirst = true;
+
+      expect(await recognizer.listen(SpokenLocale.englishUs), 'milk');
     });
 
     test('listens through the device plugin by default', () async {

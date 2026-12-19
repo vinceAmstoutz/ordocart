@@ -11,7 +11,8 @@ final class DeviceSpeechRecognizer implements SpeechRecognizer {
   /// A device that has not said it is listening within `startGrace` never
   /// will: still busy with the listen before, it refuses without a word.
   ///
-  /// Stopped, it waits `stopGrace` for what was said, then for nothing.
+  /// Stopped, or done on its own, it waits `stopGrace` for what was said,
+  /// then for nothing.
   new({
     SpeechToText? speech,
     this._startGrace = const Duration(seconds: 4),
@@ -66,9 +67,23 @@ final class DeviceSpeechRecognizer implements SpeechRecognizer {
   void _onStatus(String status) {
     if (status == SpeechToText.listeningStatus) {
       _started = true;
-    } else if (status == SpeechToText.doneStatus) {
-      _finish(null);
+      return;
     }
+    // Android says it has stopped, and is done, before it sends what it
+    // heard: the words come a moment later, so the listen ends with nothing
+    // only once they have had their time.
+    _finishUnheardAfter(_stopGrace);
+  }
+
+  /// Ends the listen in progress now with nothing heard, unless what was
+  /// said comes within [grace] or another listen has started since.
+  void _finishUnheardAfter(Duration grace) {
+    final waiting = _heard;
+    unawaited(
+      Future<void>.delayed(grace, () {
+        if (identical(_heard, waiting)) _finish(null);
+      }),
+    );
   }
 
   void _finish(String? words) {
@@ -85,10 +100,6 @@ final class DeviceSpeechRecognizer implements SpeechRecognizer {
     // The device normally answers a stop with what it heard and "done"; a
     // device that stopped listening on its own says nothing more.
     // Only the listen stopped: one started since has its own time.
-    unawaited(
-      Future<void>.delayed(_stopGrace, () {
-        if (identical(_heard, stopped)) _finish(null);
-      }),
-    );
+    if (identical(_heard, stopped)) _finishUnheardAfter(_stopGrace);
   }
 }

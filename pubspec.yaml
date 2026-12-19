@@ -88,7 +88,9 @@ melos:
         # can drop a suite's connection, and the runner then never exits.
         melos exec --concurrency=1 --no-flutter --dir-exists=test -- dart test --coverage=coverage --suite-load-timeout=2m
         melos exec --no-flutter --dir-exists=test -- dart run coverage:format_coverage --lcov --in=coverage --out=coverage/lcov.info --report-on=lib
-        melos exec --flutter --dir-exists=test -- flutter test --coverage
+        # The Flutter suites share the workspace's native-asset build lock:
+        # run side by side, one waits on the other's sqlite3 build and times out.
+        melos exec --concurrency=1 --flutter --dir-exists=test -- flutter test --coverage
         dart run tool/check_coverage.dart
 
     # ------------------------------------------------------------- mutation
