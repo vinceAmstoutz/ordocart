@@ -1,5 +1,6 @@
 import 'package:application/application.dart';
 import 'package:domain/domain.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordocart/l10n/generated/app_localizations.dart';
@@ -81,45 +82,55 @@ class ItemTile extends StatelessWidget {
       onDismissed: (_) => _remove(context),
       background: swipeShown(DismissDirection.startToEnd),
       secondaryBackground: swipeShown(DismissDirection.endToStart),
-      child: ListTile(
-        // A notch denser than the default, so more of the list fits on the
-        // screen while each line stays a full tap target.
-        visualDensity: const VisualDensity(vertical: -2),
-        leading: Checkbox(
-          value: item.status == ItemStatus.inBasket,
-          onChanged: (ticked) =>
-              ticked! ? trip.pickUp(item.id) : trip.reconsider(item.id),
-        ),
-        title: Text(strings.itemTitle(item)),
-        subtitle: item.status == ItemStatus.unavailable
-            ? Text(strings.notStocked)
-            : null,
-        trailing: PopupMenuButton<VoidCallback>(
-          onSelected: (action) => action(),
-          itemBuilder: (context) => [
-            PopupMenuItem(
-              value: () => _correct(context),
-              child: Text(strings.edit),
-            ),
-            PopupMenuItem(
-              enabled: shop != null,
-              value: () => _fileUnderAisle(context, shop!),
-              child: Text(strings.fileUnder),
-            ),
-            PopupMenuItem(
-              enabled: otherShops.isNotEmpty,
-              value: () => _moveToShop(context, otherShops),
-              child: Text(strings.moveToShop),
-            ),
-            PopupMenuItem(
-              value: () => trip.markNotStocked(item.id),
-              child: Text(strings.notStocked),
-            ),
-            PopupMenuItem(
-              value: () => _remove(context),
-              child: Text(strings.remove),
-            ),
-          ],
+      // What a swipe does, offered to a screen reader, which cannot swipe.
+      child: Semantics(
+        customSemanticsActions: {
+          CustomSemanticsAction(label: strings.remove): () => _remove(context),
+          CustomSemanticsAction(label: strings.nextList): () =>
+              trip.markNotStocked(item.id),
+        },
+        child: ListTile(
+          // A notch denser than the default, so more of the list fits on the
+          // screen while each line stays a full tap target.
+          visualDensity: const VisualDensity(vertical: -2),
+          leading: Checkbox(
+            value: item.status == ItemStatus.inBasket,
+            // A screen reader names the item, not just a bare tick box.
+            semanticLabel: strings.itemTitle(item),
+            onChanged: (ticked) =>
+                ticked! ? trip.pickUp(item.id) : trip.reconsider(item.id),
+          ),
+          title: Text(strings.itemTitle(item)),
+          subtitle: item.status == ItemStatus.unavailable
+              ? Text(strings.notStocked)
+              : null,
+          trailing: PopupMenuButton<VoidCallback>(
+            onSelected: (action) => action(),
+            itemBuilder: (context) => [
+              PopupMenuItem(
+                value: () => _correct(context),
+                child: Text(strings.edit),
+              ),
+              PopupMenuItem(
+                enabled: shop != null,
+                value: () => _fileUnderAisle(context, shop!),
+                child: Text(strings.fileUnder),
+              ),
+              PopupMenuItem(
+                enabled: otherShops.isNotEmpty,
+                value: () => _moveToShop(context, otherShops),
+                child: Text(strings.moveToShop),
+              ),
+              PopupMenuItem(
+                value: () => trip.markNotStocked(item.id),
+                child: Text(strings.notStocked),
+              ),
+              PopupMenuItem(
+                value: () => _remove(context),
+                child: Text(strings.remove),
+              ),
+            ],
+          ),
         ),
       ),
     );
