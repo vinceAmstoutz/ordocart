@@ -384,6 +384,13 @@ void main() {
       expect(item.label, ItemLabel('tomates'));
     });
 
+    test('reads half a dozen', () {
+      final item = _parse('half a dozen eggs').single;
+
+      expect(item.quantity, Quantity(6, MeasurementUnit.piece));
+      expect(item.label, ItemLabel('eggs'));
+    });
+
     test('counts a bottle in German', () {
       final item = _parse('eine Flasche Wein', SpokenLanguage.german).single;
 

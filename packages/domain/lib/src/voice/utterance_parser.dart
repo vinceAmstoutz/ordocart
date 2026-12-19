@@ -150,7 +150,7 @@ class UtteranceParser {
       final opensAnother =
           _amount(token, lexicon) != null &&
           fragments.last.isNotEmpty &&
-          _amount(fragments.last.last, lexicon) == null;
+          !_endsWithAmount(fragments.last, lexicon);
       if (joins || opensAnother) {
         fragments.add(<String>[]);
       }
@@ -159,6 +159,16 @@ class UtteranceParser {
       }
     }
     return fragments;
+  }
+
+  /// Whether [fragment] ends with an amount, or with an amount and an
+  /// article that the next word measures: "half a" before "dozen".
+  bool _endsWithAmount(List<String> fragment, Lexicon lexicon) {
+    final last = fragment.last;
+    if (_amount(last, lexicon) != null) return true;
+    return fragment.length > 1 &&
+        lexicon.singularArticles.contains(last.toLowerCase()) &&
+        _amount(fragment[fragment.length - 2], lexicon) != null;
   }
 
   /// An amount with nothing after it but its unit was said after its
@@ -261,6 +271,10 @@ class UtteranceParser {
 
     var amount = _amount(tokens.first, lexicon);
     var index = amount == null ? 0 : 1;
+    // "half a dozen": the article goes with what the amount is a part of.
+    if (amount != null && _articleBeforeMeasure(tokens, index, lexicon)) {
+      index += 1;
+    }
     if (amount != null && index < tokens.length) {
       final multiplier = lexicon.multipliers[tokens[index].toLowerCase()];
       if (multiplier != null) {
@@ -350,6 +364,13 @@ class UtteranceParser {
     final elided = token.substring(0, joined).toLowerCase();
     return lexicon.fillers.contains(elided) ? token.substring(joined) : null;
   }
+
+  /// Whether [tokens] hold, from [index], a singular article and a word
+  /// that measures out what is bought: "a dozen".
+  bool _articleBeforeMeasure(List<String> tokens, int index, Lexicon lexicon) =>
+      index + 1 < tokens.length &&
+      lexicon.singularArticles.contains(tokens[index].toLowerCase()) &&
+      lexicon.multipliers.containsKey(tokens[index + 1].toLowerCase());
 
   /// The amount [token] says, or null when it says none. Nobody buys zero
   /// of something: "yaourt 0 %" names the yoghurt.

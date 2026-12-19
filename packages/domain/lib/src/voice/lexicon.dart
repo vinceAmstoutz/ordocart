@@ -114,6 +114,7 @@ class Lexicon {
       fillers: <String>{'a', 'an', 'the', 'of', 'some', 'please'},
       multipliers: <String, double>{'dozen': 12},
       numbers: <String, double>{
+        'half': .5,
         'one': 1,
         'two': 2,
         'three': 3,
