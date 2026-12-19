@@ -1,0 +1,54 @@
+import 'package:domain/src/voice/lexicon.dart';
+import 'package:domain/src/voice/utterance.dart';
+import 'package:meta/meta.dart';
+
+/// What the shopper wants done with the things they name.
+enum SpokenIntent {
+  /// Put them on the list: what is said without a command.
+  add,
+
+  /// Take them off the list.
+  remove,
+
+  /// Tick them off: they are in the basket.
+  pickUp,
+}
+
+/// What was said, read as an intent and the things it is about.
+@immutable
+final class SpokenCommand {
+  /// Creates a command to do [intent] with what [utterance] names.
+  const new({required this.intent, required this.utterance});
+
+  /// Reads [said]: a command word first, "**remove** milk", "**got** the
+  /// bread", sets the intent;
+  /// without one, what is said is added.
+  factory of(Utterance said) {
+    final lexicon = Lexicon.of(said.language);
+    final words = said.text.trim().split(RegExp(r'\s+'));
+    // "can you remove": the asking words before the command are skipped.
+    final asking = words.takeWhile(lexicon.asks).length;
+    final command = asking < words.length ? words[asking].toLowerCase() : null;
+    final intent = lexicon.removals.contains(command)
+        ? SpokenIntent.remove
+        : lexicon.pickUps.contains(command)
+        ? SpokenIntent.pickUp
+        : null;
+    if (intent != null) {
+      return SpokenCommand(
+        intent: intent,
+        utterance: Utterance(
+          text: words.skip(asking + 1).join(' '),
+          language: said.language,
+        ),
+      );
+    }
+    return SpokenCommand(intent: SpokenIntent.add, utterance: said);
+  }
+
+  /// What to do.
+  final SpokenIntent intent;
+
+  /// The things it is about.
+  final Utterance utterance;
+}

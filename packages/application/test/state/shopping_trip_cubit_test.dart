@@ -422,6 +422,20 @@ void main() {
     });
 
     blocTest<ShoppingTripCubit, TripState>(
+      'takes off the list what the shopper says to remove',
+      build: trip,
+      setUp: () async {
+        await seedMilk();
+        speech.heard = 'remove the milk';
+      },
+      act: (cubit) => cubit.listen(SpokenLocale.englishUs),
+      skip: 1,
+      expect: () => <Matcher>[
+        isA<TripState>().having((state) => state.items, 'items', isEmpty),
+      ],
+    );
+
+    blocTest<ShoppingTripCubit, TripState>(
       'puts an item in the basket',
       build: trip,
       setUp: seedMilk,
