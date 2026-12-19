@@ -53,6 +53,12 @@ android {
         }
     }
 
+    // The home screen widget is tested on the JVM against Robolectric's
+    // Android, which needs the app's resources to draw its layout.
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
+
     buildTypes {
         release {
             signingConfig =
@@ -71,4 +77,10 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    testImplementation("androidx.test:core:1.7.0")
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.18.1")
 }

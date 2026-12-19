@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="list_widget_name">Lista de la compra</string>
+    <string name="list_widget_description">Lo que queda por encontrar y un micrófono para añadir por voz</string>
+    <string name="list_widget_speak">Añadir por voz</string>
+</resources>

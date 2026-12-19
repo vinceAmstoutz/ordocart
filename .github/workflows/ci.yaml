@@ -399,6 +399,11 @@ jobs:
       # The privacy policy promises the app never asks for internet access.
       - name: Check the release App Bundle asks for no internet access
         run: bash tool/check_no_internet_permission.sh apps/mobile/build/app/outputs/bundle/release/app-release.aab
+      # The home screen widget is drawn by Kotlin, tested on the JVM against
+      # Robolectric's Android. The build above wrote the Gradle wrapper.
+      - name: Test the home screen widget
+        working-directory: apps/mobile/android
+        run: ./gradlew :app:testDebugUnitTest --console=plain
       # A snapshot APK installs on any 64-bit Arm Android device, nearly every
       # phone in use, for testing before a store release. Built for that one
       # ABI, it carries a third of the native code of a universal APK, and

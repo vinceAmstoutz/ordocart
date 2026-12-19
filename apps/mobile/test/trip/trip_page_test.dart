@@ -7,6 +7,7 @@ import 'package:ordocart/shop/shop_picker.dart';
 import 'package:ordocart/trip/shop_switcher.dart';
 
 import '../support/harness.dart';
+import '../support/recorded_home_screen.dart';
 import '../support/recorded_sharing.dart';
 import '../support/recorded_shortcuts.dart';
 import '../support/scripted_speech.dart';
@@ -169,6 +170,64 @@ void main() {
 
       expect(shortcuts.title, 'Add by voice');
       shortcuts.dictate();
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('Listening…'), findsOneWidget);
+      speech.pending!.complete(null);
+    });
+
+    testWidgets('shows what is left to find on the home screen widget', (
+      tester,
+    ) async {
+      final homeScreen = RecordedHomeScreen();
+      await pumpShoppingApp(
+        tester,
+        speech: ScriptedSpeech()..heard = 'milk',
+        homeScreen: homeScreen,
+      );
+
+      await tapMicrophone(tester);
+
+      expect(homeScreen.title, 'Dec 2026');
+      expect(homeScreen.lines, ['Milk']);
+    });
+
+    testWidgets('says on the home screen widget when nothing is left to find', (
+      tester,
+    ) async {
+      final homeScreen = RecordedHomeScreen();
+      await pumpShoppingApp(
+        tester,
+        speech: ScriptedSpeech()..heard = 'milk',
+        homeScreen: homeScreen,
+      );
+      await tapMicrophone(tester);
+
+      await tester.tapAndSettle(find.byType(Checkbox));
+
+      expect(homeScreen.lines, ['Nothing left to find']);
+    });
+
+    testWidgets('names the home screen widget after the app before a list', (
+      tester,
+    ) async {
+      final homeScreen = RecordedHomeScreen();
+
+      await pumpShoppingApp(tester, homeScreen: homeScreen);
+
+      expect(homeScreen.title, 'OrdoCart');
+    });
+
+    testWidgets("starts listening from the home screen widget's microphone", (
+      tester,
+    ) async {
+      final speech = ScriptedSpeech()..pending = Completer();
+      final homeScreen = RecordedHomeScreen();
+      await pumpShoppingApp(tester, speech: speech, homeScreen: homeScreen);
+
+      expect(homeScreen.speak, 'Add by voice');
+      homeScreen.dictate();
       await tester.pump();
       await tester.pump();
 

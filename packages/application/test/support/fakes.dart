@@ -201,3 +201,20 @@ class RecordedSharing implements TextSharing {
   @override
   Future<void> share(String text) async => shared.add(text);
 }
+
+/// A home screen widget that keeps what it was given instead of drawing it.
+class RecordedHomeScreen implements HomeScreenWidget {
+  /// Every title and lines shown, in order.
+  final List<(String, List<String>)> shown = <(String, List<String>)>[];
+
+  /// What a tap on the widget's microphone does, once offered.
+  void Function()? onDictate;
+
+  @override
+  Future<void> show(String title, List<String> lines) async =>
+      shown.add((title, lines));
+
+  @override
+  Future<void> offerDictation(String title, void Function() onDictate) async =>
+      this.onDictate = onDictate;
+}

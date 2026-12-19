@@ -2,6 +2,7 @@
 library;
 
 export 'src/catalogue/open_food_facts_aisles.g.dart';
+export 'src/home_screen/device_home_screen_widget.dart';
 export 'src/persistence/app_database.dart';
 export 'src/persistence/drift_gesture_settings.dart';
 export 'src/persistence/drift_language_settings.dart';
