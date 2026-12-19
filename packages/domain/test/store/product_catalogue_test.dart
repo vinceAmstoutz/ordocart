@@ -23,7 +23,10 @@ const ProductCatalogue _catalogue = ProductCatalogue(
       'huevos': SeededSection.dairy,
       'pan': SeededSection.bakery,
     },
-    SpokenLanguage.german: <String, SeededSection>{'eier': SeededSection.dairy},
+    SpokenLanguage.german: <String, SeededSection>{
+      'eier': SeededSection.dairy,
+      'leinen': SeededSection.pets,
+    },
   },
 );
 
@@ -95,6 +98,10 @@ void main() {
 
     test('takes no word of four letters for a plural missing one', () {
       expect(_aisleOf('pome', SpokenLanguage.french), isNull);
+    });
+
+    test('takes no word missing its first letter for a product', () {
+      expect(_aisleOf('einen', SpokenLanguage.german), isNull);
     });
 
     test('recognises a product said in the plural', () {

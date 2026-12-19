@@ -103,12 +103,14 @@ class ProductCatalogue {
     return null;
   }
 
-  /// Whether [name] is [listed] with one letter left out.
+  /// Whether [name] is [listed] with one letter left out, after the first:
+  /// a word missing its first letter is most often a word of its own, as
+  /// "einen" is beside "leinen".
   bool _dropsALetter(String listed, String name) {
     var same = 0;
     while (same < name.length && listed[same] == name[same]) {
       same++;
     }
-    return listed.substring(same + 1) == name.substring(same);
+    return same > 0 && listed.substring(same + 1) == name.substring(same);
   }
 }
