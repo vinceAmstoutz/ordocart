@@ -384,6 +384,16 @@ void main() {
       expect(item.label, ItemLabel('tomates'));
     });
 
+    test('reads half a dozen in Spanish', () {
+      final item = _parse(
+        'media docena de huevos',
+        SpokenLanguage.spanish,
+      ).single;
+
+      expect(item.quantity, Quantity(6, MeasurementUnit.piece));
+      expect(item.label, ItemLabel('huevos'));
+    });
+
     test('reads half a dozen', () {
       final item = _parse('half a dozen eggs').single;
 
