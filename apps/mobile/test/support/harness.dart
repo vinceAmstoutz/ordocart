@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:infrastructure/infrastructure.dart';
 import 'package:material_ui/material_ui.dart';
@@ -99,5 +100,23 @@ Future<void> dragOnto(
     await tester.pump(const Duration(milliseconds: 50));
   }
   await hold.up();
+  await tester.pumpAndSettle();
+}
+
+/// Runs the screen reader action called [label], the way a shopper who
+/// cannot swipe reaches what a swipe does.
+Future<void> performCustomAction(WidgetTester tester, String label) async {
+  bool named(SemanticsNode node) => node
+      .getSemanticsData()
+      .customSemanticsActionIds!
+      .any((id) => CustomSemanticsAction.getAction(id)!.label == label);
+  final tile = find.semantics.byPredicate(named);
+  final id = tile
+      .evaluate()
+      .single
+      .getSemanticsData()
+      .customSemanticsActionIds!
+      .firstWhere((id) => CustomSemanticsAction.getAction(id)!.label == label);
+  tester.semantics.customAction(tile, CustomSemanticsAction.getAction(id)!);
   await tester.pumpAndSettle();
 }

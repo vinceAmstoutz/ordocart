@@ -554,6 +554,20 @@ void main() {
       expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
     });
 
+    testWidgets('names the item its tick box is for to a screen reader', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      await tapMicrophone(tester);
+
+      expect(
+        tester.getSemantics(find.byType(Checkbox)),
+        isSemantics(label: 'Milk', hasCheckedState: true),
+      );
+      semantics.dispose();
+    });
+
     testWidgets('offers a new list once everything is in the basket', (
       tester,
     ) async {
@@ -627,6 +641,19 @@ void main() {
       expect(find.text('Milk'), findsNothing);
     });
 
+    testWidgets('deletes an item through a screen reader action', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      await tapMicrophone(tester);
+
+      await performCustomAction(tester, 'Delete');
+
+      expect(find.text('Milk'), findsNothing);
+      semantics.dispose();
+    });
+
     testWidgets('puts back an item deleted by mistake', (tester) async {
       await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
       await tapMicrophone(tester);
@@ -649,6 +676,18 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Not in the shop today'), findsOneWidget);
+    });
+
+    testWidgets('carries an item to the next list through a screen reader '
+        'action', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      await tapMicrophone(tester);
+
+      await performCustomAction(tester, 'Next list');
+
+      expect(find.text('Not in the shop today'), findsOneWidget);
+      semantics.dispose();
     });
 
     testWidgets('shows what a swipe to the left does before it is done', (
