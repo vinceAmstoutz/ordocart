@@ -145,12 +145,17 @@ class UtteranceParser {
   ) {
     final fragments = <List<String>>[<String>[]];
     final spoken = _withoutDestination(_tokens(piece), lexicon);
-    for (final token in _withoutRequest(spoken, language, lexicon)) {
-      final joins = lexicon.conjunctions.contains(token.toLowerCase());
+    final tokens = _withoutRequest(spoken, language, lexicon);
+    for (final (index, token) in tokens.indexed) {
+      // "un kilo et demi": the half belongs to the amount before it.
+      final joins =
+          lexicon.conjunctions.contains(token.toLowerCase()) &&
+          !(_measures(fragments.last.lastOrNull, lexicon) &&
+              _addsHalf(tokens, index, lexicon));
       final opensAnother =
           _amount(token, lexicon) != null &&
           fragments.last.isNotEmpty &&
-          _amount(fragments.last.last, lexicon) == null;
+          !_endsWithAmount(fragments.last, lexicon);
       if (joins || opensAnother) {
         fragments.add(<String>[]);
       }
@@ -160,6 +165,21 @@ class UtteranceParser {
     }
     return fragments;
   }
+
+  /// Whether [fragment] ends with an amount, or with an amount and an
+  /// article that the next word measures: "half a" before "dozen".
+  bool _endsWithAmount(List<String> fragment, Lexicon lexicon) {
+    final last = fragment.last;
+    if (_saysAmount(last, lexicon)) return true;
+    return fragment.length > 1 &&
+        lexicon.singularArticles.contains(last.toLowerCase()) &&
+        _saysAmount(fragment[fragment.length - 2], lexicon);
+  }
+
+  /// Whether [token] is an amount, or a half of what follows it.
+  bool _saysAmount(String token, Lexicon lexicon) =>
+      _amount(token, lexicon) != null ||
+      lexicon.halves.contains(token.toLowerCase());
 
   /// An amount with nothing after it but its unit was said after its
   /// product, "lait 2 litres": it is that product's quantity.
@@ -259,8 +279,14 @@ class UtteranceParser {
       return null;
     }
 
-    var amount = _amount(tokens.first, lexicon);
+    var amount =
+        _amount(tokens.first, lexicon) ?? _measuredHalf(tokens, lexicon);
     var index = amount == null ? 0 : 1;
+    // "half a dozen", "half a kilo": the article goes with what the amount
+    // is a part of.
+    if (amount != null && _articleBeforeMeasure(tokens, index, lexicon)) {
+      index += 1;
+    }
     if (amount != null && index < tokens.length) {
       final multiplier = lexicon.multipliers[tokens[index].toLowerCase()];
       if (multiplier != null) {
@@ -288,6 +314,11 @@ class UtteranceParser {
       if (unit != null) {
         index += 1;
       }
+    }
+    // "un kilo et demi" is one and a half kilos.
+    if (amount != null && _addsHalf(tokens, index, lexicon)) {
+      amount += .5;
+      index += 2;
     }
 
     final words = [
@@ -350,6 +381,45 @@ class UtteranceParser {
     final elided = token.substring(0, joined).toLowerCase();
     return lexicon.fillers.contains(elided) ? token.substring(joined) : null;
   }
+
+  /// Whether [tokens] hold, at [index], a conjunction and then a half: the
+  /// "et demi" of "un kilo et demi".
+  bool _addsHalf(List<String> tokens, int index, Lexicon lexicon) => switch ([
+    for (final token in tokens.skip(index).take(2)) token.toLowerCase(),
+  ]) {
+    [final conjunction, final half] =>
+      lexicon.conjunctions.contains(conjunction) &&
+          lexicon.halves.contains(half),
+    _ => false,
+  };
+
+  /// The half that [tokens] open with when a measure follows it, "half a
+  /// kilo"; "half fat cheese" is a product.
+  double? _measuredHalf(List<String> tokens, Lexicon lexicon) =>
+      lexicon.halves.contains(tokens.first.toLowerCase()) &&
+          (_measures(tokens.elementAtOrNull(1), lexicon) ||
+              _articleBeforeMeasure(tokens, 1, lexicon))
+      ? .5
+      : null;
+
+  /// Whether [token] measures out what is bought: "dozen", "kilo".
+  bool _measures(String? token, Lexicon lexicon) =>
+      token != null &&
+      (lexicon.multipliers.containsKey(token.toLowerCase()) ||
+          lexicon.units.containsKey(token.toLowerCase()));
+
+  /// Whether [tokens] hold, from [index], a singular article and a word
+  /// that measures out what is bought: "a dozen", "a kilo".
+  bool _articleBeforeMeasure(List<String> tokens, int index, Lexicon lexicon) =>
+      switch ([
+        for (final token in tokens.skip(index).take(2)) token.toLowerCase(),
+      ]) {
+        [final article, final measure] =>
+          lexicon.singularArticles.contains(article) &&
+              (lexicon.multipliers.containsKey(measure) ||
+                  lexicon.units.containsKey(measure)),
+        _ => false,
+      };
 
   /// The amount [token] says, or null when it says none. Nobody buys zero
   /// of something: "yaourt 0 %" names the yoghurt.

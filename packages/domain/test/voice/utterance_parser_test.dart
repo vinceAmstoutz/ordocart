@@ -374,6 +374,95 @@ void main() {
       expect(item.label, ItemLabel('vino'));
     });
 
+    test('reads half a kilo in Spanish', () {
+      final item = _parse(
+        'medio kilo de tomates',
+        SpokenLanguage.spanish,
+      ).single;
+
+      expect(item.quantity, Quantity(0.5, MeasurementUnit.kilogram));
+      expect(item.label, ItemLabel('tomates'));
+    });
+
+    test('reads half a kilo', () {
+      final item = _parse('half a kilo of mince').single;
+
+      expect(item.quantity, Quantity(0.5, MeasurementUnit.kilogram));
+      expect(item.label, ItemLabel('mince'));
+    });
+
+    test('skips only an article between an amount and its unit', () {
+      final item = _parse('1 big bag of rice').single;
+
+      expect(item.quantity, Quantity.single);
+      expect(item.label, ItemLabel('big bag of rice'));
+    });
+
+    test('reads a kilo and a half in French', () {
+      final item = _parse(
+        'un kilo et demi de pommes de terre',
+        SpokenLanguage.french,
+      ).single;
+
+      expect(item.quantity, Quantity(1.5, MeasurementUnit.kilogram));
+      expect(item.label, ItemLabel('pommes de terre'));
+    });
+
+    test('keeps a half that measures nothing in the name', () {
+      expect(
+        _parse('half fat cheese').single.label,
+        ItemLabel('half fat cheese'),
+      );
+    });
+
+    test('keeps a half that measures nothing in a Spanish name', () {
+      final item = _parse('pan medio integral', SpokenLanguage.spanish).single;
+
+      expect(item.label, ItemLabel('pan medio integral'));
+    });
+
+    test('keeps a half that measures no amount in the name', () {
+      final item = _parse('lait demi écrémé', SpokenLanguage.french).single;
+
+      expect(item.label, ItemLabel('lait demi écrémé'));
+    });
+
+    test('starts another line at a half after a product', () {
+      final items = _parse('2 kilos of rice and half a dozen eggs');
+
+      expect(items.map((item) => item.label), [
+        ItemLabel('rice'),
+        ItemLabel('eggs'),
+      ]);
+    });
+
+    test('adds a half only when a conjunction leads it', () {
+      final item = _parse(
+        'un litre de demi écrémé',
+        SpokenLanguage.french,
+      ).single;
+
+      expect(item.quantity, Quantity(1, MeasurementUnit.litre));
+      expect(item.label, ItemLabel('demi écrémé'));
+    });
+
+    test('reads half a dozen in Spanish', () {
+      final item = _parse(
+        'media docena de huevos',
+        SpokenLanguage.spanish,
+      ).single;
+
+      expect(item.quantity, Quantity(6, MeasurementUnit.piece));
+      expect(item.label, ItemLabel('huevos'));
+    });
+
+    test('reads half a dozen', () {
+      final item = _parse('half a dozen eggs').single;
+
+      expect(item.quantity, Quantity(6, MeasurementUnit.piece));
+      expect(item.label, ItemLabel('eggs'));
+    });
+
     test('counts a bottle in German', () {
       final item = _parse('eine Flasche Wein', SpokenLanguage.german).single;
 

@@ -22,6 +22,7 @@ class Lexicon {
     this.homophones = const <String, String>{},
     this.lists = const <String>{},
     this.destinations = const <String>{},
+    this.halves = const <String>{},
   });
 
   /// Returns the lexicon for [language].
@@ -67,6 +68,10 @@ class Lexicon {
   /// Words saying where to put a thing: "add milk **to** the list".
   final Set<String> destinations;
 
+  /// Words saying a half: of the measure after them, "**half** a kilo", or
+  /// added to the amount before them, "un kilo et **demi**".
+  final Set<String> halves;
+
   /// What the recogniser writes for a product that sounds like something
   /// else: "quatorze œufs" sounds like "14 e" in French.
   final Map<String, String> homophones;
@@ -77,6 +82,7 @@ class Lexicon {
       conjunctions: <String>{'and', 'plus'},
       lists: <String>{'list'},
       destinations: <String>{'to'},
+      halves: <String>{'half'},
       requestWords: <String>{
         'i',
         "i'd",
@@ -169,6 +175,7 @@ class Lexicon {
       conjunctions: <String>{'et'},
       lists: <String>{'liste'},
       destinations: <String>{'à'},
+      halves: <String>{'demi'},
       requestWords: <String>{
         'je',
         "j'",
@@ -289,6 +296,7 @@ class Lexicon {
       conjunctions: <String>{'y', 'e'},
       lists: <String>{'lista'},
       destinations: <String>{'a'},
+      halves: <String>{'medio', 'media'},
       requestWords: <String>{
         'yo',
         'tú',
