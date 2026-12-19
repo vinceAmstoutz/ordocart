@@ -69,5 +69,7 @@
   "sectionHousehold": "Limpieza",
   "sectionHygiene": "Higiene",
   "sectionPets": "Mascotas",
-  "basketProgress": "{inBasket} de {total} en la cesta"
+  "basketProgress": "{inBasket} de {total} en la cesta",
+  "removedItem": "Eliminado: {item}",
+  "undo": "Deshacer"
 }
