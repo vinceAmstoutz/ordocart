@@ -18,7 +18,7 @@ final class DriftSectionMemory implements SectionMemory {
     final query = _database.select(_database.sectionMemories)
       ..where(
         (memory) =>
-            memory.label.equals(label.value) &
+            memory.label.equals(_key(label)) &
             memory.layoutId.equals(layoutId.value),
       );
     final row = await query.getSingleOrNull();
@@ -34,9 +34,13 @@ final class DriftSectionMemory implements SectionMemory {
       .into(_database.sectionMemories)
       .insertOnConflictUpdate(
         SectionMemoriesCompanion.insert(
-          label: label.value,
+          label: _key(label),
           layoutId: layoutId.value,
           sectionId: sectionId.value,
         ),
       );
+
+  /// A thing is the same whatever its case: the keyboard capitalises what is
+  /// typed, the recogniser writes what is said in lower case.
+  String _key(ItemLabel label) => label.value.toLowerCase();
 }

@@ -27,6 +27,19 @@ void main() {
       );
     });
 
+    test('recalls the aisle of a thing written with another case', () async {
+      await memory.remember(
+        ItemLabel('Lessive Skip'),
+        Id<StoreSection>('household'),
+        Id<StoreLayout>('s1'),
+      );
+
+      expect(
+        await memory.recall(ItemLabel('LESSIVE skip'), Id<StoreLayout>('s1')),
+        Id<StoreSection>('household'),
+      );
+    });
+
     test('recalls nothing for a shop it was not filed in', () async {
       await memory.remember(
         ItemLabel('milk'),
