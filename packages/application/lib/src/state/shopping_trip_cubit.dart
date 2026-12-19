@@ -4,6 +4,7 @@ import 'package:application/src/ports/section_memory.dart';
 import 'package:application/src/ports/shopping_list_repository.dart';
 import 'package:application/src/ports/speech_recognizer.dart';
 import 'package:application/src/ports/store_layout_repository.dart';
+import 'package:application/src/ports/text_sharing.dart';
 import 'package:application/src/state/serial_queue.dart';
 import 'package:application/src/state/trip_state.dart';
 import 'package:application/src/usecases/add_spoken_items.dart';
@@ -37,6 +38,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     required IdFactory ids,
     required ProductCatalogue catalogue,
     required this._speech,
+    required this._sharing,
   }) : _lists = lists,
        _layouts = layouts,
        _closeTrip = CloseTrip(
@@ -98,6 +100,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   final ShoppingListRepository _lists;
   final StoreLayoutRepository _layouts;
   final SpeechRecognizer _speech;
+  final TextSharing _sharing;
   final WalkTheList _walk;
   final OpenList _openList;
   final AddSpokenItems _addSpokenItems;
@@ -176,6 +179,9 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     await _addSpokenItems(Utterance(text: text, language: locale.language));
     await load();
   });
+
+  /// Offers [text], the list as the shopper reads it, to another app.
+  Future<void> share(String text) => _sharing.share(text);
 
   /// Stops the microphone: what was heard so far is listed.
   Future<void> stopListening() => _speech.stop();

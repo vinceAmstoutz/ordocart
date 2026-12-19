@@ -26,7 +26,7 @@ final class CompositionRoot {
     : this(
         database: AppDatabase.onDevice(),
         speech: DeviceSpeechRecognizer(),
-        sharing: PlatformTextSharing(),
+        sharing: DeviceTextSharing(),
         clock: SystemClock(),
       );
 
@@ -68,6 +68,7 @@ final class CompositionRoot {
       brands: openFoodFactsBrands,
     ),
     speech: speech,
+    sharing: sharing,
   );
 
   /// The shops the shopper has mapped.

@@ -61,7 +61,7 @@ class TripPage extends StatelessWidget {
                 tooltip: strings.shareList,
                 icon: const Icon(Icons.share),
                 onPressed: switch (trip.list) {
-                  final list? => () => context.read<TextSharing>().share(
+                  final list? => () => context.read<ShoppingTripCubit>().share(
                     _asText(strings, list, trip.items),
                   ),
                   null => null,

@@ -25,55 +25,47 @@ class ShoppingApp extends StatelessWidget {
   final Locale deviceLocale;
 
   @override
-  Widget build(BuildContext context) => RepositoryProvider<TextSharing>.value(
-    value: root.sharing,
-    child: MultiBlocProvider(
-      providers: [
-        BlocProvider(
-          create: (_) => _started(
-            root.language(),
-            (language) => language.start(
-              deviceLanguageCode: deviceLocale.languageCode,
-              deviceCountryCode: deviceLocale.countryCode ?? '',
-            ),
+  Widget build(BuildContext context) => MultiBlocProvider(
+    providers: [
+      BlocProvider(
+        create: (_) => _started(
+          root.language(),
+          (language) => language.start(
+            deviceLanguageCode: deviceLocale.languageCode,
+            deviceCountryCode: deviceLocale.countryCode ?? '',
           ),
         ),
-        BlocProvider(
-          create: (_) => _started(root.trip(), (trip) => trip.load()),
-        ),
-        BlocProvider(
-          create: (_) => _started(root.shop(), (shop) => shop.load()),
-        ),
-        BlocProvider(
-          create: (_) =>
-              _started(root.gestures(), (gestures) => gestures.load()),
-        ),
-        BlocProvider(
-          create: (_) => _started(root.swipeTour(), (tour) => tour.load()),
-        ),
-      ],
-      child: DeviceLocaleListener(
-        child: BlocBuilder<LanguageCubit, AppLanguage?>(
-          builder: (context, language) => MaterialApp(
-            locale: language == null
-                ? null
-                : Locale(
-                    language.locale.language.code,
-                    language.locale.countryCode,
-                  ),
-            debugShowCheckedModeBanner: false,
-            onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-            theme: brandTheme(Brightness.light),
-            darkTheme: brandTheme(Brightness.dark),
-            localizationsDelegates: const <LocalizationsDelegate<Object>>[
-              AppLocalizations.delegate,
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
-            ],
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: const TripPage(),
-          ),
+      ),
+      BlocProvider(create: (_) => _started(root.trip(), (trip) => trip.load())),
+      BlocProvider(create: (_) => _started(root.shop(), (shop) => shop.load())),
+      BlocProvider(
+        create: (_) => _started(root.gestures(), (gestures) => gestures.load()),
+      ),
+      BlocProvider(
+        create: (_) => _started(root.swipeTour(), (tour) => tour.load()),
+      ),
+    ],
+    child: DeviceLocaleListener(
+      child: BlocBuilder<LanguageCubit, AppLanguage?>(
+        builder: (context, language) => MaterialApp(
+          locale: language == null
+              ? null
+              : Locale(
+                  language.locale.language.code,
+                  language.locale.countryCode,
+                ),
+          debugShowCheckedModeBanner: false,
+          onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+          theme: brandTheme(Brightness.light),
+          darkTheme: brandTheme(Brightness.dark),
+          localizationsDelegates: const <LocalizationsDelegate<Object>>[
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const TripPage(),
         ),
       ),
     ),
