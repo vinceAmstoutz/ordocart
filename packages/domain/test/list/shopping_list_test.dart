@@ -101,6 +101,27 @@ void main() {
       expect(list.items.single.label, ItemLabel('bread'));
     });
 
+    test('puts a removed item back where it was', () {
+      final list = _openList()
+          .add(_item('i1', 'milk'))
+          .add(_item('i2', 'bread'))
+          .putBack(_item('i3', 'eggs'), at: 1);
+
+      expect(list.items.map((item) => item.label), <ItemLabel>[
+        ItemLabel('milk'),
+        ItemLabel('eggs'),
+        ItemLabel('bread'),
+      ]);
+    });
+
+    test('puts a removed item back last when the list has shrunk since', () {
+      final list = _openList()
+          .add(_item('i1', 'milk'))
+          .putBack(_item('i2', 'eggs'), at: 3);
+
+      expect(list.items.last.label, ItemLabel('eggs'));
+    });
+
     test('puts an item in the basket', () {
       final list = _openList()
           .add(_item('i1', 'milk'))

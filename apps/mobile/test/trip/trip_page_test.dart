@@ -640,6 +640,18 @@ void main() {
       expect(find.text('Milk'), findsNothing);
     });
 
+    testWidgets('puts back an item deleted by mistake', (tester) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      await tapMicrophone(tester);
+      await tester.drag(find.text('Milk'), const Offset(-600, 0));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Milk'), findsOneWidget);
+    });
+
     testWidgets('carries an item swiped to the right to the next list', (
       tester,
     ) async {

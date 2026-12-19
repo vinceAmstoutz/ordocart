@@ -17,6 +17,7 @@ import 'package:application/src/usecases/move_item_to_shop.dart';
 import 'package:application/src/usecases/open_list.dart';
 import 'package:application/src/usecases/open_lists.dart';
 import 'package:application/src/usecases/pick_up_item.dart';
+import 'package:application/src/usecases/put_item_back.dart';
 import 'package:application/src/usecases/reconsider_item.dart';
 import 'package:application/src/usecases/remove_item.dart';
 import 'package:application/src/usecases/rename_list.dart';
@@ -74,6 +75,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
          ids: ids,
        ),
        _remove = RemoveItem(lists: lists),
+       _putBack = PutItemBack(lists: lists),
        _suggest = SuggestItems(lists: lists),
        _reconsider = ReconsiderItem(lists: lists),
        _markNotStocked = MarkItemNotStocked(lists: lists),
@@ -109,6 +111,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   final FileItemUnderSection _fileUnder;
   final FileUnfiledItems _fileUnfiled;
   final RemoveItem _remove;
+  final PutItemBack _putBack;
   final SuggestItems _suggest;
   final ReconsiderItem _reconsider;
   final MarkItemNotStocked _markNotStocked;
@@ -228,8 +231,19 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   /// Puts [itemId] back among the things still to find.
   Future<void> reconsider(Id<ShoppingItem> itemId) => _act(_reconsider, itemId);
 
-  /// Takes [itemId] off the list: it was a mistake.
-  Future<void> remove(Id<ShoppingItem> itemId) => _act(_remove, itemId);
+  /// Takes [itemId] off the list: it was a mistake. Returns what was taken
+  /// off, for [putBack] to undo it.
+  Future<Removal> remove(Id<ShoppingItem> itemId) => _serial.run(() async {
+    final removal = await _remove(itemId);
+    await load();
+    return removal;
+  });
+
+  /// Undoes [removal]: the item goes back where it was.
+  Future<void> putBack(Removal removal) => _serial.run(() async {
+    await _putBack(removal);
+    await load();
+  });
 
   /// Files [itemId] under the aisle [sectionId] of the shop being walked.
   Future<void> fileUnder(Id<ShoppingItem> itemId, Id<StoreSection> sectionId) =>

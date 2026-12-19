@@ -431,6 +431,18 @@ void main() {
     );
 
     blocTest<ShoppingTripCubit, TripState>(
+      'puts back an item removed by mistake',
+      build: trip,
+      setUp: seedMilk,
+      act: (cubit) async {
+        final removal = await cubit.remove(Id<ShoppingItem>('milk'));
+        await cubit.putBack(removal);
+      },
+      skip: 1,
+      expect: () => <Matcher>[milkIs(ItemStatus.pending)],
+    );
+
+    blocTest<ShoppingTripCubit, TripState>(
       'puts a ticked item back among those to find',
       build: trip,
       setUp: seedMilk,

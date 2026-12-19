@@ -34,6 +34,7 @@ export 'src/usecases/move_item_to_shop.dart';
 export 'src/usecases/move_section.dart';
 export 'src/usecases/open_lists.dart';
 export 'src/usecases/pick_up_item.dart';
+export 'src/usecases/put_item_back.dart';
 export 'src/usecases/reconsider_item.dart';
 export 'src/usecases/remove_item.dart';
 export 'src/usecases/remove_section.dart';
