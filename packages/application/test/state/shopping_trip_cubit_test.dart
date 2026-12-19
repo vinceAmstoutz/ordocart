@@ -11,11 +11,13 @@ void main() {
   late InMemoryShoppingLists lists;
   late InMemoryStoreLayouts layouts;
   late ScriptedSpeech speech;
+  late RecordedSharing sharing;
 
   setUp(() {
     lists = InMemoryShoppingLists();
     layouts = InMemoryStoreLayouts();
     speech = ScriptedSpeech();
+    sharing = RecordedSharing();
   });
 
   ShoppingTripCubit trip() => ShoppingTripCubit(
@@ -28,6 +30,7 @@ void main() {
       <SpokenLanguage, Map<String, SeededSection>>{},
     ),
     speech: speech,
+    sharing: sharing,
   );
 
   Future<void> seedMilk() => lists.save(
@@ -76,6 +79,23 @@ void main() {
         isA<TripState>()
             .having((state) => state.list, 'list', isNull)
             .having((state) => state.isLoading, 'isLoading', isFalse),
+      ],
+    );
+
+    blocTest<ShoppingTripCubit, TripState>(
+      'suggests what past lists held',
+      build: trip,
+      setUp: () async {
+        await seedMilk();
+        await lists.save((await lists.findOpen()).single.close().list);
+      },
+      act: (cubit) => cubit.load(),
+      expect: () => <Matcher>[
+        isA<TripState>().having(
+          (state) => state.suggestions,
+          'suggestions',
+          <ItemLabel>[ItemLabel('milk')],
+        ),
       ],
     );
 
@@ -393,6 +413,26 @@ void main() {
       act: (cubit) => cubit.open(),
       verify: (_) async =>
           expect((await lists.findOpen()).single.id, Id<ShoppingList>('l1')),
+    );
+
+    test('hands what the shopper shares to the share sheet', () async {
+      await trip().share('Dec 2026\n- Milk');
+
+      expect(sharing.shared, <String>['Dec 2026\n- Milk']);
+    });
+
+    blocTest<ShoppingTripCubit, TripState>(
+      'takes off the list what the shopper says to remove',
+      build: trip,
+      setUp: () async {
+        await seedMilk();
+        speech.heard = 'remove the milk';
+      },
+      act: (cubit) => cubit.listen(SpokenLocale.englishUs),
+      skip: 1,
+      expect: () => <Matcher>[
+        isA<TripState>().having((state) => state.items, 'items', isEmpty),
+      ],
     );
 
     blocTest<ShoppingTripCubit, TripState>(

@@ -71,5 +71,6 @@
   "sectionPets": "Tierbedarf",
   "basketProgress": "{inBasket} von {total} im Korb",
   "removedItem": "Gelöscht: {item}",
-  "undo": "Rückgängig"
+  "undo": "Rückgängig",
+  "shareList": "Liste teilen"
 }

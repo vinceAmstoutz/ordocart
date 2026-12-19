@@ -236,12 +236,12 @@ class UtteranceParser {
       (token) => _opensProduct(token, lexicon),
     );
     if (start > 0 &&
-        spoken.take(start).any((token) => _isRequest(token, lexicon)) &&
+        spoken.take(start).any((token) => lexicon.asks(token)) &&
         !_namesProductBefore(spoken, start, language, lexicon)) {
       return spoken.sublist(start);
     }
     return spoken
-        .skipWhile((token) => _isRequest(token, lexicon))
+        .skipWhile((token) => lexicon.asks(token))
         .toList(growable: false);
   }
 
@@ -260,14 +260,6 @@ class UtteranceParser {
       lexicon.articles.contains(token.toLowerCase()) ||
       _elidedFiller(token, lexicon) != null ||
       _amount(token, lexicon) != null;
-
-  /// "j'ai" is a request word by its elided pronoun.
-  bool _isRequest(String token, Lexicon lexicon) {
-    final lower = token.toLowerCase();
-    final elided = lower.substring(0, lower.indexOf("'") + 1);
-    return lexicon.requestWords.contains(lower) ||
-        lexicon.requestWords.contains(elided);
-  }
 
   ParsedItem? _item(
     List<String> fragment,
@@ -357,7 +349,7 @@ class UtteranceParser {
       .skipWhile(
         (token) =>
             lexicon.fillers.contains(token.toLowerCase()) ||
-            _isRequest(token, lexicon),
+            lexicon.asks(token),
       )
       .toList()
       .reversed;

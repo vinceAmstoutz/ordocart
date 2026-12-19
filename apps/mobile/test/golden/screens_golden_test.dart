@@ -40,6 +40,14 @@ final Map<String, _Scene> _scenes = {
       );
     }
   },
+  'trip_suggestions': (tester) async {
+    await tester.tapAndSettle(find.text('Type items'));
+    await _confirmTyped(tester, 'milk, eggs, butter');
+    for (final checkbox in find.byType(Checkbox).evaluate().toList()) {
+      await tester.tapAndSettle(find.byWidget(checkbox.widget));
+    }
+    await tester.tapAndSettle(find.text('Start a new list'));
+  },
   'trip_swipe_delete': (tester) async {
     await _shoppedList(tester);
     await _swipeHalfway(tester, 'Milk', -1);

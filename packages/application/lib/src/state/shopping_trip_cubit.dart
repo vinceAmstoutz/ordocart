@@ -4,6 +4,7 @@ import 'package:application/src/ports/section_memory.dart';
 import 'package:application/src/ports/shopping_list_repository.dart';
 import 'package:application/src/ports/speech_recognizer.dart';
 import 'package:application/src/ports/store_layout_repository.dart';
+import 'package:application/src/ports/text_sharing.dart';
 import 'package:application/src/state/serial_queue.dart';
 import 'package:application/src/state/trip_state.dart';
 import 'package:application/src/usecases/add_spoken_items.dart';
@@ -14,6 +15,7 @@ import 'package:application/src/usecases/file_unfiled_items.dart';
 import 'package:application/src/usecases/item_action.dart';
 import 'package:application/src/usecases/mark_item_not_stocked.dart';
 import 'package:application/src/usecases/move_item_to_shop.dart';
+import 'package:application/src/usecases/obey_spoken_command.dart';
 import 'package:application/src/usecases/open_list.dart';
 import 'package:application/src/usecases/open_lists.dart';
 import 'package:application/src/usecases/pick_up_item.dart';
@@ -21,6 +23,7 @@ import 'package:application/src/usecases/put_item_back.dart';
 import 'package:application/src/usecases/reconsider_item.dart';
 import 'package:application/src/usecases/remove_item.dart';
 import 'package:application/src/usecases/rename_list.dart';
+import 'package:application/src/usecases/suggest_items.dart';
 import 'package:application/src/usecases/walk_the_list.dart';
 import 'package:bloc/bloc.dart';
 import 'package:domain/domain.dart';
@@ -37,6 +40,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     required IdFactory ids,
     required ProductCatalogue catalogue,
     required this._speech,
+    required this._sharing,
   }) : _lists = lists,
        _layouts = layouts,
        _closeTrip = CloseTrip(
@@ -75,6 +79,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
        ),
        _remove = RemoveItem(lists: lists),
        _putBack = PutItemBack(lists: lists),
+       _suggest = SuggestItems(lists: lists),
        _reconsider = ReconsiderItem(lists: lists),
        _markNotStocked = MarkItemNotStocked(lists: lists),
        _walk = WalkTheList(lists: lists, layouts: layouts),
@@ -84,13 +89,18 @@ final class ShoppingTripCubit extends Cubit<TripState> {
          clock: clock,
          ids: ids,
        ),
-       _addSpokenItems = AddSpokenItems(
+       _obey = ObeySpokenCommand(
          lists: lists,
          layouts: layouts,
-         memory: memory,
-         clock: clock,
-         ids: ids,
          catalogue: catalogue,
+         add: AddSpokenItems(
+           lists: lists,
+           layouts: layouts,
+           memory: memory,
+           clock: clock,
+           ids: ids,
+           catalogue: catalogue,
+         ),
        ),
        super(const TripState.loading());
 
@@ -98,9 +108,10 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   final ShoppingListRepository _lists;
   final StoreLayoutRepository _layouts;
   final SpeechRecognizer _speech;
+  final TextSharing _sharing;
   final WalkTheList _walk;
   final OpenList _openList;
-  final AddSpokenItems _addSpokenItems;
+  final ObeySpokenCommand _obey;
   final PickUpItem _pickUp;
   final CorrectItem _correct;
   final RenameList _rename;
@@ -110,6 +121,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   final FileUnfiledItems _fileUnfiled;
   final RemoveItem _remove;
   final PutItemBack _putBack;
+  final SuggestItems _suggest;
   final ReconsiderItem _reconsider;
   final MarkItemNotStocked _markNotStocked;
 
@@ -121,10 +133,12 @@ final class ShoppingTripCubit extends Cubit<TripState> {
 
   Future<void> _load({bool heardNothing = false}) async {
     final shop = await _layouts.findActive();
+    final list = await _lists.openFor(shop?.id);
     emit(
       TripState(
-        list: await _lists.openFor(shop?.id),
+        list: list,
         items: await _walk(),
+        suggestions: await _suggest(list),
         // A change made while the shopper talks leaves the microphone on.
         isListening: _microphoneOn,
         heardNothing: heardNothing,
@@ -170,12 +184,16 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     await load();
   });
 
-  /// Puts what the shopper typed in [locale] on the list, opening one when
-  /// none is being shopped.
+  /// Does what the shopper typed or said in [locale]: puts it on the list,
+  /// opening one when none is being shopped, or removes or ticks off what
+  /// they name after "remove" or "got".
   Future<void> type(String text, SpokenLocale locale) => _serial.run(() async {
-    await _addSpokenItems(Utterance(text: text, language: locale.language));
+    await _obey(Utterance(text: text, language: locale.language));
     await load();
   });
+
+  /// Offers [text], the list as the shopper reads it, to another app.
+  Future<void> share(String text) => _sharing.share(text);
 
   /// Stops the microphone: what was heard so far is listed.
   Future<void> stopListening() => _speech.stop();
