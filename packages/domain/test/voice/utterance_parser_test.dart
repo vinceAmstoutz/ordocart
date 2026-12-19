@@ -374,6 +374,16 @@ void main() {
       expect(item.label, ItemLabel('vino'));
     });
 
+    test('reads half a kilo in Spanish', () {
+      final item = _parse(
+        'medio kilo de tomates',
+        SpokenLanguage.spanish,
+      ).single;
+
+      expect(item.quantity, Quantity(0.5, MeasurementUnit.kilogram));
+      expect(item.label, ItemLabel('tomates'));
+    });
+
     test('counts a bottle in German', () {
       final item = _parse('eine Flasche Wein', SpokenLanguage.german).single;
 
