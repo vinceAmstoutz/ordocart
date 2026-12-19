@@ -415,6 +415,12 @@ void main() {
       );
     });
 
+    test('keeps a half that measures nothing in a Spanish name', () {
+      final item = _parse('pan medio integral', SpokenLanguage.spanish).single;
+
+      expect(item.label, ItemLabel('pan medio integral'));
+    });
+
     test('keeps a half that measures no amount in the name', () {
       final item = _parse('lait demi écrémé', SpokenLanguage.french).single;
 

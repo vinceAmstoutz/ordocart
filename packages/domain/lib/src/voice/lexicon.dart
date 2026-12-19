@@ -296,6 +296,7 @@ class Lexicon {
       conjunctions: <String>{'y', 'e'},
       lists: <String>{'lista'},
       destinations: <String>{'a'},
+      halves: <String>{'medio', 'media'},
       requestWords: <String>{
         'yo',
         'tú',
@@ -341,8 +342,6 @@ class Lexicon {
         'favor',
       },
       numbers: <String, double>{
-        'medio': .5,
-        'media': .5,
         'un': 1,
         'uno': 1,
         'una': 1,
