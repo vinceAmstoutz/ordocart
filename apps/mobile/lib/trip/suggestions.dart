@@ -18,9 +18,10 @@ class Suggestions extends StatelessWidget {
       (trip) => trip.state.suggestions,
     );
     if (suggestions.isEmpty) return const SizedBox.shrink();
+    // Aligned with the list's name above it, and scrolled when it overflows.
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
       child: Row(
         spacing: 8,
         children: [

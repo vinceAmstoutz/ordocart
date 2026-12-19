@@ -126,6 +126,7 @@ class TripPage extends StatelessWidget {
             ),
           ],
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Suggestions(),
               Expanded(
