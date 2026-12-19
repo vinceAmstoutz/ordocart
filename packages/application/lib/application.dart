@@ -5,6 +5,7 @@ export 'src/ports/clock.dart';
 export 'src/ports/gesture_settings.dart';
 export 'src/ports/id_factory.dart';
 export 'src/ports/language_settings.dart';
+export 'src/ports/launcher_shortcuts.dart';
 export 'src/ports/section_memory.dart';
 export 'src/ports/shopping_list_repository.dart';
 export 'src/ports/speech_recognizer.dart';

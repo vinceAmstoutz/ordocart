@@ -12,6 +12,7 @@ final class CompositionRoot {
   new({
     required AppDatabase database,
     required this.speech,
+    required this.shortcuts,
     required this.sharing,
     required this.clock,
   }) : _database = database,
@@ -26,6 +27,7 @@ final class CompositionRoot {
     : this(
         database: AppDatabase.onDevice(),
         speech: DeviceSpeechRecognizer(),
+        shortcuts: DeviceLauncherShortcuts(),
         sharing: DeviceTextSharing(),
         clock: SystemClock(),
       );
@@ -34,6 +36,9 @@ final class CompositionRoot {
 
   /// The microphone.
   final SpeechRecognizer speech;
+
+  /// The launcher's shortcuts.
+  final LauncherShortcuts shortcuts;
 
   /// The share sheet.
   final TextSharing sharing;
@@ -68,6 +73,7 @@ final class CompositionRoot {
       brands: openFoodFactsBrands,
     ),
     speech: speech,
+    shortcuts: shortcuts,
     sharing: sharing,
   );
 

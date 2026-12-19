@@ -1,5 +1,6 @@
 import 'package:application/src/ports/clock.dart';
 import 'package:application/src/ports/id_factory.dart';
+import 'package:application/src/ports/launcher_shortcuts.dart';
 import 'package:application/src/ports/section_memory.dart';
 import 'package:application/src/ports/shopping_list_repository.dart';
 import 'package:application/src/ports/speech_recognizer.dart';
@@ -40,6 +41,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     required IdFactory ids,
     required ProductCatalogue catalogue,
     required this._speech,
+    required this._shortcuts,
     required this._sharing,
   }) : _lists = lists,
        _layouts = layouts,
@@ -108,6 +110,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   final ShoppingListRepository _lists;
   final StoreLayoutRepository _layouts;
   final SpeechRecognizer _speech;
+  final LauncherShortcuts _shortcuts;
   final TextSharing _sharing;
   final WalkTheList _walk;
   final OpenList _openList;
@@ -190,6 +193,19 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   Future<void> type(String text, SpokenLocale locale) => _serial.run(() async {
     await _obey(Utterance(text: text, language: locale.language));
     await load();
+  });
+
+  /// Offers the launcher a shortcut titled [title] that starts listening in
+  /// [locale], so a thought can be listed without opening the app first.
+  ///
+  /// Listening waits for [ready], which settles first what it needs, such as
+  /// the shop a new list is for, and listens only if it says so.
+  Future<void> offerDictation(
+    String title,
+    SpokenLocale locale, {
+    required Future<bool> Function() ready,
+  }) => _shortcuts.offerDictation(title, () async {
+    if (await ready()) await listen(locale);
   });
 
   /// Offers [text], the list as the shopper reads it, to another app.

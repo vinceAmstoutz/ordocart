@@ -8,6 +8,7 @@ import 'package:ordocart/trip/shop_switcher.dart';
 
 import '../support/harness.dart';
 import '../support/recorded_sharing.dart';
+import '../support/recorded_shortcuts.dart';
 import '../support/scripted_speech.dart';
 
 void main() {
@@ -155,6 +156,20 @@ void main() {
       await pumpShoppingApp(tester, speech: speech);
 
       await tester.tap(find.byIcon(Icons.mic));
+      await tester.pump();
+
+      expect(find.text('Listening…'), findsOneWidget);
+      speech.pending!.complete(null);
+    });
+
+    testWidgets('starts listening from the launcher shortcut', (tester) async {
+      final speech = ScriptedSpeech()..pending = Completer();
+      final shortcuts = RecordedShortcuts();
+      await pumpShoppingApp(tester, speech: speech, shortcuts: shortcuts);
+
+      expect(shortcuts.title, 'Add by voice');
+      shortcuts.dictate();
+      await tester.pump();
       await tester.pump();
 
       expect(find.text('Listening…'), findsOneWidget);
@@ -527,6 +542,23 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Bread'), findsNothing);
+    });
+
+    testWidgets('asks which shop before dictating from the launcher shortcut', (
+      tester,
+    ) async {
+      final shortcuts = RecordedShortcuts();
+      await pumpShoppingApp(tester, shortcuts: shortcuts);
+      await tester.tapAndSettle(find.byTooltip('Shop map'));
+      await createShop(tester, 'Market');
+      await createShop(tester, 'Bakery');
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      shortcuts.dictate();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ShopPicker), findsOneWidget);
     });
 
     testWidgets('asks which shop before typing a new list', (tester) async {

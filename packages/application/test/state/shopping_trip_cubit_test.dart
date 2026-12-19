@@ -11,12 +11,14 @@ void main() {
   late InMemoryShoppingLists lists;
   late InMemoryStoreLayouts layouts;
   late ScriptedSpeech speech;
+  late RecordedShortcuts shortcuts;
   late RecordedSharing sharing;
 
   setUp(() {
     lists = InMemoryShoppingLists();
     layouts = InMemoryStoreLayouts();
     speech = ScriptedSpeech();
+    shortcuts = RecordedShortcuts();
     sharing = RecordedSharing();
   });
 
@@ -30,6 +32,7 @@ void main() {
       <SpokenLanguage, Map<String, SeededSection>>{},
     ),
     speech: speech,
+    shortcuts: shortcuts,
     sharing: sharing,
   );
 
@@ -414,6 +417,37 @@ void main() {
       verify: (_) async =>
           expect((await lists.findOpen()).single.id, Id<ShoppingList>('l1')),
     );
+
+    test('does not listen from the shortcut until ready', () async {
+      final cubit = trip();
+
+      await cubit.offerDictation(
+        'Add by voice',
+        SpokenLocale.frenchFrance,
+        ready: () async => false,
+      );
+      shortcuts.onDictate!();
+      await pumpEventQueue();
+
+      expect(speech.listenedIn, isNull);
+      await cubit.close();
+    });
+
+    test('offers the launcher a shortcut that starts listening', () async {
+      final cubit = trip();
+
+      await cubit.offerDictation(
+        'Add by voice',
+        SpokenLocale.frenchFrance,
+        ready: () async => true,
+      );
+      shortcuts.onDictate!();
+      await pumpEventQueue();
+
+      expect(shortcuts.title, 'Add by voice');
+      expect(speech.listenedIn, SpokenLocale.frenchFrance);
+      await cubit.close();
+    });
 
     test('hands what the shopper shares to the share sheet', () async {
       await trip().share('Dec 2026\n- Milk');
