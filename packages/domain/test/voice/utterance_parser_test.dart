@@ -498,6 +498,26 @@ void main() {
       expect(labels('lait pain'), ['lait', 'pain']);
     });
 
+    test('keeps a brand said right after its product on its line', () {
+      const branded = ProductCatalogue(
+        <SpokenLanguage, Map<String, SeededSection>>{
+          SpokenLanguage.french: <String, SeededSection>{
+            'jambon': SeededSection.butcher,
+            'herta': SeededSection.butcher,
+          },
+        },
+        brands: <SpokenLanguage, Set<String>>{
+          SpokenLanguage.french: <String>{'herta'},
+        },
+      );
+
+      final items = const UtteranceParser(catalogue: branded).parse(
+        const Utterance(text: 'jambon herta', language: SpokenLanguage.french),
+      );
+
+      expect([for (final item in items) item.label.value], ['jambon herta']);
+    });
+
     test('starts a new line at a product misspelt in the singular', () {
       expect(labels('champigon banane'), ['champigon', 'banane']);
     });

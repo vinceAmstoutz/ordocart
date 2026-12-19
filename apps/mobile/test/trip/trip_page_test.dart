@@ -959,6 +959,18 @@ void main() {
       }
     });
 
+    testWidgets('keeps a brand typed after its product on its line', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester, deviceLocale: const Locale('fr', 'FR'));
+      await tester.tapAndSettle(find.text('Saisir des articles'));
+      await tester.enterText(find.byType(TextField), 'jambon herta');
+      await tester.pump();
+      await tester.tapAndSettle(find.text('Ajouter'));
+
+      expect(find.text('Jambon herta'), findsOneWidget);
+    });
+
     testWidgets('puts common products in walking order unfiled', (
       tester,
     ) async {
