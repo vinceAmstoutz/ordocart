@@ -82,6 +82,9 @@ class ItemTile extends StatelessWidget {
       background: swipeShown(DismissDirection.startToEnd),
       secondaryBackground: swipeShown(DismissDirection.endToStart),
       child: ListTile(
+        // A notch denser than the default, so more of the list fits on the
+        // screen while each line stays a full tap target.
+        visualDensity: const VisualDensity(vertical: -2),
         leading: Checkbox(
           value: item.status == ItemStatus.inBasket,
           onChanged: (ticked) =>
