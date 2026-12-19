@@ -190,5 +190,6 @@
         "type": "int"
       }
     }
-  }
+  },
+  "shareList": "Share the list"
 }

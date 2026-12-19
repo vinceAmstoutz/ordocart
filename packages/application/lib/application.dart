@@ -9,6 +9,7 @@ export 'src/ports/section_memory.dart';
 export 'src/ports/shopping_list_repository.dart';
 export 'src/ports/speech_recognizer.dart';
 export 'src/ports/store_layout_repository.dart';
+export 'src/ports/text_sharing.dart';
 export 'src/state/gesture_cubit.dart';
 export 'src/state/language_cubit.dart';
 export 'src/state/shop_cubit.dart';

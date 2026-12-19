@@ -69,5 +69,6 @@
   "sectionHousehold": "Limpieza",
   "sectionHygiene": "Higiene",
   "sectionPets": "Mascotas",
-  "basketProgress": "{inBasket} de {total} en la cesta"
+  "basketProgress": "{inBasket} de {total} en la cesta",
+  "shareList": "Compartir la lista"
 }
