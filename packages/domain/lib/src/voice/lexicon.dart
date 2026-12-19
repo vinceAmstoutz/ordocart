@@ -68,7 +68,8 @@ class Lexicon {
   /// Words saying where to put a thing: "add milk **to** the list".
   final Set<String> destinations;
 
-  /// Words adding a half to the amount before them: "un kilo et **demi**".
+  /// Words saying a half: of the measure after them, "**half** a kilo", or
+  /// added to the amount before them, "un kilo et **demi**".
   final Set<String> halves;
 
   /// What the recogniser writes for a product that sounds like something
@@ -81,6 +82,7 @@ class Lexicon {
       conjunctions: <String>{'and', 'plus'},
       lists: <String>{'list'},
       destinations: <String>{'to'},
+      halves: <String>{'half'},
       requestWords: <String>{
         'i',
         "i'd",
@@ -118,7 +120,6 @@ class Lexicon {
       fillers: <String>{'a', 'an', 'the', 'of', 'some', 'please'},
       multipliers: <String, double>{'dozen': 12},
       numbers: <String, double>{
-        'half': .5,
         'one': 1,
         'two': 2,
         'three': 3,

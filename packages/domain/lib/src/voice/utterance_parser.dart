@@ -169,11 +169,16 @@ class UtteranceParser {
   /// article that the next word measures: "half a" before "dozen".
   bool _endsWithAmount(List<String> fragment, Lexicon lexicon) {
     final last = fragment.last;
-    if (_amount(last, lexicon) != null) return true;
+    if (_saysAmount(last, lexicon)) return true;
     return fragment.length > 1 &&
         lexicon.singularArticles.contains(last.toLowerCase()) &&
-        _amount(fragment[fragment.length - 2], lexicon) != null;
+        _saysAmount(fragment[fragment.length - 2], lexicon);
   }
+
+  /// Whether [token] is an amount, or a half of what follows it.
+  bool _saysAmount(String token, Lexicon lexicon) =>
+      _amount(token, lexicon) != null ||
+      lexicon.halves.contains(token.toLowerCase());
 
   /// An amount with nothing after it but its unit was said after its
   /// product, "lait 2 litres": it is that product's quantity.
@@ -273,7 +278,8 @@ class UtteranceParser {
       return null;
     }
 
-    var amount = _amount(tokens.first, lexicon);
+    var amount =
+        _amount(tokens.first, lexicon) ?? _measuredHalf(tokens, lexicon);
     var index = amount == null ? 0 : 1;
     // "half a dozen", "half a kilo": the article goes with what the amount
     // is a part of.
@@ -385,6 +391,21 @@ class UtteranceParser {
           lexicon.halves.contains(half),
     _ => false,
   };
+
+  /// The half that [tokens] open with when a measure follows it, "half a
+  /// kilo"; "half fat cheese" is a product.
+  double? _measuredHalf(List<String> tokens, Lexicon lexicon) =>
+      lexicon.halves.contains(tokens.first.toLowerCase()) &&
+          (_measures(tokens.elementAtOrNull(1), lexicon) ||
+              _articleBeforeMeasure(tokens, 1, lexicon))
+      ? .5
+      : null;
+
+  /// Whether [token] measures out what is bought: "dozen", "kilo".
+  bool _measures(String? token, Lexicon lexicon) =>
+      token != null &&
+      (lexicon.multipliers.containsKey(token.toLowerCase()) ||
+          lexicon.units.containsKey(token.toLowerCase()));
 
   /// Whether [tokens] hold, from [index], a singular article and a word
   /// that measures out what is bought: "a dozen", "a kilo".
