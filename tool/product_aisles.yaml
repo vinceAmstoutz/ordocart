@@ -78,6 +78,13 @@ categories:
   - {category: Animals & Pet Supplies, aisle: pets}
   - {category: Dog and cat food, aisle: pets}
 
+# Words a category is named by that qualify a product rather than name one:
+# "frozen peas" are peas, so "frozen" alone must not start a line of its own.
+generic:
+  english: [frozen, canned, cans]
+  french: [surgelés, conserves]
+  spanish: [congelados]
+
 # Everyday names the taxonomies lack or file elsewhere, by aisle. These win
 # over the taxonomies: "croquettes" are kibble far more often than the fried
 # potato dish.

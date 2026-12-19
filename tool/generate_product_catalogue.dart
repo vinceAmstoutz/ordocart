@@ -68,6 +68,14 @@ Future<void> main() async {
     }
   }
 
+  // Words that qualify a product are no product of their own.
+  for (final MapEntry(key: language, value: words)
+      in (config['generic'] as YamlMap).entries) {
+    for (final word in (words as YamlList).cast<String>()) {
+      aisles[language as String]!.remove(word);
+    }
+  }
+
   // A brand that is also a word of the language stays a product there.
   final brands = {
     for (final language in languages.values) language: <String>{},
