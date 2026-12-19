@@ -32,6 +32,14 @@ void main() {
       expect(find.text('Milk'), findsOneWidget);
     });
 
+    testWidgets('keeps each item line just tall enough to tap', (tester) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+
+      await tapMicrophone(tester);
+
+      expect(tester.getSize(find.widgetWithText(ListTile, 'Milk')).height, 48);
+    });
+
     testWidgets('lists what the shopper types', (tester) async {
       await pumpShoppingApp(tester);
 

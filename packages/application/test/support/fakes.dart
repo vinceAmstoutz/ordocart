@@ -5,6 +5,8 @@
 /// case rather than evidence about how the test was configured.
 library;
 
+import 'dart:async';
+
 import 'package:application/application.dart';
 import 'package:domain/domain.dart';
 
@@ -153,6 +155,9 @@ class InMemoryGestureSettings implements GestureSettings {
 
 class ScriptedSpeech implements SpeechRecognizer {
   String? heard;
+
+  /// When set, the listen lasts until the test completes it.
+  Completer<String?>? talking;
   Exception? failure;
   SpokenLocale? listenedIn;
   bool stopped = false;
@@ -162,6 +167,9 @@ class ScriptedSpeech implements SpeechRecognizer {
     listenedIn = locale;
     if (failure case final Exception failure) {
       throw failure;
+    }
+    if (talking case final Completer<String?> talking) {
+      return await talking.future;
     }
     return heard;
   }
