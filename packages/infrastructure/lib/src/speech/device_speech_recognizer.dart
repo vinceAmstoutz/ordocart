@@ -67,12 +67,12 @@ final class DeviceSpeechRecognizer implements SpeechRecognizer {
   void _onStatus(String status) {
     if (status == SpeechToText.listeningStatus) {
       _started = true;
-    } else if (status == SpeechToText.doneStatus) {
-      // Android says it is done before it sends what it heard: the words
-      // come a moment later, so done alone ends the listen only once they
-      // have had their time.
-      _finishUnheardAfter(_stopGrace);
+      return;
     }
+    // Android says it has stopped, and is done, before it sends what it
+    // heard: the words come a moment later, so the listen ends with nothing
+    // only once they have had their time.
+    _finishUnheardAfter(_stopGrace);
   }
 
   /// Ends the listen in progress now with nothing heard, unless what was
