@@ -544,6 +544,23 @@ void main() {
       expect(find.text('Bread'), findsNothing);
     });
 
+    testWidgets('asks which shop before dictating from the launcher shortcut', (
+      tester,
+    ) async {
+      final shortcuts = RecordedShortcuts();
+      await pumpShoppingApp(tester, shortcuts: shortcuts);
+      await tester.tapAndSettle(find.byTooltip('Shop map'));
+      await createShop(tester, 'Market');
+      await createShop(tester, 'Bakery');
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      shortcuts.dictate();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ShopPicker), findsOneWidget);
+    });
+
     testWidgets('asks which shop before typing a new list', (tester) async {
       await pumpShoppingApp(tester);
       await tester.tapAndSettle(find.byTooltip('Shop map'));

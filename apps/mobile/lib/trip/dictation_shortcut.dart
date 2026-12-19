@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordocart/l10n/generated/app_localizations.dart';
 import 'package:ordocart/spoken_locale_of.dart';
+import 'package:ordocart/trip/shop_choice.dart';
 
 /// Offers the launcher an "Add by voice" shortcut, titled in the app's
 /// language: a long press on the icon, or the shortcut dragged onto the home
@@ -29,6 +30,7 @@ class _DictationShortcutState extends State<DictationShortcut> {
       context.read<ShoppingTripCubit>().offerDictation(
         AppLocalizations.of(context).speak,
         context.spokenLocale,
+        ready: () => shopChosenFor(context),
       ),
     );
   }

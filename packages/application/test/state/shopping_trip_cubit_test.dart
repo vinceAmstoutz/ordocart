@@ -418,10 +418,29 @@ void main() {
           expect((await lists.findOpen()).single.id, Id<ShoppingList>('l1')),
     );
 
+    test('does not listen from the shortcut until ready', () async {
+      final cubit = trip();
+
+      await cubit.offerDictation(
+        'Add by voice',
+        SpokenLocale.frenchFrance,
+        ready: () async => false,
+      );
+      shortcuts.onDictate!();
+      await pumpEventQueue();
+
+      expect(speech.listenedIn, isNull);
+      await cubit.close();
+    });
+
     test('offers the launcher a shortcut that starts listening', () async {
       final cubit = trip();
 
-      await cubit.offerDictation('Add by voice', SpokenLocale.frenchFrance);
+      await cubit.offerDictation(
+        'Add by voice',
+        SpokenLocale.frenchFrance,
+        ready: () async => true,
+      );
       shortcuts.onDictate!();
       await pumpEventQueue();
 

@@ -197,8 +197,16 @@ final class ShoppingTripCubit extends Cubit<TripState> {
 
   /// Offers the launcher a shortcut titled [title] that starts listening in
   /// [locale], so a thought can be listed without opening the app first.
-  Future<void> offerDictation(String title, SpokenLocale locale) =>
-      _shortcuts.offerDictation(title, () => listen(locale));
+  ///
+  /// Listening waits for [ready], which settles first what it needs, such as
+  /// the shop a new list is for, and listens only if it says so.
+  Future<void> offerDictation(
+    String title,
+    SpokenLocale locale, {
+    required Future<bool> Function() ready,
+  }) => _shortcuts.offerDictation(title, () async {
+    if (await ready()) await listen(locale);
+  });
 
   /// Offers [text], the list as the shopper reads it, to another app.
   Future<void> share(String text) => _sharing.share(text);
