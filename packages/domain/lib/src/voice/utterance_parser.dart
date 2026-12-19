@@ -383,7 +383,7 @@ class UtteranceParser {
   ]) {
     [final conjunction, final half] =>
       lexicon.conjunctions.contains(conjunction) &&
-          _amount(half, lexicon) == .5,
+          lexicon.halves.contains(half),
     _ => false,
   };
 

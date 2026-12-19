@@ -22,6 +22,7 @@ class Lexicon {
     this.homophones = const <String, String>{},
     this.lists = const <String>{},
     this.destinations = const <String>{},
+    this.halves = const <String>{},
   });
 
   /// Returns the lexicon for [language].
@@ -66,6 +67,9 @@ class Lexicon {
 
   /// Words saying where to put a thing: "add milk **to** the list".
   final Set<String> destinations;
+
+  /// Words adding a half to the amount before them: "un kilo et **demi**".
+  final Set<String> halves;
 
   /// What the recogniser writes for a product that sounds like something
   /// else: "quatorze œufs" sounds like "14 e" in French.
@@ -170,6 +174,7 @@ class Lexicon {
       conjunctions: <String>{'et'},
       lists: <String>{'liste'},
       destinations: <String>{'à'},
+      halves: <String>{'demi'},
       requestWords: <String>{
         'je',
         "j'",
@@ -244,7 +249,6 @@ class Lexicon {
         'avec',
       },
       numbers: <String, double>{
-        'demi': .5,
         'un': 1,
         'une': 1,
         'deux': 2,

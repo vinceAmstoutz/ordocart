@@ -408,6 +408,12 @@ void main() {
       expect(item.label, ItemLabel('pommes de terre'));
     });
 
+    test('keeps a half that measures no amount in the name', () {
+      final item = _parse('lait demi écrémé', SpokenLanguage.french).single;
+
+      expect(item.label, ItemLabel('lait demi écrémé'));
+    });
+
     test('reads half a dozen in Spanish', () {
       final item = _parse(
         'media docena de huevos',
