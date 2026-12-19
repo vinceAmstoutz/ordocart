@@ -12,6 +12,9 @@ extension ItemTitle on AppLocalizations {
     MeasurementUnit.litre: 'L',
   };
 
+  /// How [label] reads on screen, whatever the amount.
+  String labelTitle(ItemLabel label) => _capitalised(label.value);
+
   /// How [item] reads on screen.
   String itemTitle(ShoppingItem item) =>
       _title(item, NumberFormat.decimalPattern(localeName));

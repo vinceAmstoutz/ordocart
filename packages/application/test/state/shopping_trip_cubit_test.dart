@@ -80,6 +80,23 @@ void main() {
     );
 
     blocTest<ShoppingTripCubit, TripState>(
+      'suggests what past lists held',
+      build: trip,
+      setUp: () async {
+        await seedMilk();
+        await lists.save((await lists.findOpen()).single.close().list);
+      },
+      act: (cubit) => cubit.load(),
+      expect: () => <Matcher>[
+        isA<TripState>().having(
+          (state) => state.suggestions,
+          'suggestions',
+          <ItemLabel>[ItemLabel('milk')],
+        ),
+      ],
+    );
+
+    blocTest<ShoppingTripCubit, TripState>(
       'puts what the shopper typed on the list',
       build: trip,
       act: (cubit) => cubit.type('milk and bread', SpokenLocale.englishUs),

@@ -15,6 +15,7 @@ import 'package:ordocart/trip/basket_progress.dart';
 import 'package:ordocart/trip/carried_item.dart';
 import 'package:ordocart/trip/list_title.dart';
 import 'package:ordocart/trip/shop_switcher.dart';
+import 'package:ordocart/trip/suggestions.dart';
 import 'package:ordocart/trip/swipe_tour.dart';
 
 /// The list being shopped, in the order the shop is walked.
@@ -126,6 +127,7 @@ class TripPage extends StatelessWidget {
           ],
           child: Column(
             children: [
+              const Suggestions(),
               Expanded(
                 child: CarriedItem(
                   child: BlocBuilder<ShoppingTripCubit, TripState>(

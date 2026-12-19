@@ -572,7 +572,20 @@ void main() {
 
       await tester.tapAndSettle(find.text('Start a new list'));
 
-      expect(find.text('Milk'), findsNothing);
+      expect(find.widgetWithText(ListTile, 'Milk'), findsNothing);
+    });
+
+    testWidgets('lists again with one tap what a past list held', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      await tapMicrophone(tester);
+      await tester.tapAndSettle(find.byType(Checkbox));
+      await tester.tapAndSettle(find.text('Start a new list'));
+
+      await tester.tapAndSettle(find.widgetWithText(ActionChip, 'Milk'));
+
+      expect(find.widgetWithText(ListTile, 'Milk'), findsOneWidget);
     });
 
     testWidgets('offers no new list while something is left to find', (
