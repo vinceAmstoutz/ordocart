@@ -13,6 +13,7 @@ void main() {
   late ScriptedSpeech speech;
   late RecordedShortcuts shortcuts;
   late RecordedSharing sharing;
+  late RecordedHomeScreen homeScreen;
 
   setUp(() {
     lists = InMemoryShoppingLists();
@@ -20,6 +21,7 @@ void main() {
     speech = ScriptedSpeech();
     shortcuts = RecordedShortcuts();
     sharing = RecordedSharing();
+    homeScreen = RecordedHomeScreen();
   });
 
   ShoppingTripCubit trip() => ShoppingTripCubit(
@@ -34,6 +36,7 @@ void main() {
     speech: speech,
     shortcuts: shortcuts,
     sharing: sharing,
+    homeScreen: homeScreen,
   );
 
   Future<void> seedMilk() => lists.save(
@@ -417,6 +420,31 @@ void main() {
       verify: (_) async =>
           expect((await lists.findOpen()).single.id, Id<ShoppingList>('l1')),
     );
+
+    test('shows what is left to find on the home screen widget', () async {
+      final cubit = trip();
+
+      await cubit.showOnHomeScreen('Dec 2026', <String>['Milk']);
+
+      expect(homeScreen.shown.single.$1, 'Dec 2026');
+      expect(homeScreen.shown.single.$2, <String>['Milk']);
+      await cubit.close();
+    });
+
+    test("starts listening from the home screen widget's microphone", () async {
+      final cubit = trip();
+
+      await cubit.offerDictation(
+        'Add by voice',
+        SpokenLocale.germanGermany,
+        ready: () async => true,
+      );
+      homeScreen.onDictate!();
+      await pumpEventQueue();
+
+      expect(speech.listenedIn, SpokenLocale.germanGermany);
+      await cubit.close();
+    });
 
     test('does not listen from the shortcut until ready', () async {
       final cubit = trip();

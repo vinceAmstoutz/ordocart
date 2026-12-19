@@ -1,4 +1,5 @@
 import 'package:application/src/ports/clock.dart';
+import 'package:application/src/ports/home_screen_widget.dart';
 import 'package:application/src/ports/id_factory.dart';
 import 'package:application/src/ports/launcher_shortcuts.dart';
 import 'package:application/src/ports/section_memory.dart';
@@ -43,6 +44,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     required this._speech,
     required this._shortcuts,
     required this._sharing,
+    required this._homeScreen,
   }) : _lists = lists,
        _layouts = layouts,
        _closeTrip = CloseTrip(
@@ -112,6 +114,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   final SpeechRecognizer _speech;
   final LauncherShortcuts _shortcuts;
   final TextSharing _sharing;
+  final HomeScreenWidget _homeScreen;
   final WalkTheList _walk;
   final OpenList _openList;
   final ObeySpokenCommand _obey;
@@ -195,8 +198,9 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     await load();
   });
 
-  /// Offers the launcher a shortcut titled [title] that starts listening in
-  /// [locale], so a thought can be listed without opening the app first.
+  /// Offers the launcher a shortcut, and the home screen widget a
+  /// microphone, titled [title], that start listening in [locale], so a
+  /// thought can be listed without opening the app first.
   ///
   /// Listening waits for [ready], which settles first what it needs, such as
   /// the shop a new list is for, and listens only if it says so.
@@ -204,9 +208,19 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     String title,
     SpokenLocale locale, {
     required Future<bool> Function() ready,
-  }) => _shortcuts.offerDictation(title, () async {
-    if (await ready()) await listen(locale);
-  });
+  }) async {
+    Future<void> dictate() async {
+      if (await ready()) await listen(locale);
+    }
+
+    await _shortcuts.offerDictation(title, dictate);
+    await _homeScreen.offerDictation(title, dictate);
+  }
+
+  /// Shows [title] above [lines], what is left to find as the shopper reads
+  /// it, on the home screen widget.
+  Future<void> showOnHomeScreen(String title, List<String> lines) =>
+      _homeScreen.show(title, lines);
 
   /// Offers [text], the list as the shopper reads it, to another app.
   Future<void> share(String text) => _sharing.share(text);

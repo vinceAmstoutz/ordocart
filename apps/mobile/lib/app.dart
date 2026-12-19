@@ -12,6 +12,7 @@ import 'package:ordocart/device_locale_listener.dart';
 import 'package:ordocart/l10n/generated/app_localizations.dart';
 import 'package:ordocart/theme.dart';
 import 'package:ordocart/trip/dictation_shortcut.dart';
+import 'package:ordocart/trip/home_screen_sync.dart';
 import 'package:ordocart/trip/trip_page.dart';
 
 /// The application: state machines provided above a localised material app.
@@ -66,7 +67,9 @@ class ShoppingApp extends StatelessWidget {
             GlobalCupertinoLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const DictationShortcut(child: TripPage()),
+          home: const DictationShortcut(
+            child: HomeScreenSync(child: TripPage()),
+          ),
         ),
       ),
     ),

@@ -3,6 +3,7 @@ library;
 
 export 'src/ports/clock.dart';
 export 'src/ports/gesture_settings.dart';
+export 'src/ports/home_screen_widget.dart';
 export 'src/ports/id_factory.dart';
 export 'src/ports/language_settings.dart';
 export 'src/ports/launcher_shortcuts.dart';
