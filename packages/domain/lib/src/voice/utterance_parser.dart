@@ -271,7 +271,8 @@ class UtteranceParser {
 
     var amount = _amount(tokens.first, lexicon);
     var index = amount == null ? 0 : 1;
-    // "half a dozen": the article goes with what the amount is a part of.
+    // "half a dozen", "half a kilo": the article goes with what the amount
+    // is a part of.
     if (amount != null && _articleBeforeMeasure(tokens, index, lexicon)) {
       index += 1;
     }
@@ -366,14 +367,15 @@ class UtteranceParser {
   }
 
   /// Whether [tokens] hold, from [index], a singular article and a word
-  /// that measures out what is bought: "a dozen".
+  /// that measures out what is bought: "a dozen", "a kilo".
   bool _articleBeforeMeasure(List<String> tokens, int index, Lexicon lexicon) =>
       switch ([
         for (final token in tokens.skip(index).take(2)) token.toLowerCase(),
       ]) {
         [final article, final measure] =>
           lexicon.singularArticles.contains(article) &&
-              lexicon.multipliers.containsKey(measure),
+              (lexicon.multipliers.containsKey(measure) ||
+                  lexicon.units.containsKey(measure)),
         _ => false,
       };
 

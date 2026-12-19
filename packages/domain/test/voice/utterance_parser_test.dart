@@ -384,6 +384,13 @@ void main() {
       expect(item.label, ItemLabel('tomates'));
     });
 
+    test('reads half a kilo', () {
+      final item = _parse('half a kilo of mince').single;
+
+      expect(item.quantity, Quantity(0.5, MeasurementUnit.kilogram));
+      expect(item.label, ItemLabel('mince'));
+    });
+
     test('reads half a dozen in Spanish', () {
       final item = _parse(
         'media docena de huevos',
