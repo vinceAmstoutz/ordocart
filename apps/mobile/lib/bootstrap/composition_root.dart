@@ -7,11 +7,13 @@ import 'package:infrastructure/infrastructure.dart';
 /// The one place that knows every package exists (ADR-0008). Everything else
 /// receives its collaborators through its constructor.
 final class CompositionRoot {
-  /// Wires the app over [_database], the microphone [speech] and [clock].
+  /// Wires the app over [_database], the microphone [speech], the share
+  /// sheet [sharing] and [clock].
   new({
     required AppDatabase database,
     required this.speech,
     required this.shortcuts,
+    required this.sharing,
     required this.clock,
   }) : _database = database,
        lists = DriftShoppingLists(database),
@@ -26,6 +28,7 @@ final class CompositionRoot {
         database: AppDatabase.onDevice(),
         speech: DeviceSpeechRecognizer(),
         shortcuts: DeviceLauncherShortcuts(),
+        sharing: DeviceTextSharing(),
         clock: SystemClock(),
       );
 
@@ -36,6 +39,9 @@ final class CompositionRoot {
 
   /// The launcher's shortcuts.
   final LauncherShortcuts shortcuts;
+
+  /// The share sheet.
+  final TextSharing sharing;
 
   /// The time of day.
   final Clock clock;
@@ -68,6 +74,7 @@ final class CompositionRoot {
     ),
     speech: speech,
     shortcuts: shortcuts,
+    sharing: sharing,
   );
 
   /// The shops the shopper has mapped.

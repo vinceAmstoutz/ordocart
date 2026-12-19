@@ -200,5 +200,6 @@
       }
     }
   },
-  "undo": "Undo"
+  "undo": "Undo",
+  "shareList": "Share the list"
 }

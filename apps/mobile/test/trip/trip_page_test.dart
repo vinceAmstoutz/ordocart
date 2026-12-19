@@ -7,6 +7,7 @@ import 'package:ordocart/shop/shop_picker.dart';
 import 'package:ordocart/trip/shop_switcher.dart';
 
 import '../support/harness.dart';
+import '../support/recorded_sharing.dart';
 import '../support/recorded_shortcuts.dart';
 import '../support/scripted_speech.dart';
 
@@ -587,7 +588,20 @@ void main() {
 
       await tester.tapAndSettle(find.text('Start a new list'));
 
-      expect(find.text('Milk'), findsNothing);
+      expect(find.widgetWithText(ListTile, 'Milk'), findsNothing);
+    });
+
+    testWidgets('lists again with one tap what a past list held', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      await tapMicrophone(tester);
+      await tester.tapAndSettle(find.byType(Checkbox));
+      await tester.tapAndSettle(find.text('Start a new list'));
+
+      await tester.tapAndSettle(find.widgetWithText(ActionChip, 'Milk'));
+
+      expect(find.widgetWithText(ListTile, 'Milk'), findsOneWidget);
     });
 
     testWidgets('offers no new list while something is left to find', (
@@ -630,6 +644,35 @@ void main() {
       await tester.tapAndSettle(find.text('Delete'));
 
       expect(find.text('Milk'), findsNothing);
+    });
+
+    testWidgets('shares what is left to find as text', (tester) async {
+      final sharing = RecordedSharing();
+      await pumpShoppingApp(
+        tester,
+        speech: ScriptedSpeech()..heard = 'milk and two kilos of potatoes',
+        sharing: sharing,
+      );
+      await tapMicrophone(tester);
+
+      await tester.tapAndSettle(find.byTooltip('Share the list'));
+
+      expect(sharing.shared, <String>['Dec 2026\n- Milk\n- 2 kg Potatoes']);
+    });
+
+    testWidgets('shares nothing already in the basket', (tester) async {
+      final sharing = RecordedSharing();
+      await pumpShoppingApp(
+        tester,
+        speech: ScriptedSpeech()..heard = 'milk and bread',
+        sharing: sharing,
+      );
+      await tapMicrophone(tester);
+      await tester.tapAndSettle(find.byType(Checkbox).first);
+
+      await tester.tapAndSettle(find.byTooltip('Share the list'));
+
+      expect(sharing.shared.single, isNot(contains('Milk')));
     });
 
     testWidgets('deletes an item swiped to the left', (tester) async {

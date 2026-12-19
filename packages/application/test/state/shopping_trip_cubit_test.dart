@@ -12,12 +12,14 @@ void main() {
   late InMemoryStoreLayouts layouts;
   late ScriptedSpeech speech;
   late RecordedShortcuts shortcuts;
+  late RecordedSharing sharing;
 
   setUp(() {
     lists = InMemoryShoppingLists();
     layouts = InMemoryStoreLayouts();
     speech = ScriptedSpeech();
     shortcuts = RecordedShortcuts();
+    sharing = RecordedSharing();
   });
 
   ShoppingTripCubit trip() => ShoppingTripCubit(
@@ -31,6 +33,7 @@ void main() {
     ),
     speech: speech,
     shortcuts: shortcuts,
+    sharing: sharing,
   );
 
   Future<void> seedMilk() => lists.save(
@@ -79,6 +82,23 @@ void main() {
         isA<TripState>()
             .having((state) => state.list, 'list', isNull)
             .having((state) => state.isLoading, 'isLoading', isFalse),
+      ],
+    );
+
+    blocTest<ShoppingTripCubit, TripState>(
+      'suggests what past lists held',
+      build: trip,
+      setUp: () async {
+        await seedMilk();
+        await lists.save((await lists.findOpen()).single.close().list);
+      },
+      act: (cubit) => cubit.load(),
+      expect: () => <Matcher>[
+        isA<TripState>().having(
+          (state) => state.suggestions,
+          'suggestions',
+          <ItemLabel>[ItemLabel('milk')],
+        ),
       ],
     );
 
@@ -409,6 +429,26 @@ void main() {
       expect(speech.listenedIn, SpokenLocale.frenchFrance);
       await cubit.close();
     });
+
+    test('hands what the shopper shares to the share sheet', () async {
+      await trip().share('Dec 2026\n- Milk');
+
+      expect(sharing.shared, <String>['Dec 2026\n- Milk']);
+    });
+
+    blocTest<ShoppingTripCubit, TripState>(
+      'takes off the list what the shopper says to remove',
+      build: trip,
+      setUp: () async {
+        await seedMilk();
+        speech.heard = 'remove the milk';
+      },
+      act: (cubit) => cubit.listen(SpokenLocale.englishUs),
+      skip: 1,
+      expect: () => <Matcher>[
+        isA<TripState>().having((state) => state.items, 'items', isEmpty),
+      ],
+    );
 
     blocTest<ShoppingTripCubit, TripState>(
       'puts an item in the basket',
