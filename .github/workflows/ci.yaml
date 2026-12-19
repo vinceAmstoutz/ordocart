@@ -143,6 +143,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # A pull request is checked out as its merge into the base, whose
+          # first parent is the base: enough history to diff against it.
+          fetch-depth: 2
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
@@ -152,10 +155,17 @@ jobs:
         run: dart pub global activate melos ${{ env.MELOS_VERSION }}
       - name: Bootstrap
         run: melos bootstrap
+      - name: Test the choice of what to mutate
+        run: bash tool/run_mutation_test.sh
       - name: Mutate
         shell: bash
-        run: melos run mutation | tee mutation.log
+        # A pull request mutates only the sources it changes; main, all.
+        env:
+          SINCE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
+        run: dart run tool/run_mutation.dart ${SINCE:+--since "$SINCE"} | tee mutation.log
       - name: Read the mutation badge
+        # Only main's full run gives the score the badge shows.
+        if: github.event_name == 'push'
         id: badge
         # Assigned first: inside echo, a failing badge.sh would go unnoticed.
         run: |
