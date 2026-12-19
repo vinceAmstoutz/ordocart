@@ -148,14 +148,13 @@ class UtteranceParser {
     final tokens = _withoutRequest(spoken, language, lexicon);
     for (final (index, token) in tokens.indexed) {
       // "un kilo et demi": the half belongs to the amount before it.
-      final addsHalf = _addsHalf(tokens, index, lexicon);
       final joins =
-          lexicon.conjunctions.contains(token.toLowerCase()) && !addsHalf;
+          lexicon.conjunctions.contains(token.toLowerCase()) &&
+          !_addsHalf(tokens, index, lexicon);
       final opensAnother =
           _amount(token, lexicon) != null &&
           fragments.last.isNotEmpty &&
-          !_endsWithAmount(fragments.last, lexicon) &&
-          !_addsHalf(tokens, index - 1, lexicon);
+          !_endsWithAmount(fragments.last, lexicon);
       if (joins || opensAnother) {
         fragments.add(<String>[]);
       }
