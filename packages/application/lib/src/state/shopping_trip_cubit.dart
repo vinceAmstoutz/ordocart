@@ -141,8 +141,12 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   Future<void> listen(SpokenLocale locale) async {
     _microphoneOn = true;
     emit(state.listening());
-    final heard = await _hear(locale);
-    _microphoneOn = false;
+    final String? heard;
+    try {
+      heard = await _hear(locale);
+    } finally {
+      _microphoneOn = false;
+    }
     try {
       // A recogniser may write down silence as blanks: nothing was heard.
       await (heard == null || heard.trim().isEmpty

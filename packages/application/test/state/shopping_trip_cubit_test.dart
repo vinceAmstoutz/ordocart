@@ -322,6 +322,18 @@ void main() {
       await cubit.close();
     });
 
+    test('turns the microphone off when listening breaks', () async {
+      final cubit = trip();
+      await cubit.type('milk', SpokenLocale.englishUs);
+      speech.talking = Completer<String?>()..completeError(StateError('bug'));
+
+      await expectLater(cubit.listen(SpokenLocale.englishUs), throwsStateError);
+      await cubit.pickUp(cubit.state.items.single.id);
+
+      expect(cubit.state.isListening, isFalse);
+      await cubit.close();
+    });
+
     blocTest<ShoppingTripCubit, TripState>(
       'stops listening when the microphone fails',
       build: trip,
