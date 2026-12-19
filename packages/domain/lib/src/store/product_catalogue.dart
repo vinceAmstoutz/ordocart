@@ -22,6 +22,8 @@ class ProductCatalogue {
 
   final Map<SpokenLanguage, Set<String>> _brands;
 
+  static const int _typoMinLength = 5;
+
   /// The usual aisle of [label].
   ///
   /// The longest name the catalogue knows decides, so "orange juice" is a
@@ -75,5 +77,38 @@ class ProductCatalogue {
       (name.endsWith('s')
           ? aisles[name.substring(0, name.length - 1)]
           : null) ??
-      aisles[name.replaceFirst(' ', 's ')];
+      aisles[name.replaceFirst(' ', 's ')] ??
+      _slip(aisles, name);
+
+  /// The aisle of the listed name [name] is a slip of, in the singular or
+  /// the plural. Short words are words in their own right ("se" is not
+  /// "sel"), so only a name of [_typoMinLength] letters or more is read as
+  /// a slip.
+  SeededSection? _slip(Map<String, SeededSection> aisles, String name) =>
+      name.length < _typoMinLength
+      ? null
+      : _missingALetter(aisles, name) ?? _missingALetter(aisles, '${name}s');
+
+  /// The aisle of the listed name [name] is written from with one letter
+  /// missing, as a hurried shopper types it: "champigons" is "champignons".
+  SeededSection? _missingALetter(
+    Map<String, SeededSection> aisles,
+    String name,
+  ) {
+    for (final MapEntry(key: listed, value: aisle) in aisles.entries) {
+      if (listed.length == name.length + 1 && _dropsALetter(listed, name)) {
+        return aisle;
+      }
+    }
+    return null;
+  }
+
+  /// Whether [name] is [listed] with one letter left out.
+  bool _dropsALetter(String listed, String name) {
+    var same = 0;
+    while (same < name.length && listed[same] == name[same]) {
+      same++;
+    }
+    return listed.substring(same + 1) == name.substring(same);
+  }
 }

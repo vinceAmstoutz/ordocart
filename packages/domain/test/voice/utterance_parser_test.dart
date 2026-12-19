@@ -481,6 +481,8 @@ void main() {
           'tomate': SeededSection.produce,
           'huile': SeededSection.dryGoods,
           'œufs': SeededSection.dairy,
+          'champignons': SeededSection.produce,
+          'bananes': SeededSection.produce,
         },
       },
     );
@@ -514,6 +516,10 @@ void main() {
       );
 
       expect([for (final item in items) item.label.value], ['jambon herta']);
+    });
+
+    test('starts a new line at a product misspelt in the singular', () {
+      expect(labels('champigon banane'), ['champigon', 'banane']);
     });
 
     test('starts a new line at an article before another product', () {
