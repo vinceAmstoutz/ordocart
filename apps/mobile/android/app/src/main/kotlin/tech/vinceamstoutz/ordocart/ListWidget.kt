@@ -3,7 +3,6 @@ package tech.vinceamstoutz.ordocart
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.SharedPreferences
-import android.net.Uri
 import android.widget.RemoteViews
 import es.antonborri.home_widget.HomeWidgetLaunchIntent
 import es.antonborri.home_widget.HomeWidgetProvider
@@ -38,13 +37,8 @@ class ListWidget : HomeWidgetProvider() {
         )
         views.setOnClickPendingIntent(
             R.id.list_widget_speak,
-            HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java, DICTATE),
+            Dictation.opening(context),
         )
         appWidgetIds.forEach { appWidgetManager.updateAppWidget(it, views) }
-    }
-
-    private companion object {
-        /** The link the app reads as "start listening"; see DeviceHomeScreenWidget. */
-        val DICTATE: Uri = Uri.parse("ordocart://dictate")
     }
 }
