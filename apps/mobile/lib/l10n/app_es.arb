@@ -70,5 +70,7 @@
   "sectionHygiene": "Higiene",
   "sectionPets": "Mascotas",
   "basketProgress": "{inBasket} de {total} en la cesta",
+  "removedItem": "Eliminado: {item}",
+  "undo": "Deshacer",
   "shareList": "Compartir la lista"
 }

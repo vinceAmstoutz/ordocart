@@ -191,5 +191,15 @@
       }
     }
   },
+  "removedItem": "Deleted: {item}",
+  "@removedItem": {
+    "description": "Shown after an item is deleted, with a way to undo it.",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "undo": "Undo",
   "shareList": "Share the list"
 }

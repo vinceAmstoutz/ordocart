@@ -78,7 +78,7 @@ class ItemTile extends StatelessWidget {
         await trip.markNotStocked(item.id);
         return false;
       },
-      onDismissed: (_) => trip.remove(item.id),
+      onDismissed: (_) => _remove(context),
       background: swipeShown(DismissDirection.startToEnd),
       secondaryBackground: swipeShown(DismissDirection.endToStart),
       child: ListTile(
@@ -116,13 +116,33 @@ class ItemTile extends StatelessWidget {
               child: Text(strings.notStocked),
             ),
             PopupMenuItem(
-              value: () => trip.remove(item.id),
+              value: () => _remove(context),
               child: Text(strings.remove),
             ),
           ],
         ),
       ),
     );
+  }
+
+  /// Deletes the item, offering to put it back: a swipe is easy to make by
+  /// mistake in a crowded aisle.
+  Future<void> _remove(BuildContext context) async {
+    final trip = context.read<ShoppingTripCubit>();
+    final strings = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final removal = await trip.remove(item.id);
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(strings.removedItem(strings.itemTitle(item))),
+          action: SnackBarAction(
+            label: strings.undo,
+            onPressed: () => trip.putBack(removal),
+          ),
+        ),
+      );
   }
 
   Future<void> _correct(BuildContext context) async {

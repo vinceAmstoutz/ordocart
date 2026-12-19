@@ -70,5 +70,7 @@
   "sectionHygiene": "Hygiene",
   "sectionPets": "Tierbedarf",
   "basketProgress": "{inBasket} von {total} im Korb",
+  "removedItem": "Gelöscht: {item}",
+  "undo": "Rückgängig",
   "shareList": "Liste teilen"
 }

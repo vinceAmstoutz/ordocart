@@ -70,5 +70,7 @@
   "sectionHygiene": "Hygiène",
   "sectionPets": "Animalerie",
   "basketProgress": "{inBasket} sur {total} dans le panier",
+  "removedItem": "Supprimé : {item}",
+  "undo": "Annuler",
   "shareList": "Partager la liste"
 }

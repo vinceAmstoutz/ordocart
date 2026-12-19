@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:domain/src/list/list_name.dart';
 import 'package:domain/src/shared/id.dart';
 import 'package:domain/src/shopping/item_label.dart';
@@ -96,6 +98,13 @@ class ShoppingList {
   /// removed, or it would be lost from the carry-over.
   ShoppingList remove(Id<ShoppingItem> itemId) =>
       _with(items.where((item) => item.id != itemId).toList(growable: false));
+
+  /// Returns this list with [item], removed by mistake, back at position [at].
+  ///
+  /// Other lines may have gone since, so a position past the end puts it last.
+  ShoppingList putBack(ShoppingItem item, {required int at}) => _with(
+    List<ShoppingItem>.of(items)..insert(math.min(at, items.length), item),
+  );
 
   /// Returns this list with the item identified by [itemId] in the basket.
   ShoppingList pickUp(Id<ShoppingItem> itemId) =>
