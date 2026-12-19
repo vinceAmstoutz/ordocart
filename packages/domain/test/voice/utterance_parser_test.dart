@@ -391,6 +391,13 @@ void main() {
       expect(item.label, ItemLabel('mince'));
     });
 
+    test('skips only an article between an amount and its unit', () {
+      final item = _parse('1 big bag of rice').single;
+
+      expect(item.quantity, Quantity.single);
+      expect(item.label, ItemLabel('big bag of rice'));
+    });
+
     test('reads half a dozen in Spanish', () {
       final item = _parse(
         'media docena de huevos',
