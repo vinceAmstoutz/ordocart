@@ -14,6 +14,7 @@ import 'package:application/src/usecases/file_unfiled_items.dart';
 import 'package:application/src/usecases/item_action.dart';
 import 'package:application/src/usecases/mark_item_not_stocked.dart';
 import 'package:application/src/usecases/move_item_to_shop.dart';
+import 'package:application/src/usecases/obey_spoken_command.dart';
 import 'package:application/src/usecases/open_list.dart';
 import 'package:application/src/usecases/open_lists.dart';
 import 'package:application/src/usecases/pick_up_item.dart';
@@ -82,13 +83,18 @@ final class ShoppingTripCubit extends Cubit<TripState> {
          clock: clock,
          ids: ids,
        ),
-       _addSpokenItems = AddSpokenItems(
+       _obey = ObeySpokenCommand(
          lists: lists,
          layouts: layouts,
-         memory: memory,
-         clock: clock,
-         ids: ids,
          catalogue: catalogue,
+         add: AddSpokenItems(
+           lists: lists,
+           layouts: layouts,
+           memory: memory,
+           clock: clock,
+           ids: ids,
+           catalogue: catalogue,
+         ),
        ),
        super(const TripState.loading());
 
@@ -98,7 +104,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   final SpeechRecognizer _speech;
   final WalkTheList _walk;
   final OpenList _openList;
-  final AddSpokenItems _addSpokenItems;
+  final ObeySpokenCommand _obey;
   final PickUpItem _pickUp;
   final CorrectItem _correct;
   final RenameList _rename;
@@ -167,10 +173,11 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     await load();
   });
 
-  /// Puts what the shopper typed in [locale] on the list, opening one when
-  /// none is being shopped.
+  /// Does what the shopper typed or said in [locale]: puts it on the list,
+  /// opening one when none is being shopped, or removes or ticks off what
+  /// they name after "remove" or "got".
   Future<void> type(String text, SpokenLocale locale) => _serial.run(() async {
-    await _addSpokenItems(Utterance(text: text, language: locale.language));
+    await _obey(Utterance(text: text, language: locale.language));
     await load();
   });
 

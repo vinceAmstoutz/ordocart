@@ -23,10 +23,20 @@ class Lexicon {
     this.lists = const <String>{},
     this.destinations = const <String>{},
     this.halves = const <String>{},
+    this.removals = const <String>{},
+    this.pickUps = const <String>{},
   });
 
   /// Returns the lexicon for [language].
   factory of(SpokenLanguage language) => _byLanguage[language]!;
+
+  /// Whether [token] is part of asking rather than of what is asked for;
+  /// "j'ai" is by its elided pronoun.
+  bool asks(String token) {
+    final lower = token.toLowerCase();
+    final elided = lower.substring(0, lower.indexOf("'") + 1);
+    return requestWords.contains(lower) || requestWords.contains(elided);
+  }
 
   /// Words joining two things: "milk **and** bread".
   final Set<String> conjunctions;
@@ -68,6 +78,12 @@ class Lexicon {
   /// Words saying where to put a thing: "add milk **to** the list".
   final Set<String> destinations;
 
+  /// Words that open a removal rather than a request: "**remove** milk".
+  final Set<String> removals;
+
+  /// Words that say a thing was found: "**got** the bread".
+  final Set<String> pickUps;
+
   /// Words saying a half: of the measure after them, "**half** a kilo", or
   /// added to the amount before them, "un kilo et **demi**".
   final Set<String> halves;
@@ -79,6 +95,8 @@ class Lexicon {
   static const Map<SpokenLanguage, Lexicon>
   _byLanguage = <SpokenLanguage, Lexicon>{
     SpokenLanguage.english: Lexicon(
+      removals: <String>{'remove', 'delete'},
+      pickUps: <String>{'got', 'found'},
       conjunctions: <String>{'and', 'plus'},
       lists: <String>{'list'},
       destinations: <String>{'to'},
@@ -172,6 +190,8 @@ class Lexicon {
       },
     ),
     SpokenLanguage.french: Lexicon(
+      removals: <String>{'enlève', 'enlever', 'retire', 'supprime'},
+      pickUps: <String>{'pris', 'trouvé'},
       conjunctions: <String>{'et'},
       lists: <String>{'liste'},
       destinations: <String>{'à'},
@@ -293,6 +313,8 @@ class Lexicon {
       homophones: <String, String>{'e': 'œufs', 'eux': 'œufs', 'yeux': 'œufs'},
     ),
     SpokenLanguage.spanish: Lexicon(
+      removals: <String>{'quita', 'borra', 'elimina'},
+      pickUps: <String>{'cogí', 'compré', 'encontré'},
       conjunctions: <String>{'y', 'e'},
       lists: <String>{'lista'},
       destinations: <String>{'a'},
@@ -387,6 +409,7 @@ class Lexicon {
       },
     ),
     SpokenLanguage.german: Lexicon(
+      removals: <String>{'entferne', 'lösche', 'streiche'},
       conjunctions: <String>{'und'},
       lists: <String>{'einkaufsliste', 'liste'},
       destinations: <String>{'auf'},
