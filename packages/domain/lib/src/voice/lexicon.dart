@@ -244,6 +244,7 @@ class Lexicon {
         'avec',
       },
       numbers: <String, double>{
+        'demi': .5,
         'un': 1,
         'une': 1,
         'deux': 2,

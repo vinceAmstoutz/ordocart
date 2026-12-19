@@ -145,12 +145,17 @@ class UtteranceParser {
   ) {
     final fragments = <List<String>>[<String>[]];
     final spoken = _withoutDestination(_tokens(piece), lexicon);
-    for (final token in _withoutRequest(spoken, language, lexicon)) {
-      final joins = lexicon.conjunctions.contains(token.toLowerCase());
+    final tokens = _withoutRequest(spoken, language, lexicon);
+    for (final (index, token) in tokens.indexed) {
+      // "un kilo et demi": the half belongs to the amount before it.
+      final addsHalf = _addsHalf(tokens, index, lexicon);
+      final joins =
+          lexicon.conjunctions.contains(token.toLowerCase()) && !addsHalf;
       final opensAnother =
           _amount(token, lexicon) != null &&
           fragments.last.isNotEmpty &&
-          !_endsWithAmount(fragments.last, lexicon);
+          !_endsWithAmount(fragments.last, lexicon) &&
+          !_addsHalf(tokens, index - 1, lexicon);
       if (joins || opensAnother) {
         fragments.add(<String>[]);
       }
@@ -304,6 +309,11 @@ class UtteranceParser {
         index += 1;
       }
     }
+    // "un kilo et demi" is one and a half kilos.
+    if (amount != null && _addsHalf(tokens, index, lexicon)) {
+      amount += .5;
+      index += 2;
+    }
 
     final words = [
       for (final word in _withoutTrailingFillers(
@@ -365,6 +375,17 @@ class UtteranceParser {
     final elided = token.substring(0, joined).toLowerCase();
     return lexicon.fillers.contains(elided) ? token.substring(joined) : null;
   }
+
+  /// Whether [tokens] hold, at [index], a conjunction and then a half: the
+  /// "et demi" of "un kilo et demi".
+  bool _addsHalf(List<String> tokens, int index, Lexicon lexicon) => switch ([
+    for (final token in tokens.skip(index).take(2)) token.toLowerCase(),
+  ]) {
+    [final conjunction, final half] =>
+      lexicon.conjunctions.contains(conjunction) &&
+          _amount(half, lexicon) == .5,
+    _ => false,
+  };
 
   /// Whether [tokens] hold, from [index], a singular article and a word
   /// that measures out what is bought: "a dozen", "a kilo".

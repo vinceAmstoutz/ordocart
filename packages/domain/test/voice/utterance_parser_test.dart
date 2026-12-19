@@ -398,6 +398,16 @@ void main() {
       expect(item.label, ItemLabel('big bag of rice'));
     });
 
+    test('reads a kilo and a half in French', () {
+      final item = _parse(
+        'un kilo et demi de pommes de terre',
+        SpokenLanguage.french,
+      ).single;
+
+      expect(item.quantity, Quantity(1.5, MeasurementUnit.kilogram));
+      expect(item.label, ItemLabel('pommes de terre'));
+    });
+
     test('reads half a dozen in Spanish', () {
       final item = _parse(
         'media docena de huevos',
