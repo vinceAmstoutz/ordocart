@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:application/application.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:domain/domain.dart';
@@ -290,6 +292,20 @@ void main() {
         ),
       ],
     );
+
+    test('keeps listening while an item is ticked off', () async {
+      final cubit = trip();
+      await cubit.type('milk', SpokenLocale.englishUs);
+      speech.talking = Completer<String?>();
+      final listening = cubit.listen(SpokenLocale.englishUs);
+
+      await cubit.pickUp(cubit.state.items.single.id);
+
+      expect(cubit.state.isListening, isTrue);
+      speech.talking!.complete(null);
+      await listening;
+      await cubit.close();
+    });
 
     blocTest<ShoppingTripCubit, TripState>(
       'stops listening when the microphone fails',

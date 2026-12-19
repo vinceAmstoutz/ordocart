@@ -110,6 +110,9 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   final ReconsiderItem _reconsider;
   final MarkItemNotStocked _markNotStocked;
 
+  /// Whether the microphone is on, whatever else is shown meanwhile.
+  bool _microphoneOn = false;
+
   /// Reads the list being shopped.
   Future<void> load() => _load();
 
@@ -119,6 +122,8 @@ final class ShoppingTripCubit extends Cubit<TripState> {
       TripState(
         list: await _lists.openFor(shop?.id),
         items: await _walk(),
+        // A change made while the shopper talks leaves the microphone on.
+        isListening: _microphoneOn,
         heardNothing: heardNothing,
       ),
     );
@@ -134,8 +139,10 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   /// Listens to the shopper in [locale] and puts what they said on the
   /// list, opening one when none is being shopped.
   Future<void> listen(SpokenLocale locale) async {
+    _microphoneOn = true;
     emit(state.listening());
     final heard = await _hear(locale);
+    _microphoneOn = false;
     try {
       await (heard == null ? _load(heardNothing: true) : type(heard, locale));
     } finally {
