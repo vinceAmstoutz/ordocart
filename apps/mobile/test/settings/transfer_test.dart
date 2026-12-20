@@ -1,4 +1,7 @@
+import 'package:application/application.dart';
+import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../support/harness.dart';
 import '../support/kept_file.dart';
@@ -19,6 +22,49 @@ void main() {
       await tester.tapAndSettle(find.text('Export lists and shops'));
 
       expect(file.saved!.lists.single.items.single.label.value, 'milk');
+    });
+
+    testWidgets('adds the lists of a file to those on the phone', (
+      tester,
+    ) async {
+      final bread = Id<ShoppingItem>('bread');
+      final file = KeptFile()
+        ..picked = Snapshot(
+          lists: [
+            ShoppingList.opened(
+              id: Id<ShoppingList>('from-the-old-phone'),
+              name: PeriodListName(month: 11, year: 2026),
+            ).add(ShoppingItem.pending(id: bread, label: ItemLabel('bread'))),
+          ],
+          shops: const [],
+        );
+      await pumpShoppingApp(tester, file: file);
+      await tester.tapAndSettle(find.byTooltip('Settings'));
+
+      await tester.tapAndSettle(find.text('Import lists and shops'));
+      expect(find.text('Added 1 list and 0 shops'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      expect(find.widgetWithText(ListTile, 'Bread'), findsOneWidget);
+    });
+
+    testWidgets('says so when the file is not one it saved', (tester) async {
+      await pumpShoppingApp(tester, file: KeptFile()..unreadable = true);
+      await tester.tapAndSettle(find.byTooltip('Settings'));
+
+      await tester.tapAndSettle(find.text('Import lists and shops'));
+
+      expect(find.text('This file was not saved by OrdoCart'), findsOneWidget);
+    });
+
+    testWidgets('adds nothing when no file is picked', (tester) async {
+      await pumpShoppingApp(tester);
+      await tester.tapAndSettle(find.byTooltip('Settings'));
+
+      await tester.tapAndSettle(find.text('Import lists and shops'));
+
+      expect(find.byType(SnackBar), findsNothing);
     });
   });
 }

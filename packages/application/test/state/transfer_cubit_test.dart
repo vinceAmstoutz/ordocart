@@ -33,5 +33,21 @@ void main() {
 
       expect(file.saved!.lists.single.id, Id<ShoppingList>('l1'));
     });
+
+    test('adds the lists of a file and says how many', () async {
+      file.picked = Snapshot(
+        lists: [
+          ShoppingList.opened(
+            id: Id<ShoppingList>('l1'),
+            name: PeriodListName(month: 12, year: 2026),
+          ),
+        ],
+        shops: const [],
+      );
+      final cubit = transfer();
+      addTearDown(cubit.close);
+
+      expect(await cubit.import(), (lists: 1, shops: 0));
+    });
   });
 }

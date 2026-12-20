@@ -9,9 +9,15 @@ class KeptFile implements SnapshotFile {
   /// backed out.
   Snapshot? picked;
 
+  /// Whether the picked file is something else than a saved snapshot.
+  bool unreadable = false;
+
   @override
   Future<void> save(Snapshot snapshot) async => saved = snapshot;
 
   @override
-  Future<Snapshot?> open() async => picked;
+  Future<Snapshot?> open() async {
+    if (unreadable) throw const FormatException('Not an OrdoCart file');
+    return picked;
+  }
 }

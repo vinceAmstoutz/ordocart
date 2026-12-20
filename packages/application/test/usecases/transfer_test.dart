@@ -37,4 +37,64 @@ void main() {
       expect(file.saved!.shops.single.id, Id<StoreLayout>('Market'));
     });
   });
+
+  group('ImportEverything', () {
+    ImportEverything importer() =>
+        ImportEverything(lists: lists, layouts: layouts, file: file);
+
+    test('adds the lists and shops of the file', () async {
+      file.picked = Snapshot(
+        lists: [listNumbered(1)],
+        shops: [shopCalled('Market')],
+      );
+
+      final imported = await importer()();
+
+      expect(imported, (lists: 1, shops: 1));
+      expect((await lists.findAll()).single.id, Id<ShoppingList>('list1'));
+      expect((await layouts.findAll()).single.id, Id<StoreLayout>('Market'));
+    });
+
+    test('adds nothing when the shopper picks no file', () async {
+      expect(await importer()(), isNull);
+    });
+
+    test('leaves alone the lists and shops already on the phone', () async {
+      await lists.save(listNumbered(1).renamed(CustomListName('Mine')));
+      await layouts.save(shopCalled('Market'));
+      file.picked = Snapshot(
+        lists: [listNumbered(1), listNumbered(2)],
+        shops: [shopCalled('Market'), shopCalled('Bakery')],
+      );
+
+      final imported = await importer()();
+
+      expect(imported, (lists: 1, shops: 1));
+      final mine = (await lists.findAll()).firstWhere(
+        (list) => list.id == Id<ShoppingList>('list1'),
+      );
+      expect(mine.name, isA<CustomListName>());
+    });
+
+    test('keeps the list being shopped when the file has another', () async {
+      await lists.save(listNumbered(1));
+      file.picked = Snapshot(lists: [listNumbered(2)], shops: const []);
+
+      await importer()();
+
+      expect((await lists.findOpen()).single.id, Id<ShoppingList>('list1'));
+      expect((await lists.findAll()), hasLength(2));
+    });
+
+    test('brings a list still being shopped in after finished ones', () async {
+      file.picked = Snapshot(
+        lists: [listNumbered(1).close().list, listNumbered(2)],
+        shops: const [],
+      );
+
+      await importer()();
+
+      expect((await lists.findOpen()).single.id, Id<ShoppingList>('list2'));
+    });
+  });
 }
