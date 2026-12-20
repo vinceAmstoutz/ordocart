@@ -16,6 +16,7 @@ void main() {
   late RecordedSharing sharing;
   late RecordedHomeScreen homeScreen;
   late RecordedScreen screen;
+  late RecordedSpeaker speaker;
 
   setUp(() {
     lists = InMemoryShoppingLists();
@@ -25,6 +26,7 @@ void main() {
     sharing = RecordedSharing();
     homeScreen = RecordedHomeScreen();
     screen = RecordedScreen();
+    speaker = RecordedSpeaker();
   });
 
   ShoppingTripCubit trip() => ShoppingTripCubit(
@@ -41,6 +43,7 @@ void main() {
     sharing: sharing,
     homeScreen: homeScreen,
     screen: screen,
+    speaker: speaker,
   );
 
   Future<void> seedMilk() => lists.save(
@@ -530,6 +533,14 @@ void main() {
       expect(shortcuts.title, 'Add by voice');
       expect(speech.listenedIn, SpokenLocale.frenchFrance);
       await cubit.close();
+    });
+
+    test('reads aloud what it is given, in the language asked', () async {
+      await trip().readOut('Still to find: Milk.', SpokenLocale.frenchFrance);
+
+      expect(speaker.said, [
+        ('Still to find: Milk.', SpokenLocale.frenchFrance),
+      ]);
     });
 
     test('hands what the shopper shares to the share sheet', () async {
