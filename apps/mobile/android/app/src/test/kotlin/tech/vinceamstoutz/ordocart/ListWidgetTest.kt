@@ -3,6 +3,7 @@ package tech.vinceamstoutz.ordocart
 import android.app.Application
 import android.appwidget.AppWidgetManager
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import android.os.Looper
 import android.view.View
@@ -83,6 +84,17 @@ class ListWidgetTest {
         shadowOf(Looper.getMainLooper()).idle()
 
         assertEquals(listOf("Eggs"), shadowOf(manager).getViewFor(id).rows())
+    }
+
+    @Test
+    fun ignoresATickThatNamesNoItem() {
+        val manager = AppWidgetManager.getInstance(context)
+        drawn("items" to items("Milk", "Eggs"))
+        val id = shadowOf(manager).createWidget(ListWidget::class.java, R.layout.list_widget)
+
+        ListWidget().onReceive(context, Intent(ListWidget.TICK))
+
+        assertEquals(listOf("Milk", "Eggs"), shadowOf(manager).getViewFor(id).rows())
     }
 
     @Test
