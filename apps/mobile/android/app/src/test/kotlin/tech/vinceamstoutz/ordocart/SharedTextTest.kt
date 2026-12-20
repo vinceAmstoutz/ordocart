@@ -20,4 +20,25 @@ class SharedTextTest {
 
         assertEquals(listOf(MainActivity::class.java.name), takers.map { it.activityInfo.name })
     }
+
+    @Test
+    fun leavesOutImagesSharedFromAnotherApp() {
+        val context = ApplicationProvider.getApplicationContext<Application>()
+        val share = Intent(Intent.ACTION_SEND).setType("image/png").setPackage(context.packageName)
+
+        val takers = context.packageManager.queryIntentActivities(share, 0)
+
+        assertEquals(emptyList<String>(), takers.map { it.activityInfo.name })
+    }
+
+    @Test
+    fun leavesOutSeveralFilesSharedAtOnce() {
+        val context = ApplicationProvider.getApplicationContext<Application>()
+        val share =
+            Intent(Intent.ACTION_SEND_MULTIPLE).setType("text/plain").setPackage(context.packageName)
+
+        val takers = context.packageManager.queryIntentActivities(share, 0)
+
+        assertEquals(emptyList<String>(), takers.map { it.activityInfo.name })
+    }
 }
