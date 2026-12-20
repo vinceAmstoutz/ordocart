@@ -217,6 +217,9 @@
     }
   },
   "notAnExport": "This file was not saved by OrdoCart",
+  "pastLists": "Past lists",
+  "shopAgain": "Shop again",
+  "noPastLists": "No finished trips yet",
   "tripFinished": "Shopping finished",
   "@tripFinished": {
     "description": "Shown after the trip is finished, with a way to undo it."

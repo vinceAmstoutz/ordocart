@@ -18,31 +18,38 @@ class SettingsPage extends StatelessWidget {
     SpokenLocale.germanGermany: 'Deutsch',
   };
 
+  /// The font scale past which the language's title needs the whole width.
+  static const double _largeText = 1.3;
+
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     final language = context.watch<LanguageCubit>();
     final gestures = context.watch<GestureCubit>();
+    final large = MediaQuery.textScalerOf(context).scale(1) > _largeText;
+    final choice = DropdownButton<SpokenLocale?>(
+      isExpanded: large,
+      value: (language.state?.followsDevice ?? true)
+          ? null
+          : language.state?.locale,
+      onChanged: (chosen) =>
+          chosen == null ? language.followDevice() : language.choose(chosen),
+      items: [
+        DropdownMenuItem(child: Text(strings.systemLanguage)),
+        for (final MapEntry(key: value, value: name) in _endonyms.entries)
+          DropdownMenuItem(value: value, child: Text(name)),
+      ],
+    );
     return Scaffold(
       appBar: AppBar(title: Text(strings.settings)),
       body: ListView(
         children: [
+          // Beside its title, unless the font is so large that the title
+          // needs the whole width: then under it, as the swipe side is.
           ListTile(
             title: Text(strings.language),
-            trailing: DropdownButton<SpokenLocale?>(
-              value: (language.state?.followsDevice ?? true)
-                  ? null
-                  : language.state?.locale,
-              onChanged: (chosen) => chosen == null
-                  ? language.followDevice()
-                  : language.choose(chosen),
-              items: [
-                DropdownMenuItem(child: Text(strings.systemLanguage)),
-                for (final MapEntry(key: value, value: name)
-                    in _endonyms.entries)
-                  DropdownMenuItem(value: value, child: Text(name)),
-              ],
-            ),
+            subtitle: large ? choice : null,
+            trailing: large ? null : choice,
           ),
           ListTile(
             title: Text(strings.deleteBySwipe),

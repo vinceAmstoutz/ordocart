@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kept through resource shrinking: Dart names this icon at run time
+     (DeviceLauncherShortcuts), out of sight of the shrinker. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/shortcut_dictate,@drawable/shortcut_dictate_mic" />

@@ -77,5 +77,8 @@
   "importEverything": "Listen und Läden importieren",
   "imported": "{lists, plural, =1{1 Liste} other{{lists} Listen}} und {shops, plural, =1{1 Laden} other{{shops} Läden}} hinzugefügt",
   "notAnExport": "Diese Datei wurde nicht von OrdoCart gespeichert",
+  "pastLists": "Frühere Listen",
+  "shopAgain": "Erneut einkaufen",
+  "noPastLists": "Noch kein Einkauf abgeschlossen",
   "tripFinished": "Einkauf beendet"
 }

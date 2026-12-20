@@ -21,6 +21,7 @@ plugins {
     id("dev.flutter.flutter-plugin-loader") version "1.0.0"
     id("com.android.application") version "9.5.3" apply false
     id("org.jetbrains.kotlin.android") version "2.5.0" apply false
+    id("io.github.takahirom.roborazzi") version "1.82.0" apply false
 }
 
 include(":app")
