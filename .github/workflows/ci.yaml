@@ -133,12 +133,16 @@ jobs:
           path: "**/coverage/lcov.info"
           retention-days: 7
 
-  mutation:
-    name: Mutation (domain, application, infrastructure, 100% MSI)
+  # One job per package, side by side: mutating all three in one job outgrew
+  # its time limit on main. Keep the list in step with quality_gates.yaml.
+  mutation-shard:
+    name: Mutation (${{ matrix.package }}, 100% MSI)
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    outputs:
-      badge: ${{ steps.badge.outputs.json }}
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [domain, application, infrastructure]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -162,22 +166,58 @@ jobs:
         # A pull request mutates only the sources it changes; main, all.
         env:
           SINCE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
-        run: dart run tool/run_mutation.dart ${SINCE:+--since "$SINCE"} | tee mutation.log
-      - name: Read the mutation badge
+          PACKAGE: ${{ matrix.package }}
+        run: >-
+          dart run tool/run_mutation.dart --package "$PACKAGE"
+          ${SINCE:+--since "$SINCE"} | tee mutation.log
+      - name: Keep the score for the badge
         # Only main's full run gives the score the badge shows.
         if: github.event_name == 'push'
-        id: badge
-        # Assigned first: inside echo, a failing badge.sh would go unnoticed.
-        run: |
-          json="$(bash tool/badge.sh mutation < mutation.log)"
-          echo "json=${json}" >> "$GITHUB_OUTPUT"
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutation-log-${{ matrix.package }}
+          path: mutation.log
+          retention-days: 1
       - name: Publish mutation report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: mutation-report
+          name: mutation-report-${{ matrix.package }}
           path: build/mutation/
           retention-days: 7
+
+  # Keeps the single check the rest of CI waits on, and adds the shards'
+  # scores up into the badge.
+  mutation:
+    name: Mutation (domain, application, infrastructure, 100% MSI)
+    # Runs when a package fails too, so the check reads red, not skipped.
+    if: ${{ !cancelled() }}
+    needs: mutation-shard
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      badge: ${{ steps.badge.outputs.json }}
+    steps:
+      - name: Require every package to pass
+        env:
+          RESULT: ${{ needs.mutation-shard.result }}
+        run: test "$RESULT" = success
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'push'
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: github.event_name == 'push'
+        with:
+          pattern: mutation-log-*
+          path: mutation-logs
+      - name: Read the mutation badge
+        if: github.event_name == 'push'
+        id: badge
+        # Assigned first: inside echo, a failing badge.sh would go unnoticed.
+        run: |
+          json="$(cat mutation-logs/*/mutation.log | bash tool/badge.sh mutation)"
+          echo "json=${json}" >> "$GITHUB_OUTPUT"
 
   # The README badges read what CI measured on main, kept on a branch of
   # their own so publishing them never touches main's history.
@@ -401,9 +441,18 @@ jobs:
         run: bash tool/check_no_internet_permission.sh apps/mobile/build/app/outputs/bundle/release/app-release.aab
       # The home screen widget is drawn by Kotlin, tested on the JVM against
       # Robolectric's Android. The build above wrote the Gradle wrapper.
+      # verifyRoborazziDebug runs every test and fails when the shortcut icon
+      # no longer looks like its screenshot in app/src/test/screenshots.
       - name: Test the home screen widget
         working-directory: apps/mobile/android
-        run: ./gradlew :app:testDebugUnitTest --console=plain
+        run: ./gradlew :app:verifyRoborazziDebug --console=plain
+      - name: Publish the widget screenshot diffs
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: widget-screenshot-diffs
+          path: apps/mobile/build/app/outputs/roborazzi/
+          retention-days: 7
       # A snapshot APK installs on any 64-bit Arm Android device, nearly every
       # phone in use, for testing before a store release. Built for that one
       # ABI, it carries a third of the native code of a universal APK, and

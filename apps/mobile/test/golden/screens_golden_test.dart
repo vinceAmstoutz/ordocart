@@ -112,6 +112,17 @@ final Map<String, _Scene> _scenes = {
     await _openMenuOf(tester, 'Bread');
     await tester.tapAndSettle(find.text('Move to another shop'));
   },
+  'past_lists_none': (tester) async {
+    await tester.tapAndSettle(find.byTooltip('Past lists'));
+  },
+  'past_lists': (tester) async {
+    await _shoppedList(tester);
+    await tester.tapAndSettle(find.byTooltip('Finish shopping'));
+    await tester.tapAndSettle(
+      find.widgetWithText(TextButton, 'Finish shopping'),
+    );
+    await tester.tapAndSettle(find.byTooltip('Past lists'));
+  },
   'shop_none': (tester) async {
     await tester.tapAndSettle(find.byTooltip('Shop map'));
   },
@@ -161,6 +172,17 @@ final Map<String, _Scene> _scenes = {
   },
 };
 
+/// The scenes shown again at the largest font size.
+const _largeTextScenes = <String>[
+  'trip_empty',
+  'trip_list',
+  'trip_all_in_basket',
+  'trip_item_menu',
+  'trip_finish',
+  'shop_new',
+  'settings',
+];
+
 void main() {
   for (final MapEntry(key: name, value: scene) in _scenes.entries) {
     for (final brightness in Brightness.values) {
@@ -206,6 +228,25 @@ void main() {
         find.byType(MaterialApp),
         matchesGoldenFile('goldens/trip_heard_nothing_${brightness.name}.png'),
       );
+    });
+  }
+
+  // Android's largest font size, where labels wrap or overflow first.
+  for (final name in _largeTextScenes) {
+    testWidgets('$name with the largest font size', (tester) async {
+      await showOnPhone(tester);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final speech = ScriptedSpeech()..pending = Completer();
+      await pumpShoppingApp(tester, speech: speech);
+
+      await _scenes[name]!(tester);
+
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('goldens/${name}_large_text.png'),
+      );
+      speech.pending!.complete(null);
     });
   }
 

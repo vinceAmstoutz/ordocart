@@ -5,6 +5,9 @@ import 'package:quick_actions/quick_actions.dart';
 class DeviceLauncherShortcuts implements LauncherShortcuts {
   static const String _dictate = 'dictate';
 
+  /// The app's drawable resource drawn beside the shortcut.
+  static const String _microphone = 'shortcut_dictate';
+
   final QuickActions _launcher = const QuickActions();
 
   @override
@@ -13,7 +16,7 @@ class DeviceLauncherShortcuts implements LauncherShortcuts {
       if (type == _dictate) onDictate();
     });
     await _launcher.setShortcutItems(<ShortcutItem>[
-      ShortcutItem(type: _dictate, localizedTitle: title),
+      ShortcutItem(type: _dictate, localizedTitle: title, icon: _microphone),
     ]);
   }
 }

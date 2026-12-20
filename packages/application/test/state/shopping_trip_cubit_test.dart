@@ -637,6 +637,26 @@ void main() {
     );
 
     blocTest<ShoppingTripCubit, TripState>(
+      'reopens the finished trip when finishing is undone',
+      build: trip,
+      setUp: seedMilk,
+      act: (cubit) async {
+        await cubit.markNotStocked(Id<ShoppingItem>('milk'));
+        await cubit.reopen(await cubit.finish());
+      },
+      skip: 2,
+      expect: () => <Matcher>[
+        isA<TripState>()
+            .having((state) => state.list?.id, 'list', Id<ShoppingList>('l1'))
+            .having(
+              (state) => state.items.single.status,
+              'milk',
+              ItemStatus.unavailable,
+            ),
+      ],
+    );
+
+    blocTest<ShoppingTripCubit, TripState>(
       'finishes the trip and carries what the shop lacked to a new list',
       build: trip,
       setUp: seedMilk,
@@ -659,6 +679,26 @@ void main() {
             ),
       ],
     );
+
+    test('looks back on the finished trips', () async {
+      await seedMilk();
+      final cubit = trip();
+      addTearDown(cubit.close);
+      await cubit.finish();
+
+      expect((await cubit.pastLists()).single.id, Id<ShoppingList>('l1'));
+    });
+
+    test('shops a past list again', () async {
+      await seedMilk();
+      final cubit = trip();
+      addTearDown(cubit.close);
+      await cubit.finish();
+
+      await cubit.shopAgain((await cubit.pastLists()).single);
+
+      expect(cubit.state.items.single.label, ItemLabel('milk'));
+    });
 
     blocTest<ShoppingTripCubit, TripState>(
       'walks the list again once what waited for an aisle is filed',

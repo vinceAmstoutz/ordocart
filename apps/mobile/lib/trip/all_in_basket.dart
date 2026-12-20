@@ -1,7 +1,6 @@
-import 'package:application/application.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordocart/l10n/generated/app_localizations.dart';
+import 'package:ordocart/trip/finish_trip.dart';
 
 /// Shown once nothing is left to find: the trip is over, so the next list
 /// can start. Not a dialog, so an item ticked by mistake can still be
@@ -34,7 +33,7 @@ class AllInBasket extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             FilledButton(
-              onPressed: () => context.read<ShoppingTripCubit>().finish(),
+              onPressed: () => finishTrip(context),
               child: Text(strings.startNewList),
             ),
           ],
