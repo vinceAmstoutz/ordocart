@@ -74,5 +74,6 @@
   "undo": "Rückgängig",
   "shareList": "Liste teilen",
   "readOut": "Vorlesen, was fehlt",
-  "stillToFind": "Noch zu finden: {items}."
+  "stillToFind": "Noch zu finden: {items}.",
+  "tripFinished": "Einkauf beendet"
 }

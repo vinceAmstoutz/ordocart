@@ -25,6 +25,7 @@ class Lexicon {
     this.halves = const <String>{},
     this.removals = const <String>{},
     this.pickUps = const <String>{},
+    this.reconsiders = const <String>{},
   });
 
   /// Returns the lexicon for [language].
@@ -84,6 +85,10 @@ class Lexicon {
   /// Words that say a thing was found: "**got** the bread".
   final Set<String> pickUps;
 
+  /// Words that put a found thing back among those to find: "**untick** the
+  /// milk".
+  final Set<String> reconsiders;
+
   /// Words saying a half: of the measure after them, "**half** a kilo", or
   /// added to the amount before them, "un kilo et **demi**".
   final Set<String> halves;
@@ -96,7 +101,8 @@ class Lexicon {
   _byLanguage = <SpokenLanguage, Lexicon>{
     SpokenLanguage.english: Lexicon(
       removals: <String>{'remove', 'delete'},
-      pickUps: <String>{'got', 'found'},
+      pickUps: <String>{'got', 'found', 'tick', 'check'},
+      reconsiders: <String>{'untick', 'uncheck'},
       conjunctions: <String>{'and', 'plus'},
       lists: <String>{'list'},
       destinations: <String>{'to'},
@@ -191,7 +197,8 @@ class Lexicon {
     ),
     SpokenLanguage.french: Lexicon(
       removals: <String>{'enlève', 'enlever', 'retire', 'supprime'},
-      pickUps: <String>{'pris', 'trouvé'},
+      pickUps: <String>{'pris', 'trouvé', 'coche', 'cocher', 'coché'},
+      reconsiders: <String>{'décoche', 'décocher'},
       conjunctions: <String>{'et'},
       lists: <String>{'liste'},
       destinations: <String>{'à'},
@@ -314,7 +321,8 @@ class Lexicon {
     ),
     SpokenLanguage.spanish: Lexicon(
       removals: <String>{'quita', 'borra', 'elimina'},
-      pickUps: <String>{'cogí', 'compré', 'encontré'},
+      pickUps: <String>{'cogí', 'compré', 'encontré', 'marca', 'marcar'},
+      reconsiders: <String>{'desmarca', 'desmarcar'},
       conjunctions: <String>{'y', 'e'},
       lists: <String>{'lista'},
       destinations: <String>{'a'},

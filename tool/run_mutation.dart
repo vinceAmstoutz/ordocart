@@ -13,12 +13,14 @@
 // The thresholds stay in quality_gates.yaml; the XML mutation_test needs is
 // generated from them, so there is exactly one place to raise a bar.
 //
-// Usage:  dart run tool/run_mutation.dart [--since <ref>] [--list]
+// Usage:  dart run tool/run_mutation.dart [--since <ref>] [--package <name>]
+//                                          [--list]
 //
 // --since mutates only the hand-written lib/ files changed since <ref>, which
 // is how a pull request is checked in minutes rather than the whole codebase;
-// a package with none changed is skipped. --list prints what would be mutated
-// and mutates nothing.
+// a package with none changed is skipped. --package mutates that package
+// alone, so CI can run one job per package side by side. --list prints what
+// would be mutated and mutates nothing.
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
@@ -30,7 +32,15 @@ Future<void> main(List<String> args) async {
   final since = args.contains('--since')
       ? args[args.indexOf('--since') + 1]
       : null;
-  final scopes = await _scopes(since);
+  final only = args.contains('--package')
+      ? args[args.indexOf('--package') + 1]
+      : null;
+  final scopes = await _scopes(since, only);
+  if (only != null && scopes.isEmpty) {
+    stderr.writeln('No package named $only in quality_gates.yaml.');
+    exitCode = 64;
+    return;
+  }
   if (args.contains('--list')) {
     for (final scope in scopes) {
       scope.sources.forEach(stdout.writeln);
@@ -69,22 +79,23 @@ class _Scope {
   String get path => p.join('packages', package);
 }
 
-Future<List<_Scope>> _scopes(String? since) async {
+Future<List<_Scope>> _scopes(String? since, String? only) async {
   final gates =
       loadYaml(File('quality_gates.yaml').readAsStringSync()) as YamlMap;
   final packages = (gates['mutation'] as YamlMap)['packages'] as YamlMap;
   return <_Scope>[
     for (final MapEntry(key: name as String, value: gate as YamlMap)
         in packages.entries)
-      _Scope(
-        name,
-        gate['minMsi'] as num,
-        gate['command'] as String? ?? 'dart test',
-        since == null
-            ? [p.join('packages', name, 'lib')]
-            : await _changedSources(p.join('packages', name, 'lib'), since),
-        whole: since == null,
-      ),
+      if (only == null || name == only)
+        _Scope(
+          name,
+          gate['minMsi'] as num,
+          gate['command'] as String? ?? 'dart test',
+          since == null
+              ? [p.join('packages', name, 'lib')]
+              : await _changedSources(p.join('packages', name, 'lib'), since),
+          whole: since == null,
+        ),
   ];
 }
 

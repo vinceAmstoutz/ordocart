@@ -74,5 +74,6 @@
   "undo": "Annuler",
   "shareList": "Partager la liste",
   "readOut": "Lire ce qu’il reste",
-  "stillToFind": "Encore à trouver : {items}."
+  "stillToFind": "Encore à trouver : {items}.",
+  "tripFinished": "Courses terminées"
 }
