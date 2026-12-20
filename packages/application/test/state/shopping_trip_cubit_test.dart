@@ -514,6 +514,23 @@ void main() {
       await cubit.close();
     });
 
+    test('keeps on the widget what it could not tick off yet', () async {
+      await seedMilk();
+      final cubit = trip();
+      await cubit.load();
+      homeScreen.ticked.add('milk');
+      lists.writeFailure = StateError('database closed');
+
+      await expectLater(
+        cubit.tickWhatWasTickedOnHomeScreen(),
+        throwsStateError,
+      );
+
+      expect(homeScreen.ticked, <String>['milk']);
+      lists.writeFailure = null;
+      await cubit.close();
+    });
+
     test('skips what was ticked on the home screen but is gone', () async {
       await seedMilk();
       final cubit = trip();
