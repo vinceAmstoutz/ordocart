@@ -9,6 +9,7 @@ import 'package:ordocart/shop/shop_picker.dart';
 import 'package:ordocart/spoken_locale_of.dart';
 import 'package:ordocart/text_prompt.dart';
 import 'package:ordocart/trip/carried_item.dart';
+import 'package:ordocart/trip/item_menu.dart';
 import 'package:ordocart/trip/item_title.dart';
 
 /// One thing to buy, with what the shopper can do about it.
@@ -108,8 +109,8 @@ class ItemTile extends StatelessWidget {
             [] => null,
             final lines => Text(lines.join(' · ')),
           },
-          trailing: PopupMenuButton<VoidCallback>(
-            onSelected: (action) => action(),
+          trailing: ItemMenu(
+            itemId: item.id,
             itemBuilder: (context) => [
               PopupMenuItem(
                 value: () => _correct(context),

@@ -482,11 +482,73 @@ void main() {
     test('shows what is left to find on the home screen widget', () async {
       final cubit = trip();
 
-      await cubit.showOnHomeScreen('Dec 2026', <String>['Milk']);
+      const list = HomeScreenList(
+        title: 'Dec 2026',
+        items: <HomeScreenItem>[
+          HomeScreenItem(
+            id: 'milk',
+            text: 'Milk',
+            tick: 'Tick off Milk',
+            menu: 'More for Milk',
+          ),
+        ],
+        empty: 'Nothing left to find',
+        emptyHint: 'Tap the microphone to add something',
+      );
 
-      expect(homeScreen.shown.single.$1, 'Dec 2026');
-      expect(homeScreen.shown.single.$2, <String>['Milk']);
+      await cubit.showOnHomeScreen(list);
+
+      expect(homeScreen.shown, <HomeScreenList>[list]);
       await cubit.close();
+    });
+
+    test('ticks off what was ticked on the home screen widget', () async {
+      await seedMilk();
+      final cubit = trip();
+      homeScreen.ticked.add('milk');
+
+      await cubit.tickWhatWasTickedOnHomeScreen();
+
+      expect(cubit.state.items.single.status, ItemStatus.inBasket);
+      expect(homeScreen.ticked, isEmpty);
+      await cubit.close();
+    });
+
+    test('keeps on the widget what it could not tick off yet', () async {
+      await seedMilk();
+      final cubit = trip();
+      await cubit.load();
+      homeScreen.ticked.add('milk');
+      lists.writeFailure = StateError('database closed');
+
+      await expectLater(
+        cubit.tickWhatWasTickedOnHomeScreen(),
+        throwsStateError,
+      );
+
+      expect(homeScreen.ticked, <String>['milk']);
+      lists.writeFailure = null;
+      await cubit.close();
+    });
+
+    test('skips what was ticked on the home screen but is gone', () async {
+      await seedMilk();
+      final cubit = trip();
+      homeScreen.ticked.addAll(<String>['bread', 'milk']);
+
+      await cubit.tickWhatWasTickedOnHomeScreen();
+
+      expect(cubit.state.items.single.status, ItemStatus.inBasket);
+      await cubit.close();
+    });
+
+    test('hands over the item opened from the home screen widget', () {
+      final opened = <Id<ShoppingItem>>[];
+      trip().openFromHomeScreen(opened.add);
+
+      homeScreen.open('milk');
+
+      expect(opened, <Id<ShoppingItem>>[Id<ShoppingItem>('milk')]);
     });
 
     test("starts listening from the home screen widget's microphone", () async {

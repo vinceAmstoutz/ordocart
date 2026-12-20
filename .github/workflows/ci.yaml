@@ -441,8 +441,9 @@ jobs:
         run: bash tool/check_no_internet_permission.sh apps/mobile/build/app/outputs/bundle/release/app-release.aab
       # The home screen widget is drawn by Kotlin, tested on the JVM against
       # Robolectric's Android. The build above wrote the Gradle wrapper.
-      # verifyRoborazziDebug runs every test and fails when the shortcut icon
-      # no longer looks like its screenshot in app/src/test/screenshots.
+      # verifyRoborazziDebug runs every test and fails when the widget or the
+      # shortcut icon no longer looks like its screenshots in
+      # app/src/test/screenshots.
       - name: Test the home screen widget
         working-directory: apps/mobile/android
         run: ./gradlew :app:verifyRoborazziDebug --console=plain

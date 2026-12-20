@@ -75,8 +75,11 @@
   "shareList": "Partager la liste",
   "addNote": "Ajouter une note",
   "note": "Note",
+  "tripFinished": "Courses terminées",
+  "tickOffOnWidget": "Cocher {item}",
+  "moreForOnWidget": "Plus pour {item}",
+  "widgetEmptyHint": "Touchez le micro pour ajouter un article",
   "pastLists": "Listes passées",
   "shopAgain": "Racheter",
-  "noPastLists": "Aucune course terminée pour l’instant",
-  "tripFinished": "Courses terminées"
+  "noPastLists": "Aucune course terminée pour l’instant"
 }
