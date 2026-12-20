@@ -12,11 +12,11 @@ void main() {
     calls = <MethodCall>[];
     const channel = MethodChannel('flutter_tts');
     final messenger =
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(channel, (call) async {
-      calls.add(call);
-      return 1;
-    });
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          ..setMockMethodCallHandler(channel, (call) async {
+            calls.add(call);
+            return 1;
+          });
     addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
   });
 
