@@ -5,7 +5,8 @@ import 'package:application/src/usecases/open_lists.dart';
 import 'package:domain/domain.dart';
 
 /// Does what the shopper says: adds what they name, unless they say to
-/// remove it, "remove the milk", or that they found it, "got the bread".
+/// remove it, "remove the milk", that they found it, "got the bread", or to
+/// untick it, "untick the eggs".
 class ObeySpokenCommand {
   /// Creates the use case; what is said without a command goes to [_add].
   const new({
@@ -40,9 +41,11 @@ class ObeySpokenCommand {
           .where((item) => item.label.namesSameAs(thing.label))
           .firstOrNull;
       if (match == null) continue;
-      list = command.intent == SpokenIntent.remove
-          ? list.remove(match.id)
-          : list.pickUp(match.id);
+      list = switch (command.intent) {
+        SpokenIntent.remove => list.remove(match.id),
+        SpokenIntent.reconsider => list.reconsider(match.id),
+        _ => list.pickUp(match.id),
+      };
     }
     await _lists.save(list);
   }

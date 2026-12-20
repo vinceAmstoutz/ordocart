@@ -12,6 +12,9 @@ enum SpokenIntent {
 
   /// Tick them off: they are in the basket.
   pickUp,
+
+  /// Untick them: they are back among the things to find.
+  reconsider,
 }
 
 /// What was said, read as an intent and the things it is about.
@@ -33,6 +36,8 @@ final class SpokenCommand {
         ? SpokenIntent.remove
         : lexicon.pickUps.contains(command)
         ? SpokenIntent.pickUp
+        : lexicon.reconsiders.contains(command)
+        ? SpokenIntent.reconsider
         : null;
     if (intent != null) {
       return SpokenCommand(

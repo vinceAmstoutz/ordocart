@@ -92,5 +92,23 @@ void main() {
         SpokenIntent.pickUp,
       );
     });
+
+    test('reads an untick and what it unticks', () {
+      final command = _read('untick the milk');
+
+      expect(command.intent, SpokenIntent.reconsider);
+      expect(command.utterance.text, 'the milk');
+    });
+
+    test('reads an untick in french and spanish', () {
+      expect(
+        _read('décoche le lait', SpokenLanguage.french).intent,
+        SpokenIntent.reconsider,
+      );
+      expect(
+        _read('desmarca la leche', SpokenLanguage.spanish).intent,
+        SpokenIntent.reconsider,
+      );
+    });
   });
 }
