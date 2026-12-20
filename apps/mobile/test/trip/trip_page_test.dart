@@ -800,6 +800,20 @@ void main() {
       expect(find.text('Milk'), findsOneWidget);
     });
 
+    testWidgets('stops offering to put an item back after a few seconds', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      await tapMicrophone(tester);
+      await tester.drag(find.text('Milk'), const Offset(-600, 0));
+      await tester.pumpAndSettle();
+
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Undo'), findsNothing);
+    });
+
     testWidgets('carries an item swiped to the right to the next list', (
       tester,
     ) async {
