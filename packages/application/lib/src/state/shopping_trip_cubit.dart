@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:application/src/ports/clock.dart';
 import 'package:application/src/ports/home_screen_widget.dart';
 import 'package:application/src/ports/id_factory.dart';
 import 'package:application/src/ports/launcher_shortcuts.dart';
+import 'package:application/src/ports/screen_wake.dart';
 import 'package:application/src/ports/section_memory.dart';
 import 'package:application/src/ports/shared_texts.dart';
 import 'package:application/src/ports/shopping_list_repository.dart';
@@ -47,6 +50,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     required this._sharing,
     required this._homeScreen,
     required this._shares,
+    required this._screen,
   }) : _lists = lists,
        _layouts = layouts,
        _closeTrip = CloseTrip(
@@ -118,6 +122,24 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   final TextSharing _sharing;
   final HomeScreenWidget _homeScreen;
   final SharedTexts _shares;
+  final ScreenWake _screen;
+
+  /// Whether the screen is kept on: while shopping, from the first item in
+  /// the basket until nothing is left to find.
+  var _awake = false;
+
+  @override
+  void onChange(Change<TripState> change) {
+    super.onChange(change);
+    final items = change.nextState.items;
+    final shopping =
+        items.any((item) => item.status == ItemStatus.inBasket) &&
+        items.any((item) => item.status == ItemStatus.pending);
+    if (shopping == _awake) return;
+    _awake = shopping;
+    unawaited(_screen.keepAwake(awake: shopping));
+  }
+
   final WalkTheList _walk;
   final OpenList _openList;
   final ObeySpokenCommand _obey;

@@ -7,6 +7,7 @@ import 'package:ordocart/bootstrap/composition_root.dart';
 
 import 'offered_shares.dart';
 import 'recorded_home_screen.dart';
+import 'recorded_screen.dart';
 import 'recorded_sharing.dart';
 import 'recorded_shortcuts.dart';
 import 'scripted_speech.dart';
@@ -20,6 +21,7 @@ Future<CompositionRoot> pumpShoppingApp(
   RecordedSharing? sharing,
   RecordedHomeScreen? homeScreen,
   OfferedShares? shares,
+  RecordedScreen? screen,
   Locale deviceLocale = const Locale('en', 'US'),
   DateTime? today,
   bool firstStart = false,
@@ -31,6 +33,7 @@ Future<CompositionRoot> pumpShoppingApp(
     sharing: sharing ?? RecordedSharing(),
     homeScreen: homeScreen ?? RecordedHomeScreen(),
     shares: shares ?? OfferedShares(),
+    screen: screen ?? RecordedScreen(),
     clock: StoppedClock(today ?? DateTime(2026, 12, 14)),
   );
   addTearDown(root.dispose);

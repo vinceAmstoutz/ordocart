@@ -16,6 +16,7 @@ final class CompositionRoot {
     required this.sharing,
     required this.homeScreen,
     required this.shares,
+    required this.screen,
     required this.clock,
   }) : _database = database,
        lists = DriftShoppingLists(database),
@@ -33,6 +34,7 @@ final class CompositionRoot {
         sharing: DeviceTextSharing(),
         homeScreen: DeviceHomeScreenWidget(),
         shares: DeviceSharedTexts(),
+        screen: DeviceScreenWake(),
         clock: SystemClock(),
       );
 
@@ -52,6 +54,9 @@ final class CompositionRoot {
 
   /// Text other apps share to this one.
   final SharedTexts shares;
+
+  /// The screen, kept on while shopping.
+  final ScreenWake screen;
 
   /// The time of day.
   final Clock clock;
@@ -87,6 +92,7 @@ final class CompositionRoot {
     sharing: sharing,
     homeScreen: homeScreen,
     shares: shares,
+    screen: screen,
   );
 
   /// The shops the shopper has mapped.

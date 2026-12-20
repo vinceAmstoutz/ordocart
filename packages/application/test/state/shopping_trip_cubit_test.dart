@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:application/application.dart';
+import 'package:bloc/bloc.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
@@ -15,6 +16,7 @@ void main() {
   late RecordedSharing sharing;
   late RecordedHomeScreen homeScreen;
   late OfferedShares shares;
+  late RecordedScreen screen;
 
   setUp(() {
     lists = InMemoryShoppingLists();
@@ -24,6 +26,7 @@ void main() {
     sharing = RecordedSharing();
     homeScreen = RecordedHomeScreen();
     shares = OfferedShares();
+    screen = RecordedScreen();
   });
 
   ShoppingTripCubit trip() => ShoppingTripCubit(
@@ -40,6 +43,7 @@ void main() {
     sharing: sharing,
     homeScreen: homeScreen,
     shares: shares,
+    screen: screen,
   );
 
   Future<void> seedMilk() => lists.save(
@@ -261,6 +265,57 @@ void main() {
             .having((state) => state.list, 'list', isNull),
       ],
     );
+
+    test('keeps the screen on from the first item in the basket', () async {
+      await seedMilkAndBread();
+      final cubit = trip();
+      await pumpEventQueue();
+
+      await cubit.pickUp(Id<ShoppingItem>('milk'));
+      await pumpEventQueue();
+
+      expect(screen.requests, <bool>[true]);
+      await cubit.close();
+    });
+
+    test('lets the screen sleep once nothing is left to find', () async {
+      await seedMilkAndBread();
+      final cubit = trip();
+      await pumpEventQueue();
+
+      await cubit.pickUp(Id<ShoppingItem>('milk'));
+      await cubit.pickUp(Id<ShoppingItem>('bread'));
+      await pumpEventQueue();
+
+      expect(screen.requests, <bool>[true, false]);
+      await cubit.close();
+    });
+
+    test('lets the screen sleep once the basket is emptied again', () async {
+      await seedMilkAndBread();
+      final cubit = trip();
+      await pumpEventQueue();
+
+      await cubit.pickUp(Id<ShoppingItem>('milk'));
+      await cubit.reconsider(Id<ShoppingItem>('milk'));
+      await pumpEventQueue();
+
+      expect(screen.requests, <bool>[true, false]);
+      await cubit.close();
+    });
+
+    test('still tells the bloc observer what changed', () async {
+      final observer = _RecordingObserver();
+      Bloc.observer = observer;
+      addTearDown(() => Bloc.observer = const _SilentObserver());
+      await seedMilk();
+      final cubit = trip();
+
+      await cubit.pickUp(Id<ShoppingItem>('milk'));
+
+      expect(observer.changes, isNotEmpty);
+      await cubit.close();
+    });
 
     test('keeps both of two items ticked off at once', () async {
       await seedMilkAndBread();
@@ -628,4 +683,20 @@ void main() {
       ],
     );
   });
+}
+
+/// A bloc observer that keeps every change it is told about.
+class _RecordingObserver extends BlocObserver {
+  final List<Change<Object?>> changes = <Change<Object?>>[];
+
+  @override
+  void onChange(BlocBase<Object?> bloc, Change<Object?> change) {
+    super.onChange(bloc, change);
+    changes.add(change);
+  }
+}
+
+/// The observer blocs have when nobody watches them.
+class _SilentObserver extends BlocObserver {
+  const new();
 }

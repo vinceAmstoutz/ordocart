@@ -8,6 +8,7 @@ import 'package:ordocart/trip/shop_switcher.dart';
 
 import '../support/harness.dart';
 import '../support/recorded_home_screen.dart';
+import '../support/recorded_screen.dart';
 import '../support/recorded_sharing.dart';
 import '../support/recorded_shortcuts.dart';
 import '../support/scripted_speech.dart';
@@ -658,6 +659,22 @@ void main() {
         isSemantics(label: 'Milk', hasCheckedState: true),
       );
       semantics.dispose();
+    });
+
+    testWidgets('keeps the screen on once shopping has started', (
+      tester,
+    ) async {
+      final screen = RecordedScreen();
+      await pumpShoppingApp(
+        tester,
+        speech: ScriptedSpeech()..heard = 'milk and bread',
+        screen: screen,
+      );
+      await tapMicrophone(tester);
+
+      await tester.tapAndSettle(find.byType(Checkbox).first);
+
+      expect(screen.awake, isTrue);
     });
 
     testWidgets('offers a new list once everything is in the basket', (
