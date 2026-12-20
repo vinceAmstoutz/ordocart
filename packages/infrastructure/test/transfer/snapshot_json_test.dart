@@ -96,6 +96,23 @@ void main() {
       ('JSON of another shape', '[1, 2]'),
       ('a file of another version', '{"version": 2, "shops": [], "lists": []}'),
       ('a file missing its lists', '{"version": 1, "shops": []}'),
+      (
+        'a shop without an id',
+        '{"version": 1, "lists": [], '
+            '"shops": [{"id": "", "name": "Market", "sections": []}]}',
+      ),
+      (
+        'a list of a thirteenth month',
+        '{"version": 1, "shops": [], "lists": [{"id": "l1", '
+            '"status": "open", "month": 13, "year": 2026, "items": []}]}',
+      ),
+      (
+        'an item wanted zero times',
+        '{"version": 1, "shops": [], "lists": [{"id": "l1", '
+            '"status": "open", "month": 12, "year": 2026, "items": [{"id": '
+            '"i1", "label": "milk", "amount": 0, "unit": "piece", '
+            '"status": "pending"}]}]}',
+      ),
     ]) {
       test('refuses $kind', () {
         expect(() => SnapshotJson.decode(text), throwsFormatException);
