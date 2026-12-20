@@ -31,7 +31,10 @@ final class SpokenCommand {
     final words = said.text.trim().split(RegExp(r'\s+'));
     // "can you remove": the asking words before the command are skipped.
     final asking = words.takeWhile(lexicon.asks).length;
-    final command = asking < words.length ? words[asking].toLowerCase() : null;
+    // "Coche, le lait": the recogniser may punctuate after the command.
+    final command = asking < words.length
+        ? words[asking].toLowerCase().replaceAll(RegExp(r'[,.;:!?]+$'), '')
+        : null;
     final intent = lexicon.removals.contains(command)
         ? SpokenIntent.remove
         : lexicon.pickUps.contains(command)
