@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordocart/shop/aisle_picker.dart';
 import 'package:ordocart/shop/shop_picker.dart';
+import 'package:ordocart/trip/basket_progress.dart';
 import 'package:ordocart/trip/shop_switcher.dart';
 
 import '../support/harness.dart';
@@ -23,6 +24,39 @@ void main() {
       expect(
         find.text('Tap the microphone and say what you need.'),
         findsOneWidget,
+      );
+    });
+
+    testWidgets('leaves the items their room at the usual font size', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester);
+
+      final header = tester.widget<AppBar>(find.byType(AppBar)).bottom!;
+
+      expect(header.preferredSize.height, BasketProgress.size + 20);
+    });
+
+    testWidgets('lines the basket ring up with the list name in large text', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      await tester.tapAndSettle(find.byTooltip('Shop map'));
+      await createShop(tester, 'Market');
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tapMicrophone(tester);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpAndSettle();
+
+      final title = find.byWidgetPredicate(
+        (widget) => widget is Text && widget.style?.fontSize == 30,
+      );
+
+      expect(
+        tester.getCenter(find.byType(BasketProgress)).dy,
+        moreOrLessEquals(tester.getCenter(title).dy, epsilon: 1),
       );
     });
 

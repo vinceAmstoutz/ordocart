@@ -76,5 +76,8 @@
   "tripFinished": "Compra terminada",
   "tickOffOnWidget": "Marcar {item}",
   "moreForOnWidget": "Más para {item}",
-  "widgetEmptyHint": "Toca el micrófono para añadir algo"
+  "widgetEmptyHint": "Toca el micrófono para añadir algo",
+  "pastLists": "Listas anteriores",
+  "shopAgain": "Volver a comprar",
+  "noPastLists": "Aún no hay compras terminadas"
 }
