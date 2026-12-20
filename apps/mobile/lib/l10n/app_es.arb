@@ -72,5 +72,7 @@
   "basketProgress": "{inBasket} de {total} en la cesta",
   "removedItem": "Eliminado: {item}",
   "undo": "Deshacer",
-  "shareList": "Compartir la lista"
+  "shareList": "Compartir la lista",
+  "addNote": "Añadir una nota",
+  "note": "Nota"
 }

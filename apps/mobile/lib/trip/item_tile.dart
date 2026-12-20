@@ -101,15 +101,23 @@ class ItemTile extends StatelessWidget {
                 ticked! ? trip.pickUp(item.id) : trip.reconsider(item.id),
           ),
           title: Text(strings.itemTitle(item)),
-          subtitle: item.status == ItemStatus.unavailable
-              ? Text(strings.notStocked)
-              : null,
+          subtitle: switch ([
+            if (item.status == ItemStatus.unavailable) strings.notStocked,
+            ?item.note,
+          ]) {
+            [] => null,
+            final lines => Text(lines.join(' · ')),
+          },
           trailing: PopupMenuButton<VoidCallback>(
             onSelected: (action) => action(),
             itemBuilder: (context) => [
               PopupMenuItem(
                 value: () => _correct(context),
                 child: Text(strings.edit),
+              ),
+              PopupMenuItem(
+                value: () => _note(context),
+                child: Text(strings.addNote),
               ),
               PopupMenuItem(
                 enabled: shop != null,
@@ -169,6 +177,21 @@ class ItemTile extends StatelessWidget {
       initialText: strings.itemText(item),
     );
     if (typed != null) await trip.correct(item.id, typed, language);
+  }
+
+  Future<void> _note(BuildContext context) async {
+    final trip = context.read<ShoppingTripCubit>();
+    final strings = AppLocalizations.of(context);
+    final typed = await TextPrompt.ask(
+      context,
+      title: strings.addNote,
+      fieldLabel: strings.note,
+      confirmLabel: strings.save,
+      // A blank note clears the one there was.
+      read: (text) => text,
+      initialText: item.note ?? '',
+    );
+    if (typed != null) await trip.note(item.id, typed);
   }
 
   Future<void> _moveToShop(

@@ -201,5 +201,7 @@
     }
   },
   "undo": "Undo",
-  "shareList": "Share the list"
+  "shareList": "Share the list",
+  "addNote": "Add a note",
+  "note": "Note"
 }
