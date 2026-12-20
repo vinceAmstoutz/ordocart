@@ -16,6 +16,14 @@ void main() {
       );
     });
 
+    test('leaves out a box behind a bullet, as in a Markdown checklist', () {
+      expect(SharedList.of('- [ ] milk\n- [x] eggs\n* [ ] rice').items, <String>[
+        'milk',
+        'eggs',
+        'rice',
+      ]);
+    });
+
     test('keeps an amount that is not a number of the list', () {
       expect(SharedList.of('2 bread').items, <String>['2 bread']);
     });
