@@ -14,6 +14,7 @@ void main() {
   late RecordedShortcuts shortcuts;
   late RecordedSharing sharing;
   late RecordedHomeScreen homeScreen;
+  late RecordedScreen screen;
 
   setUp(() {
     lists = InMemoryShoppingLists();
@@ -22,6 +23,7 @@ void main() {
     shortcuts = RecordedShortcuts();
     sharing = RecordedSharing();
     homeScreen = RecordedHomeScreen();
+    screen = RecordedScreen();
   });
 
   ShoppingTripCubit trip() => ShoppingTripCubit(
@@ -37,6 +39,7 @@ void main() {
     shortcuts: shortcuts,
     sharing: sharing,
     homeScreen: homeScreen,
+    screen: screen,
   );
 
   Future<void> seedMilk() => lists.save(
@@ -258,6 +261,40 @@ void main() {
             .having((state) => state.list, 'list', isNull),
       ],
     );
+
+    test('keeps the screen on from the first item in the basket', () async {
+      await seedMilkAndBread();
+      final cubit = trip();
+      await pumpEventQueue();
+
+      await cubit.pickUp(Id<ShoppingItem>('milk'));
+      await pumpEventQueue();
+
+      expect(screen.requests, <bool>[true]);
+      await cubit.close();
+    });
+
+    test('lets the screen sleep once nothing is left to find', () async {
+      await seedMilkAndBread();
+      final cubit = trip();
+      await pumpEventQueue();
+
+      await cubit.pickUp(Id<ShoppingItem>('milk'));
+      await cubit.pickUp(Id<ShoppingItem>('bread'));
+      await pumpEventQueue();
+
+      expect(screen.requests, <bool>[true, false]);
+      await cubit.close();
+    });
+
+    test('leaves the screen alone before anything is in the basket', () async {
+      await seedMilkAndBread();
+      final cubit = trip();
+      await pumpEventQueue();
+
+      expect(screen.requests, isEmpty);
+      await cubit.close();
+    });
 
     test('keeps both of two items ticked off at once', () async {
       await seedMilkAndBread();
