@@ -13,6 +13,7 @@ import 'package:ordocart/trip/aisle_card.dart';
 import 'package:ordocart/trip/all_in_basket.dart';
 import 'package:ordocart/trip/basket_progress.dart';
 import 'package:ordocart/trip/carried_item.dart';
+import 'package:ordocart/trip/finish_trip.dart';
 import 'package:ordocart/trip/item_title.dart';
 import 'package:ordocart/trip/list_title.dart';
 import 'package:ordocart/trip/past_lists_page.dart';
@@ -235,7 +236,6 @@ class TripPage extends StatelessWidget {
   /// Ends the trip, once the shopper agreed to drop what is still to be
   /// found: it is not carried to the next list.
   Future<void> _finish(BuildContext context, ShoppingList list) async {
-    final trip = context.read<ShoppingTripCubit>();
     final dropped = list.items
         .where((item) => item.status == ItemStatus.pending)
         .length;
@@ -258,9 +258,9 @@ class TripPage extends StatelessWidget {
           ],
         ),
       );
-      if (confirmed != true) return;
+      if (confirmed != true || !context.mounted) return;
     }
-    await trip.finish();
+    await finishTrip(context);
   }
 
   Future<void> _rename(BuildContext context, ShoppingList list) async {

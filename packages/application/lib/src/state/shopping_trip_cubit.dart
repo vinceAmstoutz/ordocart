@@ -29,6 +29,7 @@ import 'package:application/src/usecases/put_item_back.dart';
 import 'package:application/src/usecases/reconsider_item.dart';
 import 'package:application/src/usecases/remove_item.dart';
 import 'package:application/src/usecases/rename_list.dart';
+import 'package:application/src/usecases/reopen_trip.dart';
 import 'package:application/src/usecases/shop_again.dart';
 import 'package:application/src/usecases/suggest_items.dart';
 import 'package:application/src/usecases/walk_the_list.dart';
@@ -89,6 +90,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
        ),
        _remove = RemoveItem(lists: lists),
        _putBack = PutItemBack(lists: lists),
+       _reopen = ReopenTrip(lists: lists),
        _suggest = SuggestItems(lists: lists),
        _past = PastLists(lists: lists),
        _shopAgain = ShopAgain(
@@ -158,6 +160,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   final FileUnfiledItems _fileUnfiled;
   final RemoveItem _remove;
   final PutItemBack _putBack;
+  final ReopenTrip _reopen;
   final SuggestItems _suggest;
   final PastLists _past;
   final ShopAgain _shopAgain;
@@ -329,9 +332,16 @@ final class ShoppingTripCubit extends Cubit<TripState> {
       });
 
   /// Ends the trip: the list is closed and whatever the shop lacked is
-  /// carried to a new one.
-  Future<void> finish() => _serial.run(() async {
-    await _closeTrip();
+  /// carried to a new one. Returns what was done, for [reopen] to undo it.
+  Future<FinishedTrip> finish() => _serial.run(() async {
+    final trip = await _closeTrip();
+    await load();
+    return trip;
+  });
+
+  /// Undoes finishing [trip]: its list is open again, as it was.
+  Future<void> reopen(FinishedTrip trip) => _serial.run(() async {
+    await _reopen(trip);
     await load();
   });
 

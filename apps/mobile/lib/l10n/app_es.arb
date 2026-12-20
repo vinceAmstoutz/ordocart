@@ -75,5 +75,6 @@
   "shareList": "Compartir la lista",
   "pastLists": "Listas anteriores",
   "shopAgain": "Volver a comprar",
-  "noPastLists": "Aún no hay compras terminadas"
+  "noPastLists": "Aún no hay compras terminadas",
+  "tripFinished": "Compra terminada"
 }

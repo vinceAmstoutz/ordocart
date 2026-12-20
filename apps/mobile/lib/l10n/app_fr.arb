@@ -75,5 +75,6 @@
   "shareList": "Partager la liste",
   "pastLists": "Listes passées",
   "shopAgain": "Racheter",
-  "noPastLists": "Aucune course terminée pour l’instant"
+  "noPastLists": "Aucune course terminée pour l’instant",
+  "tripFinished": "Courses terminées"
 }
