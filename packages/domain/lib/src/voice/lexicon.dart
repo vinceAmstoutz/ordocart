@@ -96,7 +96,7 @@ class Lexicon {
   _byLanguage = <SpokenLanguage, Lexicon>{
     SpokenLanguage.english: Lexicon(
       removals: <String>{'remove', 'delete'},
-      pickUps: <String>{'got', 'found'},
+      pickUps: <String>{'got', 'found', 'tick', 'check'},
       conjunctions: <String>{'and', 'plus'},
       lists: <String>{'list'},
       destinations: <String>{'to'},
@@ -314,7 +314,7 @@ class Lexicon {
     ),
     SpokenLanguage.spanish: Lexicon(
       removals: <String>{'quita', 'borra', 'elimina'},
-      pickUps: <String>{'cogí', 'compré', 'encontré'},
+      pickUps: <String>{'cogí', 'compré', 'encontré', 'marca', 'marcar'},
       conjunctions: <String>{'y', 'e'},
       lists: <String>{'lista'},
       destinations: <String>{'a'},
