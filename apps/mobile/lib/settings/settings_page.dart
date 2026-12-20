@@ -70,8 +70,34 @@ class SettingsPage extends StatelessWidget {
             title: Text(strings.exportEverything),
             onTap: () => context.read<TransferCubit>().export(),
           ),
+          ListTile(
+            leading: const Icon(Icons.download),
+            title: Text(strings.importEverything),
+            onTap: () => _import(context),
+          ),
         ],
       ),
+    );
+  }
+
+  /// Adds the lists and shops of a file, then shows them and says how many.
+  Future<void> _import(BuildContext context) async {
+    final strings = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final trip = context.read<ShoppingTripCubit>();
+    final shop = context.read<ShopCubit>();
+    final Imported? imported;
+    try {
+      imported = await context.read<TransferCubit>().import();
+    } on FormatException {
+      messenger.showSnackBar(SnackBar(content: Text(strings.notAnExport)));
+      return;
+    }
+    if (imported == null) return;
+    await trip.load();
+    await shop.load();
+    messenger.showSnackBar(
+      SnackBar(content: Text(strings.imported(imported.lists, imported.shops))),
     );
   }
 }

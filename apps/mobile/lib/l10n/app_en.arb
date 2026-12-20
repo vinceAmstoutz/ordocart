@@ -202,5 +202,19 @@
   },
   "undo": "Undo",
   "shareList": "Share the list",
-  "exportEverything": "Export lists and shops"
+  "exportEverything": "Export lists and shops",
+  "importEverything": "Import lists and shops",
+  "imported": "Added {lists, plural, =1{1 list} other{{lists} lists}} and {shops, plural, =1{1 shop} other{{shops} shops}}",
+  "@imported": {
+    "description": "Shown after a file is imported: how many lists and shops it added.",
+    "placeholders": {
+      "lists": {
+        "type": "int"
+      },
+      "shops": {
+        "type": "int"
+      }
+    }
+  },
+  "notAnExport": "This file was not saved by OrdoCart"
 }
