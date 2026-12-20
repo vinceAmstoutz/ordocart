@@ -81,5 +81,16 @@ void main() {
       expect(command.intent, SpokenIntent.pickUp);
       expect(command.utterance.text, 'le lait');
     });
+
+    test('reads a tick in english', () {
+      expect(_read('tick the milk').intent, SpokenIntent.pickUp);
+    });
+
+    test('reads a tick in spanish', () {
+      expect(
+        _read('marca la leche', SpokenLanguage.spanish).intent,
+        SpokenIntent.pickUp,
+      );
+    });
   });
 }
