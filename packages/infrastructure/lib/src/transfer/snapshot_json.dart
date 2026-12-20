@@ -31,6 +31,9 @@ abstract final class SnapshotJson {
       );
     } on FormatException {
       rethrow;
+      // A value the domain refuses, such as a blank name or a zero amount.
+    } on Exception {
+      throw const FormatException('Not an OrdoCart file');
       // A file of the wrong shape fails a cast or a lookup somewhere in it.
       // ignore: avoid_catching_errors
     } on Error {
