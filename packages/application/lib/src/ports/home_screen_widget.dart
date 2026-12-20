@@ -14,6 +14,10 @@ abstract interface class HomeScreenWidget implements LauncherShortcuts {
   /// The ids of what the shopper ticked on the widget since last asked,
   /// oldest first, each handed over once.
   Future<List<String>> takeTicked();
+
+  /// Forgets that [ids] were ticked on the widget, keeping any box ticked
+  /// since.
+  Future<void> forgetTicked(List<String> ids);
 }
 
 /// What the home screen widget shows, worded in the app's language.

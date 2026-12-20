@@ -26,6 +26,10 @@ class RecordedHomeScreen implements HomeScreenWidget {
     return taken;
   }
 
+  @override
+  Future<void> forgetTicked(List<String> ids) async =>
+      ticked.removeWhere(ids.contains);
+
   void Function(String id)? _onOpened;
 
   @override

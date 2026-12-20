@@ -44,6 +44,18 @@ class DeviceHomeScreenWidget implements HomeScreenWidget {
     return (jsonDecode(ticked) as List<Object?>).cast<String>();
   }
 
+  @override
+  Future<void> forgetTicked(List<String> ids) async {
+    // Read again: a box may have been ticked since the app took the others.
+    final ticked = await HomeWidget.getWidgetData<String>(_ticked);
+    final left = (jsonDecode(ticked ?? '[]') as List<Object?>).cast<String>()
+      ..removeWhere(ids.contains);
+    await HomeWidget.saveWidgetData<String>(
+      _ticked,
+      left.isEmpty ? null : jsonEncode(left),
+    );
+  }
+
   /// Where an item's menu leads: `ordocart://item/<id>`.
   static const _item = 'item';
 
