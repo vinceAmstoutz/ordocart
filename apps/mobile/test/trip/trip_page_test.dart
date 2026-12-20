@@ -60,6 +60,15 @@ void main() {
       );
     });
 
+    testWidgets('names the microphone for everything it can be told', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester);
+
+      expect(find.widgetWithIcon(FilledButton, Icons.mic), findsOneWidget);
+      expect(find.text('Speak'), findsOneWidget);
+    });
+
     testWidgets('lists what the shopper says into the microphone', (
       tester,
     ) async {
