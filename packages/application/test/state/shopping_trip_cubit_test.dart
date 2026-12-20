@@ -613,6 +613,16 @@ void main() {
       await cubit.close();
     });
 
+    test('lists a typed question about what is left as it was typed', () async {
+      final cubit = trip()..whatIsLeft = (left) => 'Left';
+
+      await cubit.type("What's left?", SpokenLocale.englishUk);
+
+      expect(speaker.said, isEmpty);
+      expect(cubit.state.items, hasLength(1));
+      await cubit.close();
+    });
+
     test('hands what the shopper shares to the share sheet', () async {
       await trip().share('Dec 2026\n- Milk');
 
