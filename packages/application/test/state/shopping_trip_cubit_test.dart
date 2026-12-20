@@ -533,6 +533,29 @@ void main() {
       await cubit.close();
     });
 
+    test('reads what is shared in the language last given', () async {
+      final cubit = trip()
+        ..acceptShares(SpokenLocale.englishUs, ready: () async => true)
+        ..acceptShares(SpokenLocale.frenchFrance, ready: () async => true);
+
+      shares.share('- deux pommes');
+      await pumpEventQueue();
+
+      expect(cubit.state.items.single.label, ItemLabel('pommes'));
+      await cubit.close();
+    });
+
+    test('puts nothing on the list for a share of blank lines', () async {
+      final cubit = trip()
+        ..acceptShares(SpokenLocale.englishUs, ready: () async => true);
+
+      shares.share('-\n\n☐');
+      await pumpEventQueue();
+
+      expect(await lists.findOpen(), isEmpty);
+      await cubit.close();
+    });
+
     test('leaves out what is shared until it is ready for it', () async {
       final cubit = trip()
         ..acceptShares(SpokenLocale.englishUs, ready: () async => false);
