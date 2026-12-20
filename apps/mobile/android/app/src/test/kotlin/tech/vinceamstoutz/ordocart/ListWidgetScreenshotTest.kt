@@ -8,6 +8,8 @@ import android.os.Bundle
 import android.view.View
 import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.captureRoboImage
+import org.json.JSONArray
+import org.json.JSONObject
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -27,9 +29,25 @@ import org.robolectric.annotation.GraphicsMode
 class ListWidgetScreenshotTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
 
+    /** A French list, as the app hands it over: each item's id, text and labels. */
     private val french =
-        "Détartrant Delonghi\nPapier sulfurisé\nPain de mie\nRiz\n" +
-            "Vinaigre ménager\nCoton-tige\nBeurre"
+        JSONArray(
+            listOf(
+                "Détartrant Delonghi pour machine à café expresso",
+                "Papier sulfurisé",
+                "Pain de mie",
+                "Riz",
+                "Vinaigre ménager",
+                "Coton-tige",
+                "Beurre",
+            ).mapIndexed { index, text ->
+                JSONObject()
+                    .put("id", "id-$index")
+                    .put("text", text)
+                    .put("tick", "Cocher $text")
+                    .put("menu", "Plus pour $text")
+            },
+        ).toString()
 
     /** Draws the widget, 4 cells wide and [rows] high, once the app gave it [data]. */
     private fun capture(name: String, rows: Int, vararg data: Pair<String, String>) {
@@ -61,24 +79,24 @@ class ListWidgetScreenshotTest {
     }
 
     @Test
-    fun aList() = capture("list_widget", 3, "title" to "déc. 2026", "lines" to french)
+    fun aList() = capture("list_widget", 3, "title" to "déc. 2026", "items" to french)
 
     @Test
     fun aListLongerThanTheWidget() =
-        capture("list_widget_overflowing", 2, "title" to "déc. 2026", "lines" to french)
+        capture("list_widget_overflowing", 2, "title" to "déc. 2026", "items" to french)
 
     @Test
-    fun nothingLeftToFind() = capture("list_widget_empty", 2, "title" to "déc. 2026", "lines" to "")
+    fun nothingLeftToFind() = capture("list_widget_empty", 2, "title" to "déc. 2026", "items" to "[]")
 
     @Test
     fun aListAtNight() {
         RuntimeEnvironment.setQualifiers("+night")
-        capture("list_widget_night", 3, "title" to "déc. 2026", "lines" to french)
+        capture("list_widget_night", 3, "title" to "déc. 2026", "items" to french)
     }
 
     @Test
     fun nothingLeftToFindAtNight() {
         RuntimeEnvironment.setQualifiers("+night")
-        capture("list_widget_empty_night", 2, "title" to "déc. 2026", "lines" to "")
+        capture("list_widget_empty_night", 2, "title" to "déc. 2026", "items" to "[]")
     }
 }

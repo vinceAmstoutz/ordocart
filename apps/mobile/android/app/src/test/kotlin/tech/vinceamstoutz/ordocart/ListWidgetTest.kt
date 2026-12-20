@@ -5,8 +5,11 @@ import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.net.Uri
 import android.view.View
+import android.view.ViewGroup
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
+import org.json.JSONArray
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -32,31 +35,50 @@ class ListWidgetTest {
 
     private fun View.text(id: Int) = findViewById<TextView>(id).text.toString()
 
+    /** What the app hands over for [texts]: each one's id, its text and its labels. */
+    private fun items(vararg texts: String) =
+        JSONArray(
+            texts.mapIndexed { index, text ->
+                JSONObject()
+                    .put("id", "id-$index")
+                    .put("text", text)
+                    .put("tick", "Tick off $text")
+                    .put("menu", "More for $text")
+            },
+        ).toString()
+
     @Test
     fun showsTheTitleTheAppGaveIt() {
         assertEquals("Dec 2026", drawn("title" to "Dec 2026").text(R.id.list_widget_title))
     }
 
+    /** The text of each row the widget shows, top to bottom. */
+    private fun View.rows(): List<String> {
+        val rows = findViewById<ViewGroup>(R.id.list_widget_items)
+        return (0 until rows.childCount).map { rows.getChildAt(it).text(R.id.list_widget_item_text) }
+    }
+
     @Test
-    fun showsTheLinesTheAppGaveIt() {
-        assertEquals("Milk\nEggs", drawn("lines" to "Milk\nEggs").text(R.id.list_widget_lines))
+    fun showsARowForEachItemTheAppGaveIt() {
+        val widget = drawn("items" to items("Milk", "Eggs"))
+
+        assertEquals(listOf("Milk", "Eggs"), widget.rows())
     }
 
     @Test
     @Config(sdk = [27])
-    fun showsTheLinesOnOlderAndroids() {
-        assertEquals("Milk\nEggs", drawn("lines" to "Milk\nEggs").text(R.id.list_widget_lines))
+    fun showsTheRowsOnOlderAndroids() {
+        assertEquals(listOf("Milk", "Eggs"), drawn("items" to items("Milk", "Eggs")).rows())
     }
 
     @Test
     fun countsWhatIsLeftToFind() {
-        assertEquals("2", drawn("lines" to "Milk\nEggs").text(R.id.list_widget_count))
+        assertEquals("2", drawn("items" to items("Milk", "Eggs")).text(R.id.list_widget_count))
     }
 
     @Test
     fun saysHowManyMoreThanFitWhenTheListIsTallerThanTheWidget() {
-        val lines = (1..9).joinToString("\n") { "Item $it" }
-        drawn("lines" to lines)
+        drawn("items" to items(*Array(9) { "Item ${it + 1}" }))
         val manager = AppWidgetManager.getInstance(context)
         val id = shadowOf(manager).createWidget(ListWidget::class.java, R.layout.list_widget)
         val small = android.os.Bundle().apply { putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 200) }
@@ -65,16 +87,17 @@ class ListWidgetTest {
         manager.updateAppWidgetOptions(id, small)
         ListWidget().onAppWidgetOptionsChanged(context, manager, id, small)
 
-        val shown = shadowOf(manager).getViewFor(id).text(R.id.list_widget_lines).lines()
-        assertEquals(listOf("Item 1", "Item 2", "Item 3", "+6"), shown)
+        val widget = shadowOf(manager).getViewFor(id)
+        assertEquals(listOf("Item 1", "Item 2"), widget.rows())
+        assertEquals("+7", widget.text(R.id.list_widget_more))
     }
 
     @Test
     fun saysWhatToDoWhenNothingIsLeftToFind() {
-        val widget = drawn("lines" to "")
+        val widget = drawn("items" to items())
 
         assertEquals(View.VISIBLE, widget.findViewById<View>(R.id.list_widget_empty).visibility)
-        assertEquals(View.GONE, widget.findViewById<View>(R.id.list_widget_lines).visibility)
+        assertEquals(View.GONE, widget.findViewById<View>(R.id.list_widget_items).visibility)
         assertEquals(View.GONE, widget.findViewById<View>(R.id.list_widget_count).visibility)
     }
 
