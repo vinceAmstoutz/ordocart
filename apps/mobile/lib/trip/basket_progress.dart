@@ -35,11 +35,16 @@ class BasketProgress extends StatelessWidget {
               color: colors.primary,
               backgroundColor: colors.primaryContainer,
             ),
-            Center(
-              child: Text(
-                '$inBasket/$total',
-                style: Theme.of(context).textTheme.labelLarge
-                    ?.copyWith(fontWeight: FontWeight.w800),
+            // Shrinks to stay inside the ring at the largest font sizes.
+            Padding(
+              padding: const EdgeInsets.all(8),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  '$inBasket/$total',
+                  style: Theme.of(context).textTheme.labelLarge
+                      ?.copyWith(fontWeight: FontWeight.w800),
+                ),
               ),
             ),
           ],
