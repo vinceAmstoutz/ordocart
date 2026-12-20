@@ -213,15 +213,33 @@ class RecordedSharing implements TextSharing {
 
 /// A home screen widget that keeps what it was given instead of drawing it.
 class RecordedHomeScreen implements HomeScreenWidget {
-  /// Every title and lines shown, in order.
-  final List<(String, List<String>)> shown = <(String, List<String>)>[];
+  /// Every list shown, in order.
+  final List<HomeScreenList> shown = <HomeScreenList>[];
 
   /// What a tap on the widget's microphone does, once offered.
   void Function()? onDictate;
 
+  /// What a tap on an item's menu on the widget does, once listened to.
+  void Function(String id)? _onOpened;
+
   @override
-  Future<void> show(String title, List<String> lines) async =>
-      shown.add((title, lines));
+  void onItemOpened(void Function(String id) opened) => _onOpened = opened;
+
+  /// Taps the menu of the item [id] on the widget.
+  void open(String id) => _onOpened!(id);
+
+  /// The ids of what was ticked on the widget, not yet taken by the app.
+  final List<String> ticked = <String>[];
+
+  @override
+  Future<List<String>> takeTicked() async {
+    final taken = [...ticked];
+    ticked.clear();
+    return taken;
+  }
+
+  @override
+  Future<void> show(HomeScreenList list) async => shown.add(list);
 
   @override
   Future<void> offerDictation(String title, void Function() onDictate) async =>
