@@ -34,20 +34,25 @@ class _PastListsPageState extends State<PastListsPage> {
       appBar: AppBar(title: Text(strings.pastLists)),
       body: FutureBuilder<List<ShoppingList>>(
         future: _past,
-        builder: (context, past) => ListView(
-          children: [
-            for (final list in past.data ?? const <ShoppingList>[])
-              ListTile(
-                title: Text(strings.listTitle(list.name)),
-                subtitle: Text(list.items.map(strings.itemTitle).join(', ')),
-                trailing: IconButton(
-                  tooltip: strings.shopAgain,
-                  icon: const Icon(Icons.add_shopping_cart),
-                  onPressed: () => _shopAgain(list),
+        builder: (context, past) => switch (past.data) {
+          // Nothing to say while the past is still being read.
+          null => const SizedBox.shrink(),
+          [] => Center(child: Text(strings.noPastLists)),
+          final lists => ListView(
+            children: [
+              for (final list in lists)
+                ListTile(
+                  title: Text(strings.listTitle(list.name)),
+                  subtitle: Text(list.items.map(strings.itemTitle).join(', ')),
+                  trailing: IconButton(
+                    tooltip: strings.shopAgain,
+                    icon: const Icon(Icons.add_shopping_cart),
+                    onPressed: () => _shopAgain(list),
+                  ),
                 ),
-              ),
-          ],
-        ),
+            ],
+          ),
+        },
       ),
     );
   }

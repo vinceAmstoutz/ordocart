@@ -74,5 +74,6 @@
   "undo": "Deshacer",
   "shareList": "Compartir la lista",
   "pastLists": "Listas anteriores",
-  "shopAgain": "Volver a comprar"
+  "shopAgain": "Volver a comprar",
+  "noPastLists": "Aún no hay compras terminadas"
 }

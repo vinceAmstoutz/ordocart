@@ -74,5 +74,6 @@
   "undo": "Rückgängig",
   "shareList": "Liste teilen",
   "pastLists": "Frühere Listen",
-  "shopAgain": "Erneut einkaufen"
+  "shopAgain": "Erneut einkaufen",
+  "noPastLists": "Noch kein Einkauf abgeschlossen"
 }

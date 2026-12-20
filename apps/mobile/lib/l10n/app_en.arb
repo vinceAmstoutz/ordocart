@@ -203,5 +203,6 @@
   "undo": "Undo",
   "shareList": "Share the list",
   "pastLists": "Past lists",
-  "shopAgain": "Shop again"
+  "shopAgain": "Shop again",
+  "noPastLists": "No finished trips yet"
 }

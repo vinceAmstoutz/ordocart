@@ -74,5 +74,6 @@
   "undo": "Annuler",
   "shareList": "Partager la liste",
   "pastLists": "Listes passées",
-  "shopAgain": "Racheter"
+  "shopAgain": "Racheter",
+  "noPastLists": "Aucune course terminée pour l’instant"
 }
