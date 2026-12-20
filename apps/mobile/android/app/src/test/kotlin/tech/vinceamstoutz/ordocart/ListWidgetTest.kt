@@ -86,6 +86,17 @@ class ListWidgetTest {
     }
 
     @Test
+    fun opensTheAppOnAnItemWhenItsMenuIsTapped() {
+        val rows = drawn("items" to items("Milk", "Eggs")).findViewById<ViewGroup>(R.id.list_widget_items)
+
+        rows.getChildAt(1).findViewById<View>(R.id.list_widget_item_menu).performClick()
+
+        val opened = shadowOf(context as Application).nextStartedActivity
+        assertEquals(MainActivity::class.java.name, opened.component?.className)
+        assertEquals(Uri.parse("ordocart://item/id-1"), opened.data)
+    }
+
+    @Test
     fun countsWhatIsLeftToFind() {
         assertEquals("2", drawn("items" to items("Milk", "Eggs")).text(R.id.list_widget_count))
     }
