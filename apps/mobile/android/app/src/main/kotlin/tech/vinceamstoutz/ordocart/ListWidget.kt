@@ -80,6 +80,10 @@ class ListWidget : HomeWidgetProvider() {
             R.id.list_widget_empty,
             if (items.isEmpty()) View.VISIBLE else View.GONE,
         )
+        // In the app's language, which may not be the device's: until the app
+        // says, the layout's own words are the device's.
+        widgetData.getString("empty", null)?.let { views.setTextViewText(R.id.list_widget_empty_text, it) }
+        widgetData.getString("emptyHint", null)?.let { views.setTextViewText(R.id.list_widget_empty_hint, it) }
         // Read out by a screen reader in the app's language, which may not be
         // the device's: the layout's own name is the device's.
         widgetData.getString("speak", null)?.let {

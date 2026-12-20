@@ -85,6 +85,7 @@
             android:src="@drawable/list_widget_basket" />
 
         <TextView
+            android:id="@+id/list_widget_empty_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
@@ -95,6 +96,7 @@
             android:textStyle="bold" />
 
         <TextView
+            android:id="@+id/list_widget_empty_hint"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
