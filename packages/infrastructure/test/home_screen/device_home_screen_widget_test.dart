@@ -128,6 +128,16 @@ void main() {
     },
   );
 
+  test('ignores a link that is not an item menu', () async {
+    launchedWith = 'ordocart://list/m';
+    final opened = <String>[];
+
+    DeviceHomeScreenWidget().onItemOpened(opened.add);
+    await pumpEventQueue();
+
+    expect(opened, isEmpty);
+  });
+
   test('calls back when its microphone opened the app', () async {
     launchedWith = 'ordocart://dictate';
     var dictated = 0;
