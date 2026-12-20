@@ -102,6 +102,15 @@ class ListWidget : HomeWidgetProvider() {
         row.setTextViewText(R.id.list_widget_item_text, item.text)
         row.setContentDescription(R.id.list_widget_item_tick, item.tick)
         row.setContentDescription(R.id.list_widget_item_menu, item.menu)
+        // What else can be done with it, from the item's menu in the app.
+        row.setOnClickPendingIntent(
+            R.id.list_widget_item_menu,
+            HomeWidgetLaunchIntent.getActivity(
+                context,
+                MainActivity::class.java,
+                Uri.parse("ordocart://item/${Uri.encode(item.id)}"),
+            ),
+        )
         // Told apart by their link, so each box ticks its own item.
         val tick = Intent(context, ListWidget::class.java).setAction(TICK).setData(Uri.parse("ordocart://tick/${Uri.encode(item.id)}"))
         row.setOnClickPendingIntent(
