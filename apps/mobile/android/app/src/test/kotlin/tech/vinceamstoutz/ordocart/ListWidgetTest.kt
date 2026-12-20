@@ -4,6 +4,7 @@ import android.app.Application
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.net.Uri
+import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
@@ -69,6 +70,19 @@ class ListWidgetTest {
     @Config(sdk = [27])
     fun showsTheRowsOnOlderAndroids() {
         assertEquals(listOf("Milk", "Eggs"), drawn("items" to items("Milk", "Eggs")).rows())
+    }
+
+    @Test
+    fun takesAnItemOffWhenItsBoxIsTicked() {
+        val manager = AppWidgetManager.getInstance(context)
+        drawn("items" to items("Milk", "Eggs"))
+        val id = shadowOf(manager).createWidget(ListWidget::class.java, R.layout.list_widget)
+        val rows = shadowOf(manager).getViewFor(id).findViewById<ViewGroup>(R.id.list_widget_items)
+
+        rows.getChildAt(0).findViewById<View>(R.id.list_widget_item_tick).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertEquals(listOf("Eggs"), shadowOf(manager).getViewFor(id).rows())
     }
 
     @Test
