@@ -4,6 +4,20 @@ import 'package:application/src/ports/shopping_list_repository.dart';
 import 'package:application/src/ports/store_layout_repository.dart';
 import 'package:application/src/usecases/open_lists.dart';
 import 'package:domain/domain.dart';
+import 'package:meta/meta.dart';
+
+/// A trip just finished, kept so the shopper can undo finishing it.
+@immutable
+final class FinishedTrip {
+  /// Records that [list] was finished, its leftovers carried to [carried].
+  const new({required this.list, this.carried});
+
+  /// The list as it was before it was finished.
+  final ShoppingList list;
+
+  /// The list the leftovers were carried to, if anything was left over.
+  final ShoppingList? carried;
+}
 
 /// Finishes the trip and carries what the shop lacked to a fresh list.
 class CloseTrip {
@@ -20,9 +34,8 @@ class CloseTrip {
   final Clock _clock;
   final IdFactory _ids;
 
-  /// Closes the open list and returns the list carrying the leftovers, or null
-  /// when nothing was left over.
-  Future<ShoppingList?> call() async {
+  /// Closes the open list and returns what was done, to undo it.
+  Future<FinishedTrip> call() async {
     final shop = await _layouts.findActive();
     final open = await _lists.openFor(shop?.id);
     if (open == null) {
@@ -33,7 +46,7 @@ class CloseTrip {
     await _lists.save(closure.list);
 
     if (closure.notStocked.isEmpty) {
-      return null;
+      return FinishedTrip(list: open);
     }
 
     final now = _clock.now();
@@ -57,6 +70,6 @@ class CloseTrip {
     }
 
     await _lists.save(next);
-    return next;
+    return FinishedTrip(list: open, carried: next);
   }
 }
