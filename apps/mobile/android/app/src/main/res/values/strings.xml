@@ -4,4 +4,6 @@
     <string name="list_widget_description">What is left to find, and a microphone to add by voice</string>
     <string name="list_widget_speak">Add by voice</string>
     <string name="dictate_tile">Add by voice</string>
+    <string name="list_widget_empty">Nothing left to find</string>
+    <string name="list_widget_empty_hint">Tap the microphone to add something</string>
 </resources>

@@ -401,9 +401,18 @@ jobs:
         run: bash tool/check_no_internet_permission.sh apps/mobile/build/app/outputs/bundle/release/app-release.aab
       # The home screen widget is drawn by Kotlin, tested on the JVM against
       # Robolectric's Android. The build above wrote the Gradle wrapper.
+      # verifyRoborazziDebug runs every test and fails when the widget no
+      # longer looks like its screenshots in app/src/test/screenshots.
       - name: Test the home screen widget
         working-directory: apps/mobile/android
-        run: ./gradlew :app:testDebugUnitTest --console=plain
+        run: ./gradlew :app:verifyRoborazziDebug --console=plain
+      - name: Publish the widget screenshot diffs
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: widget-screenshot-diffs
+          path: apps/mobile/build/app/outputs/roborazzi/
+          retention-days: 7
       # A snapshot APK installs on any 64-bit Arm Android device, nearly every
       # phone in use, for testing before a store release. Built for that one
       # ABI, it carries a third of the native code of a universal APK, and
