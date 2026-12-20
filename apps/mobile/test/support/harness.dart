@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ordocart/app.dart';
 import 'package:ordocart/bootstrap/composition_root.dart';
 
+import 'offered_shares.dart';
 import 'recorded_home_screen.dart';
 import 'recorded_screen.dart';
 import 'recorded_sharing.dart';
@@ -19,6 +20,7 @@ Future<CompositionRoot> pumpShoppingApp(
   RecordedShortcuts? shortcuts,
   RecordedSharing? sharing,
   RecordedHomeScreen? homeScreen,
+  OfferedShares? shares,
   RecordedScreen? screen,
   Locale deviceLocale = const Locale('en', 'US'),
   DateTime? today,
@@ -30,6 +32,7 @@ Future<CompositionRoot> pumpShoppingApp(
     shortcuts: shortcuts ?? RecordedShortcuts(),
     sharing: sharing ?? RecordedSharing(),
     homeScreen: homeScreen ?? RecordedHomeScreen(),
+    shares: shares ?? OfferedShares(),
     screen: screen ?? RecordedScreen(),
     clock: StoppedClock(today ?? DateTime(2026, 12, 14)),
   );
