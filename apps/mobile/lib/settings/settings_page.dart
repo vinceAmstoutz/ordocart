@@ -3,6 +3,7 @@ import 'package:domain/domain.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordocart/l10n/generated/app_localizations.dart';
+import 'package:ordocart/settings/transfer_page.dart';
 
 /// Where the shopper tunes the app.
 class SettingsPage extends StatelessWidget {
@@ -70,6 +71,16 @@ class SettingsPage extends StatelessWidget {
                 onSelectionChanged: (chosen) =>
                     gestures.deleteOn(chosen.single),
               ),
+            ),
+          ),
+          // Rarely needed, so behind one entry of its own.
+          ListTile(
+            leading: const Icon(Icons.import_export),
+            title: Text(strings.exportAndImport),
+            subtitle: Text(strings.exportAndImportHint),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const TransferPage()),
             ),
           ),
         ],

@@ -202,6 +202,21 @@
   },
   "undo": "Undo",
   "shareList": "Share the list",
+  "exportEverything": "Export lists and shops",
+  "importEverything": "Import lists and shops",
+  "imported": "Added {lists, plural, =1{1 list} other{{lists} lists}} and {shops, plural, =1{1 shop} other{{shops} shops}}",
+  "@imported": {
+    "description": "Shown after a file is imported: how many lists and shops it added.",
+    "placeholders": {
+      "lists": {
+        "type": "int"
+      },
+      "shops": {
+        "type": "int"
+      }
+    }
+  },
+  "notAnExport": "This file was not saved by OrdoCart",
   "stillToFind": "Still to find: {items}.",
   "@stillToFind": {
     "description": "Read aloud: the items still to find, joined by commas.",
@@ -220,6 +235,8 @@
   "@tripFinished": {
     "description": "Shown after the trip is finished, with a way to undo it."
   },
+  "exportAndImport": "Export and import",
+  "exportAndImportHint": "Move lists and shops to another phone",
   "tickOffOnWidget": "Tick off {item}",
   "@tickOffOnWidget": {
     "description": "Read by a screen reader on the home screen widget.",

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ordocart/app.dart';
 import 'package:ordocart/bootstrap/composition_root.dart';
 
+import 'kept_file.dart';
 import 'offered_shares.dart';
 import 'recorded_home_screen.dart';
 import 'recorded_screen.dart';
@@ -23,6 +24,7 @@ Future<CompositionRoot> pumpShoppingApp(
   RecordedHomeScreen? homeScreen,
   OfferedShares? shares,
   RecordedScreen? screen,
+  KeptFile? file,
   RecordedSpeaker? speaker,
   Locale deviceLocale = const Locale('en', 'US'),
   DateTime? today,
@@ -36,6 +38,7 @@ Future<CompositionRoot> pumpShoppingApp(
     homeScreen: homeScreen ?? RecordedHomeScreen(),
     shares: shares ?? OfferedShares(),
     screen: screen ?? RecordedScreen(),
+    file: file ?? KeptFile(),
     speaker: speaker ?? RecordedSpeaker(),
     clock: StoppedClock(today ?? DateTime(2026, 12, 14)),
   );

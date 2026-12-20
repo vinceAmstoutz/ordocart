@@ -9,6 +9,7 @@ void main() {
 
     expect(root.speech, isA<DeviceSpeechRecognizer>());
     expect(root.clock, isA<SystemClock>());
+    expect(root.file, isA<DeviceSnapshotFile>());
     expect(root.speaker, isA<DeviceSpeaker>());
   });
 }

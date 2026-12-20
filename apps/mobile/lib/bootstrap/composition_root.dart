@@ -17,6 +17,7 @@ final class CompositionRoot {
     required this.homeScreen,
     required this.shares,
     required this.screen,
+    required this.file,
     required this.speaker,
     required this.clock,
   }) : _database = database,
@@ -36,6 +37,7 @@ final class CompositionRoot {
         homeScreen: DeviceHomeScreenWidget(),
         shares: DeviceSharedTexts(),
         screen: DeviceScreenWake(),
+        file: DeviceSnapshotFile(),
         speaker: DeviceSpeaker(),
         clock: SystemClock(),
       );
@@ -59,6 +61,9 @@ final class CompositionRoot {
 
   /// The screen, kept on while shopping.
   final ScreenWake screen;
+
+  /// The file lists are moved to another phone in.
+  final SnapshotFile file;
 
   /// The voice that reads the list out.
   final Speaker speaker;
@@ -100,6 +105,10 @@ final class CompositionRoot {
     screen: screen,
     speaker: speaker,
   );
+
+  /// Moves the lists and shops to a file and back.
+  TransferCubit transfer() =>
+      TransferCubit(lists: lists, layouts: layouts, file: file);
 
   /// The shops the shopper has mapped.
   ShopCubit shop() =>
