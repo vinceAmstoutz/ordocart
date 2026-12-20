@@ -6,6 +6,7 @@ import 'package:application/src/ports/id_factory.dart';
 import 'package:application/src/ports/launcher_shortcuts.dart';
 import 'package:application/src/ports/screen_wake.dart';
 import 'package:application/src/ports/section_memory.dart';
+import 'package:application/src/ports/shared_texts.dart';
 import 'package:application/src/ports/shopping_list_repository.dart';
 import 'package:application/src/ports/speech_recognizer.dart';
 import 'package:application/src/ports/store_layout_repository.dart';
@@ -51,6 +52,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     required this._shortcuts,
     required this._sharing,
     required this._homeScreen,
+    required this._shares,
     required this._screen,
   }) : _lists = lists,
        _layouts = layouts,
@@ -130,6 +132,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   final LauncherShortcuts _shortcuts;
   final TextSharing _sharing;
   final HomeScreenWidget _homeScreen;
+  final SharedTexts _shares;
   final ScreenWake _screen;
 
   /// Whether the screen is kept on: while shopping, from the first item in
@@ -252,6 +255,16 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     await _shortcuts.offerDictation(title, dictate);
     await _homeScreen.offerDictation(title, dictate);
   }
+
+  /// Puts on the list, in [locale], what other apps share as text, one
+  /// thing per line, once [ready] settled what it needs, such as the shop a
+  /// new list is for.
+  void acceptShares(
+    SpokenLocale locale, {
+    required Future<bool> Function() ready,
+  }) => _shares.listen((text) async {
+    if (await ready()) await type(SharedList.of(text).typed, locale);
+  });
 
   /// Shows [title] above [lines], what is left to find as the shopper reads
   /// it, on the home screen widget.
