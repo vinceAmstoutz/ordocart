@@ -42,6 +42,23 @@ void main() {
       }
     });
 
+    test('reads every French way of asking what is left', () {
+      final asked = <String>[
+        "Qu'est-ce qui reste ?",
+        "Qu'est-ce qu'il me reste ?",
+        'Que reste-t-il ?',
+        'Lis-moi la liste',
+      ];
+
+      for (final text in asked) {
+        expect(
+          _read(text, SpokenLanguage.french).intent,
+          SpokenIntent.readOut,
+          reason: text,
+        );
+      }
+    });
+
     test('reads an item named like the question as one to add', () {
       expect(_read('left handed scissors').intent, SpokenIntent.add);
     });
