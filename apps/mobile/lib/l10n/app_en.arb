@@ -211,6 +211,8 @@
       }
     }
   },
+  "addNote": "Add a note",
+  "note": "Note",
   "pastLists": "Past lists",
   "shopAgain": "Shop again",
   "noPastLists": "No finished trips yet",

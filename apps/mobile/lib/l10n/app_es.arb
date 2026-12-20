@@ -74,6 +74,8 @@
   "undo": "Deshacer",
   "shareList": "Compartir la lista",
   "stillToFind": "Falta encontrar: {items}.",
+  "addNote": "Añadir una nota",
+  "note": "Nota",
   "tripFinished": "Compra terminada",
   "tickOffOnWidget": "Marcar {item}",
   "moreForOnWidget": "Más para {item}",

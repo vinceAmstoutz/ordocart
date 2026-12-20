@@ -750,6 +750,20 @@ void main() {
     );
 
     blocTest<ShoppingTripCubit, TripState>(
+      'keeps a note on an item',
+      build: trip,
+      setUp: seedMilk,
+      act: (cubit) => cubit.note(Id<ShoppingItem>('milk'), 'lactose-free'),
+      expect: () => <Matcher>[
+        isA<TripState>().having(
+          (state) => state.items.single.note,
+          'note',
+          'lactose-free',
+        ),
+      ],
+    );
+
+    blocTest<ShoppingTripCubit, TripState>(
       'takes a mistaken item off the list',
       build: trip,
       setUp: seedMilk,

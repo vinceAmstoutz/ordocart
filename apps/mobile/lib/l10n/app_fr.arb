@@ -74,6 +74,8 @@
   "undo": "Annuler",
   "shareList": "Partager la liste",
   "stillToFind": "Encore à trouver : {items}.",
+  "addNote": "Ajouter une note",
+  "note": "Note",
   "tripFinished": "Courses terminées",
   "tickOffOnWidget": "Cocher {item}",
   "moreForOnWidget": "Plus pour {item}",

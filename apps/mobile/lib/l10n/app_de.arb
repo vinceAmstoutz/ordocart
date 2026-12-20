@@ -74,6 +74,8 @@
   "undo": "Rückgängig",
   "shareList": "Liste teilen",
   "stillToFind": "Noch zu finden: {items}.",
+  "addNote": "Notiz hinzufügen",
+  "note": "Notiz",
   "tripFinished": "Einkauf beendet",
   "tickOffOnWidget": "{item} abhaken",
   "moreForOnWidget": "Mehr zu {item}",

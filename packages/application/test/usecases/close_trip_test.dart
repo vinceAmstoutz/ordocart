@@ -52,6 +52,16 @@ void main() {
       expect(next.items.single.status, ItemStatus.pending);
     });
 
+    test('carries the note of what the shop did not have', () async {
+      await givenAnOpenListWhere(somethingWasMissing: true);
+      final open = (await lists.findOpen()).single;
+      await lists.save(open.note(Id<ShoppingItem>('i1'), 'non-pareil'));
+
+      await closeTrip();
+
+      expect((await lists.findOpen()).single.items.single.note, 'non-pareil');
+    });
+
     test('carries the leftovers to the next list for the same shop', () async {
       final market = StoreLayout(
         id: Id<StoreLayout>('market'),
