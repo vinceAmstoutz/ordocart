@@ -1,8 +1,12 @@
 package tech.vinceamstoutz.ordocart
 
+import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
+import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
@@ -25,6 +29,15 @@ class ListWidget : HomeWidgetProvider() {
         appWidgetIds.forEach { id ->
             appWidgetManager.updateAppWidget(id, draw(context, appWidgetManager, id, widgetData))
         }
+    }
+
+    /** A box ticked: the item is off the widget at once, and off the list when the app next opens. */
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != TICK) return super.onReceive(context, intent)
+        val widgetData = HomeWidgetPlugin.getData(context)
+        Ticks.add(widgetData, intent.data!!.lastPathSegment!!)
+        val manager = AppWidgetManager.getInstance(context)
+        onUpdate(context, manager, manager.getAppWidgetIds(ComponentName(context, ListWidget::class.java)), widgetData)
     }
 
     /** Resized: as many rows as now fit. */
@@ -89,6 +102,12 @@ class ListWidget : HomeWidgetProvider() {
         row.setTextViewText(R.id.list_widget_item_text, item.text)
         row.setContentDescription(R.id.list_widget_item_tick, item.tick)
         row.setContentDescription(R.id.list_widget_item_menu, item.menu)
+        // Told apart by their link, so each box ticks its own item.
+        val tick = Intent(context, ListWidget::class.java).setAction(TICK).setData(Uri.parse("ordocart://tick/${Uri.encode(item.id)}"))
+        row.setOnClickPendingIntent(
+            R.id.list_widget_item_tick,
+            PendingIntent.getBroadcast(context, 0, tick, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT),
+        )
         return row
     }
 
@@ -97,6 +116,11 @@ class ListWidget : HomeWidgetProvider() {
      * title row, keeping a line to say how many more there are when they do
      * not all fit; every row when the launcher did not say how tall it is.
      */
+    companion object {
+        /** What a ticked box sends the widget. */
+        const val TICK = "tech.vinceamstoutz.ordocart.TICK"
+    }
+
     private fun fitting(context: Context, height: Int, count: Int): Int {
         if (height == 0) return count
         // Padding and title row above, as list_widget.xml lays them out.
@@ -113,13 +137,34 @@ class ListWidget : HomeWidgetProvider() {
 /** One thing left to find, as the app handed it over, with what to call its buttons. */
 internal data class Item(val id: String, val text: String, val tick: String, val menu: String) {
     companion object {
-        /** What the app handed over, in order. */
+        /** What the app handed over, in order, but for what was ticked here since. */
         fun listed(widgetData: SharedPreferences): List<Item> {
             val items = JSONArray(widgetData.getString("items", null) ?: "[]")
-            return (0 until items.length()).map { index ->
-                val item = items.getJSONObject(index)
-                Item(item.getString("id"), item.getString("text"), item.getString("tick"), item.getString("menu"))
-            }
+            val ticked = Ticks.of(widgetData)
+            return (0 until items.length())
+                .map { index ->
+                    val item = items.getJSONObject(index)
+                    Item(item.getString("id"), item.getString("text"), item.getString("tick"), item.getString("menu"))
+                }.filter { it.id !in ticked }
         }
+    }
+}
+
+/**
+ * The items ticked on the widget, by id, for the app to tick off its list
+ * when it next opens (see DeviceHomeScreenWidget).
+ */
+internal object Ticks {
+    private const val KEY = "ticked"
+
+    /** What was ticked, oldest first. */
+    fun of(widgetData: SharedPreferences): List<String> {
+        val ticked = JSONArray(widgetData.getString(KEY, null) ?: "[]")
+        return (0 until ticked.length()).map { ticked.getString(it) }
+    }
+
+    /** Keeps that [id] was ticked. */
+    fun add(widgetData: SharedPreferences, id: String) {
+        widgetData.edit().putString(KEY, JSONArray(of(widgetData) + id).toString()).commit()
     }
 }
