@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:application/application.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -16,6 +18,7 @@ import 'package:ordocart/trip/carried_item.dart';
 import 'package:ordocart/trip/finish_trip.dart';
 import 'package:ordocart/trip/item_title.dart';
 import 'package:ordocart/trip/list_title.dart';
+import 'package:ordocart/trip/past_lists_page.dart';
 import 'package:ordocart/trip/shop_switcher.dart';
 import 'package:ordocart/trip/suggestions.dart';
 import 'package:ordocart/trip/swipe_tour.dart';
@@ -49,6 +52,13 @@ class TripPage extends StatelessWidget {
               onPressed: () => Navigator.of(
                 context,
               ).push(MaterialPageRoute<void>(builder: (_) => const ShopPage())),
+            ),
+            IconButton(
+              tooltip: strings.pastLists,
+              icon: const Icon(Icons.history),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const PastListsPage()),
+              ),
             ),
             IconButton(
               tooltip: strings.settings,
@@ -85,30 +95,47 @@ class TripPage extends StatelessWidget {
           // The list's name gets the whole width, under the actions, so long
           // names and long words still fit.
           bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(BasketProgress.size + 20),
+            preferredSize: Size.fromHeight(_headerHeight(context)),
             child: BlocBuilder<ShoppingTripCubit, TripState>(
               builder: (context, trip) => Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
                 child: Row(
                   spacing: 14,
+                  // In large text the ring lines up with the list's name, as
+                  // it no longer spans the name and the shop.
+                  crossAxisAlignment: _ringLift(context) == null
+                      ? CrossAxisAlignment.center
+                      : CrossAxisAlignment.start,
                   children: [
-                    if (trip.items.isNotEmpty) BasketProgress(trip.items),
+                    if (trip.items.isNotEmpty)
+                      Padding(
+                        padding: EdgeInsets.only(top: _ringLift(context) ?? 0),
+                        child: BasketProgress(trip.items),
+                      ),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          switch (trip.list) {
-                            null => Text(strings.appTitle, style: _titleStyle),
-                            final list => InkWell(
-                              onTap: () => _rename(context, list),
-                              child: Text(
-                                strings.listTitle(list.name),
+                          // Already large: grows less than body text,
+                          // so the list's name still fits on one line.
+                          MediaQuery.withClampedTextScaling(
+                            maxScaleFactor: _titleMaxScale,
+                            child: switch (trip.list) {
+                              null => Text(
+                                strings.appTitle,
                                 style: _titleStyle,
-                                overflow: TextOverflow.ellipsis,
                               ),
-                            ),
-                          },
+                              final list => InkWell(
+                                onTap: () => _rename(context, list),
+                                child: Text(
+                                  strings.listTitle(list.name),
+                                  style: _titleStyle,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            },
+                          ),
                           const ShopSwitcher(),
                         ],
                       ),
@@ -177,6 +204,61 @@ class TripPage extends StatelessWidget {
       ),
     );
   }
+
+  /// The ring's height at the usual font size, grown by however much
+  /// taller the list's name and shop are at the shopper's font size.
+  static double _headerHeight(BuildContext context) =>
+      BasketProgress.size + 20 + _grown(context);
+
+  /// How far the ring sits below the top of the list's name to be centred
+  /// on it, or null at the usual font size, where it spans name and shop.
+  static double? _ringLift(BuildContext context) => _grown(context) == 0
+      ? null
+      : math.max(0, (_titleLine(context) - BasketProgress.size) / 2);
+
+  /// How much taller the list's name and shop are than at the usual size.
+  static double _grown(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final shop = Theme.of(context).textTheme.titleSmall;
+    final grown =
+        _titleLine(context) +
+        _lineOf(context, shop, scaler) -
+        _titleLine(context, TextScaler.noScaling) -
+        _lineOf(context, shop, TextScaler.noScaling);
+    return math.max(0, grown);
+  }
+
+  /// The height of the list's name, at [scaler] or the shopper's font size.
+  static double _titleLine(BuildContext context, [TextScaler? scaler]) =>
+      _lineOf(
+        context,
+        _titleStyle,
+        (scaler ?? MediaQuery.textScalerOf(context)).clamp(
+          maxScaleFactor: _titleMaxScale,
+        ),
+      );
+
+  /// The height of one line in [style] at [scaler].
+  static double _lineOf(
+    BuildContext context,
+    TextStyle? style,
+    TextScaler scaler,
+  ) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: 'Ag',
+        style: Theme.of(context).textTheme.bodyMedium?.merge(style),
+      ),
+      textScaler: scaler,
+      textDirection: TextDirection.ltr,
+    )..layout();
+    final height = painter.height;
+    painter.dispose();
+    return height;
+  }
+
+  /// How much the list's name grows at most with the shopper's font size.
+  static const double _titleMaxScale = 1.5;
 
   static const TextStyle _titleStyle = TextStyle(
     fontSize: 30,

@@ -29,6 +29,13 @@ void main() {
     expect(launcher.offered.single.localizedTitle, 'Add by voice');
   });
 
+  test('shows the dictation shortcut with a microphone', () async {
+    await DeviceLauncherShortcuts().offerDictation('Add by voice', () {});
+
+    // The name of the app's drawable resource, not Android's default icon.
+    expect(launcher.offered.single.icon, 'shortcut_dictate');
+  });
+
   test('calls back when the dictation shortcut is used', () async {
     var dictated = 0;
     await DeviceLauncherShortcuts().offerDictation(

@@ -6,6 +6,7 @@ import 'package:application/src/ports/id_factory.dart';
 import 'package:application/src/ports/launcher_shortcuts.dart';
 import 'package:application/src/ports/screen_wake.dart';
 import 'package:application/src/ports/section_memory.dart';
+import 'package:application/src/ports/shared_texts.dart';
 import 'package:application/src/ports/shopping_list_repository.dart';
 import 'package:application/src/ports/speech_recognizer.dart';
 import 'package:application/src/ports/store_layout_repository.dart';
@@ -24,12 +25,14 @@ import 'package:application/src/usecases/note_item.dart';
 import 'package:application/src/usecases/obey_spoken_command.dart';
 import 'package:application/src/usecases/open_list.dart';
 import 'package:application/src/usecases/open_lists.dart';
+import 'package:application/src/usecases/past_lists.dart';
 import 'package:application/src/usecases/pick_up_item.dart';
 import 'package:application/src/usecases/put_item_back.dart';
 import 'package:application/src/usecases/reconsider_item.dart';
 import 'package:application/src/usecases/remove_item.dart';
 import 'package:application/src/usecases/rename_list.dart';
 import 'package:application/src/usecases/reopen_trip.dart';
+import 'package:application/src/usecases/shop_again.dart';
 import 'package:application/src/usecases/suggest_items.dart';
 import 'package:application/src/usecases/walk_the_list.dart';
 import 'package:bloc/bloc.dart';
@@ -50,6 +53,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     required this._shortcuts,
     required this._sharing,
     required this._homeScreen,
+    required this._shares,
     required this._screen,
   }) : _lists = lists,
        _layouts = layouts,
@@ -92,6 +96,13 @@ final class ShoppingTripCubit extends Cubit<TripState> {
        _putBack = PutItemBack(lists: lists),
        _reopen = ReopenTrip(lists: lists),
        _suggest = SuggestItems(lists: lists),
+       _past = PastLists(lists: lists),
+       _shopAgain = ShopAgain(
+         lists: lists,
+         layouts: layouts,
+         clock: clock,
+         ids: ids,
+       ),
        _reconsider = ReconsiderItem(lists: lists),
        _markNotStocked = MarkItemNotStocked(lists: lists),
        _walk = WalkTheList(lists: lists, layouts: layouts),
@@ -123,6 +134,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   final LauncherShortcuts _shortcuts;
   final TextSharing _sharing;
   final HomeScreenWidget _homeScreen;
+  final SharedTexts _shares;
   final ScreenWake _screen;
 
   /// Whether the screen is kept on: while shopping, from the first item in
@@ -156,6 +168,8 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   final PutItemBack _putBack;
   final ReopenTrip _reopen;
   final SuggestItems _suggest;
+  final PastLists _past;
+  final ShopAgain _shopAgain;
   final ReconsiderItem _reconsider;
   final MarkItemNotStocked _markNotStocked;
 
@@ -244,6 +258,16 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     await _shortcuts.offerDictation(title, dictate);
     await _homeScreen.offerDictation(title, dictate);
   }
+
+  /// Puts on the list, in [locale], what other apps share as text, one
+  /// thing per line, once [ready] settled what it needs, such as the shop a
+  /// new list is for.
+  void acceptShares(
+    SpokenLocale locale, {
+    required Future<bool> Function() ready,
+  }) => _shares.listen((text) async {
+    if (await ready()) await type(SharedList.of(text).typed, locale);
+  });
 
   /// Shows [title] above [lines], what is left to find as the shopper reads
   /// it, on the home screen widget.
@@ -342,6 +366,15 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   /// Undoes finishing [trip]: its list is open again, as it was.
   Future<void> reopen(FinishedTrip trip) => _serial.run(() async {
     await _reopen(trip);
+    await load();
+  });
+
+  /// The trips already finished, newest first.
+  Future<List<ShoppingList>> pastLists() => _past();
+
+  /// Puts what the finished trip [past] held back on the list being shopped.
+  Future<void> shopAgain(ShoppingList past) => _serial.run(() async {
+    await _shopAgain(past);
     await load();
   });
 

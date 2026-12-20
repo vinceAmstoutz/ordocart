@@ -26,6 +26,20 @@ void main() {
       expect(find.text('Ajustes'), findsOneWidget);
     });
 
+    testWidgets('offers the languages beside their title', (tester) async {
+      await pumpShoppingApp(tester);
+
+      await tester.tapAndSettle(find.byTooltip('Settings'));
+      final tile = tester.widget<ListTile>(
+        find.ancestor(
+          of: find.text('Language'),
+          matching: find.byType(ListTile),
+        ),
+      );
+
+      expect(tile.trailing, isA<DropdownButton<SpokenLocale?>>());
+    });
+
     testWidgets('understands the shopper in their language', (tester) async {
       await pumpShoppingApp(
         tester,

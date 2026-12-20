@@ -15,6 +15,7 @@ void main() {
   late RecordedShortcuts shortcuts;
   late RecordedSharing sharing;
   late RecordedHomeScreen homeScreen;
+  late OfferedShares shares;
   late RecordedScreen screen;
 
   setUp(() {
@@ -24,6 +25,7 @@ void main() {
     shortcuts = RecordedShortcuts();
     sharing = RecordedSharing();
     homeScreen = RecordedHomeScreen();
+    shares = OfferedShares();
     screen = RecordedScreen();
   });
 
@@ -40,6 +42,7 @@ void main() {
     shortcuts: shortcuts,
     sharing: sharing,
     homeScreen: homeScreen,
+    shares: shares,
     screen: screen,
   );
 
@@ -516,6 +519,54 @@ void main() {
       await cubit.close();
     });
 
+    test('puts what another app shares on the list, a line each', () async {
+      final cubit = trip()
+        ..acceptShares(SpokenLocale.englishUs, ready: () async => true);
+
+      shares.share('- milk\n- eggs');
+      await pumpEventQueue();
+
+      expect(cubit.state.items.map((item) => item.label), <ItemLabel>[
+        ItemLabel('milk'),
+        ItemLabel('eggs'),
+      ]);
+      await cubit.close();
+    });
+
+    test('reads what is shared in the language last given', () async {
+      final cubit = trip()
+        ..acceptShares(SpokenLocale.englishUs, ready: () async => true)
+        ..acceptShares(SpokenLocale.frenchFrance, ready: () async => true);
+
+      shares.share('- deux pommes');
+      await pumpEventQueue();
+
+      expect(cubit.state.items.single.label, ItemLabel('pommes'));
+      await cubit.close();
+    });
+
+    test('puts nothing on the list for a share of blank lines', () async {
+      final cubit = trip()
+        ..acceptShares(SpokenLocale.englishUs, ready: () async => true);
+
+      shares.share('-\n\n☐');
+      await pumpEventQueue();
+
+      expect(await lists.findOpen(), isEmpty);
+      await cubit.close();
+    });
+
+    test('leaves out what is shared until it is ready for it', () async {
+      final cubit = trip()
+        ..acceptShares(SpokenLocale.englishUs, ready: () async => false);
+
+      shares.share('milk');
+      await pumpEventQueue();
+
+      expect(await lists.findOpen(), isEmpty);
+      await cubit.close();
+    });
+
     test('offers the launcher a shortcut that starts listening', () async {
       final cubit = trip();
 
@@ -665,6 +716,26 @@ void main() {
             ),
       ],
     );
+
+    test('looks back on the finished trips', () async {
+      await seedMilk();
+      final cubit = trip();
+      addTearDown(cubit.close);
+      await cubit.finish();
+
+      expect((await cubit.pastLists()).single.id, Id<ShoppingList>('l1'));
+    });
+
+    test('shops a past list again', () async {
+      await seedMilk();
+      final cubit = trip();
+      addTearDown(cubit.close);
+      await cubit.finish();
+
+      await cubit.shopAgain((await cubit.pastLists()).single);
+
+      expect(cubit.state.items.single.label, ItemLabel('milk'));
+    });
 
     blocTest<ShoppingTripCubit, TripState>(
       'walks the list again once what waited for an aisle is filed',

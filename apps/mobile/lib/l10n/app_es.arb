@@ -75,5 +75,8 @@
   "shareList": "Compartir la lista",
   "addNote": "Añadir una nota",
   "note": "Nota",
+  "pastLists": "Listas anteriores",
+  "shopAgain": "Volver a comprar",
+  "noPastLists": "Aún no hay compras terminadas",
   "tripFinished": "Compra terminada"
 }

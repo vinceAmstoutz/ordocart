@@ -75,5 +75,8 @@
   "shareList": "Partager la liste",
   "addNote": "Ajouter une note",
   "note": "Note",
+  "pastLists": "Listes passées",
+  "shopAgain": "Racheter",
+  "noPastLists": "Aucune course terminée pour l’instant",
   "tripFinished": "Courses terminées"
 }

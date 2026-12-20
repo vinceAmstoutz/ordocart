@@ -156,6 +156,9 @@ class ItemTile extends StatelessWidget {
       ..showSnackBar(
         SnackBar(
           content: Text(strings.removedItem(strings.itemTitle(item))),
+          // An offer to undo goes away on its own, as Android's do, rather
+          // than covering the list until it is dismissed.
+          persist: false,
           action: SnackBarAction(
             label: strings.undo,
             onPressed: () => trip.putBack(removal),
