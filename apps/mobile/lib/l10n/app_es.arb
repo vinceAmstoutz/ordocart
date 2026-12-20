@@ -76,5 +76,6 @@
   "exportEverything": "Exportar listas y tiendas",
   "importEverything": "Importar listas y tiendas",
   "imported": "Añadido: {lists, plural, =1{1 lista} other{{lists} listas}} y {shops, plural, =1{1 tienda} other{{shops} tiendas}}",
-  "notAnExport": "Este archivo no lo guardó OrdoCart"
+  "notAnExport": "Este archivo no lo guardó OrdoCart",
+  "tripFinished": "Compra terminada"
 }

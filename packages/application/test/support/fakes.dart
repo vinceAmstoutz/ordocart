@@ -47,6 +47,15 @@ class InMemoryShoppingLists implements ShoppingListRepository {
       await save(list);
     }
   }
+
+  @override
+  Future<void> discard(
+    Id<ShoppingList> discarded, {
+    required ShoppingList keeping,
+  }) async {
+    _byId.remove(discarded.value);
+    await save(keeping);
+  }
 }
 
 /// Store layouts held in memory.

@@ -14,4 +14,11 @@ abstract interface class ShoppingListRepository {
   /// Stores every list in [lists] together: all of them, or none if one
   /// cannot be stored.
   Future<void> saveAll(List<ShoppingList> lists);
+
+  /// Deletes the list [discarded] and stores [keeping], together: both, or
+  /// neither if one cannot be done.
+  Future<void> discard(
+    Id<ShoppingList> discarded, {
+    required ShoppingList keeping,
+  });
 }

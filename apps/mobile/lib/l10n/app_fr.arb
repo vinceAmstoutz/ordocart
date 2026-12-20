@@ -76,5 +76,6 @@
   "exportEverything": "Exporter listes et magasins",
   "importEverything": "Importer listes et magasins",
   "imported": "Ajouté : {lists, plural, =1{1 liste} other{{lists} listes}} et {shops, plural, =1{1 magasin} other{{shops} magasins}}",
-  "notAnExport": "Ce fichier n’a pas été enregistré par OrdoCart"
+  "notAnExport": "Ce fichier n’a pas été enregistré par OrdoCart",
+  "tripFinished": "Courses terminées"
 }

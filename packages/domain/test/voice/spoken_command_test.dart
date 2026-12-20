@@ -74,5 +74,48 @@ void main() {
       expect(command.intent, SpokenIntent.pickUp);
       expect(command.utterance.text, 'le lait');
     });
+
+    test('reads a tick in french', () {
+      final command = _read('coche le lait', SpokenLanguage.french);
+
+      expect(command.intent, SpokenIntent.pickUp);
+      expect(command.utterance.text, 'le lait');
+    });
+
+    test('reads a tick in english', () {
+      expect(_read('tick the milk').intent, SpokenIntent.pickUp);
+    });
+
+    test('reads a tick in spanish', () {
+      expect(
+        _read('marca la leche', SpokenLanguage.spanish).intent,
+        SpokenIntent.pickUp,
+      );
+    });
+
+    test('reads an untick and what it unticks', () {
+      final command = _read('untick the milk');
+
+      expect(command.intent, SpokenIntent.reconsider);
+      expect(command.utterance.text, 'the milk');
+    });
+
+    test('reads an untick in french and spanish', () {
+      expect(
+        _read('décoche le lait', SpokenLanguage.french).intent,
+        SpokenIntent.reconsider,
+      );
+      expect(
+        _read('desmarca la leche', SpokenLanguage.spanish).intent,
+        SpokenIntent.reconsider,
+      );
+    });
+
+    test('reads a command the recogniser wrote punctuation after', () {
+      final command = _read('Coche, le lait.', SpokenLanguage.french);
+
+      expect(command.intent, SpokenIntent.pickUp);
+      expect(command.utterance.text, 'le lait.');
+    });
   });
 }
