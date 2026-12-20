@@ -86,6 +86,24 @@ void main() {
       expect(await lists.findOpen(), isEmpty);
     });
 
+    test('hands back the list as it was, to undo finishing', () async {
+      await givenAnOpenListWhere(somethingWasMissing: true);
+
+      final trip = await closeTrip();
+
+      expect(trip.list.status, ListStatus.open);
+      expect(trip.carried, (await lists.findOpen()).single);
+    });
+
+    test('hands back no carried list when nothing was left over', () async {
+      await givenAnOpenListWhere(somethingWasMissing: false);
+
+      final trip = await closeTrip();
+
+      expect(trip.list.id, Id<ShoppingList>('l1'));
+      expect(trip.carried, isNull);
+    });
+
     test('refuses when no list is being shopped', () async {
       expect(closeTrip.call, throwsA(isA<NoListBeingShopped>()));
     });
