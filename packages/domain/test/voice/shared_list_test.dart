@@ -20,6 +20,10 @@ void main() {
       expect(SharedList.of('2 bread').items, <String>['2 bread']);
     });
 
+    test('keeps an amount with a decimal point', () {
+      expect(SharedList.of('1.5 kg apples').items, <String>['1.5 kg apples']);
+    });
+
     test('leaves out blank lines and the spaces around things', () {
       expect(SharedList.of('  milk  \n\n   \neggs\r').items, <String>[
         'milk',
