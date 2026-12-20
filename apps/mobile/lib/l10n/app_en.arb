@@ -202,7 +202,6 @@
   },
   "undo": "Undo",
   "shareList": "Share the list",
-  "readOut": "Read out what is left",
   "stillToFind": "Still to find: {items}.",
   "@stillToFind": {
     "description": "Read aloud: the items still to find, joined by commas.",

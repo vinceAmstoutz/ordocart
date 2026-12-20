@@ -40,7 +40,7 @@ final class SpokenCommand {
         .join(' ')
         .toLowerCase()
         .replaceAll('’', "'")
-        .replaceAll(RegExp(r'[,.;:!?¿¡]+'), '')
+        .replaceAll(RegExp('[,.;:!?¿¡]+'), '')
         .trim();
     if (lexicon.readOuts.contains(question(words)) ||
         lexicon.readOuts.contains(question(words.skip(asking)))) {
