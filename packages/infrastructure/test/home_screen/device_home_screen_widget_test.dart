@@ -1,3 +1,4 @@
+import 'package:application/application.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home_widget/home_widget.dart';
@@ -10,6 +11,8 @@ void main() {
   // Taps on the widget while the app runs, once the app listens for them.
   MockStreamHandlerEventSink? taps;
   String? launchedWith;
+  // What the widget kept of the boxes ticked on it.
+  String? ticked;
 
   setUpAll(
     () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -22,18 +25,35 @@ void main() {
   setUp(() {
     calls = <MethodCall>[];
     launchedWith = null;
+    ticked = null;
     HomeWidget.debugResetLaunches();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
           calls.add(call);
-          return call.method == 'initiallyLaunchedFromHomeWidget'
-              ? launchedWith
-              : true;
+          return switch (call.method) {
+            'initiallyLaunchedFromHomeWidget' => launchedWith,
+            'getWidgetData' => ticked,
+            _ => true,
+          };
         });
   });
 
-  test('hands the widget the title and the lines to show', () async {
-    await DeviceHomeScreenWidget().show('Dec 2026', <String>['Milk', 'Eggs']);
+  const list = HomeScreenList(
+    title: 'Dec 2026',
+    items: <HomeScreenItem>[
+      HomeScreenItem(
+        id: 'm',
+        text: 'Milk',
+        tick: 'Tick off Milk',
+        menu: 'More',
+      ),
+    ],
+    empty: 'Nothing left',
+    emptyHint: 'Tap the microphone',
+  );
+
+  test('hands the widget what to show, each item with its id', () async {
+    await DeviceHomeScreenWidget().show(list);
 
     expect(
       calls
@@ -41,13 +61,19 @@ void main() {
           .map((call) => call.arguments),
       <Object>[
         <String, Object?>{'id': 'title', 'data': 'Dec 2026'},
-        <String, Object?>{'id': 'lines', 'data': 'Milk\nEggs'},
+        <String, Object?>{
+          'id': 'items',
+          'data':
+              '[{"id":"m","text":"Milk","tick":"Tick off Milk","menu":"More"}]',
+        },
+        <String, Object?>{'id': 'empty', 'data': 'Nothing left'},
+        <String, Object?>{'id': 'emptyHint', 'data': 'Tap the microphone'},
       ],
     );
   });
 
   test('redraws the list widget once it holds what to show', () async {
-    await DeviceHomeScreenWidget().show('Dec 2026', <String>['Milk']);
+    await DeviceHomeScreenWidget().show(list);
 
     expect(calls.last.method, 'updateWidget');
     expect(
@@ -55,6 +81,52 @@ void main() {
       'tech.vinceamstoutz.ordocart.ListWidget',
     );
   });
+
+  test('hands over what was ticked on the widget, then forgets it', () async {
+    ticked = '["m","e"]';
+
+    final taken = await DeviceHomeScreenWidget().takeTicked();
+
+    expect(taken, <String>['m', 'e']);
+    expect(calls.last.arguments, <String, Object?>{
+      'id': 'ticked',
+      'data': null,
+    });
+  });
+
+  test('hands over nothing when nothing was ticked', () async {
+    expect(await DeviceHomeScreenWidget().takeTicked(), isEmpty);
+  });
+
+  test('hands over the item whose menu opened the app', () async {
+    launchedWith = 'ordocart://item/m%201';
+    final opened = <String>[];
+
+    DeviceHomeScreenWidget().onItemOpened(opened.add);
+    await pumpEventQueue();
+
+    expect(opened, <String>['m 1']);
+  });
+
+  test(
+    'hands over the item whose menu is tapped while the app is open',
+    () async {
+      final widget = DeviceHomeScreenWidget();
+      final before = <String>[];
+      final after = <String>[];
+      widget
+        ..onItemOpened(before.add)
+        ..onItemOpened(after.add);
+      await pumpEventQueue();
+
+      taps!.success('ordocart://item/m');
+      taps!.success('ordocart://dictate');
+      await pumpEventQueue();
+
+      expect(before, isEmpty);
+    expect(after, <String>['m']);
+    },
+  );
 
   test('calls back when its microphone opened the app', () async {
     launchedWith = 'ordocart://dictate';
