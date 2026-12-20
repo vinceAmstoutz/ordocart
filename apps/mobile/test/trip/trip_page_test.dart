@@ -37,6 +37,29 @@ void main() {
       expect(header.preferredSize.height, BasketProgress.size + 20);
     });
 
+    testWidgets('lines the basket ring up with the list name in large text', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      await tester.tapAndSettle(find.byTooltip('Shop map'));
+      await createShop(tester, 'Market');
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tapMicrophone(tester);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpAndSettle();
+
+      final title = find.byWidgetPredicate(
+        (widget) => widget is Text && widget.style?.fontSize == 30,
+      );
+
+      expect(
+        tester.getCenter(find.byType(BasketProgress)).dy,
+        moreOrLessEquals(tester.getCenter(title).dy, epsilon: 1),
+      );
+    });
+
     testWidgets('lists what the shopper says into the microphone', (
       tester,
     ) async {
