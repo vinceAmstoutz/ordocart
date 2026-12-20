@@ -10,6 +10,7 @@ export 'src/persistence/drift_section_memory.dart';
 export 'src/persistence/drift_shopping_lists.dart';
 export 'src/persistence/drift_store_layouts.dart';
 export 'src/screen/device_screen_wake.dart';
+export 'src/sharing/device_shared_texts.dart';
 export 'src/sharing/device_text_sharing.dart';
 export 'src/shortcuts/device_launcher_shortcuts.dart';
 export 'src/speech/device_speech_recognizer.dart';
