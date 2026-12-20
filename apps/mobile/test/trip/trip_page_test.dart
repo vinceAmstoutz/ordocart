@@ -957,6 +957,22 @@ void main() {
       expect(find.widgetWithText(ListTile, 'Milk'), findsOneWidget);
     });
 
+    testWidgets('stops offering to undo finishing after a few seconds', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      await tapMicrophone(tester);
+      await tester.tapAndSettle(find.byTooltip('Finish shopping'));
+      await tester.tapAndSettle(
+        find.widgetWithText(TextButton, 'Finish shopping'),
+      );
+
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Undo'), findsNothing);
+    });
+
     testWidgets('keeps the list when the shopper changes their mind', (
       tester,
     ) async {
