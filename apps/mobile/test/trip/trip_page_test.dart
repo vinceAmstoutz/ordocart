@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordocart/shop/aisle_picker.dart';
 import 'package:ordocart/shop/shop_picker.dart';
+import 'package:ordocart/trip/basket_progress.dart';
 import 'package:ordocart/trip/shop_switcher.dart';
 
 import '../support/harness.dart';
@@ -24,6 +25,16 @@ void main() {
         find.text('Tap the microphone and say what you need.'),
         findsOneWidget,
       );
+    });
+
+    testWidgets('leaves the items their room at the usual font size', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester);
+
+      final header = tester.widget<AppBar>(find.byType(AppBar)).bottom!;
+
+      expect(header.preferredSize.height, BasketProgress.size + 20);
     });
 
     testWidgets('lists what the shopper says into the microphone', (
