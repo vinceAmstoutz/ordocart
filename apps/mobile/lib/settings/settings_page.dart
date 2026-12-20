@@ -27,9 +27,12 @@ class SettingsPage extends StatelessWidget {
       appBar: AppBar(title: Text(strings.settings)),
       body: ListView(
         children: [
+          // The choice sits under its title, as the swipe side does, so the
+          // title keeps its width at the largest font size.
           ListTile(
             title: Text(strings.language),
-            trailing: DropdownButton<SpokenLocale?>(
+            subtitle: DropdownButton<SpokenLocale?>(
+              isExpanded: true,
               value: (language.state?.followsDevice ?? true)
                   ? null
                   : language.state?.locale,

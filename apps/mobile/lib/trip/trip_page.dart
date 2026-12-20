@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:application/application.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -84,7 +86,7 @@ class TripPage extends StatelessWidget {
           // The list's name gets the whole width, under the actions, so long
           // names and long words still fit.
           bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(BasketProgress.size + 20),
+            preferredSize: Size.fromHeight(_headerHeight(context)),
             child: BlocBuilder<ShoppingTripCubit, TripState>(
               builder: (context, trip) => Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
@@ -97,17 +99,25 @@ class TripPage extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          switch (trip.list) {
-                            null => Text(strings.appTitle, style: _titleStyle),
-                            final list => InkWell(
-                              onTap: () => _rename(context, list),
-                              child: Text(
-                                strings.listTitle(list.name),
+                          // Already large: grows less than body text,
+                          // so the list's name still fits on one line.
+                          MediaQuery.withClampedTextScaling(
+                            maxScaleFactor: _titleMaxScale,
+                            child: switch (trip.list) {
+                              null => Text(
+                                strings.appTitle,
                                 style: _titleStyle,
-                                overflow: TextOverflow.ellipsis,
                               ),
-                            ),
-                          },
+                              final list => InkWell(
+                                onTap: () => _rename(context, list),
+                                child: Text(
+                                  strings.listTitle(list.name),
+                                  style: _titleStyle,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            },
+                          ),
                           const ShopSwitcher(),
                         ],
                       ),
@@ -176,6 +186,33 @@ class TripPage extends StatelessWidget {
       ),
     );
   }
+
+  /// Tall enough for the list's name and shop at the shopper's font size,
+  /// and never shorter than the basket ring.
+  static double _headerHeight(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final scaler = MediaQuery.textScalerOf(context);
+    double lineOf(TextStyle? style, TextScaler scaler) {
+      final painter = TextPainter(
+        text: TextSpan(text: 'Ag', style: text.bodyMedium?.merge(style)),
+        textScaler: scaler,
+        textDirection: TextDirection.ltr,
+      )..layout();
+      final height = painter.height;
+      painter.dispose();
+      return height;
+    }
+
+    // The shop's name sits in 4 pixels of padding above and below.
+    final lines =
+        lineOf(_titleStyle, scaler.clamp(maxScaleFactor: _titleMaxScale)) +
+        lineOf(text.titleSmall, scaler) +
+        8;
+    return math.max(BasketProgress.size + 4, lines) + 16;
+  }
+
+  /// How much the list's name grows at most with the shopper's font size.
+  static const double _titleMaxScale = 1.5;
 
   static const TextStyle _titleStyle = TextStyle(
     fontSize: 30,
