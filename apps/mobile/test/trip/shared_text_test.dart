@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ordocart/shop/shop_picker.dart';
+import 'package:ordocart/trip/shop_switcher.dart';
 
 import '../support/harness.dart';
 import '../support/offered_shares.dart';
@@ -16,6 +18,45 @@ void main() {
       expect(find.widgetWithText(ListTile, 'Milk'), findsOneWidget);
       expect(find.widgetWithText(ListTile, '2 Bread'), findsOneWidget);
       expect(find.widgetWithText(ListTile, 'Eggs'), findsOneWidget);
+    });
+
+    testWidgets('asks which shop it is for when there are several', (
+      tester,
+    ) async {
+      final shares = OfferedShares();
+      await pumpShoppingApp(tester, shares: shares);
+      await tester.tapAndSettle(find.byTooltip('Shop map'));
+      await createShop(tester, 'Market');
+      await createShop(tester, 'Bakery');
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      shares.share('- bread');
+      await tester.pumpAndSettle();
+      await tester.tapAndSettle(
+        find.descendant(
+          of: find.byType(ShopPicker),
+          matching: find.text('Bakery'),
+        ),
+      );
+
+      expect(find.widgetWithText(ListTile, 'Bread'), findsOneWidget);
+      expect(find.widgetWithText(ShopSwitcher, 'Bakery'), findsOneWidget);
+    });
+
+    testWidgets('reads it in the language the shopper picks', (tester) async {
+      final shares = OfferedShares();
+      await pumpShoppingApp(tester, shares: shares);
+      await tester.tapAndSettle(find.byTooltip('Settings'));
+      await tester.tapAndSettle(find.text('System'));
+      await tester.tapAndSettle(find.text('Français').last);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      shares.share('- deux pommes');
+      await tester.pumpAndSettle();
+
+      expect(find.widgetWithText(ListTile, '2 Pommes'), findsOneWidget);
     });
   });
 }
