@@ -24,6 +24,16 @@ void main() {
       ]);
     });
 
+    test('leaves out the other bullets notes apps use', () {
+      expect(SharedList.of('◦ milk\n▪ eggs\n‣ rice\n● salt\n○ tea').items, <String>[
+        'milk',
+        'eggs',
+        'rice',
+        'salt',
+        'tea',
+      ]);
+    });
+
     test('keeps an amount that is not a number of the list', () {
       expect(SharedList.of('2 bread').items, <String>['2 bread']);
     });
