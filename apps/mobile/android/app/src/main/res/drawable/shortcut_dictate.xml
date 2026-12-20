@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 7.1, before adaptive icons: the same microphone on a green disc. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="@color/list_widget_primary" />
+        </shape>
+    </item>
+    <item android:drawable="@drawable/shortcut_dictate_mic" />
+</layer-list>
