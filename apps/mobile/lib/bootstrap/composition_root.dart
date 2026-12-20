@@ -15,6 +15,7 @@ final class CompositionRoot {
     required this.shortcuts,
     required this.sharing,
     required this.homeScreen,
+    required this.shares,
     required this.screen,
     required this.clock,
   }) : _database = database,
@@ -32,6 +33,7 @@ final class CompositionRoot {
         shortcuts: DeviceLauncherShortcuts(),
         sharing: DeviceTextSharing(),
         homeScreen: DeviceHomeScreenWidget(),
+        shares: DeviceSharedTexts(),
         screen: DeviceScreenWake(),
         clock: SystemClock(),
       );
@@ -49,6 +51,9 @@ final class CompositionRoot {
 
   /// The list widget on the home screen.
   final HomeScreenWidget homeScreen;
+
+  /// Text other apps share to this one.
+  final SharedTexts shares;
 
   /// The screen, kept on while shopping.
   final ScreenWake screen;
@@ -86,6 +91,7 @@ final class CompositionRoot {
     shortcuts: shortcuts,
     sharing: sharing,
     homeScreen: homeScreen,
+    shares: shares,
     screen: screen,
   );
 
