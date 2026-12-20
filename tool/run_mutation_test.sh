@@ -49,4 +49,10 @@ git add -A && git commit -qm change
 [ "$(list --package application)" = 'packages/application/lib' ] \
   || fail 'a CI shard mutates only the package it is given'
 
+# A shard naming a package the gate does not list would mutate nothing and
+# pass, so a matrix drifting from quality_gates.yaml would go unnoticed.
+if list --package nope > /dev/null 2>&1; then
+  fail 'a package the gate does not list is refused'
+fi
+
 echo 'run_mutation_test: all good'
