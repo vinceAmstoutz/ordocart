@@ -60,11 +60,13 @@ class CloseTrip {
     // and reusing the old ones would tie two lists to the same item.
     for (final missing in closure.notStocked) {
       next = next.add(
-        ShoppingItem.pending(
+        ShoppingItem.restored(
           id: _ids.create<ShoppingItem>(),
           label: missing.label,
           quantity: missing.quantity,
+          status: ItemStatus.pending,
           sectionId: missing.sectionId,
+          note: missing.note,
         ),
       );
     }
