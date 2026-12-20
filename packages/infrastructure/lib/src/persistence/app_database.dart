@@ -17,7 +17,7 @@ final class AppDatabase extends _$AppDatabase {
   new inMemory() : this(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -31,6 +31,9 @@ final class AppDatabase extends _$AppDatabase {
           '(SELECT id FROM store_layouts WHERE is_active) '
           "WHERE status = 'open'",
         );
+      }
+      if (from < 3) {
+        await migrator.addColumn(shoppingItems, shoppingItems.note);
       }
     },
   );
