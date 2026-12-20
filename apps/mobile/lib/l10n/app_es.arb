@@ -80,5 +80,7 @@
   "pastLists": "Listas anteriores",
   "shopAgain": "Volver a comprar",
   "noPastLists": "Aún no hay compras terminadas",
-  "tripFinished": "Compra terminada"
+  "tripFinished": "Compra terminada",
+  "exportAndImport": "Exportar e importar",
+  "exportAndImportHint": "Pasar listas y tiendas a otro teléfono"
 }

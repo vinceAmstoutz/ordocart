@@ -80,5 +80,7 @@
   "pastLists": "Listes passées",
   "shopAgain": "Racheter",
   "noPastLists": "Aucune course terminée pour l’instant",
-  "tripFinished": "Courses terminées"
+  "tripFinished": "Courses terminées",
+  "exportAndImport": "Exporter et importer",
+  "exportAndImportHint": "Transférer listes et magasins vers un autre téléphone"
 }

@@ -3,6 +3,7 @@ import 'package:domain/domain.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordocart/l10n/generated/app_localizations.dart';
+import 'package:ordocart/settings/transfer_page.dart';
 
 /// Where the shopper tunes the app.
 class SettingsPage extends StatelessWidget {
@@ -72,39 +73,18 @@ class SettingsPage extends StatelessWidget {
               ),
             ),
           ),
+          // Rarely needed, so behind one entry of its own.
           ListTile(
-            leading: const Icon(Icons.upload_file),
-            title: Text(strings.exportEverything),
-            onTap: () => context.read<TransferCubit>().export(),
-          ),
-          ListTile(
-            leading: const Icon(Icons.download),
-            title: Text(strings.importEverything),
-            onTap: () => _import(context),
+            leading: const Icon(Icons.import_export),
+            title: Text(strings.exportAndImport),
+            subtitle: Text(strings.exportAndImportHint),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const TransferPage()),
+            ),
           ),
         ],
       ),
-    );
-  }
-
-  /// Adds the lists and shops of a file, then shows them and says how many.
-  Future<void> _import(BuildContext context) async {
-    final strings = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    final trip = context.read<ShoppingTripCubit>();
-    final shop = context.read<ShopCubit>();
-    final Imported? imported;
-    try {
-      imported = await context.read<TransferCubit>().import();
-    } on FormatException {
-      messenger.showSnackBar(SnackBar(content: Text(strings.notAnExport)));
-      return;
-    }
-    if (imported == null) return;
-    await trip.load();
-    await shop.load();
-    messenger.showSnackBar(
-      SnackBar(content: Text(strings.imported(imported.lists, imported.shops))),
     );
   }
 }

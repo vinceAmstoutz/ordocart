@@ -223,5 +223,7 @@
   "tripFinished": "Shopping finished",
   "@tripFinished": {
     "description": "Shown after the trip is finished, with a way to undo it."
-  }
+  },
+  "exportAndImport": "Export and import",
+  "exportAndImportHint": "Move lists and shops to another phone"
 }

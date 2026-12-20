@@ -170,6 +170,10 @@ final Map<String, _Scene> _scenes = {
     await tester.tapAndSettle(find.byTooltip('Settings'));
     await tester.tapAndSettle(find.byType(DropdownButton<SpokenLocale?>));
   },
+  'export_and_import': (tester) async {
+    await tester.tapAndSettle(find.byTooltip('Settings'));
+    await tester.tapAndSettle(find.text('Export and import'));
+  },
 };
 
 /// The scenes shown again at the largest font size.
