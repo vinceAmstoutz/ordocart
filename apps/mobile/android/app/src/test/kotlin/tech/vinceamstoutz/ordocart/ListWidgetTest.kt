@@ -42,6 +42,20 @@ class ListWidgetTest {
     }
 
     @Test
+    fun countsWhatIsLeftToFind() {
+        assertEquals("2", drawn("lines" to "Milk\nEggs").text(R.id.list_widget_count))
+    }
+
+    @Test
+    fun saysWhatToDoWhenNothingIsLeftToFind() {
+        val widget = drawn("lines" to "")
+
+        assertEquals(View.VISIBLE, widget.findViewById<View>(R.id.list_widget_empty).visibility)
+        assertEquals(View.GONE, widget.findViewById<View>(R.id.list_widget_lines).visibility)
+        assertEquals(View.GONE, widget.findViewById<View>(R.id.list_widget_count).visibility)
+    }
+
+    @Test
     fun namesTheAppBeforeTheAppGaveItAnything() {
         assertEquals("OrdoCart", drawn().text(R.id.list_widget_title))
     }
