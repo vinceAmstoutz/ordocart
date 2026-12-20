@@ -17,6 +17,7 @@ void main() {
   late RecordedHomeScreen homeScreen;
   late OfferedShares shares;
   late RecordedScreen screen;
+  late RecordedSpeaker speaker;
 
   setUp(() {
     lists = InMemoryShoppingLists();
@@ -27,6 +28,7 @@ void main() {
     homeScreen = RecordedHomeScreen();
     shares = OfferedShares();
     screen = RecordedScreen();
+    speaker = RecordedSpeaker();
   });
 
   ShoppingTripCubit trip() => ShoppingTripCubit(
@@ -44,6 +46,7 @@ void main() {
     homeScreen: homeScreen,
     shares: shares,
     screen: screen,
+    speaker: speaker,
   );
 
   Future<void> seedMilk() => lists.save(
@@ -642,6 +645,43 @@ void main() {
 
       expect(shortcuts.title, 'Add by voice');
       expect(speech.listenedIn, SpokenLocale.frenchFrance);
+      await cubit.close();
+    });
+
+    test('adds nothing when asked what is left before it can say', () async {
+      final cubit = trip();
+      speech.heard = "What's left?";
+
+      await cubit.listen(SpokenLocale.englishUk);
+
+      expect(speaker.said, isEmpty);
+      expect(await lists.findOpen(), isEmpty);
+      await cubit.close();
+    });
+
+    test('reads aloud what is left when the shopper asks', () async {
+      await seedMilkAndBread();
+      final cubit = trip()
+        ..whatIsLeft = (left) =>
+            'Left: ${left.map((item) => item.label.value).join(', ')}';
+      await cubit.load();
+      await cubit.pickUp(Id<ShoppingItem>('bread'));
+      speech.heard = "What's left?";
+
+      await cubit.listen(SpokenLocale.englishUk);
+
+      expect(speaker.said, [('Left: milk', SpokenLocale.englishUk)]);
+      expect(cubit.state.items, hasLength(2));
+      await cubit.close();
+    });
+
+    test('lists a typed question about what is left as it was typed', () async {
+      final cubit = trip()..whatIsLeft = (left) => 'Left';
+
+      await cubit.type("What's left?", SpokenLocale.englishUk);
+
+      expect(speaker.said, isEmpty);
+      expect(cubit.state.items, hasLength(1));
       await cubit.close();
     });
 

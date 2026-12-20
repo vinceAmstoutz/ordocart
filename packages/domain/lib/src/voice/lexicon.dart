@@ -26,6 +26,7 @@ class Lexicon {
     this.removals = const <String>{},
     this.pickUps = const <String>{},
     this.reconsiders = const <String>{},
+    this.readOuts = const <String>{},
   });
 
   /// Returns the lexicon for [language].
@@ -89,6 +90,10 @@ class Lexicon {
   /// milk".
   final Set<String> reconsiders;
 
+  /// Whole questions asking to hear what is left to find, lower-cased and
+  /// without punctuation: "**what's left**".
+  final Set<String> readOuts;
+
   /// Words saying a half: of the measure after them, "**half** a kilo", or
   /// added to the amount before them, "un kilo et **demi**".
   final Set<String> halves;
@@ -103,6 +108,18 @@ class Lexicon {
       removals: <String>{'remove', 'delete'},
       pickUps: <String>{'got', 'found', 'tick', 'check'},
       reconsiders: <String>{'untick', 'uncheck'},
+      readOuts: <String>{
+        "what's left",
+        'what is left',
+        "what's left to get",
+        "what's left to buy",
+        "what's left to find",
+        'what remains',
+        "what's still on the list",
+        'read the list',
+        'read out the list',
+        'read me the list',
+      },
       conjunctions: <String>{'and', 'plus'},
       lists: <String>{'list'},
       destinations: <String>{'to'},
@@ -203,6 +220,18 @@ class Lexicon {
       lists: <String>{'liste'},
       destinations: <String>{'à'},
       halves: <String>{'demi'},
+      readOuts: <String>{
+        "qu'est-ce qu'il reste",
+        "qu'est-ce qui reste",
+        "qu'est-ce qu'il me reste",
+        'il reste quoi',
+        'il me reste quoi',
+        'que reste-t-il',
+        "ce qu'il reste",
+        'lis la liste',
+        'lire la liste',
+        'lis-moi la liste',
+      },
       requestWords: <String>{
         'je',
         "j'",
@@ -327,6 +356,18 @@ class Lexicon {
       lists: <String>{'lista'},
       destinations: <String>{'a'},
       halves: <String>{'medio', 'media'},
+      readOuts: <String>{
+        'qué falta',
+        'que falta',
+        'qué queda',
+        'que queda',
+        'qué me falta',
+        'que me falta',
+        'qué falta por comprar',
+        'que falta por comprar',
+        'lee la lista',
+        'léeme la lista',
+      },
       requestWords: <String>{
         'yo',
         'tú',
@@ -421,6 +462,16 @@ class Lexicon {
       conjunctions: <String>{'und'},
       lists: <String>{'einkaufsliste', 'liste'},
       destinations: <String>{'auf'},
+      readOuts: <String>{
+        'was fehlt',
+        'was fehlt noch',
+        'was bleibt',
+        'was ist noch übrig',
+        'was muss ich noch kaufen',
+        'lies die liste',
+        'lies die liste vor',
+        'lies mir die liste vor',
+      },
       requestWords: <String>{
         'ich',
         'wir',

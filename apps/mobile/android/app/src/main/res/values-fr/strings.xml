@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="list_widget_name">Liste de courses</string>
-    <string name="list_widget_description">Ce qu\'il reste à trouver, et un micro pour ajouter à la voix</string>
-    <string name="list_widget_speak">Ajouter à la voix</string>
-    <string name="dictate_tile">Ajouter à la voix</string>
+    <string name="list_widget_description">Ce qu\'il reste à trouver, et un micro à qui parler</string>
+    <string name="list_widget_speak">Parler</string>
+    <string name="dictate_tile">Parler</string>
     <string name="list_widget_empty">Plus rien à trouver</string>
     <string name="list_widget_empty_hint">Touchez le micro pour ajouter un article</string>
 </resources>

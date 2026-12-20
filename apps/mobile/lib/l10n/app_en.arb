@@ -109,7 +109,7 @@
   "@deleteShopKeepsLists": {
     "description": "Body of the dialog confirming that a shop is deleted"
   },
-  "speak": "Add by voice",
+  "speak": "Speak",
   "listening": "Listening…",
   "pickUp": "In the basket",
   "reconsider": "Back to the list",
@@ -202,6 +202,15 @@
   },
   "undo": "Undo",
   "shareList": "Share the list",
+  "stillToFind": "Still to find: {items}.",
+  "@stillToFind": {
+    "description": "Read aloud: the items still to find, joined by commas.",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
   "addNote": "Add a note",
   "note": "Note",
   "pastLists": "Past lists",

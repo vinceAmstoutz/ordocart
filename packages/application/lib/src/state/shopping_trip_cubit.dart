@@ -8,6 +8,7 @@ import 'package:application/src/ports/screen_wake.dart';
 import 'package:application/src/ports/section_memory.dart';
 import 'package:application/src/ports/shared_texts.dart';
 import 'package:application/src/ports/shopping_list_repository.dart';
+import 'package:application/src/ports/speaker.dart';
 import 'package:application/src/ports/speech_recognizer.dart';
 import 'package:application/src/ports/store_layout_repository.dart';
 import 'package:application/src/ports/text_sharing.dart';
@@ -55,6 +56,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     required this._homeScreen,
     required this._shares,
     required this._screen,
+    required this._speaker,
   }) : _lists = lists,
        _layouts = layouts,
        _closeTrip = CloseTrip(
@@ -136,6 +138,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   final HomeScreenWidget _homeScreen;
   final SharedTexts _shares;
   final ScreenWake _screen;
+  final Speaker _speaker;
 
   /// Whether the screen is kept on: while shopping, from the first item in
   /// the basket until nothing is left to find.
@@ -216,7 +219,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
       // A recogniser may write down silence as blanks: nothing was heard.
       await (heard == null || heard.trim().isEmpty
           ? _load(heardNothing: true)
-          : type(heard, locale));
+          : _answerOrType(heard, locale));
     } finally {
       // Whatever went wrong listing it, the microphone is no longer on.
       if (state.isListening) {
@@ -239,6 +242,32 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     await _obey(Utterance(text: text, language: locale.language));
     await load();
   });
+
+  /// Answers aloud what the shopper [heard] asks, "What's left?", so they
+  /// can keep their eyes on the shelves; anything else is done as typed.
+  /// Only a spoken question is answered: typed, it is listed as written.
+  Future<void> _answerOrType(String heard, SpokenLocale locale) {
+    final said = Utterance(text: heard, language: locale.language);
+    if (SpokenCommand.of(said).intent != SpokenIntent.readOut) {
+      return type(heard, locale);
+    }
+    return _serial.run(() async {
+      final answer = whatIsLeft;
+      if (answer == null) return;
+      await _speaker.speak(
+        answer([
+          for (final item in state.items)
+            if (item.status == ItemStatus.pending) item,
+        ]),
+        locale,
+      );
+    });
+  }
+
+  /// How to say what is left to find when the shopper asks, in the app's
+  /// language, which the app knows and this does not; until told, nothing
+  /// is said.
+  String Function(List<ShoppingItem> left)? whatIsLeft;
 
   /// Offers the launcher a shortcut, and the home screen widget a
   /// microphone, titled [title], that start listening in [locale], so a

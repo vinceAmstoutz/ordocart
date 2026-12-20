@@ -15,6 +15,7 @@ import 'package:ordocart/trip/dictation_shortcut.dart';
 import 'package:ordocart/trip/home_screen_sync.dart';
 import 'package:ordocart/trip/shared_text.dart';
 import 'package:ordocart/trip/trip_page.dart';
+import 'package:ordocart/trip/what_is_left.dart';
 
 /// The application: state machines provided above a localised material app.
 class ShoppingApp extends StatelessWidget {
@@ -69,7 +70,9 @@ class ShoppingApp extends StatelessWidget {
           ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: const DictationShortcut(
-            child: SharedText(child: HomeScreenSync(child: TripPage())),
+            child: SharedText(
+              child: WhatIsLeft(child: HomeScreenSync(child: TripPage())),
+            ),
           ),
         ),
       ),
