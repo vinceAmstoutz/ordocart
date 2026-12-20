@@ -233,9 +233,29 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   /// opening one when none is being shopped, or removes or ticks off what
   /// they name after "remove" or "got".
   Future<void> type(String text, SpokenLocale locale) => _serial.run(() async {
-    await _obey(Utterance(text: text, language: locale.language));
+    final said = Utterance(text: text, language: locale.language);
+    // "What's left?": answered aloud, so the shopper can keep their eyes
+    // on the shelves; nothing goes on the list.
+    if (SpokenCommand.of(said).intent == SpokenIntent.readOut) {
+      final answer = whatIsLeft;
+      if (answer == null) return;
+      await _speaker.speak(
+        answer([
+          for (final item in state.items)
+            if (item.status == ItemStatus.pending) item,
+        ]),
+        locale,
+      );
+      return;
+    }
+    await _obey(said);
     await load();
   });
+
+  /// How to say what is left to find when the shopper asks, in the app's
+  /// language, which the app knows and this does not; until told, nothing
+  /// is said.
+  String Function(List<ShoppingItem> left)? whatIsLeft;
 
   /// Offers the launcher a shortcut, and the home screen widget a
   /// microphone, titled [title], that start listening in [locale], so a
@@ -263,11 +283,6 @@ final class ShoppingTripCubit extends Cubit<TripState> {
 
   /// Offers [text], the list as the shopper reads it, to another app.
   Future<void> share(String text) => _sharing.share(text);
-
-  /// Says [text] aloud in [locale], so the shopper can keep their eyes on
-  /// the shelves.
-  Future<void> readOut(String text, SpokenLocale locale) =>
-      _speaker.speak(text, locale);
 
   /// Stops the microphone: what was heard so far is listed.
   Future<void> stopListening() => _speech.stop();
