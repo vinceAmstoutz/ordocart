@@ -13,6 +13,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 class ListWidgetTest {
@@ -42,8 +43,30 @@ class ListWidgetTest {
     }
 
     @Test
+    @Config(sdk = [27])
+    fun showsTheLinesOnOlderAndroids() {
+        assertEquals("Milk\nEggs", drawn("lines" to "Milk\nEggs").text(R.id.list_widget_lines))
+    }
+
+    @Test
     fun countsWhatIsLeftToFind() {
         assertEquals("2", drawn("lines" to "Milk\nEggs").text(R.id.list_widget_count))
+    }
+
+    @Test
+    fun saysHowManyMoreThanFitWhenTheListIsTallerThanTheWidget() {
+        val lines = (1..9).joinToString("\n") { "Item $it" }
+        drawn("lines" to lines)
+        val manager = AppWidgetManager.getInstance(context)
+        val id = shadowOf(manager).createWidget(ListWidget::class.java, R.layout.list_widget)
+        val small = android.os.Bundle().apply { putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 200) }
+
+        // As a launcher does on a resize: stores the size, then says so.
+        manager.updateAppWidgetOptions(id, small)
+        ListWidget().onAppWidgetOptionsChanged(context, manager, id, small)
+
+        val shown = shadowOf(manager).getViewFor(id).text(R.id.list_widget_lines).lines()
+        assertEquals(listOf("Item 1", "Item 2", "Item 3", "+6"), shown)
     }
 
     @Test
