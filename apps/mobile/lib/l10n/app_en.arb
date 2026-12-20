@@ -201,5 +201,9 @@
     }
   },
   "undo": "Undo",
-  "shareList": "Share the list"
+  "shareList": "Share the list",
+  "tripFinished": "Shopping finished",
+  "@tripFinished": {
+    "description": "Shown after the trip is finished, with a way to undo it."
+  }
 }

@@ -47,6 +47,15 @@ class InMemoryShoppingLists implements ShoppingListRepository {
       await save(list);
     }
   }
+
+  @override
+  Future<void> discard(
+    Id<ShoppingList> discarded, {
+    required ShoppingList keeping,
+  }) async {
+    _byId.remove(discarded.value);
+    await save(keeping);
+  }
 }
 
 /// Store layouts held in memory.
@@ -217,4 +226,13 @@ class RecordedHomeScreen implements HomeScreenWidget {
   @override
   Future<void> offerDictation(String title, void Function() onDictate) async =>
       this.onDictate = onDictate;
+}
+
+/// A screen that keeps every request to stay on or sleep, in order.
+class RecordedScreen implements ScreenWake {
+  /// Each request, `true` to stay on.
+  final List<bool> requests = <bool>[];
+
+  @override
+  Future<void> keepAwake({required bool awake}) async => requests.add(awake);
 }

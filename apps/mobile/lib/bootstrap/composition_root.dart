@@ -15,6 +15,7 @@ final class CompositionRoot {
     required this.shortcuts,
     required this.sharing,
     required this.homeScreen,
+    required this.screen,
     required this.clock,
   }) : _database = database,
        lists = DriftShoppingLists(database),
@@ -31,6 +32,7 @@ final class CompositionRoot {
         shortcuts: DeviceLauncherShortcuts(),
         sharing: DeviceTextSharing(),
         homeScreen: DeviceHomeScreenWidget(),
+        screen: DeviceScreenWake(),
         clock: SystemClock(),
       );
 
@@ -47,6 +49,9 @@ final class CompositionRoot {
 
   /// The list widget on the home screen.
   final HomeScreenWidget homeScreen;
+
+  /// The screen, kept on while shopping.
+  final ScreenWake screen;
 
   /// The time of day.
   final Clock clock;
@@ -81,6 +86,7 @@ final class CompositionRoot {
     shortcuts: shortcuts,
     sharing: sharing,
     homeScreen: homeScreen,
+    screen: screen,
   );
 
   /// The shops the shopper has mapped.
