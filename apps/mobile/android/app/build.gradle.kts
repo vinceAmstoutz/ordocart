@@ -5,6 +5,13 @@ plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+    // Screenshots of the home screen widget, drawn by Robolectric and kept
+    // in src/test/screenshots: verifyRoborazziDebug fails when one changes.
+    id("io.github.takahirom.roborazzi")
+}
+
+roborazzi {
+    outputDir.set(file("src/test/screenshots"))
 }
 
 // The upload key is read from android/key.properties, which is never
@@ -83,4 +90,5 @@ dependencies {
     testImplementation("androidx.test:core:1.7.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.18.1")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.82.0")
 }
