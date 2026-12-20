@@ -127,6 +127,14 @@ class ListWidgetTest {
     }
 
     @Test
+    fun saysWhatToDoInTheAppsLanguage() {
+        val widget = drawn("items" to items(), "empty" to "Plus rien à trouver", "emptyHint" to "Touchez le micro")
+
+        assertEquals("Plus rien à trouver", widget.text(R.id.list_widget_empty_text))
+        assertEquals("Touchez le micro", widget.text(R.id.list_widget_empty_hint))
+    }
+
+    @Test
     fun namesTheAppBeforeTheAppGaveItAnything() {
         assertEquals("OrdoCart", drawn().text(R.id.list_widget_title))
     }
