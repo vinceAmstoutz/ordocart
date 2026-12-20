@@ -33,12 +33,14 @@ class ShopAgain {
     // ones would tie two lists to the same item.
     for (final item in past.items) {
       list = list.add(
-        ShoppingItem.pending(
+        ShoppingItem.restored(
           id: _ids.create<ShoppingItem>(),
           label: item.label,
           quantity: item.quantity,
+          status: ItemStatus.pending,
           // An aisle belongs to its shop: elsewhere it means nothing.
           sectionId: past.shopId == list.shopId ? item.sectionId : null,
+          note: item.note,
         ),
       );
     }
