@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:application/src/ports/clock.dart';
 import 'package:application/src/ports/home_screen_widget.dart';
 import 'package:application/src/ports/id_factory.dart';
 import 'package:application/src/ports/launcher_shortcuts.dart';
+import 'package:application/src/ports/screen_wake.dart';
 import 'package:application/src/ports/section_memory.dart';
 import 'package:application/src/ports/shopping_list_repository.dart';
 import 'package:application/src/ports/speech_recognizer.dart';
@@ -25,6 +28,7 @@ import 'package:application/src/usecases/put_item_back.dart';
 import 'package:application/src/usecases/reconsider_item.dart';
 import 'package:application/src/usecases/remove_item.dart';
 import 'package:application/src/usecases/rename_list.dart';
+import 'package:application/src/usecases/reopen_trip.dart';
 import 'package:application/src/usecases/suggest_items.dart';
 import 'package:application/src/usecases/walk_the_list.dart';
 import 'package:bloc/bloc.dart';
@@ -45,6 +49,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     required this._shortcuts,
     required this._sharing,
     required this._homeScreen,
+    required this._screen,
   }) : _lists = lists,
        _layouts = layouts,
        _closeTrip = CloseTrip(
@@ -83,6 +88,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
        ),
        _remove = RemoveItem(lists: lists),
        _putBack = PutItemBack(lists: lists),
+       _reopen = ReopenTrip(lists: lists),
        _suggest = SuggestItems(lists: lists),
        _reconsider = ReconsiderItem(lists: lists),
        _markNotStocked = MarkItemNotStocked(lists: lists),
@@ -115,6 +121,24 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   final LauncherShortcuts _shortcuts;
   final TextSharing _sharing;
   final HomeScreenWidget _homeScreen;
+  final ScreenWake _screen;
+
+  /// Whether the screen is kept on: while shopping, from the first item in
+  /// the basket until nothing is left to find.
+  var _awake = false;
+
+  @override
+  void onChange(Change<TripState> change) {
+    super.onChange(change);
+    final items = change.nextState.items;
+    final shopping =
+        items.any((item) => item.status == ItemStatus.inBasket) &&
+        items.any((item) => item.status == ItemStatus.pending);
+    if (shopping == _awake) return;
+    _awake = shopping;
+    unawaited(_screen.keepAwake(awake: shopping));
+  }
+
   final WalkTheList _walk;
   final OpenList _openList;
   final ObeySpokenCommand _obey;
@@ -127,6 +151,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   final FileUnfiledItems _fileUnfiled;
   final RemoveItem _remove;
   final PutItemBack _putBack;
+  final ReopenTrip _reopen;
   final SuggestItems _suggest;
   final ReconsiderItem _reconsider;
   final MarkItemNotStocked _markNotStocked;
@@ -296,9 +321,16 @@ final class ShoppingTripCubit extends Cubit<TripState> {
       });
 
   /// Ends the trip: the list is closed and whatever the shop lacked is
-  /// carried to a new one.
-  Future<void> finish() => _serial.run(() async {
-    await _closeTrip();
+  /// carried to a new one. Returns what was done, for [reopen] to undo it.
+  Future<FinishedTrip> finish() => _serial.run(() async {
+    final trip = await _closeTrip();
+    await load();
+    return trip;
+  });
+
+  /// Undoes finishing [trip]: its list is open again, as it was.
+  Future<void> reopen(FinishedTrip trip) => _serial.run(() async {
+    await _reopen(trip);
     await load();
   });
 

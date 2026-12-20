@@ -68,6 +68,20 @@ void main() {
       expect((await items()).first.status, ItemStatus.inBasket);
     });
 
+    test('ticks off what the recogniser punctuated', () async {
+      await say('Got, the milk.');
+
+      expect((await items()).first.status, ItemStatus.inBasket);
+    });
+
+    test('unticks what the shopper says to untick', () async {
+      await say('got the milk');
+
+      await say('untick the milk');
+
+      expect((await items()).first.status, ItemStatus.pending);
+    });
+
     test('adds what is said without a command', () async {
       await say('eggs');
 
