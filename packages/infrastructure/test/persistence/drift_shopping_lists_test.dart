@@ -204,6 +204,45 @@ void main() {
       );
     });
 
+    test('deletes the discarded list with its items', () async {
+      final milk = ShoppingItem.pending(
+        id: Id<ShoppingItem>('i1'),
+        label: ItemLabel('milk'),
+      );
+      await lists.save(_list('l1').close().list);
+      await lists.save(_list('l2').add(milk));
+
+      await lists.discard(
+        Id<ShoppingList>('l2'),
+        keeping: _list('l1').add(milk),
+      );
+
+      final kept = (await lists.findAll()).single;
+      expect(kept.id.value, 'l1');
+      expect(kept.status, ListStatus.open);
+      expect(kept.items.single.label, ItemLabel('milk'));
+    });
+
+    test('discards nothing when the kept list cannot be stored', () async {
+      final milk = ShoppingItem.pending(
+        id: Id<ShoppingItem>('i1'),
+        label: ItemLabel('milk'),
+      );
+      await lists.save(_list('l2'));
+      await lists.save(_list('l3').add(milk));
+
+      // The milk is still on l3, so l1 cannot hold it too.
+      await expectLater(
+        lists.discard(Id<ShoppingList>('l2'), keeping: _list('l1').add(milk)),
+        throwsA(anything),
+      );
+
+      expect(
+        [for (final list in await lists.findAll()) list.id.value]..sort(),
+        ['l2', 'l3'],
+      );
+    });
+
     test('lists every list, newest first', () async {
       await lists.save(_list('older').close().list);
       await lists.save(_list('newer'));

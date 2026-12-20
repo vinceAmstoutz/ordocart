@@ -203,5 +203,9 @@
   "undo": "Undo",
   "shareList": "Share the list",
   "addNote": "Add a note",
-  "note": "Note"
+  "note": "Note",
+  "tripFinished": "Shopping finished",
+  "@tripFinished": {
+    "description": "Shown after the trip is finished, with a way to undo it."
+  }
 }

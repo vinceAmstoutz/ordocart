@@ -74,5 +74,6 @@
   "undo": "Deshacer",
   "shareList": "Compartir la lista",
   "addNote": "Añadir una nota",
-  "note": "Nota"
+  "note": "Nota",
+  "tripFinished": "Compra terminada"
 }
