@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:application/application.dart';
+import 'package:bloc/bloc.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
@@ -287,12 +288,29 @@ void main() {
       await cubit.close();
     });
 
-    test('leaves the screen alone before anything is in the basket', () async {
+    test('lets the screen sleep once the basket is emptied again', () async {
       await seedMilkAndBread();
       final cubit = trip();
       await pumpEventQueue();
 
-      expect(screen.requests, isEmpty);
+      await cubit.pickUp(Id<ShoppingItem>('milk'));
+      await cubit.reconsider(Id<ShoppingItem>('milk'));
+      await pumpEventQueue();
+
+      expect(screen.requests, <bool>[true, false]);
+      await cubit.close();
+    });
+
+    test('still tells the bloc observer what changed', () async {
+      final observer = _RecordingObserver();
+      Bloc.observer = observer;
+      addTearDown(() => Bloc.observer = const _SilentObserver());
+      await seedMilk();
+      final cubit = trip();
+
+      await cubit.pickUp(Id<ShoppingItem>('milk'));
+
+      expect(observer.changes, isNotEmpty);
       await cubit.close();
     });
 
@@ -637,4 +655,20 @@ void main() {
       ],
     );
   });
+}
+
+/// A bloc observer that keeps every change it is told about.
+class _RecordingObserver extends BlocObserver {
+  final List<Change<Object?>> changes = <Change<Object?>>[];
+
+  @override
+  void onChange(BlocBase<Object?> bloc, Change<Object?> change) {
+    super.onChange(bloc, change);
+    changes.add(change);
+  }
+}
+
+/// The observer blocs have when nobody watches them.
+class _SilentObserver extends BlocObserver {
+  const new();
 }
