@@ -83,7 +83,7 @@ void main() {
       await importer()();
 
       expect((await lists.findOpen()).single.id, Id<ShoppingList>('list1'));
-      expect((await lists.findAll()), hasLength(2));
+      expect(await lists.findAll(), hasLength(2));
     });
 
     test('brings a list still being shopped in after finished ones', () async {

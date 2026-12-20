@@ -54,23 +54,32 @@ Snapshot _everything() {
 /// compared.
 List<String> _spelled(Snapshot snapshot) => [
   for (final list in snapshot.lists) ...[
-    'list ${list.id.value} ${list.status.name} in ${list.shopId?.value} '
-        '${switch (list.name) {
-          PeriodListName(:final month, :final year) => 'period $month/$year',
-          CustomListName(:final value) => 'named $value',
-        }}',
-    for (final item in list.items)
-      '  item ${item.id.value} ${item.label.value} ${item.quantity.amount} '
-          '${item.quantity.unit.name} ${item.status.name} '
-          'in ${item.sectionId?.value}',
+    _listLine(list),
+    for (final item in list.items) _itemLine(item),
   ],
   for (final shop in snapshot.shops) ...[
     'shop ${shop.id.value} ${shop.name.value}',
-    for (final section in shop.sections)
-      '  aisle ${section.id.value} ${section.name.value} '
-          'from ${section.seededFrom?.name}',
+    for (final section in shop.sections) _aisleLine(section),
   ],
 ];
+
+String _listLine(ShoppingList list) {
+  final name = switch (list.name) {
+    PeriodListName(:final month, :final year) => 'period $month/$year',
+    CustomListName(:final value) => 'named $value',
+  };
+  return 'list ${list.id.value} ${list.status.name} '
+      'in ${list.shopId?.value} $name';
+}
+
+String _itemLine(ShoppingItem item) =>
+    '  item ${item.id.value} ${item.label.value} ${item.quantity.amount} '
+    '${item.quantity.unit.name} ${item.status.name} '
+    'in ${item.sectionId?.value}';
+
+String _aisleLine(StoreSection section) =>
+    '  aisle ${section.id.value} ${section.name.value} '
+    'from ${section.seededFrom?.name}';
 
 void main() {
   group('SnapshotJson', () {

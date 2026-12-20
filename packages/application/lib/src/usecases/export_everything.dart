@@ -16,7 +16,9 @@ class ExportEverything {
   final SnapshotFile _file;
 
   /// Writes the snapshot to the file the shopper picks.
-  Future<void> call() async => _file.save(
-    Snapshot(lists: await _lists.findAll(), shops: await _layouts.findAll()),
-  );
+  Future<void> call() async {
+    await _file.save(
+      Snapshot(lists: await _lists.findAll(), shops: await _layouts.findAll()),
+    );
+  }
 }

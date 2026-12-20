@@ -14,6 +14,6 @@ export 'src/sharing/device_text_sharing.dart';
 export 'src/shortcuts/device_launcher_shortcuts.dart';
 export 'src/speech/device_speech_recognizer.dart';
 export 'src/system_clock.dart';
-export 'src/uuid_id_factory.dart';
 export 'src/transfer/device_snapshot_file.dart';
 export 'src/transfer/snapshot_json.dart';
+export 'src/uuid_id_factory.dart';

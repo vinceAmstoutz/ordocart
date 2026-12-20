@@ -2,16 +2,15 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:application/application.dart';
-import 'package:cross_file/cross_file.dart';
 import 'package:domain/domain.dart';
 import 'package:file_picker_platform_interface/file_picker_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:infrastructure/infrastructure.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
-/// A file the shopper picked, holding [_text].
+/// A file the shopper picked, holding [_text]; only its bytes are read.
 final class _PickedFile extends PlatformFile {
-  _PickedFile(this._text);
+  new(this._text);
 
   final String _text;
 
@@ -22,19 +21,11 @@ final class _PickedFile extends PlatformFile {
   Uri get uri => Uri.parse('content://downloads/ordocart.json');
 
   @override
-  XFile get xFile => XFile.fromData(utf8.encode(_text));
-
-  @override
-  int? lengthSync() => _text.length;
-
-  @override
-  Future<int?> length() async => _text.length;
-
-  @override
   Future<Uint8List> readAsBytes() async => utf8.encode(_text);
 
   @override
-  Stream<Uint8List> readAsByteStream() => Stream.value(utf8.encode(_text));
+  Object? noSuchMethod(Invocation invocation) =>
+      throw UnsupportedError('Only the bytes of a picked file are read.');
 }
 
 /// The phone's file dialogs, keeping what was saved and handing back what
