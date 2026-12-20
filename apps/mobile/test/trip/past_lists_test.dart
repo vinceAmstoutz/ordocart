@@ -15,6 +15,19 @@ void main() {
 
       expect(find.textContaining('Milk'), findsOneWidget);
     });
+
+    testWidgets('puts a past list back on the one being shopped', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      await tapMicrophone(tester);
+      await finishTrip(tester);
+      await tester.tapAndSettle(find.byTooltip('Past lists'));
+
+      await tester.tapAndSettle(find.byTooltip('Shop again'));
+
+      expect(find.widgetWithText(ListTile, 'Milk'), findsOneWidget);
+    });
   });
 }
 

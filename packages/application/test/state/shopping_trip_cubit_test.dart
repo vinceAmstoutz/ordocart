@@ -641,6 +641,17 @@ void main() {
       expect((await cubit.pastLists()).single.id, Id<ShoppingList>('l1'));
     });
 
+    test('shops a past list again', () async {
+      await seedMilk();
+      final cubit = trip();
+      addTearDown(cubit.close);
+      await cubit.finish();
+
+      await cubit.shopAgain((await cubit.pastLists()).single);
+
+      expect(cubit.state.items.single.label, ItemLabel('milk'));
+    });
+
     blocTest<ShoppingTripCubit, TripState>(
       'walks the list again once what waited for an aisle is filed',
       build: trip,
