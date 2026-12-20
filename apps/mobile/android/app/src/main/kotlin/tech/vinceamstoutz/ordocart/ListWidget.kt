@@ -3,15 +3,11 @@ package tech.vinceamstoutz.ordocart
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.SharedPreferences
-import android.os.Build
 import android.os.Bundle
-import android.text.SpannableStringBuilder
-import android.text.Spanned
-import android.text.style.BulletSpan
-import android.text.style.ForegroundColorSpan
 import android.view.View
 import android.widget.RemoteViews
 import es.antonborri.home_widget.HomeWidgetLaunchIntent
+import org.json.JSONArray
 import es.antonborri.home_widget.HomeWidgetPlugin
 import es.antonborri.home_widget.HomeWidgetProvider
 
@@ -31,7 +27,7 @@ class ListWidget : HomeWidgetProvider() {
         }
     }
 
-    /** Resized: as many lines as now fit. */
+    /** Resized: as many rows as now fit. */
     override fun onAppWidgetOptionsChanged(
         context: Context,
         appWidgetManager: AppWidgetManager,
@@ -55,17 +51,21 @@ class ListWidget : HomeWidgetProvider() {
             widgetData.getString("title", null)
                 ?: context.applicationInfo.loadLabel(context.packageManager),
         )
-        val lines = widgetData.getString("lines", null).orEmpty().lines().filter { it.isNotBlank() }
+        val items = Item.listed(widgetData)
         val height = appWidgetManager.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)
-        views.setTextViewText(R.id.list_widget_lines, listed(context, lines, fitting(context, height)))
-        views.setTextViewText(R.id.list_widget_count, lines.size.toString())
+        val shown = items.take(fitting(context, height, items.size))
+        views.removeAllViews(R.id.list_widget_items)
+        shown.forEach { views.addView(R.id.list_widget_items, row(context, it)) }
+        views.setTextViewText(R.id.list_widget_more, "+${items.size - shown.size}")
+        views.setViewVisibility(R.id.list_widget_more, if (shown.size < items.size) View.VISIBLE else View.GONE)
+        views.setTextViewText(R.id.list_widget_count, items.size.toString())
         // Nothing left: a word on what to do instead of an empty box.
-        val shown = if (lines.isEmpty()) View.GONE else View.VISIBLE
-        views.setViewVisibility(R.id.list_widget_lines, shown)
-        views.setViewVisibility(R.id.list_widget_count, shown)
+        val shownIfAny = if (items.isEmpty()) View.GONE else View.VISIBLE
+        views.setViewVisibility(R.id.list_widget_items, shownIfAny)
+        views.setViewVisibility(R.id.list_widget_count, shownIfAny)
         views.setViewVisibility(
             R.id.list_widget_empty,
-            if (lines.isEmpty()) View.VISIBLE else View.GONE,
+            if (items.isEmpty()) View.VISIBLE else View.GONE,
         )
         // Read out by a screen reader in the app's language, which may not be
         // the device's: the layout's own name is the device's.
@@ -83,55 +83,43 @@ class ListWidget : HomeWidgetProvider() {
         return views
     }
 
+    /** [item] as a row: its box to tick it off, its name and its button for more. */
+    private fun row(context: Context, item: Item): RemoteViews {
+        val row = RemoteViews(context.packageName, R.layout.list_widget_item)
+        row.setTextViewText(R.id.list_widget_item_text, item.text)
+        row.setContentDescription(R.id.list_widget_item_tick, item.tick)
+        row.setContentDescription(R.id.list_widget_item_menu, item.menu)
+        return row
+    }
+
     /**
-     * How many lines fit in a widget [height] dp tall, below its title row, or
-     * every line when the launcher did not say how tall it is.
+     * How many of [count] rows fit in a widget [height] dp tall, below its
+     * title row, keeping a line to say how many more there are when they do
+     * not all fit; every row when the launcher did not say how tall it is.
      */
-    private fun fitting(context: Context, height: Int): Int {
-        if (height == 0) return Int.MAX_VALUE
+    private fun fitting(context: Context, height: Int, count: Int): Int {
+        if (height == 0) return count
         // Padding and title row above, as list_widget.xml lays them out.
-        val room = height - 16 - 48 - 12 - 16
-        // A 16sp line with its 8dp of spacing; the last line needs no spacing.
-        val line = 16 * context.resources.configuration.fontScale * 1.2f + 8
-        return ((room + 8) / line).toInt()
+        val room = height - 16 - 48 - 8 - 16
+        val row = context.resources.getDimension(R.dimen.list_widget_row) /
+            context.resources.displayMetrics.density
+        if (count * row <= room) return count
+        // The line saying how many more: 12sp.
+        val more = 12 * context.resources.configuration.fontScale * 1.2f
+        return maxOf(((room - more) / row).toInt(), 0)
     }
+}
 
-    /**
-     * [lines], one per paragraph, each behind a bullet in the app's green;
-     * past [fitting] lines, the last one says how many more there are.
-     */
-    private fun listed(context: Context, lines: List<String>, fitting: Int): CharSequence {
-        val shown = if (lines.size <= fitting) lines else lines.take(maxOf(fitting - 1, 0))
-        val density = context.resources.displayMetrics.density
-        val text = SpannableStringBuilder()
-        shown.forEach { line ->
-            if (text.isNotEmpty()) text.append('\n')
-            val start = text.length
-            text.append(line)
-            text.setSpan(bullet(context, density), start, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        }
-        if (shown.size < lines.size) {
-            if (text.isNotEmpty()) text.append('\n')
-            val start = text.length
-            text.append("+${lines.size - shown.size}")
-            text.setSpan(
-                ForegroundColorSpan(context.getColor(R.color.list_widget_on_surface_variant)),
-                start,
-                text.length,
-                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
-            )
-        }
-        return text
-    }
-
-    private fun bullet(context: Context, density: Float): BulletSpan {
-        val gap = (12 * density).toInt()
-        val color = context.getColor(R.color.list_widget_primary)
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            BulletSpan(gap, color, (3 * density).toInt())
-        } else {
-            // Older Androids draw their own, smaller, bullet.
-            BulletSpan(gap, color)
+/** One thing left to find, as the app handed it over, with what to call its buttons. */
+internal data class Item(val id: String, val text: String, val tick: String, val menu: String) {
+    companion object {
+        /** What the app handed over, in order. */
+        fun listed(widgetData: SharedPreferences): List<Item> {
+            val items = JSONArray(widgetData.getString("items", null) ?: "[]")
+            return (0 until items.length()).map { index ->
+                val item = items.getJSONObject(index)
+                Item(item.getString("id"), item.getString("text"), item.getString("tick"), item.getString("menu"))
+            }
         }
     }
 }
