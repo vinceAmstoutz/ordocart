@@ -205,5 +205,24 @@
   "tripFinished": "Shopping finished",
   "@tripFinished": {
     "description": "Shown after the trip is finished, with a way to undo it."
-  }
+  },
+  "tickOffOnWidget": "Tick off {item}",
+  "@tickOffOnWidget": {
+    "description": "Read by a screen reader on the home screen widget.",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "moreForOnWidget": "More for {item}",
+  "@moreForOnWidget": {
+    "description": "Read by a screen reader on the home screen widget.",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetEmptyHint": "Tap the microphone to add something"
 }

@@ -73,5 +73,8 @@
   "removedItem": "Eliminado: {item}",
   "undo": "Deshacer",
   "shareList": "Compartir la lista",
-  "tripFinished": "Compra terminada"
+  "tripFinished": "Compra terminada",
+  "tickOffOnWidget": "Marcar {item}",
+  "moreForOnWidget": "Más para {item}",
+  "widgetEmptyHint": "Toca el micrófono para añadir algo"
 }
