@@ -31,11 +31,17 @@ class ListWidget : HomeWidgetProvider() {
         }
     }
 
+    companion object {
+        /** What a ticked box sends the widget. */
+        const val TICK = "tech.vinceamstoutz.ordocart.TICK"
+    }
+
     /** A box ticked: the item is off the widget at once, and off the list when the app next opens. */
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != TICK) return super.onReceive(context, intent)
+        val id = intent.data?.lastPathSegment ?: return
         val widgetData = HomeWidgetPlugin.getData(context)
-        Ticks.add(widgetData, intent.data!!.lastPathSegment!!)
+        Ticks.add(widgetData, id)
         val manager = AppWidgetManager.getInstance(context)
         onUpdate(context, manager, manager.getAppWidgetIds(ComponentName(context, ListWidget::class.java)), widgetData)
     }
@@ -129,11 +135,6 @@ class ListWidget : HomeWidgetProvider() {
      * title row, keeping a line to say how many more there are when they do
      * not all fit; every row when the launcher did not say how tall it is.
      */
-    companion object {
-        /** What a ticked box sends the widget. */
-        const val TICK = "tech.vinceamstoutz.ordocart.TICK"
-    }
-
     private fun fitting(context: Context, height: Int, count: Int): Int {
         if (height == 0) return count
         // Padding and title row above, as list_widget.xml lays them out.
