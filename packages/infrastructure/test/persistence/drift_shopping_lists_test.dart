@@ -137,6 +137,21 @@ void main() {
       );
     });
 
+    test('keeps the note on an item', () async {
+      await lists.save(
+        _list('l1')
+            .add(
+              ShoppingItem.pending(
+                id: Id<ShoppingItem>('i1'),
+                label: ItemLabel('milk'),
+              ),
+            )
+            .note(Id<ShoppingItem>('i1'), 'lactose-free'),
+      );
+
+      expect((await lists.findOpen()).single.items.single.note, 'lactose-free');
+    });
+
     test('forgets an item taken off the list', () async {
       final list = _list('l1').add(
         ShoppingItem.pending(

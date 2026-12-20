@@ -42,6 +42,32 @@ $_firstReleaseLists
 INSERT INTO store_layouts VALUES ('s1', 'Market', 1);
 ''';
 
+/// A store from before items had notes: its lists already have a shop.
+const String _storeBeforeNotes = '''
+CREATE TABLE shopping_lists (
+  id TEXT NOT NULL PRIMARY KEY,
+  status TEXT NOT NULL,
+  period_month INTEGER,
+  period_year INTEGER,
+  custom_name TEXT,
+  shop_id TEXT
+);
+CREATE TABLE shopping_items (
+  id TEXT NOT NULL PRIMARY KEY,
+  list_id TEXT NOT NULL,
+  position INTEGER NOT NULL,
+  label TEXT NOT NULL,
+  amount REAL NOT NULL,
+  unit TEXT NOT NULL,
+  status TEXT NOT NULL,
+  section_id TEXT
+);
+INSERT INTO shopping_lists VALUES ('l1', 'open', 12, 2026, NULL, NULL);
+INSERT INTO shopping_items
+  VALUES ('i1', 'l1', 0, 'milk', 1, 'piece', 'pending', NULL);
+PRAGMA user_version = 2;
+''';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -116,6 +142,19 @@ void main() {
         ],
         [('l0', null), ('l1', Id<StoreLayout>('s1'))],
       );
+    });
+
+    test('takes notes on the items of a store from before notes', () async {
+      final database = AppDatabase(
+        NativeDatabase.memory(setup: (raw) => raw.execute(_storeBeforeNotes)),
+      );
+      addTearDown(database.close);
+      final lists = DriftShoppingLists(database);
+
+      final open = (await lists.findOpen()).single;
+      await lists.save(open.note(Id<ShoppingItem>('i1'), 'lactose-free'));
+
+      expect((await lists.findOpen()).single.items.single.note, 'lactose-free');
     });
   });
 }
