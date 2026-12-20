@@ -74,5 +74,12 @@ void main() {
       expect(command.intent, SpokenIntent.pickUp);
       expect(command.utterance.text, 'le lait');
     });
+
+    test('reads a tick in french', () {
+      final command = _read('coche le lait', SpokenLanguage.french);
+
+      expect(command.intent, SpokenIntent.pickUp);
+      expect(command.utterance.text, 'le lait');
+    });
   });
 }

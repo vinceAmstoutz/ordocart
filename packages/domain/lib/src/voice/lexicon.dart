@@ -191,7 +191,7 @@ class Lexicon {
     ),
     SpokenLanguage.french: Lexicon(
       removals: <String>{'enlève', 'enlever', 'retire', 'supprime'},
-      pickUps: <String>{'pris', 'trouvé'},
+      pickUps: <String>{'pris', 'trouvé', 'coche', 'cocher', 'coché'},
       conjunctions: <String>{'et'},
       lists: <String>{'liste'},
       destinations: <String>{'à'},
