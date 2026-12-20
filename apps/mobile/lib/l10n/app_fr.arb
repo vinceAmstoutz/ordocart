@@ -73,6 +73,8 @@
   "removedItem": "Supprimé : {item}",
   "undo": "Annuler",
   "shareList": "Partager la liste",
+  "addNote": "Ajouter une note",
+  "note": "Note",
   "tripFinished": "Courses terminées",
   "tickOffOnWidget": "Cocher {item}",
   "moreForOnWidget": "Plus pour {item}",

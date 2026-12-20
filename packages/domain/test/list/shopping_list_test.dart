@@ -60,6 +60,14 @@ void main() {
       ]);
     });
 
+    test('keeps a note on one of its items', () {
+      final list = _openList()
+          .add(_item('i1', 'milk'))
+          .note(Id<ShoppingItem>('i1'), 'lactose-free');
+
+      expect(list.items.single.note, 'lactose-free');
+    });
+
     test('lists again an item the shop lacked', () {
       final list = _openList()
           .add(_item('i1', 'milk'))

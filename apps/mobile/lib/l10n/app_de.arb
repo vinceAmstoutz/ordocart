@@ -73,6 +73,8 @@
   "removedItem": "Gelöscht: {item}",
   "undo": "Rückgängig",
   "shareList": "Liste teilen",
+  "addNote": "Notiz hinzufügen",
+  "note": "Notiz",
   "tripFinished": "Einkauf beendet",
   "tickOffOnWidget": "{item} abhaken",
   "moreForOnWidget": "Mehr zu {item}",

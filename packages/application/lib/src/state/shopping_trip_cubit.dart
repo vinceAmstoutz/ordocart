@@ -21,6 +21,7 @@ import 'package:application/src/usecases/file_unfiled_items.dart';
 import 'package:application/src/usecases/item_action.dart';
 import 'package:application/src/usecases/mark_item_not_stocked.dart';
 import 'package:application/src/usecases/move_item_to_shop.dart';
+import 'package:application/src/usecases/note_item.dart';
 import 'package:application/src/usecases/obey_spoken_command.dart';
 import 'package:application/src/usecases/open_list.dart';
 import 'package:application/src/usecases/open_lists.dart';
@@ -91,6 +92,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
          ids: ids,
        ),
        _remove = RemoveItem(lists: lists),
+       _note = NoteItem(lists: lists),
        _putBack = PutItemBack(lists: lists),
        _reopen = ReopenTrip(lists: lists),
        _suggest = SuggestItems(lists: lists),
@@ -162,6 +164,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   final FileItemUnderSection _fileUnder;
   final FileUnfiledItems _fileUnfiled;
   final RemoveItem _remove;
+  final NoteItem _note;
   final PutItemBack _putBack;
   final ReopenTrip _reopen;
   final SuggestItems _suggest;
@@ -359,6 +362,14 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   Future<void> fileUnder(Id<ShoppingItem> itemId, Id<StoreSection> sectionId) =>
       _serial.run(() async {
         await _fileUnder(itemId, sectionId);
+        await load();
+      });
+
+  /// Keeps [note] on [itemId], such as a brand or a size; a blank one
+  /// clears it.
+  Future<void> note(Id<ShoppingItem> itemId, String note) =>
+      _serial.run(() async {
+        await _note(itemId, note);
         await load();
       });
 

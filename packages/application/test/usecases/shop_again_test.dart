@@ -21,11 +21,12 @@ void main() {
   });
 
   /// A trip finished with [quantity] milk in the basket, found in [aisle] of
-  /// [shop].
+  /// [shop], with [note] jotted down about it.
   ShoppingList pastTrip({
     Id<StoreLayout>? shop,
     Id<StoreSection>? aisle,
     Quantity quantity = Quantity.single,
+    String note = '',
   }) {
     final milk = Id<ShoppingItem>('milk');
     var past = ShoppingList.opened(
@@ -41,7 +42,7 @@ void main() {
         sectionId: aisle,
       ),
     );
-    return past.pickUp(milk).close().list;
+    return past.note(milk, note).pickUp(milk).close().list;
   }
 
   /// Walks into a shop called [name], with no aisles mapped.
@@ -75,6 +76,12 @@ void main() {
       final list = await shopAgain(pastTrip(quantity: twoLitres));
 
       expect(list.items.single.quantity, twoLitres);
+    });
+
+    test('keeps the note jotted down about an item', () async {
+      final list = await shopAgain(pastTrip(note: 'lactose-free'));
+
+      expect(list.items.single.note, 'lactose-free');
     });
 
     test('keeps the aisle an item was found in, in the same shop', () async {
