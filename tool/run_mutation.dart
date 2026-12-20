@@ -36,6 +36,11 @@ Future<void> main(List<String> args) async {
       ? args[args.indexOf('--package') + 1]
       : null;
   final scopes = await _scopes(since, only);
+  if (only != null && scopes.isEmpty) {
+    stderr.writeln('No package named $only in quality_gates.yaml.');
+    exitCode = 64;
+    return;
+  }
   if (args.contains('--list')) {
     for (final scope in scopes) {
       scope.sources.forEach(stdout.writeln);
