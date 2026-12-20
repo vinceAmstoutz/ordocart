@@ -93,8 +93,17 @@ class TripPage extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
                 child: Row(
                   spacing: 14,
+                  // In large text the ring lines up with the list's name, as
+                  // it no longer spans the name and the shop.
+                  crossAxisAlignment: _ringLift(context) == null
+                      ? CrossAxisAlignment.center
+                      : CrossAxisAlignment.start,
                   children: [
-                    if (trip.items.isNotEmpty) BasketProgress(trip.items),
+                    if (trip.items.isNotEmpty)
+                      Padding(
+                        padding: EdgeInsets.only(top: _ringLift(context) ?? 0),
+                        child: BasketProgress(trip.items),
+                      ),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -190,25 +199,54 @@ class TripPage extends StatelessWidget {
 
   /// The ring's height at the usual font size, grown by however much
   /// taller the list's name and shop are at the shopper's font size.
-  static double _headerHeight(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final scaler = MediaQuery.textScalerOf(context);
-    double lineOf(TextStyle? style, TextScaler scaler) {
-      final painter = TextPainter(
-        text: TextSpan(text: 'Ag', style: text.bodyMedium?.merge(style)),
-        textScaler: scaler,
-        textDirection: TextDirection.ltr,
-      )..layout();
-      final height = painter.height;
-      painter.dispose();
-      return height;
-    }
+  static double _headerHeight(BuildContext context) =>
+      BasketProgress.size + 20 + _grown(context);
 
-    double linesAt(TextScaler scaler) =>
-        lineOf(_titleStyle, scaler.clamp(maxScaleFactor: _titleMaxScale)) +
-        lineOf(text.titleSmall, scaler);
-    final grown = linesAt(scaler) - linesAt(TextScaler.noScaling);
-    return BasketProgress.size + 20 + math.max(0, grown);
+  /// How far the ring sits below the top of the list's name to be centred
+  /// on it, or null at the usual font size, where it spans name and shop.
+  static double? _ringLift(BuildContext context) => _grown(context) == 0
+      ? null
+      : math.max(0, (_titleLine(context) - BasketProgress.size) / 2);
+
+  /// How much taller the list's name and shop are than at the usual size.
+  static double _grown(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final shop = Theme.of(context).textTheme.titleSmall;
+    final grown =
+        _titleLine(context) +
+        _lineOf(context, shop, scaler) -
+        _titleLine(context, TextScaler.noScaling) -
+        _lineOf(context, shop, TextScaler.noScaling);
+    return math.max(0, grown);
+  }
+
+  /// The height of the list's name, at [scaler] or the shopper's font size.
+  static double _titleLine(BuildContext context, [TextScaler? scaler]) =>
+      _lineOf(
+        context,
+        _titleStyle,
+        (scaler ?? MediaQuery.textScalerOf(context)).clamp(
+          maxScaleFactor: _titleMaxScale,
+        ),
+      );
+
+  /// The height of one line in [style] at [scaler].
+  static double _lineOf(
+    BuildContext context,
+    TextStyle? style,
+    TextScaler scaler,
+  ) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: 'Ag',
+        style: Theme.of(context).textTheme.bodyMedium?.merge(style),
+      ),
+      textScaler: scaler,
+      textDirection: TextDirection.ltr,
+    )..layout();
+    final height = painter.height;
+    painter.dispose();
+    return height;
   }
 
   /// How much the list's name grows at most with the shopper's font size.
