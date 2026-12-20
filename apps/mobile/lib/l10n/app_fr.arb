@@ -72,5 +72,7 @@
   "basketProgress": "{inBasket} sur {total} dans le panier",
   "removedItem": "Supprimé : {item}",
   "undo": "Annuler",
-  "shareList": "Partager la liste"
+  "shareList": "Partager la liste",
+  "readOut": "Lire ce qu’il reste",
+  "stillToFind": "Encore à trouver : {items}."
 }

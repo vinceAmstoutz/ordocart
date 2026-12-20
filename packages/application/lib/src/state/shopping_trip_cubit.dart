@@ -7,6 +7,7 @@ import 'package:application/src/ports/launcher_shortcuts.dart';
 import 'package:application/src/ports/screen_wake.dart';
 import 'package:application/src/ports/section_memory.dart';
 import 'package:application/src/ports/shopping_list_repository.dart';
+import 'package:application/src/ports/speaker.dart';
 import 'package:application/src/ports/speech_recognizer.dart';
 import 'package:application/src/ports/store_layout_repository.dart';
 import 'package:application/src/ports/text_sharing.dart';
@@ -49,6 +50,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     required this._sharing,
     required this._homeScreen,
     required this._screen,
+    required this._speaker,
   }) : _lists = lists,
        _layouts = layouts,
        _closeTrip = CloseTrip(
@@ -120,6 +122,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   final TextSharing _sharing;
   final HomeScreenWidget _homeScreen;
   final ScreenWake _screen;
+  final Speaker _speaker;
 
   /// Whether the screen is kept on: while shopping, from the first item in
   /// the basket until nothing is left to find.
@@ -246,6 +249,11 @@ final class ShoppingTripCubit extends Cubit<TripState> {
 
   /// Offers [text], the list as the shopper reads it, to another app.
   Future<void> share(String text) => _sharing.share(text);
+
+  /// Says [text] aloud in [locale], so the shopper can keep their eyes on
+  /// the shelves.
+  Future<void> readOut(String text, SpokenLocale locale) =>
+      _speaker.speak(text, locale);
 
   /// Stops the microphone: what was heard so far is listed.
   Future<void> stopListening() => _speech.stop();

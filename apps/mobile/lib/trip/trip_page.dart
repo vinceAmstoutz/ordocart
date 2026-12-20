@@ -69,6 +69,26 @@ class TripPage extends StatelessWidget {
                 },
               ),
             ),
+            // Nothing to read out once everything is found.
+            BlocBuilder<ShoppingTripCubit, TripState>(
+              builder: (context, trip) {
+                final left = [
+                  for (final item in trip.items)
+                    if (item.status == ItemStatus.pending)
+                      strings.itemTitle(item),
+                ];
+                return IconButton(
+                  tooltip: strings.readOut,
+                  icon: const Icon(Icons.record_voice_over),
+                  onPressed: left.isEmpty
+                      ? null
+                      : () => context.read<ShoppingTripCubit>().readOut(
+                          strings.stillToFind(left.join(', ')),
+                          context.spokenLocale,
+                        ),
+                );
+              },
+            ),
             // Nothing to finish before a list is open.
             BlocBuilder<ShoppingTripCubit, TripState>(
               builder: (context, trip) => IconButton(
