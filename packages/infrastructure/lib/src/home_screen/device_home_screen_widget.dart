@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:application/application.dart';
 import 'package:home_widget/home_widget.dart';
 
@@ -11,10 +13,64 @@ class DeviceHomeScreenWidget implements HomeScreenWidget {
   static const _dictate = 'dictate';
 
   @override
-  Future<void> show(String title, List<String> lines) async {
-    await HomeWidget.saveWidgetData<String>('title', title);
-    await HomeWidget.saveWidgetData<String>('lines', lines.join('\n'));
+  Future<void> show(HomeScreenList list) async {
+    await HomeWidget.saveWidgetData<String>('title', list.title);
+    await HomeWidget.saveWidgetData<String>(
+      'items',
+      jsonEncode([
+        for (final item in list.items)
+          {
+            'id': item.id,
+            'text': item.text,
+            'tick': item.tick,
+            'menu': item.menu,
+          },
+      ]),
+    );
+    await HomeWidget.saveWidgetData<String>('empty', list.empty);
+    await HomeWidget.saveWidgetData<String>('emptyHint', list.emptyHint);
     await HomeWidget.updateWidget(qualifiedAndroidName: _provider);
+  }
+
+  /// The ids of the boxes ticked on the widget, kept by its provider as a
+  /// JSON list until the app takes them.
+  static const _ticked = 'ticked';
+
+  @override
+  Future<List<String>> tickedIds() async {
+    final ticked = await HomeWidget.getWidgetData<String>(_ticked);
+    return (jsonDecode(ticked ?? '[]') as List<Object?>).cast<String>();
+  }
+
+  @override
+  Future<void> forgetTicked(List<String> ids) async {
+    // Read again: a box may have been ticked since the app took the others.
+    final ticked = await HomeWidget.getWidgetData<String>(_ticked);
+    final left = (jsonDecode(ticked ?? '[]') as List<Object?>).cast<String>()
+      ..removeWhere(ids.contains);
+    await HomeWidget.saveWidgetData<String>(
+      _ticked,
+      left.isEmpty ? null : jsonEncode(left),
+    );
+  }
+
+  /// Where an item's menu leads: `ordocart://item/<id>`.
+  static const _item = 'item';
+
+  /// What a tap on an item's menu does, as last asked.
+  void Function(String id)? _onOpened;
+
+  @override
+  void onItemOpened(void Function(String id) opened) {
+    final listening = _onOpened != null;
+    _onOpened = opened;
+    // Listened to once, for as long as the app runs.
+    if (listening) return;
+    HomeWidget.launches<String>(
+      (uri) => uri.host == _item && uri.pathSegments.length == 1
+          ? uri.pathSegments.single
+          : null,
+    ).listen((id) => _onOpened!(id));
   }
 
   /// What a tap on the microphone does, as last offered.

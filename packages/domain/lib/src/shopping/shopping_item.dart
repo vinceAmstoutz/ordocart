@@ -40,6 +40,7 @@ class ShoppingItem {
     required this.quantity,
     required this.status,
     required this.sectionId,
+    this.note,
   });
 
   /// Identity.
@@ -57,6 +58,9 @@ class ShoppingItem {
   /// Which part of the shop it is found in, once that is known.
   final Id<StoreSection>? sectionId;
 
+  /// What the shopper jotted down about it, such as a brand or a size.
+  final String? note;
+
   /// Returns this item filed under [sectionId].
   ShoppingItem filedUnder(Id<StoreSection> sectionId) => ShoppingItem.restored(
     id: id,
@@ -64,6 +68,7 @@ class ShoppingItem {
     quantity: quantity,
     status: status,
     sectionId: sectionId,
+    note: note,
   );
 
   /// Returns this item marked as being in the basket.
@@ -85,6 +90,7 @@ class ShoppingItem {
     quantity: quantity.plus(extra),
     status: status,
     sectionId: sectionId,
+    note: note,
   );
 
   /// Returns this item corrected to [label], with [quantity] wanted, found
@@ -99,7 +105,22 @@ class ShoppingItem {
     quantity: quantity,
     status: status,
     sectionId: sectionId,
+    note: note,
   );
+
+  /// Returns this item with [note] jotted down about it, or with no note
+  /// when [note] is blank.
+  ShoppingItem noted(String note) {
+    final trimmed = note.trim();
+    return ShoppingItem.restored(
+      id: id,
+      label: label,
+      quantity: quantity,
+      status: status,
+      sectionId: sectionId,
+      note: trimmed.isEmpty ? null : trimmed,
+    );
+  }
 
   ShoppingItem _withStatus(ItemStatus next) => ShoppingItem.restored(
     id: id,
@@ -107,5 +128,6 @@ class ShoppingItem {
     quantity: quantity,
     status: next,
     sectionId: sectionId,
+    note: note,
   );
 }

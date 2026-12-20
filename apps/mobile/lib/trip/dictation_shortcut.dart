@@ -7,7 +7,7 @@ import 'package:ordocart/l10n/generated/app_localizations.dart';
 import 'package:ordocart/spoken_locale_of.dart';
 import 'package:ordocart/trip/shop_choice.dart';
 
-/// Offers the launcher an "Add by voice" shortcut, titled in the app's
+/// Offers the launcher a "Speak" shortcut, titled in the app's
 /// language: a long press on the icon, or the shortcut dragged onto the home
 /// screen, starts listening straight away.
 class DictationShortcut extends StatefulWidget {

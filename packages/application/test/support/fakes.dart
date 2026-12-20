@@ -227,17 +227,45 @@ class KeptFile implements SnapshotFile {
   Future<Snapshot?> open() async => picked;
 }
 
+/// A voice that keeps what it was asked to say instead of saying it.
+class RecordedSpeaker implements Speaker {
+  /// Everything said, in order, with the language it was said in.
+  final List<(String, SpokenLocale)> said = <(String, SpokenLocale)>[];
+
+  @override
+  Future<void> speak(String text, SpokenLocale locale) async =>
+      said.add((text, locale));
+}
+
 /// A home screen widget that keeps what it was given instead of drawing it.
 class RecordedHomeScreen implements HomeScreenWidget {
-  /// Every title and lines shown, in order.
-  final List<(String, List<String>)> shown = <(String, List<String>)>[];
+  /// Every list shown, in order.
+  final List<HomeScreenList> shown = <HomeScreenList>[];
 
   /// What a tap on the widget's microphone does, once offered.
   void Function()? onDictate;
 
+  /// What a tap on an item's menu on the widget does, once listened to.
+  void Function(String id)? _onOpened;
+
   @override
-  Future<void> show(String title, List<String> lines) async =>
-      shown.add((title, lines));
+  void onItemOpened(void Function(String id) opened) => _onOpened = opened;
+
+  /// Taps the menu of the item [id] on the widget.
+  void open(String id) => _onOpened!(id);
+
+  /// The ids of what was ticked on the widget, not yet taken by the app.
+  final List<String> ticked = <String>[];
+
+  @override
+  Future<List<String>> tickedIds() async => [...ticked];
+
+  @override
+  Future<void> forgetTicked(List<String> ids) async =>
+      ticked.removeWhere(ids.contains);
+
+  @override
+  Future<void> show(HomeScreenList list) async => shown.add(list);
 
   @override
   Future<void> offerDictation(String title, void Function() onDictate) async =>

@@ -61,5 +61,50 @@ void main() {
       expect(restored.status, ItemStatus.unavailable);
       expect(restored.sectionId, Id<StoreSection>('dairy'));
     });
+
+    test('carries the note the shopper adds', () {
+      expect(_item().noted('lactose-free').note, 'lactose-free');
+    });
+
+    test('keeps a note without the spaces around it', () {
+      expect(_item().noted(' lactose-free ').note, 'lactose-free');
+    });
+
+    test('keeps its note in the basket', () {
+      final noted = _item().noted('lactose-free');
+
+      expect(noted.pickedUp().note, 'lactose-free');
+    });
+
+    test('keeps its note once filed', () {
+      final noted = _item().noted('lactose-free');
+
+      expect(noted.filedUnder(Id<StoreSection>('dairy')).note, 'lactose-free');
+    });
+
+    test('keeps its note when more is wanted', () {
+      final noted = _item().noted('lactose-free');
+
+      expect(noted.alsoWanting(Quantity.single).note, 'lactose-free');
+    });
+
+    test('keeps its note once corrected', () {
+      final noted = _item().noted('lactose-free');
+
+      expect(
+        noted
+            .corrected(
+              label: ItemLabel('oat milk'),
+              quantity: Quantity.single,
+              sectionId: null,
+            )
+            .note,
+        'lactose-free',
+      );
+    });
+
+    test('loses its note once the shopper blanks it', () {
+      expect(_item().noted('lactose-free').noted('  ').note, isNull);
+    });
   });
 }

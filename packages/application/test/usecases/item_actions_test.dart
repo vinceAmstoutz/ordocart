@@ -62,6 +62,14 @@ void main() {
       );
     });
 
+    test('keep a note on an item', () async {
+      await givenAnOpenListWith('milk');
+
+      await NoteItem(lists: lists)(Id<ShoppingItem>('i1'), 'lactose-free');
+
+      expect((await lists.findOpen()).single.items.single.note, 'lactose-free');
+    });
+
     test('take a mistaken item off the list', () async {
       await givenAnOpenListWith('milk');
 

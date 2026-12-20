@@ -8,6 +8,7 @@ import 'package:application/src/ports/screen_wake.dart';
 import 'package:application/src/ports/section_memory.dart';
 import 'package:application/src/ports/shared_texts.dart';
 import 'package:application/src/ports/shopping_list_repository.dart';
+import 'package:application/src/ports/speaker.dart';
 import 'package:application/src/ports/speech_recognizer.dart';
 import 'package:application/src/ports/store_layout_repository.dart';
 import 'package:application/src/ports/text_sharing.dart';
@@ -21,6 +22,7 @@ import 'package:application/src/usecases/file_unfiled_items.dart';
 import 'package:application/src/usecases/item_action.dart';
 import 'package:application/src/usecases/mark_item_not_stocked.dart';
 import 'package:application/src/usecases/move_item_to_shop.dart';
+import 'package:application/src/usecases/note_item.dart';
 import 'package:application/src/usecases/obey_spoken_command.dart';
 import 'package:application/src/usecases/open_list.dart';
 import 'package:application/src/usecases/open_lists.dart';
@@ -54,6 +56,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     required this._homeScreen,
     required this._shares,
     required this._screen,
+    required this._speaker,
   }) : _lists = lists,
        _layouts = layouts,
        _closeTrip = CloseTrip(
@@ -91,6 +94,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
          ids: ids,
        ),
        _remove = RemoveItem(lists: lists),
+       _note = NoteItem(lists: lists),
        _putBack = PutItemBack(lists: lists),
        _reopen = ReopenTrip(lists: lists),
        _suggest = SuggestItems(lists: lists),
@@ -134,6 +138,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   final HomeScreenWidget _homeScreen;
   final SharedTexts _shares;
   final ScreenWake _screen;
+  final Speaker _speaker;
 
   /// Whether the screen is kept on: while shopping, from the first item in
   /// the basket until nothing is left to find.
@@ -162,6 +167,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   final FileItemUnderSection _fileUnder;
   final FileUnfiledItems _fileUnfiled;
   final RemoveItem _remove;
+  final NoteItem _note;
   final PutItemBack _putBack;
   final ReopenTrip _reopen;
   final SuggestItems _suggest;
@@ -213,7 +219,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
       // A recogniser may write down silence as blanks: nothing was heard.
       await (heard == null || heard.trim().isEmpty
           ? _load(heardNothing: true)
-          : type(heard, locale));
+          : _answerOrType(heard, locale));
     } finally {
       // Whatever went wrong listing it, the microphone is no longer on.
       if (state.isListening) {
@@ -236,6 +242,32 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     await _obey(Utterance(text: text, language: locale.language));
     await load();
   });
+
+  /// Answers aloud what the shopper [heard] asks, "What's left?", so they
+  /// can keep their eyes on the shelves; anything else is done as typed.
+  /// Only a spoken question is answered: typed, it is listed as written.
+  Future<void> _answerOrType(String heard, SpokenLocale locale) {
+    final said = Utterance(text: heard, language: locale.language);
+    if (SpokenCommand.of(said).intent != SpokenIntent.readOut) {
+      return type(heard, locale);
+    }
+    return _serial.run(() async {
+      final answer = whatIsLeft;
+      if (answer == null) return;
+      await _speaker.speak(
+        answer([
+          for (final item in state.items)
+            if (item.status == ItemStatus.pending) item,
+        ]),
+        locale,
+      );
+    });
+  }
+
+  /// How to say what is left to find when the shopper asks, in the app's
+  /// language, which the app knows and this does not; until told, nothing
+  /// is said.
+  String Function(List<ShoppingItem> left)? whatIsLeft;
 
   /// Offers the launcher a shortcut, and the home screen widget a
   /// microphone, titled [title], that start listening in [locale], so a
@@ -266,10 +298,8 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     if (await ready()) await type(SharedList.of(text).typed, locale);
   });
 
-  /// Shows [title] above [lines], what is left to find as the shopper reads
-  /// it, on the home screen widget.
-  Future<void> showOnHomeScreen(String title, List<String> lines) =>
-      _homeScreen.show(title, lines);
+  /// Shows [list], what is left to find, on the home screen widget.
+  Future<void> showOnHomeScreen(HomeScreenList list) => _homeScreen.show(list);
 
   /// Offers [text], the list as the shopper reads it, to another app.
   Future<void> share(String text) => _sharing.share(text);
@@ -316,6 +346,26 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   /// Ticks [itemId] off: it is in the basket.
   Future<void> pickUp(Id<ShoppingItem> itemId) => _act(_pickUp, itemId);
 
+  /// Hands each item whose menu the shopper taps on the home screen widget
+  /// to [open].
+  void openFromHomeScreen(void Function(Id<ShoppingItem> itemId) open) =>
+      _homeScreen.onItemOpened((id) => open(Id<ShoppingItem>(id)));
+
+  /// Ticks off what the shopper ticked on the home screen widget while the
+  /// app was away.
+  Future<void> tickWhatWasTickedOnHomeScreen() async {
+    final ticked = await _homeScreen.tickedIds();
+    for (final id in ticked) {
+      try {
+        await pickUp(Id<ShoppingItem>(id));
+      } on NoListBeingShopped {
+        // Removed or finished since: nothing left to tick off.
+      }
+    }
+    // Only once ticked off here: a failure leaves them for the next time.
+    if (ticked.isNotEmpty) await _homeScreen.forgetTicked(ticked);
+  }
+
   /// Flags [itemId] as missing from the shop, to carry it to the next list.
   Future<void> markNotStocked(Id<ShoppingItem> itemId) =>
       _act(_markNotStocked, itemId);
@@ -341,6 +391,14 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   Future<void> fileUnder(Id<ShoppingItem> itemId, Id<StoreSection> sectionId) =>
       _serial.run(() async {
         await _fileUnder(itemId, sectionId);
+        await load();
+      });
+
+  /// Keeps [note] on [itemId], such as a brand or a size; a blank one
+  /// clears it.
+  Future<void> note(Id<ShoppingItem> itemId, String note) =>
+      _serial.run(() async {
+        await _note(itemId, note);
         await load();
       });
 

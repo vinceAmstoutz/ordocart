@@ -75,6 +75,19 @@ final Map<String, _Scene> _scenes = {
     await _openMenuOf(tester, 'Milk');
     await tester.tapAndSettle(find.text('Edit'));
   },
+  'trip_add_note': (tester) async {
+    await _shoppedList(tester);
+    await _openMenuOf(tester, 'Milk');
+    await tester.tapAndSettle(find.text('Add a note'));
+  },
+  'trip_item_note': (tester) async {
+    await _shoppedList(tester);
+    await _openMenuOf(tester, 'Milk');
+    await tester.tapAndSettle(find.text('Add a note'));
+    await tester.enterText(find.byType(TextField), 'lactose-free, 1 L');
+    await tester.pump();
+    await tester.tapAndSettle(find.text('Save'));
+  },
   'trip_finish': (tester) async {
     await _shoppedList(tester);
     await tester.tapAndSettle(find.byTooltip('Finish shopping'));

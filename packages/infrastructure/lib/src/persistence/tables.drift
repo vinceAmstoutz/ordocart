@@ -21,7 +21,9 @@ CREATE TABLE shopping_items (
   amount REAL NOT NULL,
   unit TEXT NOT NULL,
   status TEXT NOT NULL,
-  section_id TEXT
+  section_id TEXT,
+  -- What the shopper jotted down about the item, such as a brand.
+  note TEXT
 ) AS ShoppingItemRow;
 
 -- The shops the shopper walks; at most one is being walked.

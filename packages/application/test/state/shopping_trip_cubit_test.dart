@@ -17,6 +17,7 @@ void main() {
   late RecordedHomeScreen homeScreen;
   late OfferedShares shares;
   late RecordedScreen screen;
+  late RecordedSpeaker speaker;
 
   setUp(() {
     lists = InMemoryShoppingLists();
@@ -27,6 +28,7 @@ void main() {
     homeScreen = RecordedHomeScreen();
     shares = OfferedShares();
     screen = RecordedScreen();
+    speaker = RecordedSpeaker();
   });
 
   ShoppingTripCubit trip() => ShoppingTripCubit(
@@ -44,6 +46,7 @@ void main() {
     homeScreen: homeScreen,
     shares: shares,
     screen: screen,
+    speaker: speaker,
   );
 
   Future<void> seedMilk() => lists.save(
@@ -482,11 +485,73 @@ void main() {
     test('shows what is left to find on the home screen widget', () async {
       final cubit = trip();
 
-      await cubit.showOnHomeScreen('Dec 2026', <String>['Milk']);
+      const list = HomeScreenList(
+        title: 'Dec 2026',
+        items: <HomeScreenItem>[
+          HomeScreenItem(
+            id: 'milk',
+            text: 'Milk',
+            tick: 'Tick off Milk',
+            menu: 'More for Milk',
+          ),
+        ],
+        empty: 'Nothing left to find',
+        emptyHint: 'Tap the microphone to add something',
+      );
 
-      expect(homeScreen.shown.single.$1, 'Dec 2026');
-      expect(homeScreen.shown.single.$2, <String>['Milk']);
+      await cubit.showOnHomeScreen(list);
+
+      expect(homeScreen.shown, <HomeScreenList>[list]);
       await cubit.close();
+    });
+
+    test('ticks off what was ticked on the home screen widget', () async {
+      await seedMilk();
+      final cubit = trip();
+      homeScreen.ticked.add('milk');
+
+      await cubit.tickWhatWasTickedOnHomeScreen();
+
+      expect(cubit.state.items.single.status, ItemStatus.inBasket);
+      expect(homeScreen.ticked, isEmpty);
+      await cubit.close();
+    });
+
+    test('keeps on the widget what it could not tick off yet', () async {
+      await seedMilk();
+      final cubit = trip();
+      await cubit.load();
+      homeScreen.ticked.add('milk');
+      lists.writeFailure = StateError('database closed');
+
+      await expectLater(
+        cubit.tickWhatWasTickedOnHomeScreen(),
+        throwsStateError,
+      );
+
+      expect(homeScreen.ticked, <String>['milk']);
+      lists.writeFailure = null;
+      await cubit.close();
+    });
+
+    test('skips what was ticked on the home screen but is gone', () async {
+      await seedMilk();
+      final cubit = trip();
+      homeScreen.ticked.addAll(<String>['bread', 'milk']);
+
+      await cubit.tickWhatWasTickedOnHomeScreen();
+
+      expect(cubit.state.items.single.status, ItemStatus.inBasket);
+      await cubit.close();
+    });
+
+    test('hands over the item opened from the home screen widget', () {
+      final opened = <Id<ShoppingItem>>[];
+      trip().openFromHomeScreen(opened.add);
+
+      homeScreen.open('milk');
+
+      expect(opened, <Id<ShoppingItem>>[Id<ShoppingItem>('milk')]);
     });
 
     test("starts listening from the home screen widget's microphone", () async {
@@ -583,6 +648,43 @@ void main() {
       await cubit.close();
     });
 
+    test('adds nothing when asked what is left before it can say', () async {
+      final cubit = trip();
+      speech.heard = "What's left?";
+
+      await cubit.listen(SpokenLocale.englishUk);
+
+      expect(speaker.said, isEmpty);
+      expect(await lists.findOpen(), isEmpty);
+      await cubit.close();
+    });
+
+    test('reads aloud what is left when the shopper asks', () async {
+      await seedMilkAndBread();
+      final cubit = trip()
+        ..whatIsLeft = (left) =>
+            'Left: ${left.map((item) => item.label.value).join(', ')}';
+      await cubit.load();
+      await cubit.pickUp(Id<ShoppingItem>('bread'));
+      speech.heard = "What's left?";
+
+      await cubit.listen(SpokenLocale.englishUk);
+
+      expect(speaker.said, [('Left: milk', SpokenLocale.englishUk)]);
+      expect(cubit.state.items, hasLength(2));
+      await cubit.close();
+    });
+
+    test('lists a typed question about what is left as it was typed', () async {
+      final cubit = trip()..whatIsLeft = (left) => 'Left';
+
+      await cubit.type("What's left?", SpokenLocale.englishUk);
+
+      expect(speaker.said, isEmpty);
+      expect(cubit.state.items, hasLength(1));
+      await cubit.close();
+    });
+
     test('hands what the shopper shares to the share sheet', () async {
       await trip().share('Dec 2026\n- Milk');
 
@@ -644,6 +746,20 @@ void main() {
       expect: () => <Matcher>[
         milkIs(ItemStatus.inBasket),
         milkIs(ItemStatus.pending),
+      ],
+    );
+
+    blocTest<ShoppingTripCubit, TripState>(
+      'keeps a note on an item',
+      build: trip,
+      setUp: seedMilk,
+      act: (cubit) => cubit.note(Id<ShoppingItem>('milk'), 'lactose-free'),
+      expect: () => <Matcher>[
+        isA<TripState>().having(
+          (state) => state.items.single.note,
+          'note',
+          'lactose-free',
+        ),
       ],
     );
 

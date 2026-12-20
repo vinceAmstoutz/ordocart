@@ -15,7 +15,7 @@
   "duplicateShop": "Duplizieren",
   "deleteShopQuestion": "{name} löschen?",
   "deleteShopKeepsLists": "Seine Gänge gehen verloren. Seine Listen bleiben erhalten.",
-  "speak": "Per Sprache hinzufügen",
+  "speak": "Sprechen",
   "listening": "Ich höre zu…",
   "pickUp": "Im Wagen",
   "reconsider": "Zurück auf die Liste",
@@ -82,5 +82,11 @@
   "noPastLists": "Noch kein Einkauf abgeschlossen",
   "tripFinished": "Einkauf beendet",
   "exportAndImport": "Exportieren und importieren",
-  "exportAndImportHint": "Listen und Geschäfte auf ein anderes Handy übertragen"
+  "exportAndImportHint": "Listen und Geschäfte auf ein anderes Handy übertragen",
+  "stillToFind": "Noch zu finden: {items}.",
+  "addNote": "Notiz hinzufügen",
+  "note": "Notiz",
+  "tickOffOnWidget": "{item} abhaken",
+  "moreForOnWidget": "Mehr zu {item}",
+  "widgetEmptyHint": "Tippe auf das Mikrofon, um etwas hinzuzufügen"
 }

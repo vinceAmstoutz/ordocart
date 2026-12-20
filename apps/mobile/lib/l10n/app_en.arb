@@ -109,7 +109,7 @@
   "@deleteShopKeepsLists": {
     "description": "Body of the dialog confirming that a shop is deleted"
   },
-  "speak": "Add by voice",
+  "speak": "Speak",
   "listening": "Listening…",
   "pickUp": "In the basket",
   "reconsider": "Back to the list",
@@ -217,6 +217,17 @@
     }
   },
   "notAnExport": "This file was not saved by OrdoCart",
+  "stillToFind": "Still to find: {items}.",
+  "@stillToFind": {
+    "description": "Read aloud: the items still to find, joined by commas.",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "addNote": "Add a note",
+  "note": "Note",
   "pastLists": "Past lists",
   "shopAgain": "Shop again",
   "noPastLists": "No finished trips yet",
@@ -225,5 +236,24 @@
     "description": "Shown after the trip is finished, with a way to undo it."
   },
   "exportAndImport": "Export and import",
-  "exportAndImportHint": "Move lists and shops to another phone"
+  "exportAndImportHint": "Move lists and shops to another phone",
+  "tickOffOnWidget": "Tick off {item}",
+  "@tickOffOnWidget": {
+    "description": "Read by a screen reader on the home screen widget.",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "moreForOnWidget": "More for {item}",
+  "@moreForOnWidget": {
+    "description": "Read by a screen reader on the home screen widget.",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetEmptyHint": "Tap the microphone to add something"
 }

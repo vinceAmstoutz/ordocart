@@ -106,6 +106,7 @@ final class DriftShoppingLists implements ShoppingListRepository {
     unit: item.quantity.unit.name,
     status: item.status.name,
     sectionId: Value(item.sectionId?.value),
+    note: Value(item.note),
   );
 
   ShoppingItem _toItem(ShoppingItemRow row) => ShoppingItem.restored(
@@ -117,6 +118,7 @@ final class DriftShoppingLists implements ShoppingListRepository {
       final String section => Id<StoreSection>(section),
       null => null,
     },
+    note: row.note,
   );
 
   ShoppingListsCompanion _toRow(ShoppingList list) {

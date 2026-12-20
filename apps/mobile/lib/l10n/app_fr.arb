@@ -15,7 +15,7 @@
   "duplicateShop": "Dupliquer",
   "deleteShopQuestion": "Supprimer {name} ?",
   "deleteShopKeepsLists": "Ses rayons seront perdus. Ses listes sont conservées.",
-  "speak": "Ajouter à la voix",
+  "speak": "Parler",
   "listening": "À l'écoute…",
   "pickUp": "Dans le panier",
   "reconsider": "Remettre sur la liste",
@@ -82,5 +82,11 @@
   "noPastLists": "Aucune course terminée pour l’instant",
   "tripFinished": "Courses terminées",
   "exportAndImport": "Exporter et importer",
-  "exportAndImportHint": "Transférer listes et magasins vers un autre téléphone"
+  "exportAndImportHint": "Transférer listes et magasins vers un autre téléphone",
+  "stillToFind": "Encore à trouver : {items}.",
+  "addNote": "Ajouter une note",
+  "note": "Note",
+  "tickOffOnWidget": "Cocher {item}",
+  "moreForOnWidget": "Plus pour {item}",
+  "widgetEmptyHint": "Touchez le micro pour ajouter un article"
 }

@@ -118,6 +118,10 @@ class ShoppingList {
   ShoppingList reconsider(Id<ShoppingItem> itemId) =>
       _mapItem(itemId, (item) => item.reconsidered());
 
+  /// Returns this list with [note] jotted down about [itemId].
+  ShoppingList note(Id<ShoppingItem> itemId, String note) =>
+      _mapItem(itemId, (item) => item.noted(note));
+
   /// Returns this list with [itemId] filed under [sectionId].
   ShoppingList fileUnder(Id<ShoppingItem> itemId, Id<StoreSection> sectionId) =>
       _mapItem(itemId, (item) => item.filedUnder(sectionId));

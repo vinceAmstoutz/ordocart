@@ -18,6 +18,7 @@ final class CompositionRoot {
     required this.shares,
     required this.screen,
     required this.file,
+    required this.speaker,
     required this.clock,
   }) : _database = database,
        lists = DriftShoppingLists(database),
@@ -37,6 +38,7 @@ final class CompositionRoot {
         shares: DeviceSharedTexts(),
         screen: DeviceScreenWake(),
         file: DeviceSnapshotFile(),
+        speaker: DeviceSpeaker(),
         clock: SystemClock(),
       );
 
@@ -62,6 +64,9 @@ final class CompositionRoot {
 
   /// The file lists are moved to another phone in.
   final SnapshotFile file;
+
+  /// The voice that reads the list out.
+  final Speaker speaker;
 
   /// The time of day.
   final Clock clock;
@@ -98,6 +103,7 @@ final class CompositionRoot {
     homeScreen: homeScreen,
     shares: shares,
     screen: screen,
+    speaker: speaker,
   );
 
   /// Moves the lists and shops to a file and back.

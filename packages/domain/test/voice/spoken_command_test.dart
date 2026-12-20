@@ -15,6 +15,54 @@ void main() {
       expect(command.utterance.text, 'milk');
     });
 
+    test('reads a question about what is left as asking to hear it', () {
+      expect(_read("What's left?").intent, SpokenIntent.readOut);
+    });
+
+    test('reads the question about what is left in every language', () {
+      final asked = <(String, SpokenLanguage)>[
+        ('what is left', SpokenLanguage.english),
+        ("What's left to get", SpokenLanguage.english),
+        ('Can you read the list', SpokenLanguage.english),
+        ("Qu'est-ce qu'il reste ?", SpokenLanguage.french),
+        ('Il reste quoi', SpokenLanguage.french),
+        ('Lis la liste', SpokenLanguage.french),
+        ('¿Qué falta?', SpokenLanguage.spanish),
+        ('qué queda', SpokenLanguage.spanish),
+        ('Was fehlt noch?', SpokenLanguage.german),
+        ('Lies die Liste vor', SpokenLanguage.german),
+      ];
+
+      for (final (text, language) in asked) {
+        expect(
+          _read(text, language).intent,
+          SpokenIntent.readOut,
+          reason: text,
+        );
+      }
+    });
+
+    test('reads every French way of asking what is left', () {
+      final asked = <String>[
+        "Qu'est-ce qui reste ?",
+        "Qu'est-ce qu'il me reste ?",
+        'Que reste-t-il ?',
+        'Lis-moi la liste',
+      ];
+
+      for (final text in asked) {
+        expect(
+          _read(text, SpokenLanguage.french).intent,
+          SpokenIntent.readOut,
+          reason: text,
+        );
+      }
+    });
+
+    test('reads an item named like the question as one to add', () {
+      expect(_read('left handed scissors').intent, SpokenIntent.add);
+    });
+
     test('reads what is said without a command as things to add', () {
       final command = _read('milk');
 

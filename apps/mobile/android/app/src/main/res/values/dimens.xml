@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The height of one thing on the list widget: tall enough to tap its box. -->
+    <dimen name="list_widget_row">40dp</dimen>
+</resources>

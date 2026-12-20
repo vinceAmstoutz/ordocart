@@ -11,6 +11,7 @@ import 'recorded_home_screen.dart';
 import 'recorded_screen.dart';
 import 'recorded_sharing.dart';
 import 'recorded_shortcuts.dart';
+import 'recorded_speaker.dart';
 import 'scripted_speech.dart';
 import 'stopped_clock.dart';
 
@@ -24,6 +25,7 @@ Future<CompositionRoot> pumpShoppingApp(
   OfferedShares? shares,
   RecordedScreen? screen,
   KeptFile? file,
+  RecordedSpeaker? speaker,
   Locale deviceLocale = const Locale('en', 'US'),
   DateTime? today,
   bool firstStart = false,
@@ -37,6 +39,7 @@ Future<CompositionRoot> pumpShoppingApp(
     shares: shares ?? OfferedShares(),
     screen: screen ?? RecordedScreen(),
     file: file ?? KeptFile(),
+    speaker: speaker ?? RecordedSpeaker(),
     clock: StoppedClock(today ?? DateTime(2026, 12, 14)),
   );
   addTearDown(root.dispose);

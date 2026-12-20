@@ -24,7 +24,8 @@ class ObeySpokenCommand {
   /// Acts on [said] against the list of the shop being walked.
   Future<void> call(Utterance said) async {
     final command = SpokenCommand.of(said);
-    if (command.intent == SpokenIntent.add) {
+    // A question about what is left reaches here only typed: it is listed.
+    if (command.intent case SpokenIntent.add || SpokenIntent.readOut) {
       await _add(said);
       return;
     }

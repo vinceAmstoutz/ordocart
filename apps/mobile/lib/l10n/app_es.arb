@@ -15,7 +15,7 @@
   "duplicateShop": "Duplicar",
   "deleteShopQuestion": "¿Eliminar {name}?",
   "deleteShopKeepsLists": "Se perderán sus pasillos. Sus listas se conservan.",
-  "speak": "Añadir por voz",
+  "speak": "Hablar",
   "listening": "Escuchando…",
   "pickUp": "En el carrito",
   "reconsider": "Devolver a la lista",
@@ -82,5 +82,11 @@
   "noPastLists": "Aún no hay compras terminadas",
   "tripFinished": "Compra terminada",
   "exportAndImport": "Exportar e importar",
-  "exportAndImportHint": "Pasar listas y tiendas a otro teléfono"
+  "exportAndImportHint": "Pasar listas y tiendas a otro teléfono",
+  "stillToFind": "Falta encontrar: {items}.",
+  "addNote": "Añadir una nota",
+  "note": "Nota",
+  "tickOffOnWidget": "Marcar {item}",
+  "moreForOnWidget": "Más para {item}",
+  "widgetEmptyHint": "Toca el micrófono para añadir algo"
 }

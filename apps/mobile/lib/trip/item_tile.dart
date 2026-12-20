@@ -9,6 +9,7 @@ import 'package:ordocart/shop/shop_picker.dart';
 import 'package:ordocart/spoken_locale_of.dart';
 import 'package:ordocart/text_prompt.dart';
 import 'package:ordocart/trip/carried_item.dart';
+import 'package:ordocart/trip/item_menu.dart';
 import 'package:ordocart/trip/item_title.dart';
 
 /// One thing to buy, with what the shopper can do about it.
@@ -101,15 +102,23 @@ class ItemTile extends StatelessWidget {
                 ticked! ? trip.pickUp(item.id) : trip.reconsider(item.id),
           ),
           title: Text(strings.itemTitle(item)),
-          subtitle: item.status == ItemStatus.unavailable
-              ? Text(strings.notStocked)
-              : null,
-          trailing: PopupMenuButton<VoidCallback>(
-            onSelected: (action) => action(),
+          subtitle: switch ([
+            if (item.status == ItemStatus.unavailable) strings.notStocked,
+            ?item.note,
+          ]) {
+            [] => null,
+            final lines => Text(lines.join(' · ')),
+          },
+          trailing: ItemMenu(
+            itemId: item.id,
             itemBuilder: (context) => [
               PopupMenuItem(
                 value: () => _correct(context),
                 child: Text(strings.edit),
+              ),
+              PopupMenuItem(
+                value: () => _note(context),
+                child: Text(strings.addNote),
               ),
               PopupMenuItem(
                 enabled: shop != null,
@@ -172,6 +181,21 @@ class ItemTile extends StatelessWidget {
       initialText: strings.itemText(item),
     );
     if (typed != null) await trip.correct(item.id, typed, language);
+  }
+
+  Future<void> _note(BuildContext context) async {
+    final trip = context.read<ShoppingTripCubit>();
+    final strings = AppLocalizations.of(context);
+    final typed = await TextPrompt.ask(
+      context,
+      title: strings.addNote,
+      fieldLabel: strings.note,
+      confirmLabel: strings.save,
+      // A blank note clears the one there was.
+      read: (text) => text,
+      initialText: item.note ?? '',
+    );
+    if (typed != null) await trip.note(item.id, typed);
   }
 
   Future<void> _moveToShop(
