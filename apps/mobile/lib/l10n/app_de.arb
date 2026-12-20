@@ -73,5 +73,8 @@
   "removedItem": "Gelöscht: {item}",
   "undo": "Rückgängig",
   "shareList": "Liste teilen",
+  "pastLists": "Frühere Listen",
+  "shopAgain": "Erneut einkaufen",
+  "noPastLists": "Noch kein Einkauf abgeschlossen",
   "tripFinished": "Einkauf beendet"
 }
