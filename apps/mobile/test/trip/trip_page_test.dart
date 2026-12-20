@@ -302,6 +302,22 @@ void main() {
       expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
     });
 
+    testWidgets('unticks what the shopper says to untick', (tester) async {
+      final speech = ScriptedSpeech()..heard = 'lait';
+      await pumpShoppingApp(
+        tester,
+        deviceLocale: const Locale('fr', 'FR'),
+        speech: speech,
+      );
+      await tapMicrophone(tester);
+      await tester.tapAndSettle(find.byType(Checkbox));
+
+      speech.heard = 'décoche le lait';
+      await tapMicrophone(tester);
+
+      expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isFalse);
+    });
+
     testWidgets('counts bottles as bottles', (tester) async {
       await pumpShoppingApp(
         tester,
