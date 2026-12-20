@@ -2,11 +2,11 @@ import 'package:application/application.dart';
 
 /// A home screen widget that keeps what it was given, for the test to read.
 class RecordedHomeScreen implements HomeScreenWidget {
-  /// The title shown last.
-  String? title;
+  /// The list shown last.
+  HomeScreenList? list;
 
-  /// The lines shown last.
-  List<String>? lines;
+  /// The title shown last.
+  String? get title => list?.title;
 
   /// How the microphone was named.
   String? speak;
@@ -14,10 +14,25 @@ class RecordedHomeScreen implements HomeScreenWidget {
   void Function()? _onDictate;
 
   @override
-  Future<void> show(String title, List<String> lines) async {
-    this.title = title;
-    this.lines = lines;
+  Future<void> show(HomeScreenList list) async => this.list = list;
+
+  /// The ids of what was ticked on the widget, not yet taken by the app.
+  final List<String> ticked = <String>[];
+
+  @override
+  Future<List<String>> takeTicked() async {
+    final taken = [...ticked];
+    ticked.clear();
+    return taken;
   }
+
+  void Function(String id)? _onOpened;
+
+  @override
+  void onItemOpened(void Function(String id) opened) => _onOpened = opened;
+
+  /// Taps the menu of the item [id] on the widget.
+  void open(String id) => _onOpened!(id);
 
   @override
   Future<void> offerDictation(String title, void Function() onDictate) async {

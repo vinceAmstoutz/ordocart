@@ -190,8 +190,12 @@ void main() {
 
       await tapMicrophone(tester);
 
+      final milk = homeScreen.list!.items.single;
       expect(homeScreen.title, 'Dec 2026');
-      expect(homeScreen.lines, ['Milk']);
+      expect(milk.text, 'Milk');
+      expect(milk.tick, 'Tick off Milk');
+      expect(milk.menu, 'More for Milk');
+      expect(milk.id, isNotEmpty);
     });
 
     testWidgets('says on the home screen widget when nothing is left to find', (
@@ -207,7 +211,67 @@ void main() {
 
       await tester.tapAndSettle(find.byType(Checkbox));
 
-      expect(homeScreen.lines, ['Nothing left to find']);
+      expect(homeScreen.list!.items, isEmpty);
+      expect(homeScreen.list!.empty, 'Nothing left to find');
+      expect(homeScreen.list!.emptyHint, 'Tap the microphone to add something');
+    });
+
+    testWidgets('ticks off what was ticked on the widget when back', (
+      tester,
+    ) async {
+      final homeScreen = RecordedHomeScreen();
+      await pumpShoppingApp(
+        tester,
+        speech: ScriptedSpeech()..heard = 'milk',
+        homeScreen: homeScreen,
+      );
+      await tapMicrophone(tester);
+      homeScreen.ticked.add(homeScreen.list!.items.single.id);
+
+      // Away and back, through the states Android goes through.
+      <AppLifecycleState>[
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ].forEach(tester.binding.handleAppLifecycleStateChanged);
+      await tester.pumpAndSettle();
+
+      expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
+    });
+
+    testWidgets("opens the item's menu from the widget", (tester) async {
+      final homeScreen = RecordedHomeScreen();
+      await pumpShoppingApp(
+        tester,
+        speech: ScriptedSpeech()..heard = 'milk',
+        homeScreen: homeScreen,
+      );
+      await tapMicrophone(tester);
+
+      homeScreen.open(homeScreen.list!.items.single.id);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Move to another shop'), findsOneWidget);
+    });
+
+    testWidgets("opens the item's menu once the item is shown", (tester) async {
+      final homeScreen = RecordedHomeScreen();
+      await pumpShoppingApp(
+        tester,
+        speech: ScriptedSpeech()..heard = 'milk',
+        homeScreen: homeScreen,
+      );
+      await tapMicrophone(tester);
+      await tester.tapAndSettle(find.byTooltip('Settings'));
+
+      homeScreen.open(homeScreen.list!.items.single.id);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Move to another shop'), findsOneWidget);
     });
 
     testWidgets('names the home screen widget after the app before a list', (
