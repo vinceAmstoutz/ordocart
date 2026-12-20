@@ -57,14 +57,17 @@ void main() {
   }
 
   group('ShopAgain', () {
-    test('puts what a past list held back on the list, still to find', () async {
-      final list = await shopAgain(pastTrip());
+    test(
+      'puts what a past list held back on the list, still to find',
+      () async {
+        final list = await shopAgain(pastTrip());
 
-      expect(list.status, ListStatus.open);
-      expect(list.items.single.label, ItemLabel('milk'));
-      expect(list.items.single.status, ItemStatus.pending);
-      expect((await lists.findOpen()).single.items, list.items);
-    });
+        expect(list.status, ListStatus.open);
+        expect(list.items.single.label, ItemLabel('milk'));
+        expect(list.items.single.status, ItemStatus.pending);
+        expect((await lists.findOpen()).single.items, list.items);
+      },
+    );
 
     test('keeps how much was bought', () async {
       final twoLitres = Quantity(2, MeasurementUnit.litre);
