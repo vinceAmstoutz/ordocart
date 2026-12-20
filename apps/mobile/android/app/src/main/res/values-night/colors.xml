@@ -5,4 +5,7 @@
     <color name="list_widget_on_surface">#FFE6EFE7</color>
     <color name="list_widget_primary">#FF7EDC9A</color>
     <color name="list_widget_on_primary">#FF10301C</color>
+    <color name="list_widget_on_surface_variant">#FFA9B8AD</color>
+    <color name="list_widget_primary_container">#FF1E4D31</color>
+    <color name="list_widget_on_primary_container">#FFCDEBD5</color>
 </resources>

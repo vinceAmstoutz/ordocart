@@ -73,8 +73,11 @@
   "removedItem": "Supprimé : {item}",
   "undo": "Annuler",
   "shareList": "Partager la liste",
+  "tripFinished": "Courses terminées",
+  "tickOffOnWidget": "Cocher {item}",
+  "moreForOnWidget": "Plus pour {item}",
+  "widgetEmptyHint": "Touchez le micro pour ajouter un article",
   "pastLists": "Listes passées",
   "shopAgain": "Racheter",
-  "noPastLists": "Aucune course terminée pour l’instant",
-  "tripFinished": "Courses terminées"
+  "noPastLists": "Aucune course terminée pour l’instant"
 }

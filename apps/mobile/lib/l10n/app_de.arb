@@ -73,8 +73,11 @@
   "removedItem": "Gelöscht: {item}",
   "undo": "Rückgängig",
   "shareList": "Liste teilen",
+  "tripFinished": "Einkauf beendet",
+  "tickOffOnWidget": "{item} abhaken",
+  "moreForOnWidget": "Mehr zu {item}",
+  "widgetEmptyHint": "Tippe auf das Mikrofon, um etwas hinzuzufügen",
   "pastLists": "Frühere Listen",
   "shopAgain": "Erneut einkaufen",
-  "noPastLists": "Noch kein Einkauf abgeschlossen",
-  "tripFinished": "Einkauf beendet"
+  "noPastLists": "Noch kein Einkauf abgeschlossen"
 }
