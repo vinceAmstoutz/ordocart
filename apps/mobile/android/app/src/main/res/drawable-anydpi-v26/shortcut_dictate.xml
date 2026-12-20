@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The "Add by voice" launcher shortcut: shaped by the launcher like the
+     app's own icon, in the app's green. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/list_widget_primary" />
+    <foreground android:drawable="@drawable/shortcut_dictate_mic" />
+</adaptive-icon>

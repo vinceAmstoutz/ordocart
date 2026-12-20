@@ -24,12 +24,14 @@ import 'package:application/src/usecases/move_item_to_shop.dart';
 import 'package:application/src/usecases/obey_spoken_command.dart';
 import 'package:application/src/usecases/open_list.dart';
 import 'package:application/src/usecases/open_lists.dart';
+import 'package:application/src/usecases/past_lists.dart';
 import 'package:application/src/usecases/pick_up_item.dart';
 import 'package:application/src/usecases/put_item_back.dart';
 import 'package:application/src/usecases/reconsider_item.dart';
 import 'package:application/src/usecases/remove_item.dart';
 import 'package:application/src/usecases/rename_list.dart';
 import 'package:application/src/usecases/reopen_trip.dart';
+import 'package:application/src/usecases/shop_again.dart';
 import 'package:application/src/usecases/suggest_items.dart';
 import 'package:application/src/usecases/walk_the_list.dart';
 import 'package:bloc/bloc.dart';
@@ -92,6 +94,13 @@ final class ShoppingTripCubit extends Cubit<TripState> {
        _putBack = PutItemBack(lists: lists),
        _reopen = ReopenTrip(lists: lists),
        _suggest = SuggestItems(lists: lists),
+       _past = PastLists(lists: lists),
+       _shopAgain = ShopAgain(
+         lists: lists,
+         layouts: layouts,
+         clock: clock,
+         ids: ids,
+       ),
        _reconsider = ReconsiderItem(lists: lists),
        _markNotStocked = MarkItemNotStocked(lists: lists),
        _walk = WalkTheList(lists: lists, layouts: layouts),
@@ -156,6 +165,8 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   final PutItemBack _putBack;
   final ReopenTrip _reopen;
   final SuggestItems _suggest;
+  final PastLists _past;
+  final ShopAgain _shopAgain;
   final ReconsiderItem _reconsider;
   final MarkItemNotStocked _markNotStocked;
 
@@ -339,6 +350,15 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   /// Undoes finishing [trip]: its list is open again, as it was.
   Future<void> reopen(FinishedTrip trip) => _serial.run(() async {
     await _reopen(trip);
+    await load();
+  });
+
+  /// The trips already finished, newest first.
+  Future<List<ShoppingList>> pastLists() => _past();
+
+  /// Puts what the finished trip [past] held back on the list being shopped.
+  Future<void> shopAgain(ShoppingList past) => _serial.run(() async {
+    await _shopAgain(past);
     await load();
   });
 

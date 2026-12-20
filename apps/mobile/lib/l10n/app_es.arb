@@ -75,5 +75,8 @@
   "shareList": "Compartir la lista",
   "readOut": "Leer lo que falta",
   "stillToFind": "Falta encontrar: {items}.",
+  "pastLists": "Listas anteriores",
+  "shopAgain": "Volver a comprar",
+  "noPastLists": "Aún no hay compras terminadas",
   "tripFinished": "Compra terminada"
 }
