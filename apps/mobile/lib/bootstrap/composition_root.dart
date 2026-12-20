@@ -16,6 +16,7 @@ final class CompositionRoot {
     required this.sharing,
     required this.homeScreen,
     required this.screen,
+    required this.file,
     required this.clock,
   }) : _database = database,
        lists = DriftShoppingLists(database),
@@ -33,6 +34,7 @@ final class CompositionRoot {
         sharing: DeviceTextSharing(),
         homeScreen: DeviceHomeScreenWidget(),
         screen: DeviceScreenWake(),
+        file: DeviceSnapshotFile(),
         clock: SystemClock(),
       );
 
@@ -52,6 +54,9 @@ final class CompositionRoot {
 
   /// The screen, kept on while shopping.
   final ScreenWake screen;
+
+  /// The file lists are moved to another phone in.
+  final SnapshotFile file;
 
   /// The time of day.
   final Clock clock;
@@ -88,6 +93,10 @@ final class CompositionRoot {
     homeScreen: homeScreen,
     screen: screen,
   );
+
+  /// Moves the lists and shops to a file and back.
+  TransferCubit transfer() =>
+      TransferCubit(lists: lists, layouts: layouts, file: file);
 
   /// The shops the shopper has mapped.
   ShopCubit shop() =>

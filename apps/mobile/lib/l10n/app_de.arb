@@ -72,5 +72,6 @@
   "basketProgress": "{inBasket} von {total} im Korb",
   "removedItem": "Gelöscht: {item}",
   "undo": "Rückgängig",
-  "shareList": "Liste teilen"
+  "shareList": "Liste teilen",
+  "exportEverything": "Listen und Läden exportieren"
 }

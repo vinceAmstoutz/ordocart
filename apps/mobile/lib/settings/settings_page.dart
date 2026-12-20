@@ -65,6 +65,11 @@ class SettingsPage extends StatelessWidget {
               ),
             ),
           ),
+          ListTile(
+            leading: const Icon(Icons.upload_file),
+            title: Text(strings.exportEverything),
+            onTap: () => context.read<TransferCubit>().export(),
+          ),
         ],
       ),
     );

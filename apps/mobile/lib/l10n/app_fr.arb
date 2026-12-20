@@ -72,5 +72,6 @@
   "basketProgress": "{inBasket} sur {total} dans le panier",
   "removedItem": "Supprimé : {item}",
   "undo": "Annuler",
-  "shareList": "Partager la liste"
+  "shareList": "Partager la liste",
+  "exportEverything": "Exporter listes et magasins"
 }
