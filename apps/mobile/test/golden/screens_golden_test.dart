@@ -112,6 +112,17 @@ final Map<String, _Scene> _scenes = {
     await _openMenuOf(tester, 'Bread');
     await tester.tapAndSettle(find.text('Move to another shop'));
   },
+  'past_lists_none': (tester) async {
+    await tester.tapAndSettle(find.byTooltip('Past lists'));
+  },
+  'past_lists': (tester) async {
+    await _shoppedList(tester);
+    await tester.tapAndSettle(find.byTooltip('Finish shopping'));
+    await tester.tapAndSettle(
+      find.widgetWithText(TextButton, 'Finish shopping'),
+    );
+    await tester.tapAndSettle(find.byTooltip('Past lists'));
+  },
   'shop_none': (tester) async {
     await tester.tapAndSettle(find.byTooltip('Shop map'));
   },
