@@ -94,6 +94,17 @@ void main() {
     });
   });
 
+  test('forgets only the ticks it is told to, keeping any since', () async {
+    ticked = '["m","e","x"]';
+
+    await DeviceHomeScreenWidget().forgetTicked(<String>['m', 'e']);
+
+    expect(calls.last.arguments, <String, Object?>{
+      'id': 'ticked',
+      'data': '["x"]',
+    });
+  });
+
   test('hands over nothing when nothing was ticked', () async {
     expect(await DeviceHomeScreenWidget().takeTicked(), isEmpty);
   });
