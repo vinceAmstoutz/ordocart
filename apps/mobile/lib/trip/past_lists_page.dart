@@ -21,6 +21,12 @@ class _PastListsPageState extends State<PastListsPage> {
       .read<ShoppingTripCubit>()
       .pastLists();
 
+  /// Puts [past] back on the list, then shows that list.
+  Future<void> _shopAgain(ShoppingList past) async {
+    await context.read<ShoppingTripCubit>().shopAgain(past);
+    if (mounted) Navigator.of(context).pop();
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
@@ -34,6 +40,11 @@ class _PastListsPageState extends State<PastListsPage> {
               ListTile(
                 title: Text(strings.listTitle(list.name)),
                 subtitle: Text(list.items.map(strings.itemTitle).join(', ')),
+                trailing: IconButton(
+                  tooltip: strings.shopAgain,
+                  icon: const Icon(Icons.add_shopping_cart),
+                  onPressed: () => _shopAgain(list),
+                ),
               ),
           ],
         ),

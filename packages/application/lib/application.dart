@@ -47,6 +47,7 @@ export 'src/usecases/remove_section.dart';
 export 'src/usecases/rename_list.dart';
 export 'src/usecases/rename_shop.dart';
 export 'src/usecases/resolve_language.dart';
+export 'src/usecases/shop_again.dart';
 export 'src/usecases/shop_lookup.dart';
 export 'src/usecases/suggest_items.dart';
 export 'src/usecases/walk_the_list.dart';

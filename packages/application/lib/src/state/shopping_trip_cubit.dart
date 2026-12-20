@@ -29,6 +29,7 @@ import 'package:application/src/usecases/put_item_back.dart';
 import 'package:application/src/usecases/reconsider_item.dart';
 import 'package:application/src/usecases/remove_item.dart';
 import 'package:application/src/usecases/rename_list.dart';
+import 'package:application/src/usecases/shop_again.dart';
 import 'package:application/src/usecases/suggest_items.dart';
 import 'package:application/src/usecases/walk_the_list.dart';
 import 'package:bloc/bloc.dart';
@@ -90,6 +91,12 @@ final class ShoppingTripCubit extends Cubit<TripState> {
        _putBack = PutItemBack(lists: lists),
        _suggest = SuggestItems(lists: lists),
        _past = PastLists(lists: lists),
+       _shopAgain = ShopAgain(
+         lists: lists,
+         layouts: layouts,
+         clock: clock,
+         ids: ids,
+       ),
        _reconsider = ReconsiderItem(lists: lists),
        _markNotStocked = MarkItemNotStocked(lists: lists),
        _walk = WalkTheList(lists: lists, layouts: layouts),
@@ -153,6 +160,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   final PutItemBack _putBack;
   final SuggestItems _suggest;
   final PastLists _past;
+  final ShopAgain _shopAgain;
   final ReconsiderItem _reconsider;
   final MarkItemNotStocked _markNotStocked;
 
@@ -329,6 +337,12 @@ final class ShoppingTripCubit extends Cubit<TripState> {
 
   /// The trips already finished, newest first.
   Future<List<ShoppingList>> pastLists() => _past();
+
+  /// Puts what the finished trip [past] held back on the list being shopped.
+  Future<void> shopAgain(ShoppingList past) => _serial.run(() async {
+    await _shopAgain(past);
+    await load();
+  });
 
   Future<void> _act(ItemAction action, Id<ShoppingItem> itemId) =>
       _serial.run(() async {

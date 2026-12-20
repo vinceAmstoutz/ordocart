@@ -73,5 +73,6 @@
   "removedItem": "Gelöscht: {item}",
   "undo": "Rückgängig",
   "shareList": "Liste teilen",
-  "pastLists": "Frühere Listen"
+  "pastLists": "Frühere Listen",
+  "shopAgain": "Erneut einkaufen"
 }
