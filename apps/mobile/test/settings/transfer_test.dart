@@ -17,7 +17,7 @@ void main() {
         file: file,
       );
       await tapMicrophone(tester);
-      await tester.tapAndSettle(find.byTooltip('Settings'));
+      await openExportAndImport(tester);
 
       await tester.tapAndSettle(find.text('Export lists and shops'));
 
@@ -39,10 +39,12 @@ void main() {
           shops: const [],
         );
       await pumpShoppingApp(tester, file: file);
-      await tester.tapAndSettle(find.byTooltip('Settings'));
+      await openExportAndImport(tester);
 
       await tester.tapAndSettle(find.text('Import lists and shops'));
       expect(find.text('Added 1 list and 0 shops'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
       await tester.pageBack();
       await tester.pumpAndSettle();
 
@@ -51,7 +53,7 @@ void main() {
 
     testWidgets('says so when the file is not one it saved', (tester) async {
       await pumpShoppingApp(tester, file: KeptFile()..unreadable = true);
-      await tester.tapAndSettle(find.byTooltip('Settings'));
+      await openExportAndImport(tester);
 
       await tester.tapAndSettle(find.text('Import lists and shops'));
 
@@ -60,11 +62,19 @@ void main() {
 
     testWidgets('adds nothing when no file is picked', (tester) async {
       await pumpShoppingApp(tester);
-      await tester.tapAndSettle(find.byTooltip('Settings'));
+      await openExportAndImport(tester);
 
       await tester.tapAndSettle(find.text('Import lists and shops'));
 
       expect(find.byType(SnackBar), findsNothing);
     });
   });
+}
+
+/// Opens the screen to export and import from the settings, keeping the
+/// settings themselves short.
+Future<void> openExportAndImport(WidgetTester tester) async {
+  await tester.tapAndSettle(find.byTooltip('Settings'));
+  expect(find.text('Export lists and shops'), findsNothing);
+  await tester.tapAndSettle(find.text('Export and import'));
 }
