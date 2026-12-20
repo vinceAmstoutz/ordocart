@@ -216,7 +216,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
       // A recogniser may write down silence as blanks: nothing was heard.
       await (heard == null || heard.trim().isEmpty
           ? _load(heardNothing: true)
-          : type(heard, locale));
+          : _answerOrType(heard, locale));
     } finally {
       // Whatever went wrong listing it, the microphone is no longer on.
       if (state.isListening) {
@@ -236,10 +236,19 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   /// opening one when none is being shopped, or removes or ticks off what
   /// they name after "remove" or "got".
   Future<void> type(String text, SpokenLocale locale) => _serial.run(() async {
-    final said = Utterance(text: text, language: locale.language);
-    // "What's left?": answered aloud, so the shopper can keep their eyes
-    // on the shelves; nothing goes on the list.
-    if (SpokenCommand.of(said).intent == SpokenIntent.readOut) {
+    await _obey(Utterance(text: text, language: locale.language));
+    await load();
+  });
+
+  /// Answers aloud what the shopper [heard] asks, "What's left?", so they
+  /// can keep their eyes on the shelves; anything else is done as typed.
+  /// Only a spoken question is answered: typed, it is listed as written.
+  Future<void> _answerOrType(String heard, SpokenLocale locale) {
+    final said = Utterance(text: heard, language: locale.language);
+    if (SpokenCommand.of(said).intent != SpokenIntent.readOut) {
+      return type(heard, locale);
+    }
+    return _serial.run(() async {
       final answer = whatIsLeft;
       if (answer == null) return;
       await _speaker.speak(
@@ -249,11 +258,8 @@ final class ShoppingTripCubit extends Cubit<TripState> {
         ]),
         locale,
       );
-      return;
-    }
-    await _obey(said);
-    await load();
-  });
+    });
+  }
 
   /// How to say what is left to find when the shopper asks, in the app's
   /// language, which the app knows and this does not; until told, nothing
