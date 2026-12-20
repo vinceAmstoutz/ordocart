@@ -632,6 +632,15 @@ void main() {
       ],
     );
 
+    test('looks back on the finished trips', () async {
+      await seedMilk();
+      final cubit = trip();
+      addTearDown(cubit.close);
+      await cubit.finish();
+
+      expect((await cubit.pastLists()).single.id, Id<ShoppingList>('l1'));
+    });
+
     blocTest<ShoppingTripCubit, TripState>(
       'walks the list again once what waited for an aisle is filed',
       build: trip,
