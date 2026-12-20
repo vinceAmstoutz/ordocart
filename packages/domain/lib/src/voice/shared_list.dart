@@ -19,7 +19,7 @@ final class SharedList {
   ///
   /// A number marker needs a space after it: "1.5 kg" is an amount.
   static final RegExp _marker = RegExp(
-    r'^(?:[-*•·–]\s*)?(?:\[[ xX]?\]\s*|[☐☑✓✔]\s*|\d+[.)]\s+)?',
+    r'^(?:[-*•·–◦▪‣●○]\s*)?(?:\[[ xX]?\]\s*|[☐☑✓✔]\s*|\d+[.)]\s+)?',
   );
 
   /// The things on it, in order, without their markers.
