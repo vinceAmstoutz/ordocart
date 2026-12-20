@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 #
 # Tests which sources tool/run_mutation.dart mutates when given --since: only
-# the hand-written lib/ files changed since that commit.
+# the hand-written lib/ files changed since that commit; given --package, only
+# that package.
 
 set -Eeuo pipefail
 
@@ -44,5 +45,8 @@ git add -A && git commit -qm change
 
 [ "$(list --since HEAD~1)" = 'packages/domain/lib/changed.dart' ] \
   || fail 'only the hand-written sources changed since the commit are mutated'
+
+[ "$(list --package application)" = 'packages/application/lib' ] \
+  || fail 'a CI shard mutates only the package it is given'
 
 echo 'run_mutation_test: all good'
