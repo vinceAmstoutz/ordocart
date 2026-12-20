@@ -6,6 +6,14 @@ import '../support/scripted_speech.dart';
 
 void main() {
   group('Past lists', () {
+    testWidgets('says so before any trip is finished', (tester) async {
+      await pumpShoppingApp(tester);
+
+      await tester.tapAndSettle(find.byTooltip('Past lists'));
+
+      expect(find.text('No finished trips yet'), findsOneWidget);
+    });
+
     testWidgets('shows what a finished trip held', (tester) async {
       await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
       await tapMicrophone(tester);
