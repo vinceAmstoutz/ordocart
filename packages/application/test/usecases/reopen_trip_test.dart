@@ -37,5 +37,21 @@ void main() {
 
       expect(await lists.findAll(), <ShoppingList>[finished]);
     });
+
+    test('keeps what was added to the carried list since', () async {
+      final bread = ShoppingItem.pending(
+        id: Id<ShoppingItem>('bread'),
+        label: ItemLabel('bread'),
+      );
+      await lists.save(carried.add(bread));
+
+      await reopenTrip(FinishedTrip(list: finished, carried: carried));
+
+      final reopened = (await lists.findAll()).single;
+      expect(reopened.id, finished.id);
+      expect(reopened.items.map((item) => item.id), <Id<ShoppingItem>>[
+        bread.id,
+      ]);
+    });
   });
 }
