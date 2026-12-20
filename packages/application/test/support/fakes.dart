@@ -232,11 +232,7 @@ class RecordedHomeScreen implements HomeScreenWidget {
   final List<String> ticked = <String>[];
 
   @override
-  Future<List<String>> takeTicked() async {
-    final taken = [...ticked];
-    ticked.clear();
-    return taken;
-  }
+  Future<List<String>> tickedIds() async => [...ticked];
 
   @override
   Future<void> forgetTicked(List<String> ids) async =>

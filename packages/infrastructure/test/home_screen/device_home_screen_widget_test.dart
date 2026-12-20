@@ -82,16 +82,13 @@ void main() {
     );
   });
 
-  test('hands over what was ticked on the widget, then forgets it', () async {
+  test('hands over what was ticked on the widget, keeping it', () async {
     ticked = '["m","e"]';
 
-    final taken = await DeviceHomeScreenWidget().takeTicked();
+    final taken = await DeviceHomeScreenWidget().tickedIds();
 
     expect(taken, <String>['m', 'e']);
-    expect(calls.last.arguments, <String, Object?>{
-      'id': 'ticked',
-      'data': null,
-    });
+    expect(calls.map((call) => call.method), <String>['getWidgetData']);
   });
 
   test('forgets only the ticks it is told to, keeping any since', () async {
@@ -106,7 +103,7 @@ void main() {
   });
 
   test('hands over nothing when nothing was ticked', () async {
-    expect(await DeviceHomeScreenWidget().takeTicked(), isEmpty);
+    expect(await DeviceHomeScreenWidget().tickedIds(), isEmpty);
   });
 
   test('hands over the item whose menu opened the app', () async {

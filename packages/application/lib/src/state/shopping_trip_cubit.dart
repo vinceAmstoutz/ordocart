@@ -322,13 +322,16 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   /// Ticks off what the shopper ticked on the home screen widget while the
   /// app was away.
   Future<void> tickWhatWasTickedOnHomeScreen() async {
-    for (final id in await _homeScreen.takeTicked()) {
+    final ticked = await _homeScreen.tickedIds();
+    for (final id in ticked) {
       try {
         await pickUp(Id<ShoppingItem>(id));
       } on NoListBeingShopped {
         // Removed or finished since: nothing left to tick off.
       }
     }
+    // Only once ticked off here: a failure leaves them for the next time.
+    if (ticked.isNotEmpty) await _homeScreen.forgetTicked(ticked);
   }
 
   /// Flags [itemId] as missing from the shop, to carry it to the next list.

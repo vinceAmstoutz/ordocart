@@ -37,11 +37,9 @@ class DeviceHomeScreenWidget implements HomeScreenWidget {
   static const _ticked = 'ticked';
 
   @override
-  Future<List<String>> takeTicked() async {
+  Future<List<String>> tickedIds() async {
     final ticked = await HomeWidget.getWidgetData<String>(_ticked);
-    if (ticked == null) return <String>[];
-    await HomeWidget.saveWidgetData<String>(_ticked, null);
-    return (jsonDecode(ticked) as List<Object?>).cast<String>();
+    return (jsonDecode(ticked ?? '[]') as List<Object?>).cast<String>();
   }
 
   @override
