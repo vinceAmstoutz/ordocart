@@ -109,7 +109,7 @@
   "@deleteShopKeepsLists": {
     "description": "Body of the dialog confirming that a shop is deleted"
   },
-  "speak": "Add by voice",
+  "speak": "Speak",
   "listening": "Listening…",
   "pickUp": "In the basket",
   "reconsider": "Back to the list",

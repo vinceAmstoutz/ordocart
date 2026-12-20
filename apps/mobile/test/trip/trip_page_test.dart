@@ -212,7 +212,7 @@ void main() {
       final shortcuts = RecordedShortcuts();
       await pumpShoppingApp(tester, speech: speech, shortcuts: shortcuts);
 
-      expect(shortcuts.title, 'Add by voice');
+      expect(shortcuts.title, 'Speak');
       shortcuts.dictate();
       await tester.pump();
       await tester.pump();
@@ -270,7 +270,7 @@ void main() {
       final homeScreen = RecordedHomeScreen();
       await pumpShoppingApp(tester, speech: speech, homeScreen: homeScreen);
 
-      expect(homeScreen.speak, 'Add by voice');
+      expect(homeScreen.speak, 'Speak');
       homeScreen.dictate();
       await tester.pump();
       await tester.pump();
@@ -287,7 +287,7 @@ void main() {
 
       await tester.tapAndSettle(find.text('Listening…'));
 
-      expect(find.text('Add by voice'), findsOneWidget);
+      expect(find.text('Speak'), findsOneWidget);
     });
 
     testWidgets('writes each item with a capital letter', (tester) async {

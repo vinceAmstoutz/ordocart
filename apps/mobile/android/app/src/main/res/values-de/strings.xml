@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="list_widget_name">Einkaufsliste</string>
-    <string name="list_widget_description">Was noch zu finden ist, und ein Mikrofon zum Hinzufügen per Sprache</string>
-    <string name="list_widget_speak">Per Sprache hinzufügen</string>
-    <string name="dictate_tile">Per Sprache hinzufügen</string>
+    <string name="list_widget_description">Was noch zu finden ist, und ein Mikrofon zum Sprechen</string>
+    <string name="list_widget_speak">Sprechen</string>
+    <string name="dictate_tile">Sprechen</string>
 </resources>

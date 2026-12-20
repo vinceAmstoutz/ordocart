@@ -15,7 +15,7 @@
   "duplicateShop": "Dupliquer",
   "deleteShopQuestion": "Supprimer {name} ?",
   "deleteShopKeepsLists": "Ses rayons seront perdus. Ses listes sont conservées.",
-  "speak": "Ajouter à la voix",
+  "speak": "Parler",
   "listening": "À l'écoute…",
   "pickUp": "Dans le panier",
   "reconsider": "Remettre sur la liste",

@@ -57,7 +57,7 @@ class ListWidgetTest {
     fun namesItsMicrophoneInTheDevicesLanguageBeforeTheAppDid() {
         val microphone = drawn().findViewById<View>(R.id.list_widget_speak)
 
-        assertEquals("Add by voice", microphone.contentDescription)
+        assertEquals("Speak", microphone.contentDescription)
     }
 
     @Test
