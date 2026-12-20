@@ -15,6 +15,9 @@ enum SpokenIntent {
 
   /// Untick them: they are back among the things to find.
   reconsider,
+
+  /// Hear what is left to find: "what's left?".
+  readOut,
 }
 
 /// What was said, read as an intent and the things it is about.
@@ -31,6 +34,21 @@ final class SpokenCommand {
     final words = said.text.trim().split(RegExp(r'\s+'));
     // "can you remove": the asking words before the command are skipped.
     final asking = words.takeWhile(lexicon.asks).length;
+    // "What's left?": asked as a whole, so no list item reads as one, with
+    // or without asking words first: "qu'est-ce" asks, yet is part of it.
+    String question(Iterable<String> words) => words
+        .join(' ')
+        .toLowerCase()
+        .replaceAll('’', "'")
+        .replaceAll(RegExp(r'[,.;:!?¿¡]+'), '')
+        .trim();
+    if (lexicon.readOuts.contains(question(words)) ||
+        lexicon.readOuts.contains(question(words.skip(asking)))) {
+      return SpokenCommand(
+        intent: SpokenIntent.readOut,
+        utterance: Utterance(text: '', language: said.language),
+      );
+    }
     // "Coche, le lait": the recogniser may punctuate after the command.
     final command = asking < words.length
         ? words[asking].toLowerCase().replaceAll(RegExp(r'[,.;:!?]+$'), '')
