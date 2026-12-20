@@ -21,7 +21,9 @@ class _SharedTextState extends State<SharedText> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Taken again whenever the language changes, to read it in that one.
+    // Taken again whenever the language changes, to read it in that one:
+    // depending on the app's locale is what calls this again then.
+    Localizations.localeOf(context);
     context.read<ShoppingTripCubit>().acceptShares(
       context.spokenLocale,
       ready: () => shopChosenFor(context),
