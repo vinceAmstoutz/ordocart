@@ -110,5 +110,12 @@ void main() {
         SpokenIntent.reconsider,
       );
     });
+
+    test('reads a command the recogniser wrote punctuation after', () {
+      final command = _read('Coche, le lait.', SpokenLanguage.french);
+
+      expect(command.intent, SpokenIntent.pickUp);
+      expect(command.utterance.text, 'le lait.');
+    });
   });
 }
