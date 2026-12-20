@@ -188,8 +188,8 @@ class TripPage extends StatelessWidget {
     );
   }
 
-  /// Tall enough for the list's name and shop at the shopper's font size,
-  /// and never shorter than the basket ring.
+  /// The ring's height at the usual font size, grown by however much
+  /// taller the list's name and shop are at the shopper's font size.
   static double _headerHeight(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final scaler = MediaQuery.textScalerOf(context);
@@ -204,12 +204,11 @@ class TripPage extends StatelessWidget {
       return height;
     }
 
-    // The shop's name sits in 4 pixels of padding above and below.
-    final lines =
+    double linesAt(TextScaler scaler) =>
         lineOf(_titleStyle, scaler.clamp(maxScaleFactor: _titleMaxScale)) +
-        lineOf(text.titleSmall, scaler) +
-        8;
-    return math.max(BasketProgress.size + 4, lines) + 16;
+        lineOf(text.titleSmall, scaler);
+    final grown = linesAt(scaler) - linesAt(TextScaler.noScaling);
+    return BasketProgress.size + 20 + math.max(0, grown);
   }
 
   /// How much the list's name grows at most with the shopper's font size.
