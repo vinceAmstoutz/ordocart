@@ -15,6 +15,8 @@ Future<void> finishTrip(BuildContext context) async {
     ..showSnackBar(
       SnackBar(
         content: Text(strings.tripFinished),
+        // Goes away on its own, as Android's offers to undo do.
+        persist: false,
         action: SnackBarAction(
           label: strings.undo,
           onPressed: () => trip.reopen(finished),
