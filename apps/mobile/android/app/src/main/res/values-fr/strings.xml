@@ -4,4 +4,6 @@
     <string name="list_widget_description">Ce qu\'il reste à trouver, et un micro à qui parler</string>
     <string name="list_widget_speak">Parler</string>
     <string name="dictate_tile">Parler</string>
+    <string name="list_widget_empty">Plus rien à trouver</string>
+    <string name="list_widget_empty_hint">Touchez le micro pour ajouter un article</string>
 </resources>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One thing left to find: a box to tick it off, its name on one line and
+     a button for what else can be done with it, in the app. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/list_widget_row"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+    <ImageButton
+        android:id="@+id/list_widget_item_tick"
+        android:layout_width="40dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="-8dp"
+        android:background="@android:color/transparent"
+        android:src="@drawable/list_widget_tick" />
+    <TextView
+        android:id="@+id/list_widget_item_text"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="4dp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="@color/list_widget_on_surface"
+        android:textSize="16sp" />
+    <ImageButton
+        android:id="@+id/list_widget_item_menu"
+        android:layout_width="40dp"
+        android:layout_height="match_parent"
+        android:layout_marginEnd="-8dp"
+        android:background="@android:color/transparent"
+        android:src="@drawable/list_widget_more" />
+</LinearLayout>

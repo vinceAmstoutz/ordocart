@@ -74,8 +74,11 @@
   "undo": "Deshacer",
   "shareList": "Compartir la lista",
   "stillToFind": "Falta encontrar: {items}.",
+  "tripFinished": "Compra terminada",
+  "tickOffOnWidget": "Marcar {item}",
+  "moreForOnWidget": "Más para {item}",
+  "widgetEmptyHint": "Toca el micrófono para añadir algo",
   "pastLists": "Listas anteriores",
   "shopAgain": "Volver a comprar",
-  "noPastLists": "Aún no hay compras terminadas",
-  "tripFinished": "Compra terminada"
+  "noPastLists": "Aún no hay compras terminadas"
 }

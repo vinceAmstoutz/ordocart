@@ -295,10 +295,8 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     if (await ready()) await type(SharedList.of(text).typed, locale);
   });
 
-  /// Shows [title] above [lines], what is left to find as the shopper reads
-  /// it, on the home screen widget.
-  Future<void> showOnHomeScreen(String title, List<String> lines) =>
-      _homeScreen.show(title, lines);
+  /// Shows [list], what is left to find, on the home screen widget.
+  Future<void> showOnHomeScreen(HomeScreenList list) => _homeScreen.show(list);
 
   /// Offers [text], the list as the shopper reads it, to another app.
   Future<void> share(String text) => _sharing.share(text);
@@ -344,6 +342,26 @@ final class ShoppingTripCubit extends Cubit<TripState> {
 
   /// Ticks [itemId] off: it is in the basket.
   Future<void> pickUp(Id<ShoppingItem> itemId) => _act(_pickUp, itemId);
+
+  /// Hands each item whose menu the shopper taps on the home screen widget
+  /// to [open].
+  void openFromHomeScreen(void Function(Id<ShoppingItem> itemId) open) =>
+      _homeScreen.onItemOpened((id) => open(Id<ShoppingItem>(id)));
+
+  /// Ticks off what the shopper ticked on the home screen widget while the
+  /// app was away.
+  Future<void> tickWhatWasTickedOnHomeScreen() async {
+    final ticked = await _homeScreen.tickedIds();
+    for (final id in ticked) {
+      try {
+        await pickUp(Id<ShoppingItem>(id));
+      } on NoListBeingShopped {
+        // Removed or finished since: nothing left to tick off.
+      }
+    }
+    // Only once ticked off here: a failure leaves them for the next time.
+    if (ticked.isNotEmpty) await _homeScreen.forgetTicked(ticked);
+  }
 
   /// Flags [itemId] as missing from the shop, to carry it to the next list.
   Future<void> markNotStocked(Id<ShoppingItem> itemId) =>
