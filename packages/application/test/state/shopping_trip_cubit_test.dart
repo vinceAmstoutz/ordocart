@@ -535,12 +535,31 @@ void main() {
       await cubit.close();
     });
 
-    test('reads aloud what it is given, in the language asked', () async {
-      await trip().readOut('Still to find: Milk.', SpokenLocale.frenchFrance);
+    test('adds nothing when asked what is left before it can say', () async {
+      final cubit = trip();
+      speech.heard = "What's left?";
 
-      expect(speaker.said, [
-        ('Still to find: Milk.', SpokenLocale.frenchFrance),
-      ]);
+      await cubit.listen(SpokenLocale.englishUk);
+
+      expect(speaker.said, isEmpty);
+      expect(await lists.findOpen(), isEmpty);
+      await cubit.close();
+    });
+
+    test('reads aloud what is left when the shopper asks', () async {
+      await seedMilkAndBread();
+      final cubit = trip()
+        ..whatIsLeft = (left) =>
+            'Left: ${left.map((item) => item.label.value).join(', ')}';
+      await cubit.load();
+      await cubit.pickUp(Id<ShoppingItem>('bread'));
+      speech.heard = "What's left?";
+
+      await cubit.listen(SpokenLocale.englishUk);
+
+      expect(speaker.said, [('Left: milk', SpokenLocale.englishUk)]);
+      expect(cubit.state.items, hasLength(2));
+      await cubit.close();
     });
 
     test('hands what the shopper shares to the share sheet', () async {
