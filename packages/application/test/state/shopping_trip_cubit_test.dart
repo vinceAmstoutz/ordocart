@@ -15,6 +15,7 @@ void main() {
   late RecordedShortcuts shortcuts;
   late RecordedSharing sharing;
   late RecordedHomeScreen homeScreen;
+  late OfferedShares shares;
   late RecordedScreen screen;
   late RecordedSpeaker speaker;
 
@@ -25,6 +26,7 @@ void main() {
     shortcuts = RecordedShortcuts();
     sharing = RecordedSharing();
     homeScreen = RecordedHomeScreen();
+    shares = OfferedShares();
     screen = RecordedScreen();
     speaker = RecordedSpeaker();
   });
@@ -42,6 +44,7 @@ void main() {
     shortcuts: shortcuts,
     sharing: sharing,
     homeScreen: homeScreen,
+    shares: shares,
     screen: screen,
     speaker: speaker,
   );
@@ -516,6 +519,54 @@ void main() {
       await pumpEventQueue();
 
       expect(speech.listenedIn, isNull);
+      await cubit.close();
+    });
+
+    test('puts what another app shares on the list, a line each', () async {
+      final cubit = trip()
+        ..acceptShares(SpokenLocale.englishUs, ready: () async => true);
+
+      shares.share('- milk\n- eggs');
+      await pumpEventQueue();
+
+      expect(cubit.state.items.map((item) => item.label), <ItemLabel>[
+        ItemLabel('milk'),
+        ItemLabel('eggs'),
+      ]);
+      await cubit.close();
+    });
+
+    test('reads what is shared in the language last given', () async {
+      final cubit = trip()
+        ..acceptShares(SpokenLocale.englishUs, ready: () async => true)
+        ..acceptShares(SpokenLocale.frenchFrance, ready: () async => true);
+
+      shares.share('- deux pommes');
+      await pumpEventQueue();
+
+      expect(cubit.state.items.single.label, ItemLabel('pommes'));
+      await cubit.close();
+    });
+
+    test('puts nothing on the list for a share of blank lines', () async {
+      final cubit = trip()
+        ..acceptShares(SpokenLocale.englishUs, ready: () async => true);
+
+      shares.share('-\n\n☐');
+      await pumpEventQueue();
+
+      expect(await lists.findOpen(), isEmpty);
+      await cubit.close();
+    });
+
+    test('leaves out what is shared until it is ready for it', () async {
+      final cubit = trip()
+        ..acceptShares(SpokenLocale.englishUs, ready: () async => false);
+
+      shares.share('milk');
+      await pumpEventQueue();
+
+      expect(await lists.findOpen(), isEmpty);
       await cubit.close();
     });
 

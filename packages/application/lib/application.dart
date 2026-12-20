@@ -9,6 +9,7 @@ export 'src/ports/language_settings.dart';
 export 'src/ports/launcher_shortcuts.dart';
 export 'src/ports/screen_wake.dart';
 export 'src/ports/section_memory.dart';
+export 'src/ports/shared_texts.dart';
 export 'src/ports/shopping_list_repository.dart';
 export 'src/ports/speaker.dart';
 export 'src/ports/speech_recognizer.dart';

@@ -238,6 +238,17 @@ class RecordedHomeScreen implements HomeScreenWidget {
       this.onDictate = onDictate;
 }
 
+/// Text shared to the app, handed over when the test says.
+class OfferedShares implements SharedTexts {
+  void Function(String text)? _onShared;
+
+  @override
+  void listen(void Function(String text) onShared) => _onShared = onShared;
+
+  /// Shares [text] to the app, as another app's share sheet would.
+  void share(String text) => _onShared!(text);
+}
+
 /// A screen that keeps every request to stay on or sleep, in order.
 class RecordedScreen implements ScreenWake {
   /// Each request, `true` to stay on.
