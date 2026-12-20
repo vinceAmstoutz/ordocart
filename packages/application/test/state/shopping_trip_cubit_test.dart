@@ -14,6 +14,7 @@ void main() {
   late RecordedShortcuts shortcuts;
   late RecordedSharing sharing;
   late RecordedHomeScreen homeScreen;
+  late OfferedShares shares;
 
   setUp(() {
     lists = InMemoryShoppingLists();
@@ -22,6 +23,7 @@ void main() {
     shortcuts = RecordedShortcuts();
     sharing = RecordedSharing();
     homeScreen = RecordedHomeScreen();
+    shares = OfferedShares();
   });
 
   ShoppingTripCubit trip() => ShoppingTripCubit(
@@ -37,6 +39,7 @@ void main() {
     shortcuts: shortcuts,
     sharing: sharing,
     homeScreen: homeScreen,
+    shares: shares,
   );
 
   Future<void> seedMilk() => lists.save(
@@ -458,6 +461,31 @@ void main() {
       await pumpEventQueue();
 
       expect(speech.listenedIn, isNull);
+      await cubit.close();
+    });
+
+    test('puts what another app shares on the list, a line each', () async {
+      final cubit = trip()
+        ..acceptShares(SpokenLocale.englishUs, ready: () async => true);
+
+      shares.share('- milk\n- eggs');
+      await pumpEventQueue();
+
+      expect(cubit.state.items.map((item) => item.label), <ItemLabel>[
+        ItemLabel('milk'),
+        ItemLabel('eggs'),
+      ]);
+      await cubit.close();
+    });
+
+    test('leaves out what is shared until it is ready for it', () async {
+      final cubit = trip()
+        ..acceptShares(SpokenLocale.englishUs, ready: () async => false);
+
+      shares.share('milk');
+      await pumpEventQueue();
+
+      expect(await lists.findOpen(), isEmpty);
       await cubit.close();
     });
 

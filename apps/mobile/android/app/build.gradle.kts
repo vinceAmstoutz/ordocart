@@ -21,7 +21,10 @@ val keystoreProperties =
 
 android {
     namespace = "tech.vinceamstoutz.ordocart"
-    compileSdk = flutter.compileSdkVersion
+    // receive_sharing_intent compiles against Android 17's APIs, so the app
+    // must too. Only what the code is checked against: the target, and so
+    // how the app behaves, stays Flutter's.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
