@@ -202,6 +202,22 @@ class RecordedSharing implements TextSharing {
   Future<void> share(String text) async => shared.add(text);
 }
 
+/// A file the shopper would pick, kept in memory instead of on the phone.
+class KeptFile implements SnapshotFile {
+  /// What was last saved, if anything.
+  Snapshot? saved;
+
+  /// What the shopper picks when asked to open a file; null as if they
+  /// backed out.
+  Snapshot? picked;
+
+  @override
+  Future<void> save(Snapshot snapshot) async => saved = snapshot;
+
+  @override
+  Future<Snapshot?> open() async => picked;
+}
+
 /// A home screen widget that keeps what it was given instead of drawing it.
 class RecordedHomeScreen implements HomeScreenWidget {
   /// Every title and lines shown, in order.

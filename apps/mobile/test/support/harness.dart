@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ordocart/app.dart';
 import 'package:ordocart/bootstrap/composition_root.dart';
 
+import 'kept_file.dart';
 import 'recorded_home_screen.dart';
 import 'recorded_screen.dart';
 import 'recorded_sharing.dart';
@@ -20,6 +21,7 @@ Future<CompositionRoot> pumpShoppingApp(
   RecordedSharing? sharing,
   RecordedHomeScreen? homeScreen,
   RecordedScreen? screen,
+  KeptFile? file,
   Locale deviceLocale = const Locale('en', 'US'),
   DateTime? today,
   bool firstStart = false,
@@ -31,6 +33,7 @@ Future<CompositionRoot> pumpShoppingApp(
     sharing: sharing ?? RecordedSharing(),
     homeScreen: homeScreen ?? RecordedHomeScreen(),
     screen: screen ?? RecordedScreen(),
+    file: file ?? KeptFile(),
     clock: StoppedClock(today ?? DateTime(2026, 12, 14)),
   );
   addTearDown(root.dispose);
