@@ -67,10 +67,7 @@ void main() {
 
       await NoteItem(lists: lists)(Id<ShoppingItem>('i1'), 'lactose-free');
 
-      expect(
-        (await lists.findOpen()).single.items.single.note,
-        'lactose-free',
-      );
+      expect((await lists.findOpen()).single.items.single.note, 'lactose-free');
     });
 
     test('take a mistaken item off the list', () async {
