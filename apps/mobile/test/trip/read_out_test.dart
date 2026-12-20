@@ -8,27 +8,26 @@ import '../support/scripted_speech.dart';
 
 void main() {
   group('Reading out', () {
-    testWidgets('says aloud what is left to find', (tester) async {
+    testWidgets('says aloud what is left when asked into the microphone', (
+      tester,
+    ) async {
+      final speech = ScriptedSpeech()..heard = 'milk';
       final speaker = RecordedSpeaker();
-      await pumpShoppingApp(
-        tester,
-        speech: ScriptedSpeech()..heard = 'milk',
-        speaker: speaker,
-      );
+      await pumpShoppingApp(tester, speech: speech, speaker: speaker);
       await tapMicrophone(tester);
 
-      await tester.tapAndSettle(find.byTooltip('Read out what is left'));
+      speech.heard = "What's left?";
+      await tapMicrophone(tester);
 
       expect(speaker.said, [('Still to find: Milk.', SpokenLocale.englishUs)]);
+      expect(find.byType(Checkbox), findsOneWidget);
     });
 
     testWidgets('leaves out what is already in the basket', (tester) async {
+      final speech = ScriptedSpeech()..heard = 'milk and bread';
       final speaker = RecordedSpeaker();
-      await pumpShoppingApp(tester, speaker: speaker);
-      await tester.tapAndSettle(find.text('Type items'));
-      await tester.enterText(find.byType(TextField), 'milk, bread');
-      await tester.pump();
-      await tester.tapAndSettle(find.text('Add'));
+      await pumpShoppingApp(tester, speech: speech, speaker: speaker);
+      await tapMicrophone(tester);
       await tester.tapAndSettle(
         find.descendant(
           of: find.widgetWithText(ListTile, 'Bread'),
@@ -36,21 +35,46 @@ void main() {
         ),
       );
 
-      await tester.tapAndSettle(find.byTooltip('Read out what is left'));
+      speech.heard = "what's left";
+      await tapMicrophone(tester);
 
       expect(speaker.said.single.$1, 'Still to find: Milk.');
     });
 
-    testWidgets('has nothing to read out before anything is listed', (
-      tester,
-    ) async {
-      await pumpShoppingApp(tester);
-
-      final readOut = tester.widget<IconButton>(
-        find.widgetWithIcon(IconButton, Icons.record_voice_over),
+    testWidgets('says when nothing is left', (tester) async {
+      final speaker = RecordedSpeaker();
+      await pumpShoppingApp(
+        tester,
+        speech: ScriptedSpeech()..heard = "what's left",
+        speaker: speaker,
       );
 
-      expect(readOut.onPressed, isNull);
+      await tapMicrophone(tester);
+
+      expect(speaker.said.single.$1, 'Nothing left to find');
+    });
+
+    testWidgets('answers in the language of the app', (tester) async {
+      final speech = ScriptedSpeech()..heard = 'lait';
+      final speaker = RecordedSpeaker();
+      await pumpShoppingApp(
+        tester,
+        deviceLocale: const Locale('fr', 'FR'),
+        speech: speech,
+        speaker: speaker,
+      );
+      await tapMicrophone(tester);
+
+      speech.heard = "qu'est-ce qu'il reste";
+      await tapMicrophone(tester);
+
+      expect(speaker.said.single.$1, 'Encore à trouver : Lait.');
+    });
+
+    testWidgets('has no button of its own in the toolbar', (tester) async {
+      await pumpShoppingApp(tester);
+
+      expect(find.byIcon(Icons.record_voice_over), findsNothing);
     });
   });
 }
