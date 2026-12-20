@@ -8,6 +8,7 @@ import 'package:ordocart/trip/shop_switcher.dart';
 
 import '../support/harness.dart';
 import '../support/recorded_home_screen.dart';
+import '../support/recorded_screen.dart';
 import '../support/recorded_sharing.dart';
 import '../support/recorded_shortcuts.dart';
 import '../support/scripted_speech.dart';
@@ -285,6 +286,37 @@ void main() {
       await tapMicrophone(tester);
 
       expect(find.text('3 packs of Crisps'), findsOneWidget);
+    });
+
+    testWidgets('ticks off what the shopper says to tick', (tester) async {
+      final speech = ScriptedSpeech()..heard = 'lait';
+      await pumpShoppingApp(
+        tester,
+        deviceLocale: const Locale('fr', 'FR'),
+        speech: speech,
+      );
+      await tapMicrophone(tester);
+
+      speech.heard = 'coche le lait';
+      await tapMicrophone(tester);
+
+      expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
+    });
+
+    testWidgets('unticks what the shopper says to untick', (tester) async {
+      final speech = ScriptedSpeech()..heard = 'lait';
+      await pumpShoppingApp(
+        tester,
+        deviceLocale: const Locale('fr', 'FR'),
+        speech: speech,
+      );
+      await tapMicrophone(tester);
+      await tester.tapAndSettle(find.byType(Checkbox));
+
+      speech.heard = 'décoche le lait';
+      await tapMicrophone(tester);
+
+      expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isFalse);
     });
 
     testWidgets('counts bottles as bottles', (tester) async {
@@ -660,6 +692,22 @@ void main() {
       semantics.dispose();
     });
 
+    testWidgets('keeps the screen on once shopping has started', (
+      tester,
+    ) async {
+      final screen = RecordedScreen();
+      await pumpShoppingApp(
+        tester,
+        speech: ScriptedSpeech()..heard = 'milk and bread',
+        screen: screen,
+      );
+      await tapMicrophone(tester);
+
+      await tester.tapAndSettle(find.byType(Checkbox).first);
+
+      expect(screen.awake, isTrue);
+    });
+
     testWidgets('offers a new list once everything is in the basket', (
       tester,
     ) async {
@@ -940,6 +988,37 @@ void main() {
       );
 
       expect(find.widgetWithText(ListTile, 'Milk'), findsNothing);
+    });
+
+    testWidgets('brings the list back when finishing is undone', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      await tapMicrophone(tester);
+      await tester.tapAndSettle(find.byTooltip('Finish shopping'));
+      await tester.tapAndSettle(
+        find.widgetWithText(TextButton, 'Finish shopping'),
+      );
+
+      await tester.tapAndSettle(find.text('Undo'));
+
+      expect(find.widgetWithText(ListTile, 'Milk'), findsOneWidget);
+    });
+
+    testWidgets('stops offering to undo finishing after a few seconds', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      await tapMicrophone(tester);
+      await tester.tapAndSettle(find.byTooltip('Finish shopping'));
+      await tester.tapAndSettle(
+        find.widgetWithText(TextButton, 'Finish shopping'),
+      );
+
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Undo'), findsNothing);
     });
 
     testWidgets('keeps the list when the shopper changes their mind', (
