@@ -15,8 +15,10 @@ final class SharedList {
   const new _(this.items);
 
   /// A bullet, a box, ticked or not, or a number with its dot or bracket.
+  ///
+  /// A number marker needs a space after it: "1.5 kg" is an amount.
   static final RegExp _marker = RegExp(
-    r'^(?:[-*•·–]|\[[ xX]?\]|[☐☑✓✔]|\d+[.)])\s*',
+    r'^(?:[-*•·–]\s*|\[[ xX]?\]\s*|[☐☑✓✔]\s*|\d+[.)]\s+)',
   );
 
   /// The things on it, in order, without their markers.
