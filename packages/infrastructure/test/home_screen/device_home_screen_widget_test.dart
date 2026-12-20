@@ -124,7 +124,7 @@ void main() {
       await pumpEventQueue();
 
       expect(before, isEmpty);
-    expect(after, <String>['m']);
+      expect(after, <String>['m']);
     },
   );
 
