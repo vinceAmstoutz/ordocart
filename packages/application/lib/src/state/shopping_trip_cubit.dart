@@ -23,6 +23,7 @@ import 'package:application/src/usecases/move_item_to_shop.dart';
 import 'package:application/src/usecases/obey_spoken_command.dart';
 import 'package:application/src/usecases/open_list.dart';
 import 'package:application/src/usecases/open_lists.dart';
+import 'package:application/src/usecases/past_lists.dart';
 import 'package:application/src/usecases/pick_up_item.dart';
 import 'package:application/src/usecases/put_item_back.dart';
 import 'package:application/src/usecases/reconsider_item.dart';
@@ -88,6 +89,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
        _remove = RemoveItem(lists: lists),
        _putBack = PutItemBack(lists: lists),
        _suggest = SuggestItems(lists: lists),
+       _past = PastLists(lists: lists),
        _reconsider = ReconsiderItem(lists: lists),
        _markNotStocked = MarkItemNotStocked(lists: lists),
        _walk = WalkTheList(lists: lists, layouts: layouts),
@@ -150,6 +152,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   final RemoveItem _remove;
   final PutItemBack _putBack;
   final SuggestItems _suggest;
+  final PastLists _past;
   final ReconsiderItem _reconsider;
   final MarkItemNotStocked _markNotStocked;
 
@@ -323,6 +326,9 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     await _closeTrip();
     await load();
   });
+
+  /// The trips already finished, newest first.
+  Future<List<ShoppingList>> pastLists() => _past();
 
   Future<void> _act(ItemAction action, Id<ShoppingItem> itemId) =>
       _serial.run(() async {

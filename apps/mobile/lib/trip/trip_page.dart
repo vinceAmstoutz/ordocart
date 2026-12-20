@@ -15,6 +15,7 @@ import 'package:ordocart/trip/basket_progress.dart';
 import 'package:ordocart/trip/carried_item.dart';
 import 'package:ordocart/trip/item_title.dart';
 import 'package:ordocart/trip/list_title.dart';
+import 'package:ordocart/trip/past_lists_page.dart';
 import 'package:ordocart/trip/shop_switcher.dart';
 import 'package:ordocart/trip/suggestions.dart';
 import 'package:ordocart/trip/swipe_tour.dart';
@@ -48,6 +49,13 @@ class TripPage extends StatelessWidget {
               onPressed: () => Navigator.of(
                 context,
               ).push(MaterialPageRoute<void>(builder: (_) => const ShopPage())),
+            ),
+            IconButton(
+              tooltip: strings.pastLists,
+              icon: const Icon(Icons.history),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const PastListsPage()),
+              ),
             ),
             IconButton(
               tooltip: strings.settings,
