@@ -36,6 +36,7 @@ export 'src/usecases/item_action.dart';
 export 'src/usecases/mark_item_not_stocked.dart';
 export 'src/usecases/move_item_to_shop.dart';
 export 'src/usecases/move_section.dart';
+export 'src/usecases/note_item.dart';
 export 'src/usecases/obey_spoken_command.dart';
 export 'src/usecases/open_lists.dart';
 export 'src/usecases/pick_up_item.dart';
