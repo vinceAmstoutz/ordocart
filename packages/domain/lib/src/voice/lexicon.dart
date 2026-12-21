@@ -32,6 +32,11 @@ class Lexicon {
   /// Returns the lexicon for [language].
   factory of(SpokenLanguage language) => _byLanguage[language]!;
 
+  /// [text] with the typographic apostrophes phones write, "j’ai", made
+  /// plain: "j'ai".
+  static String withPlainApostrophes(String text) =>
+      text.replaceAll(RegExp('[\u2018\u2019\u02BC]'), "'");
+
   /// Whether [token] is part of asking rather than of what is asked for;
   /// "j'ai" is by its elided pronoun.
   bool asks(String token) {

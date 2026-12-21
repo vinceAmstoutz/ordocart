@@ -31,7 +31,9 @@ final class SpokenCommand {
   /// without one, what is said is added.
   factory of(Utterance said) {
     final lexicon = Lexicon.of(said.language);
-    final words = said.text.trim().split(RegExp(r'\s+'));
+    final words = Lexicon.withPlainApostrophes(said.text)
+        .trim()
+        .split(RegExp(r'\s+'));
     // "can you remove": the asking words before the command are skipped.
     final asking = words.takeWhile(lexicon.asks).length;
     // "What's left?": asked as a whole, so no list item reads as one, with
@@ -39,7 +41,6 @@ final class SpokenCommand {
     String question(Iterable<String> words) => words
         .join(' ')
         .toLowerCase()
-        .replaceAll('’', "'")
         .replaceAll(RegExp('[,.;:!?¿¡]+'), '')
         .trim();
     if (lexicon.readOuts.contains(question(words)) ||

@@ -123,6 +123,18 @@ void main() {
       expect(command.utterance.text, 'le lait');
     });
 
+    test('reads what was found with a typographic apostrophe', () {
+      for (final apostrophe in ['\u2019', '\u2018', '\u02BC']) {
+        final command = _read(
+          'J${apostrophe}ai pris le pain',
+          SpokenLanguage.french,
+        );
+
+        expect(command.intent, SpokenIntent.pickUp);
+        expect(command.utterance.text, 'le pain');
+      }
+    });
+
     test('reads a tick in french', () {
       final command = _read('coche le lait', SpokenLanguage.french);
 
