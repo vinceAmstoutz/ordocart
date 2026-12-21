@@ -94,5 +94,6 @@
   "removeAisleQuestion": "Retirer {name} ?",
   "removeAisleForgets": "Ce qui y a été trouvé est oublié.",
   "exported": "Listes et magasins exportés",
-  "exportFailed": "Les listes et magasins n'ont pas pu être exportés"
+  "exportFailed": "Les listes et magasins n'ont pas pu être exportés",
+  "importFailed": "Ce fichier n'a pas pu être importé"
 }

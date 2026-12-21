@@ -278,5 +278,9 @@
   "exportFailed": "The lists and shops could not be exported",
   "@exportFailed": {
     "description": "Shown when saving the lists and shops to a file fails."
+  },
+  "importFailed": "This file could not be imported",
+  "@importFailed": {
+    "description": "Shown when adding the lists and shops of a file fails; nothing of it was added."
   }
 }

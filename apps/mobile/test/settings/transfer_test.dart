@@ -94,6 +94,15 @@ void main() {
       expect(find.text('This file was not saved by OrdoCart'), findsOneWidget);
     });
 
+    testWidgets('says so when the file cannot be added', (tester) async {
+      await pumpShoppingApp(tester, file: _BrokenFile());
+      await openExportAndImport(tester);
+
+      await tester.tapAndSettle(find.text('Import lists and shops'));
+
+      expect(find.text('This file could not be imported'), findsOneWidget);
+    });
+
     testWidgets('adds nothing when no file is picked', (tester) async {
       await pumpShoppingApp(tester);
       await openExportAndImport(tester);
