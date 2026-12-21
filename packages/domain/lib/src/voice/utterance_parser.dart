@@ -325,9 +325,11 @@ class UtteranceParser {
     // "two apples" does not, and treating the thing itself as a unit would
     // leave the line with nothing to buy.
     MeasurementUnit? unit;
+    String? unitWord;
     if (amount != null && index < tokens.length) {
       unit = lexicon.units[tokens[index].toLowerCase()];
       if (unit != null) {
+        unitWord = tokens[index];
         index += 1;
       }
     }
@@ -348,6 +350,13 @@ class UtteranceParser {
       return ParsedItem(
         label: ItemLabel(tokens.join(' ')),
         quantity: Quantity.single,
+      );
+    }
+    // "two bottles": a unit that nothing follows is the thing counted.
+    if (words.isEmpty && unitWord != null) {
+      return ParsedItem(
+        label: ItemLabel(unitWord),
+        quantity: Quantity(amount!, MeasurementUnit.piece),
       );
     }
     if (words.isEmpty) {

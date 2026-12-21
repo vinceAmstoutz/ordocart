@@ -622,6 +622,13 @@ void main() {
       expect(_parse('can you add milk').single.label.value, 'milk');
     });
 
+    test('counts a unit word that nothing follows as the thing', () {
+      final item = _parse('two bottles please').single;
+
+      expect(item.label.value, 'bottles');
+      expect(item.quantity, Quantity(2, MeasurementUnit.piece));
+    });
+
     test('keeps a unit word that no amount comes before', () {
       expect(_parse('packet soup').single.label.value, 'packet soup');
     });
