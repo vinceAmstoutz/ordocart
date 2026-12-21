@@ -161,6 +161,19 @@ void main() {
       expect(command.utterance.text, 'leche de marca');
     });
 
+    test('reads a removal in german, said before the verb', () {
+      for (final said in [
+        'Milch löschen',
+        'Milch entfernen',
+        'Milch streichen',
+      ]) {
+        final command = _read(said, SpokenLanguage.german);
+
+        expect(command.intent, SpokenIntent.remove, reason: said);
+        expect(command.utterance.text, 'Milch', reason: said);
+      }
+    });
+
     test('reads what was found in french', () {
       final command = _read("j'ai pris le lait", SpokenLanguage.french);
 

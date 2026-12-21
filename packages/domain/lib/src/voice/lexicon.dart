@@ -468,7 +468,14 @@ class Lexicon {
       },
     ),
     SpokenLanguage.german: Lexicon(
-      removals: <String>{'entferne', 'lösche', 'streiche'},
+      removals: <String>{
+        'entferne',
+        'lösche',
+        'streiche',
+        'entfernen',
+        'löschen',
+        'streichen',
+      },
       pickUps: <String>{'abhaken', 'abgehakt', 'gefunden', 'genommen'},
       reconsiders: <String>{'nicht gefunden', 'zurücklegen', 'zurück'},
       commandsLast: true,
