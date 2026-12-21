@@ -38,6 +38,23 @@ void main() {
       expect(find.widgetWithText(ListTile, 'Eggs'), findsNothing);
     });
 
+    testWidgets('taken back, leaves no empty list when it opened one', (
+      tester,
+    ) async {
+      final shares = OfferedShares();
+      await pumpShoppingApp(tester, shares: shares);
+      shares.share('- milk');
+      await tester.pumpAndSettle();
+
+      await tester.tapAndSettle(find.text('Undo'));
+
+      final finish = tester.widget<IconButton>(
+        find.widgetWithIcon(IconButton, Icons.done_all),
+      );
+      expect(finish.onPressed, isNull);
+      expect(find.widgetWithText(ListTile, 'Milk'), findsNothing);
+    });
+
     testWidgets('asks which shop it is for when there are several', (
       tester,
     ) async {
