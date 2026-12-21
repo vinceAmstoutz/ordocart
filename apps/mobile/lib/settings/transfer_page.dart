@@ -37,10 +37,9 @@ class TransferPage extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     final trip = context.read<ShoppingTripCubit>();
     final shop = context.read<ShopCubit>();
-    final Imported? imported;
-    try {
-      imported = await context.read<TransferCubit>().import();
-    } on FormatException {
+    final transfer = context.read<TransferCubit>();
+    final imported = await transfer.import();
+    if (transfer.state is TransferFailed) {
       messenger.showSnackBar(SnackBar(content: Text(strings.notAnExport)));
       return;
     }

@@ -105,6 +105,93 @@ void main() {
 
       expect(await cubit.import(), (lists: 1, shops: 0));
     });
+    blocTest<TransferCubit, TransferState>(
+      'says how many lists and shops a file added',
+      build: transfer,
+      setUp: () => file.picked = Snapshot(
+        lists: [
+          ShoppingList.opened(
+            id: Id<ShoppingList>('l1'),
+            name: PeriodListName(month: 12, year: 2026),
+          ),
+        ],
+        shops: const [],
+      ),
+      act: (cubit) => cubit.import(),
+      expect: () => [
+        isA<TransferWorking>(),
+        isA<TransferImported>().having((state) => state.imported, 'imported', (
+          lists: 1,
+          shops: 0,
+        )),
+      ],
+    );
+
+    blocTest<TransferCubit, TransferState>(
+      'says nothing when the shopper picks no file',
+      build: transfer,
+      act: (cubit) async => expect(await cubit.import(), isNull),
+      expect: () => [isA<TransferWorking>(), isA<TransferIdle>()],
+    );
+
+    for (final (kind, failure, reason) in [
+      (
+        'one the app never saved',
+        const FormatException('Not an OrdoCart file'),
+        TransferFailure.notAnExport,
+      ),
+      (
+        'one a newer app saved',
+        const NewerSnapshot(),
+        TransferFailure.newerExport,
+      ),
+      (
+        'one that cannot be read',
+        const FileSystemFull(),
+        TransferFailure.notAdded,
+      ),
+    ]) {
+      blocTest<TransferCubit, TransferState>(
+        'says why a file could not be added: $kind',
+        build: transfer,
+        setUp: () => file.failure = failure,
+        act: (cubit) async => expect(await cubit.import(), isNull),
+        expect: () => [
+          isA<TransferWorking>(),
+          isA<TransferFailed>().having(
+            (state) => state.reason,
+            'reason',
+            reason,
+          ),
+        ],
+      );
+    }
+
+    blocTest<TransferCubit, TransferState>(
+      'says a file could not be added when the phone cannot store it',
+      build: transfer,
+      setUp: () {
+        file.picked = Snapshot(
+          lists: [
+            ShoppingList.opened(
+              id: Id<ShoppingList>('l1'),
+              name: PeriodListName(month: 12, year: 2026),
+            ),
+          ],
+          shops: const [],
+        );
+        lists.unwritable = Id<ShoppingList>('l1');
+      },
+      act: (cubit) => cubit.import(),
+      expect: () => [
+        isA<TransferWorking>(),
+        isA<TransferFailed>().having(
+          (state) => state.reason,
+          'reason',
+          TransferFailure.notAdded,
+        ),
+      ],
+    );
   });
 }
 

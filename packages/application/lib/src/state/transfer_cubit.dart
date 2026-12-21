@@ -56,9 +56,26 @@ final class TransferCubit extends Cubit<TransferState> {
     }
   }
 
-  /// Adds the lists and shops of the file the shopper picks; says how many,
-  /// or null when they picked none.
-  ///
-  /// Throws a [FormatException] when the file is not one this app saved.
-  Future<Imported?> import() => _import();
+  /// Adds the lists and shops of the file the shopper picks, and says how
+  /// it went; returns how many it added, or null when they picked none or
+  /// it could not be added.
+  Future<Imported?> import() async {
+    emit(const TransferWorking());
+    try {
+      final imported = await _import();
+      emit(
+        imported == null ? const TransferIdle() : TransferImported(imported),
+      );
+      return imported;
+    } on NewerSnapshot {
+      emit(const TransferFailed(TransferFailure.newerExport));
+    } on FormatException {
+      emit(const TransferFailed(TransferFailure.notAnExport));
+      // Whatever stopped the file being added, the shopper is told.
+      // ignore: avoid_catches_without_on_clauses
+    } catch (_) {
+      emit(const TransferFailed(TransferFailure.notAdded));
+    }
+    return null;
+  }
 }
