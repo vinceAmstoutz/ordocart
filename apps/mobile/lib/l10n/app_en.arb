@@ -274,5 +274,9 @@
   "exported": "Lists and shops exported",
   "@exported": {
     "description": "Shown once the lists and shops are saved to the file the shopper picked."
+  },
+  "exportFailed": "The lists and shops could not be exported",
+  "@exportFailed": {
+    "description": "Shown when saving the lists and shops to a file fails."
   }
 }

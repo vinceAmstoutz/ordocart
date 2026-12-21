@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:application/application.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -31,6 +33,29 @@ void main() {
       await tester.tapAndSettle(find.text('Export lists and shops'));
 
       expect(find.text('Lists and shops exported'), findsOneWidget);
+    });
+
+    testWidgets('says nothing when the shopper backs out of saving', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester, file: _UnsavedFile());
+      await openExportAndImport(tester);
+
+      await tester.tapAndSettle(find.text('Export lists and shops'));
+
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('says so when the file cannot be saved', (tester) async {
+      await pumpShoppingApp(tester, file: _BrokenFile());
+      await openExportAndImport(tester);
+
+      await tester.tapAndSettle(find.text('Export lists and shops'));
+
+      expect(
+        find.text('The lists and shops could not be exported'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('adds the lists of a file to those on the phone', (
@@ -78,6 +103,23 @@ void main() {
       expect(find.byType(SnackBar), findsNothing);
     });
   });
+}
+
+/// A file the shopper backs out of naming.
+class _UnsavedFile extends KeptFile {
+  @override
+  Future<bool> save(Snapshot snapshot) async => false;
+}
+
+/// A file the phone fails to write or read, as when storage is full.
+class _BrokenFile extends KeptFile {
+  @override
+  Future<bool> save(Snapshot snapshot) async =>
+      throw const FileSystemException('No space left on device');
+
+  @override
+  Future<Snapshot?> open() async =>
+      throw const FileSystemException('Permission denied');
 }
 
 /// Opens the screen to export and import from the settings, keeping the

@@ -50,8 +50,11 @@ class TransferPage extends StatelessWidget {
         await trip.load();
         await shop.load();
         say(strings.imported(imported.lists, imported.shops));
-      case TransferFailed():
-        say(strings.notAnExport);
+      case TransferFailed(:final reason):
+        say(switch (reason) {
+          TransferFailure.notSaved => strings.exportFailed,
+          _ => strings.notAnExport,
+        });
       case TransferIdle() || TransferWorking():
         break;
     }

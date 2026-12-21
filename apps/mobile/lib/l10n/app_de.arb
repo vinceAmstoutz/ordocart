@@ -93,5 +93,6 @@
   "licenses": "Lizenzen",
   "removeAisleQuestion": "{name} entfernen?",
   "removeAisleForgets": "Was dort gefunden wurde, wird vergessen.",
-  "exported": "Listen und Geschäfte exportiert"
+  "exported": "Listen und Geschäfte exportiert",
+  "exportFailed": "Die Listen und Geschäfte konnten nicht exportiert werden"
 }
