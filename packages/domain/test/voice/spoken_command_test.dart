@@ -137,6 +137,13 @@ void main() {
       expect(command.utterance.text, 'die Milch');
     });
 
+    test('reads a german tick the recogniser wrote punctuation after', () {
+      final command = _read('Hake die Milch ab.', SpokenLanguage.german);
+
+      expect(command.intent, SpokenIntent.pickUp);
+      expect(command.utterance.text, 'die Milch');
+    });
+
     test('reads a tick in french', () {
       final command = _read('coche le lait', SpokenLanguage.french);
 
