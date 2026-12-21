@@ -34,7 +34,24 @@ void main() {
 
       final header = tester.widget<AppBar>(find.byType(AppBar)).bottom!;
 
-      expect(header.preferredSize.height, BasketProgress.size + 20);
+      // The ring, and the shop switcher's full tap target under the name.
+      expect(header.preferredSize.height, BasketProgress.size + 30);
+    });
+
+    testWidgets('gives the shop switcher a full tap target', (tester) async {
+      await pumpShoppingApp(tester);
+      await mapShop(tester);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      final target = tester.getSize(
+        find.descendant(
+          of: find.byType(ShopSwitcher),
+          matching: find.byType(InkWell),
+        ),
+      );
+
+      expect(target.height, greaterThanOrEqualTo(kMinInteractiveDimension));
     });
 
     testWidgets('lines the basket ring up with the list name in large text', (

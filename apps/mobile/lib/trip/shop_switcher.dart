@@ -21,8 +21,11 @@ class ShopSwitcher extends StatelessWidget {
       child: InkWell(
         onTap: () => _switch(context, shops.shops),
         borderRadius: BorderRadius.circular(8),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
+        // A full tap target, however small the shop's name is drawn.
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: kMinInteractiveDimension,
+          ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             spacing: 2,
