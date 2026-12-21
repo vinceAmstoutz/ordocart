@@ -3,6 +3,7 @@ import 'package:domain/domain.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordocart/l10n/generated/app_localizations.dart';
+import 'package:ordocart/settings/licenses.dart';
 import 'package:ordocart/settings/privacy_page.dart';
 import 'package:ordocart/settings/transfer_page.dart';
 
@@ -96,10 +97,13 @@ class SettingsPage extends StatelessWidget {
             leading: const Icon(Icons.description_outlined),
             title: Text(strings.licenses),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => showLicensePage(
-              context: context,
-              applicationName: strings.appTitle,
-            ),
+            onTap: () {
+              creditBundledWorks();
+              showLicensePage(
+                context: context,
+                applicationName: strings.appTitle,
+              );
+            },
           ),
         ],
       ),
