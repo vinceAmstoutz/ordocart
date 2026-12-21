@@ -282,5 +282,9 @@
   "importFailed": "This file could not be imported",
   "@importFailed": {
     "description": "Shown when adding the lists and shops of a file fails; nothing of it was added."
+  },
+  "newerExport": "A newer OrdoCart saved this file: update the app to import it",
+  "@newerExport": {
+    "description": "Shown when the file picked was saved by a newer version of the app."
   }
 }

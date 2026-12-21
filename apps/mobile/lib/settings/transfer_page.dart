@@ -53,8 +53,9 @@ class TransferPage extends StatelessWidget {
       case TransferFailed(:final reason):
         say(switch (reason) {
           TransferFailure.notSaved => strings.exportFailed,
+          TransferFailure.notAnExport => strings.notAnExport,
+          TransferFailure.newerExport => strings.newerExport,
           TransferFailure.notAdded => strings.importFailed,
-          _ => strings.notAnExport,
         });
       case TransferIdle() || TransferWorking():
         break;

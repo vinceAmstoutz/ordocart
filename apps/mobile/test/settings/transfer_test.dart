@@ -103,6 +103,22 @@ void main() {
       expect(find.text('This file could not be imported'), findsOneWidget);
     });
 
+    testWidgets('asks to update when a newer app saved the file', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester, file: _NewerFile());
+      await openExportAndImport(tester);
+
+      await tester.tapAndSettle(find.text('Import lists and shops'));
+
+      expect(
+        find.text(
+          'A newer OrdoCart saved this file: update the app to import it',
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('adds nothing when no file is picked', (tester) async {
       await pumpShoppingApp(tester);
       await openExportAndImport(tester);
@@ -129,6 +145,12 @@ class _BrokenFile extends KeptFile {
   @override
   Future<Snapshot?> open() async =>
       throw const FileSystemException('Permission denied');
+}
+
+/// A file saved by a newer version of the app.
+class _NewerFile extends KeptFile {
+  @override
+  Future<Snapshot?> open() async => throw const NewerSnapshot();
 }
 
 /// Opens the screen to export and import from the settings, keeping the

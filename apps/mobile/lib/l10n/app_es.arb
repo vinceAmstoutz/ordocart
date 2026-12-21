@@ -95,5 +95,6 @@
   "removeAisleForgets": "Se olvida lo que se encontró en él.",
   "exported": "Listas y tiendas exportadas",
   "exportFailed": "No se pudieron exportar las listas y tiendas",
-  "importFailed": "No se pudo importar este archivo"
+  "importFailed": "No se pudo importar este archivo",
+  "newerExport": "Una versión más reciente de OrdoCart guardó este archivo: actualiza la aplicación para importarlo"
 }
