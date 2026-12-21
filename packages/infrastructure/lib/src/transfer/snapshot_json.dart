@@ -74,6 +74,7 @@ abstract final class SnapshotJson {
           'unit': item.quantity.unit.name,
           'status': item.status.name,
           'sectionId': item.sectionId?.value,
+          'note': item.note,
         },
     ],
   };
@@ -134,6 +135,11 @@ abstract final class SnapshotJson {
         status: ItemStatus.values.byName(item['status']! as String),
         sectionId: switch (item['sectionId']) {
           final String section => Id<StoreSection>(section),
+          _ => null,
+        },
+        // Files written before notes were kept have none.
+        note: switch (item['note']) {
+          final String note => note,
           _ => null,
         },
       );

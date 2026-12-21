@@ -24,7 +24,8 @@ Snapshot _everything() {
           )
           .add(ShoppingItem.pending(id: card, label: ItemLabel('card')))
           .pickUp(milk)
-          .markNotStocked(card),
+          .markNotStocked(card)
+          .note(milk, 'oat, 1 L'),
       ShoppingList.opened(
         id: Id<ShoppingList>('l0'),
         name: CustomListName('Party'),
@@ -75,7 +76,7 @@ String _listLine(ShoppingList list) {
 String _itemLine(ShoppingItem item) =>
     '  item ${item.id.value} ${item.label.value} ${item.quantity.amount} '
     '${item.quantity.unit.name} ${item.status.name} '
-    'in ${item.sectionId?.value}';
+    'in ${item.sectionId?.value} noted ${item.note}';
 
 String _aisleLine(StoreSection section) =>
     '  aisle ${section.id.value} ${section.name.value} '
@@ -89,6 +90,16 @@ void main() {
       final read = SnapshotJson.decode(SnapshotJson.encode(snapshot));
 
       expect(_spelled(read), _spelled(snapshot));
+    });
+
+    test('reads a file written before notes were kept', () {
+      const text =
+          '{"version": 1, "shops": [], "lists": [{"id": "l1", '
+          '"status": "open", "month": 12, "year": 2026, "items": [{"id": '
+          '"i1", "label": "milk", "amount": 1, "unit": "piece", '
+          '"status": "pending"}]}]}';
+
+      expect(SnapshotJson.decode(text).lists.single.items.single.note, isNull);
     });
 
     for (final (kind, text) in [
