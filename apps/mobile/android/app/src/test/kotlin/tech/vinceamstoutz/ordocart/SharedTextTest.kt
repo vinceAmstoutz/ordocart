@@ -2,7 +2,9 @@ package tech.vinceamstoutz.ordocart
 
 import android.app.Application
 import android.content.ClipData
+import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.net.Uri
 import android.text.SpannableString
 import android.text.style.StyleSpan
@@ -133,5 +135,14 @@ class SharedTextTest {
         val shared = screened(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, long))
 
         assertEquals(long.take(SharedText.MAX_LENGTH), shared.getStringExtra(Intent.EXTRA_TEXT))
+    }
+
+    @Test
+    fun takesEachShareInTheAppAlreadyOpen() {
+        val context = ApplicationProvider.getApplicationContext<Application>()
+
+        val app = context.packageManager.getActivityInfo(ComponentName(context, MainActivity::class.java), 0)
+
+        assertEquals(ActivityInfo.LAUNCH_SINGLE_TASK, app.launchMode)
     }
 }
