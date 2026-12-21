@@ -680,6 +680,57 @@ void main() {
       await cubit.close();
     });
 
+    test('tells how many lines a share put on the list', () async {
+      await seedMilk();
+      SharedAddition? added;
+      final cubit = trip()
+        ..acceptShares(
+          SpokenLocale.englishUs,
+          ready: () async => true,
+          onAdded: (addition) => added = addition,
+        );
+
+      shares.share('- milk\n- eggs');
+      await pumpEventQueue();
+
+      expect(added?.count, 2);
+      await cubit.close();
+    });
+
+    test('tells of no line a share left untouched', () async {
+      await seedMilkAndBread();
+      SharedAddition? added;
+      final cubit = trip()
+        ..acceptShares(
+          SpokenLocale.englishUs,
+          ready: () async => true,
+          onAdded: (addition) => added = addition,
+        );
+
+      shares.share('eggs');
+      await pumpEventQueue();
+
+      expect(added?.count, 1);
+      await cubit.close();
+    });
+
+    test('tells nothing of a share that put nothing on the list', () async {
+      await seedMilk();
+      var told = false;
+      final cubit = trip()
+        ..acceptShares(
+          SpokenLocale.englishUs,
+          ready: () async => true,
+          onAdded: (_) => told = true,
+        );
+
+      shares.share('-\n\n☐');
+      await pumpEventQueue();
+
+      expect(told, isFalse);
+      await cubit.close();
+    });
+
     test('only ever adds what another app shares', () async {
       await seedMilkAndBread();
       final cubit = trip()
@@ -743,13 +794,19 @@ void main() {
     });
 
     test('puts nothing on the list for a share of blank lines', () async {
+      var told = false;
       final cubit = trip()
-        ..acceptShares(SpokenLocale.englishUs, ready: () async => true);
+        ..acceptShares(
+          SpokenLocale.englishUs,
+          ready: () async => true,
+          onAdded: (_) => told = true,
+        );
 
       shares.share('-\n\n☐');
       await pumpEventQueue();
 
       expect(await lists.findOpen(), isEmpty);
+      expect(told, isFalse);
       await cubit.close();
     });
 

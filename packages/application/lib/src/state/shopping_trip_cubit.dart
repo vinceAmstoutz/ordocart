@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math';
 
 import 'package:application/src/ports/clock.dart';
 import 'package:application/src/ports/home_screen_widget.dart';
@@ -15,6 +14,7 @@ import 'package:application/src/ports/store_layout_repository.dart';
 import 'package:application/src/ports/text_sharing.dart';
 import 'package:application/src/state/serial_queue.dart';
 import 'package:application/src/state/trip_state.dart';
+import 'package:application/src/usecases/add_shared_text.dart';
 import 'package:application/src/usecases/add_spoken_items.dart';
 import 'package:application/src/usecases/close_trip.dart';
 import 'package:application/src/usecases/correct_item.dart';
@@ -126,6 +126,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
          catalogue: catalogue,
        ),
        super(const TripState.loading()) {
+    _addSharedText = AddSharedText(lists: lists, layouts: layouts, add: _add);
     _obey = ObeySpokenCommand(
       lists: lists,
       layouts: layouts,
@@ -165,6 +166,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   final OpenList _openList;
   final AddSpokenItems _add;
   late final ObeySpokenCommand _obey;
+  late final AddSharedText _addSharedText;
   final PickUpItem _pickUp;
   final CorrectItem _correct;
   final RenameList _rename;
@@ -313,31 +315,24 @@ final class ShoppingTripCubit extends Cubit<TripState> {
 
   /// Puts on the list, in [locale], what other apps share as text, one
   /// thing per line, once [ready] settled what it needs, such as the shop a
-  /// new list is for.
+  /// new list is for, and hands what changed to [onAdded].
   void acceptShares(
     SpokenLocale locale, {
     required Future<bool> Function() ready,
+    void Function(SharedAddition addition)? onAdded,
   }) => _shares.listen((text) async {
-    if (await ready()) await _addShared(text, locale);
+    if (!await ready()) return;
+    final addition = await _addShared(text, locale);
+    if (addition != null) onAdded?.call(addition);
   });
 
-  /// How much of a shared text is read, in characters: a list is far
-  /// shorter, and a whole book shared by mistake must not be listed.
-  static const int _sharedCharacters = 4000;
-
-  /// How many things of a shared text are put on the list at most.
-  static const int _sharedThings = 100;
-
-  /// Puts on the list what [text] names, read in [locale]. Shared text is
-  /// only ever added: a note that reads "remove the milk" is not an order.
-  Future<void> _addShared(String text, SpokenLocale locale) => _serial.run(
-    () async {
-      final read = text.substring(0, min(text.length, _sharedCharacters));
-      final things = SharedList.of(read).items.take(_sharedThings);
-      await _add(Utterance(text: things.join(', '), language: locale.language));
-      await load();
-    },
-  );
+  /// Puts on the list what [text] names, read in [locale].
+  Future<SharedAddition?> _addShared(String text, SpokenLocale locale) =>
+      _serial.run(() async {
+        final addition = await _addSharedText(text, locale.language);
+        await load();
+        return addition;
+      });
 
   /// Shows [list], what is left to find, on the home screen widget.
   Future<void> showOnHomeScreen(HomeScreenList list) => _homeScreen.show(list);

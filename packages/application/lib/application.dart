@@ -27,6 +27,7 @@ export 'src/state/transfer_cubit.dart';
 export 'src/state/transfer_state.dart';
 export 'src/state/trip_state.dart';
 export 'src/usecases/add_section.dart';
+export 'src/usecases/add_shared_text.dart';
 export 'src/usecases/add_spoken_items.dart';
 export 'src/usecases/choose_language.dart';
 export 'src/usecases/choose_shop.dart';
