@@ -72,7 +72,13 @@ final class SpokenCommand {
           ),
         );
 
-    final first = commanded(asking < words.length ? bare(words[asking]) : null);
+    // "quita manchas" is a stain remover, not a removal of stains.
+    final named = lexicon.productsLikeCommands.contains(
+      words.skip(asking).take(2).map(bare).join(' '),
+    );
+    final first = named || asking >= words.length
+        ? null
+        : commanded(bare(words[asking]));
     if (first != null) return about(first, words.skip(asking + 1));
     // "Milch abhaken": German says its command last, in up to two words,
     // the longer deciding: "Milch nicht gefunden".

@@ -125,6 +125,19 @@ void main() {
       expect(command.utterance.text, 'la leche');
     });
 
+    test('adds a product whose name opens with a command word', () {
+      final command = _read('quita manchas', SpokenLanguage.spanish);
+
+      expect(command.intent, SpokenIntent.add);
+      expect(command.utterance.text, 'quita manchas');
+    });
+
+    test('adds a product named like a command after asking for it', () {
+      final command = _read('necesito quita esmalte', SpokenLanguage.spanish);
+
+      expect(command.intent, SpokenIntent.add);
+    });
+
     test('reads a removal in german', () {
       final command = _read('Lösche die Milch', SpokenLanguage.german);
 

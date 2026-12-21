@@ -28,6 +28,7 @@ class Lexicon {
     this.reconsiders = const <String>{},
     this.readOuts = const <String>{},
     this.commandsLast = false,
+    this.productsLikeCommands = const <String>{},
   });
 
   /// Returns the lexicon for [language].
@@ -95,6 +96,10 @@ class Lexicon {
   /// Words that put a found thing back among those to find: "**untick** the
   /// milk"; said last, they may be two: "Milch **nicht gefunden**".
   final Set<String> reconsiders;
+
+  /// Products whose name opens with a command word, lower-cased: "**quita
+  /// manchas**" is a stain remover, not a removal.
+  final Set<String> productsLikeCommands;
 
   /// Whether a command may also be said after what it is about, as German
   /// puts its verbs last: "Milch **abhaken**".
@@ -360,6 +365,13 @@ class Lexicon {
     ),
     SpokenLanguage.spanish: Lexicon(
       removals: <String>{'quita', 'borra', 'elimina'},
+      productsLikeCommands: <String>{
+        'quita manchas',
+        'quita esmalte',
+        'quita grasas',
+        'quita cal',
+        'quita pelusas',
+      },
       pickUps: <String>{'cogí', 'compré', 'encontré', 'marca', 'marcar'},
       reconsiders: <String>{'desmarca', 'desmarcar'},
       conjunctions: <String>{'y', 'e'},
