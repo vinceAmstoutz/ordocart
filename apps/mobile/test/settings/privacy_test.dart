@@ -17,6 +17,22 @@ void main() {
       expect(find.textContaining('OrdoCart collects nothing'), findsOneWidget);
     });
 
+    testWidgets('shows file names without Markdown marks', (tester) async {
+      await pumpShoppingApp(tester);
+      await tester.tapAndSettle(find.byTooltip('Settings'));
+
+      await tester.tapAndSettle(find.text('Privacy policy'));
+      await tester.scrollUntilVisible(
+        find.textContaining('ordocart.json'),
+        200,
+      );
+
+      expect(
+        find.textContaining('a file, ordocart.json, wherever'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('reads in the language of the app', (tester) async {
       await pumpShoppingApp(tester, deviceLocale: const Locale('de', 'DE'));
       await tester.tapAndSettle(find.byTooltip('Einstellungen'));

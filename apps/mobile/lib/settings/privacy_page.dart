@@ -15,8 +15,10 @@ class PrivacyPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(AppLocalizations.of(context).privacyPolicy)),
       body: FutureBuilder<String>(
+        // Read afresh each time: the page is rarely opened, so the text need
+        // not stay in memory.
         future: DefaultAssetBundle.of(context)
-            .loadString('assets/privacy/$language.md'),
+            .loadString('assets/privacy/$language.md', cache: false),
         builder: (context, policy) => switch (policy.data) {
           null => const Center(child: CircularProgressIndicator()),
           final String text => _Policy(text),
@@ -51,9 +53,13 @@ class _Policy extends StatelessWidget {
                   heading.substring(3),
                   style: text.titleMedium,
                 ),
-                // Lines wrapped in the file flow into one paragraph.
+                // Lines wrapped in the file flow into one paragraph, and
+                // file names lose their code marks.
                 final String paragraph => Text(
-                  paragraph.split(RegExp(r'\s*\n\s*')).join(' '),
+                  paragraph
+                      .split(RegExp(r'\s*\n\s*'))
+                      .join(' ')
+                      .replaceAll('`', ''),
                 ),
               },
             ),
