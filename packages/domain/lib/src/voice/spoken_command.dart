@@ -61,12 +61,17 @@ final class SpokenCommand {
         ? SpokenIntent.reconsider
         : null;
     if (intent != null) {
+      final about = words.skip(asking + 1).toList();
+      // "Hake die Milch ab": the particle closing the verb is not the item.
+      if (about.isNotEmpty &&
+          lexicon.closers.contains(
+            about.last.toLowerCase().replaceAll(RegExp(r'[,.;:!?]+$'), ''),
+          )) {
+        about.removeLast();
+      }
       return SpokenCommand(
         intent: intent,
-        utterance: Utterance(
-          text: words.skip(asking + 1).join(' '),
-          language: said.language,
-        ),
+        utterance: Utterance(text: about.join(' '), language: said.language),
       );
     }
     return SpokenCommand(intent: SpokenIntent.add, utterance: said);

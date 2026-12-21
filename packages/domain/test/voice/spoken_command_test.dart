@@ -123,6 +123,27 @@ void main() {
       expect(command.utterance.text, 'le lait');
     });
 
+    test('reads a tick in german, whose verb ends on its particle', () {
+      final command = _read('Hake die Milch ab', SpokenLanguage.german);
+
+      expect(command.intent, SpokenIntent.pickUp);
+      expect(command.utterance.text, 'die Milch');
+    });
+
+    test('reads a tick in german said with one word', () {
+      final command = _read('markiere die Milch', SpokenLanguage.german);
+
+      expect(command.intent, SpokenIntent.pickUp);
+      expect(command.utterance.text, 'die Milch');
+    });
+
+    test('reads a german tick the recogniser wrote punctuation after', () {
+      final command = _read('Hake die Milch ab.', SpokenLanguage.german);
+
+      expect(command.intent, SpokenIntent.pickUp);
+      expect(command.utterance.text, 'die Milch');
+    });
+
     test('reads a tick in french', () {
       final command = _read('coche le lait', SpokenLanguage.french);
 
@@ -157,6 +178,13 @@ void main() {
         _read('desmarca la leche', SpokenLanguage.spanish).intent,
         SpokenIntent.reconsider,
       );
+    });
+
+    test('reads an untick in german', () {
+      final command = _read('entmarkiere die Milch', SpokenLanguage.german);
+
+      expect(command.intent, SpokenIntent.reconsider);
+      expect(command.utterance.text, 'die Milch');
     });
 
     test('reads a command the recogniser wrote punctuation after', () {

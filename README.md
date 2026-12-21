@@ -20,9 +20,9 @@ actually laid out. Android, built with Flutter.
   no list is open, one is created and named after the month, e.g.
   "List - December - 2026". A brand said after its product stays on its line,
   and a product typed with a letter missing is still recognised.
-- **Say what to cross off.** "Remove milk" deletes it, in each of the four
-  languages; "got the milk" ticks it into the basket, in English, French and
-  Spanish.
+- **Say what to cross off.** "Remove milk" deletes it, "got the milk" ticks it
+  into the basket and "untick the milk" puts it back, in each of the four
+  languages.
 - **Start from anywhere.** A launcher shortcut and a quick settings tile start
   dictation without opening the app first; text shared from another app, or
   selected and sent to OrdoCart, is put on the list.
