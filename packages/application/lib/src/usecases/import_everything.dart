@@ -65,7 +65,9 @@ class ImportEverything {
     for (final shop in newShops) {
       await _layouts.save(shop);
     }
-    await _lists.saveAll(newLists);
+    // The file has them newest first, and the newest stored comes first:
+    // stored oldest first, they keep their order.
+    await _lists.saveAll(newLists.reversed.toList(growable: false));
     await _walkAShop();
     return (lists: newLists.length, shops: newShops.length);
   }

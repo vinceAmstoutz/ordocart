@@ -17,9 +17,10 @@ class InMemoryShoppingLists implements ShoppingListRepository {
   /// A list whose writes fail, as a full disk would make them.
   Id<ShoppingList>? unwritable;
 
+  /// Newest first, as stored: a list saved again keeps its place.
   @override
   Future<List<ShoppingList>> findAll() async =>
-      _byId.values.toList(growable: false);
+      _byId.values.toList(growable: false).reversed.toList(growable: false);
 
   @override
   Future<List<ShoppingList>> findOpen() async => _byId.values

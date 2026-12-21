@@ -168,5 +168,19 @@ void main() {
 
       expect((await lists.findAll()).single.items.single.id, milk.id);
     });
+
+    test('keeps the lists of the file newest first', () async {
+      file.picked = Snapshot(
+        lists: [listNumbered(2).close().list, listNumbered(1).close().list],
+        shops: const [],
+      );
+
+      await importer()();
+
+      expect((await lists.findAll()).map((list) => list.id), [
+        Id<ShoppingList>('list2'),
+        Id<ShoppingList>('list1'),
+      ]);
+    });
   });
 }
