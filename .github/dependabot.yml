@@ -2,6 +2,11 @@
 # gate never waits on them. Patch and minor updates ride together; the
 # gates decide whether they land. Major bumps get their own pull request.
 #
+# A release is proposed only once it has been out for a week: a hijacked
+# release is usually caught and pulled within days. The freshness gate waits
+# the same week (cooldown in tool/src/freshness.dart), so it never fails on a
+# release no pull request proposes yet.
+#
 # The commit prefix keeps every Dependabot commit valid for commitlint: the
 # scope is always `deps`, never `deps-dev`.
 version: 2
@@ -20,6 +25,8 @@ updates:
     open-pull-requests-limit: 5
     versioning-strategy: increase
     labels: [dependencies]
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: build(deps)
       prefix-development: build(deps)
@@ -34,6 +41,8 @@ updates:
       time: "05:00"
       timezone: Europe/Paris
     labels: [dependencies]
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: build(deps)
       prefix-development: build(deps)
@@ -48,6 +57,8 @@ updates:
       time: "05:00"
       timezone: Europe/Paris
     labels: [dependencies]
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: build(deps)
       prefix-development: build(deps)
@@ -62,6 +73,8 @@ updates:
       time: "05:00"
       timezone: Europe/Paris
     labels: [dependencies]
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: build(deps)
       prefix-development: build(deps)
@@ -76,6 +89,8 @@ updates:
       time: "05:00"
       timezone: Europe/Paris
     labels: [dependencies]
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: build(deps)
       prefix-development: build(deps)

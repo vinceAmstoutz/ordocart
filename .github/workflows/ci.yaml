@@ -263,7 +263,9 @@ jobs:
         run: dart pub global activate melos ${{ env.MELOS_VERSION }}
       - name: Bootstrap
         run: melos bootstrap
-      - name: Fail on stale direct dependencies
+      - name: Test the freshness rule
+        run: bash tool/check_dependency_freshness_test.sh
+      - name: Fail on stale direct and dev dependencies
         run: melos run deps:check
 
   gate-self-check:
