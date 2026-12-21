@@ -284,18 +284,9 @@
   "widgetEmptyHint": "Tap the microphone to add something",
   "privacyPolicy": "Privacy policy",
   "licenses": "Licenses",
-  "removeAisleQuestion": "Remove {name}?",
-  "@removeAisleQuestion": {
-    "description": "Title of the dialog confirming that an aisle is taken off the shop",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "removeAisleForgets": "Where things were found in it is forgotten.",
-  "@removeAisleForgets": {
-    "description": "Body of the dialog confirming that an aisle is taken off the shop"
+  "aisleRemoved": "Aisle removed",
+  "@aisleRemoved": {
+    "description": "Shown after an aisle is taken off the shop, with a way to undo it."
   },
   "exported": "Lists and shops exported",
   "@exported": {

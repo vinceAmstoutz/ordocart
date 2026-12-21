@@ -241,20 +241,15 @@ void main() {
       expect(find.widgetWithText(ListTile, 'Pets'), findsNothing);
     });
 
-    testWidgets('keeps an aisle when its removal is cancelled', (tester) async {
+    testWidgets('removes an aisle at once, saying so', (tester) async {
       await pumpShoppingApp(tester);
       await mapShop(tester);
       await scrollToLastAisle(tester);
 
-      await tester.tapAndSettle(
-        find.descendant(
-          of: find.widgetWithText(ListTile, 'Pets'),
-          matching: find.byTooltip('Remove aisle'),
-        ),
-      );
-      await tester.tapAndSettle(find.text('Cancel'));
+      await removeAisle(tester, 'Pets');
 
-      expect(find.widgetWithText(ListTile, 'Pets'), findsOneWidget);
+      expect(find.widgetWithText(ListTile, 'Pets'), findsNothing);
+      expect(find.text('Aisle removed'), findsOneWidget);
     });
 
     testWidgets('adds an aisle of its own to the shop', (tester) async {

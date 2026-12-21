@@ -1368,9 +1368,6 @@ void main() {
       await tester.tapAndSettle(find.text('Créer'));
       while (find.byTooltip('Retirer le rayon').evaluate().isNotEmpty) {
         await tester.tapAndSettle(find.byTooltip('Retirer le rayon').first);
-        await tester.tapAndSettle(
-          find.widgetWithText(FilledButton, 'Retirer le rayon'),
-        );
       }
       await tester.tapAndSettle(find.byType(BackButton));
       await tester.tapAndSettle(find.text('Saisir des articles'));
