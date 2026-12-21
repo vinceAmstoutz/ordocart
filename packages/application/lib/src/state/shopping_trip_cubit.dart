@@ -428,11 +428,19 @@ final class ShoppingTripCubit extends Cubit<TripState> {
 
   /// Ends the trip: the list is closed and whatever the shop lacked is
   /// carried to a new one. Returns what was done, for [reopen] to undo it.
-  Future<FinishedTrip> finish() => _serial.run(() async {
-    final trip = await _closeTrip();
-    await load();
-    return trip;
-  });
+  ///
+  /// Asked again before it is done, as by a second tap, it is not done
+  /// twice: that would finish the list the leftovers were just carried to.
+  Future<FinishedTrip> finish() => _finishing ??= _serial
+      .run(() async {
+        final trip = await _closeTrip();
+        await load();
+        return trip;
+      })
+      .whenComplete(() => _finishing = null);
+
+  /// The trip being finished, while it is.
+  Future<FinishedTrip>? _finishing;
 
   /// Undoes finishing [trip]: its list is open again, as it was.
   Future<void> reopen(FinishedTrip trip) => _serial.run(() async {

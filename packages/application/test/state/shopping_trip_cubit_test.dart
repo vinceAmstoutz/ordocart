@@ -890,6 +890,32 @@ void main() {
       },
     );
 
+    test('finishes the trip once when finish is tapped twice', () async {
+      await seedMilk();
+      final cubit = trip();
+      addTearDown(cubit.close);
+      await cubit.markNotStocked(Id<ShoppingItem>('milk'));
+
+      final (first, second) = await (cubit.finish(), cubit.finish()).wait;
+
+      expect(second, same(first));
+      expect((await cubit.pastLists()).map((list) => list.id), [
+        Id<ShoppingList>('l1'),
+      ]);
+      expect(cubit.state.items.single.status, ItemStatus.pending);
+    });
+
+    test('finishes the trip again once finishing is undone', () async {
+      await seedMilk();
+      final cubit = trip();
+      addTearDown(cubit.close);
+      await cubit.reopen(await cubit.finish());
+
+      await cubit.finish();
+
+      expect(await lists.findOpen(), isEmpty);
+    });
+
     test('looks back on the finished trips', () async {
       await seedMilk();
       final cubit = trip();
