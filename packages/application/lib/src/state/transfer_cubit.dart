@@ -58,8 +58,10 @@ final class TransferCubit extends Cubit<TransferState> {
 
   /// Adds the lists and shops of the file the shopper picks, and says how
   /// it went; returns how many it added, or null when they picked none or
-  /// it could not be added.
+  /// it could not be added. Does nothing while a file is being saved or
+  /// read, as after a second tap.
   Future<Imported?> import() async {
+    if (state is TransferWorking) return null;
     emit(const TransferWorking());
     try {
       final imported = await _import();

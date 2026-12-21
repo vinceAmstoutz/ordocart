@@ -90,6 +90,19 @@ void main() {
       expect(cubit.state, isA<TransferExported>());
     });
 
+    test('adds one file when importing is tapped twice', () async {
+      final cubit = transfer();
+      addTearDown(cubit.close);
+      file.dialog = Completer<void>();
+
+      final first = cubit.import();
+      final second = cubit.import();
+      file.dialog!.complete();
+      await (first, second).wait;
+
+      expect(file.asked, 1);
+    });
+
     test('adds the lists of a file and says how many', () async {
       file.picked = Snapshot(
         lists: [
