@@ -89,5 +89,6 @@
   "tickOffOnWidget": "Marcar {item}",
   "moreForOnWidget": "Más para {item}",
   "widgetEmptyHint": "Toca el micrófono para añadir algo",
-  "privacyPolicy": "Política de privacidad"
+  "privacyPolicy": "Política de privacidad",
+  "licenses": "Licencias"
 }

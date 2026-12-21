@@ -256,5 +256,6 @@
     }
   },
   "widgetEmptyHint": "Tap the microphone to add something",
-  "privacyPolicy": "Privacy policy"
+  "privacyPolicy": "Privacy policy",
+  "licenses": "Licenses"
 }

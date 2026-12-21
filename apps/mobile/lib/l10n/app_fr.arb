@@ -89,5 +89,6 @@
   "tickOffOnWidget": "Cocher {item}",
   "moreForOnWidget": "Plus pour {item}",
   "widgetEmptyHint": "Touchez le micro pour ajouter un article",
-  "privacyPolicy": "Politique de confidentialité"
+  "privacyPolicy": "Politique de confidentialité",
+  "licenses": "Licences"
 }

@@ -92,6 +92,15 @@ class SettingsPage extends StatelessWidget {
               MaterialPageRoute<void>(builder: (_) => const PrivacyPage()),
             ),
           ),
+          ListTile(
+            leading: const Icon(Icons.description_outlined),
+            title: Text(strings.licenses),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => showLicensePage(
+              context: context,
+              applicationName: strings.appTitle,
+            ),
+          ),
         ],
       ),
     );
