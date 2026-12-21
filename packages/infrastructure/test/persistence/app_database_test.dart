@@ -49,6 +49,22 @@ INSERT INTO shopping_items
 PRAGMA user_version = 2;
 ''';
 
+/// A store from before the items of a list were indexed.
+const String _storeBeforeIndex =
+    '''
+CREATE TABLE shopping_lists (
+  id TEXT NOT NULL PRIMARY KEY,
+  status TEXT NOT NULL,
+  period_month INTEGER,
+  period_year INTEGER,
+  custom_name TEXT,
+  shop_id TEXT
+);
+$_itemsBeforeNotes
+ALTER TABLE shopping_items ADD COLUMN note TEXT;
+PRAGMA user_version = 3;
+''';
+
 /// The items table of the stores from before notes.
 const String _itemsBeforeNotes = '''
 CREATE TABLE shopping_items (
@@ -99,6 +115,22 @@ INSERT INTO shopping_items
   VALUES ('i1', 'l1', 0, 'milk', 1, 'piece', 'pending', NULL, 'organic');
 PRAGMA user_version = 1;
 ''';
+
+/// The items of one list, found through the index on their list.
+const String _searchedByList =
+    'SEARCH shopping_items USING INDEX shopping_items_by_list (list_id=?)';
+
+/// How [database] goes about finding the items of one list.
+Future<String> _howItemsOfAListAreFound(AppDatabase database) async => [
+  for (final step
+      in await database
+          .customSelect(
+            'EXPLAIN QUERY PLAN '
+            "SELECT * FROM shopping_items WHERE list_id = 'l1'",
+          )
+          .get())
+    step.read<String>('detail'),
+].join('\n');
 
 /// The store kept in [raw], opened by the app; [raw] stays open after.
 AppDatabase _openedOver(Database raw) =>
@@ -247,5 +279,28 @@ void main() {
 
       expect(open.items.single.note, 'organic');
     });
+
+    test('finds the items of a list without reading every item', () async {
+      final database = AppDatabase.inMemory();
+      addTearDown(database.close);
+
+      expect(await _howItemsOfAListAreFound(database), _searchedByList);
+    });
+
+    for (final (version, store) in [
+      (1, _firstReleaseLists),
+      (2, _storeBeforeNotes),
+      (3, _storeBeforeIndex),
+    ]) {
+      test('finds the items of a list without reading every item, once '
+          'upgraded from version $version', () async {
+        final database = AppDatabase(
+          NativeDatabase.memory(setup: (raw) => raw.execute(store)),
+        );
+        addTearDown(database.close);
+
+        expect(await _howItemsOfAListAreFound(database), _searchedByList);
+      });
+    }
   });
 }

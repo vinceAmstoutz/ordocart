@@ -26,6 +26,9 @@ CREATE TABLE shopping_items (
   note TEXT
 ) AS ShoppingItemRow;
 
+-- Finds the lines of one list without reading those of every list.
+CREATE INDEX IF NOT EXISTS shopping_items_by_list ON shopping_items (list_id);
+
 -- The shops the shopper walks; at most one is being walked.
 CREATE TABLE store_layouts (
   id TEXT NOT NULL PRIMARY KEY,

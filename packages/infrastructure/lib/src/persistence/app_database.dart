@@ -17,7 +17,7 @@ final class AppDatabase extends _$AppDatabase {
   new inMemory() : this(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -46,6 +46,8 @@ final class AppDatabase extends _$AppDatabase {
         );
       case 3:
         await _addMissing(migrator, shoppingItems, shoppingItems.note);
+      case 4:
+        await migrator.createIndex(shoppingItemsByList);
     }
   }
 
