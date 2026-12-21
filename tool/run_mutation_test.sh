@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 #
-# Tests which sources tool/run_mutation.dart mutates when given --since: only
-# the hand-written lib/ files changed since that commit; given --package, only
-# that package.
+# Tests which sources tool/run_mutation.dart mutates when given --since: the
+# hand-written lib/ files changed since that commit, and those whose tests
+# changed; given --package, only that package.
 
 set -Eeuo pipefail
 
@@ -32,9 +32,14 @@ mutation:
     application:
       minMsi: 100
 YAML
-mkdir -p packages/domain/lib packages/domain/test packages/application/lib
+mkdir -p packages/domain/lib packages/domain/test/support \
+  packages/application/lib/src/usecases packages/application/test/usecases
 touch packages/domain/lib/{kept,changed,gone}.dart \
-  packages/domain/lib/changed.g.dart packages/application/lib/kept.dart
+  packages/domain/lib/changed.g.dart packages/application/lib/kept.dart \
+  packages/domain/test/{kept_test,unmatched_test}.dart \
+  packages/domain/test/support/fakes.dart \
+  packages/application/lib/src/usecases/close.dart \
+  packages/application/test/usecases/close_test.dart
 git add -A && git commit -qm base
 
 echo '// changed' | tee -a packages/domain/lib/changed.dart \
@@ -54,5 +59,31 @@ git add -A && git commit -qm change
 if list --package nope > /dev/null 2>&1; then
   fail 'a package the gate does not list is refused'
 fi
+
+# A pull request that only weakens a test changes no source, yet lowers what
+# the suite would catch: the sources that test covers are mutated too.
+change() { echo '// weaker' >> "$1"; git add -A && git commit -qm "$1"; }
+
+change packages/domain/test/kept_test.dart
+[ "$(list --since HEAD~1)" = 'packages/domain/lib/kept.dart' ] \
+  || fail 'a changed test has the source it covers mutated'
+
+change packages/application/test/usecases/close_test.dart
+[ "$(list --since HEAD~1)" = 'packages/application/lib/src/usecases/close.dart' ] \
+  || fail 'the source a test covers is found under lib/src too'
+
+git rm -q packages/domain/test/kept_test.dart && git commit -qm 'drop a test'
+[ "$(list --since HEAD~1)" = 'packages/domain/lib/kept.dart' ] \
+  || fail 'a deleted test has the source it covered mutated'
+
+# A shared fake, or a test named after no source, can weaken any test of the
+# package: all of it is mutated.
+change packages/domain/test/support/fakes.dart
+[ "$(list --since HEAD~1)" = 'packages/domain/lib' ] \
+  || fail 'a test change that maps to no source has the whole package mutated'
+
+change packages/domain/test/unmatched_test.dart
+[ "$(list --since HEAD~1)" = 'packages/domain/lib' ] \
+  || fail 'a test named after no source has the whole package mutated'
 
 echo 'run_mutation_test: all good'
