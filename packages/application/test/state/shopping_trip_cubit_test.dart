@@ -482,6 +482,43 @@ void main() {
     );
 
     blocTest<ShoppingTripCubit, TripState>(
+      'says why the microphone could not listen, not that nothing was heard',
+      build: trip,
+      setUp: () => speech.failure = const MicrophoneUnavailable(
+        MicrophoneTrouble.denied,
+      ),
+      act: (cubit) => cubit.listen(SpokenLocale.englishUs),
+      skip: 1,
+      expect: () => <Matcher>[
+        isA<TripState>()
+            .having(
+              (state) => state.microphoneTrouble,
+              'trouble',
+              MicrophoneTrouble.denied,
+            )
+            .having((state) => state.heardNothing, 'heard nothing', isFalse)
+            .having((state) => state.isListening, 'listening', isFalse),
+      ],
+    );
+
+    blocTest<ShoppingTripCubit, TripState>(
+      'says the microphone failed when it fails without saying why',
+      build: trip,
+      setUp: () => speech.failure = Exception('already listening'),
+      act: (cubit) => cubit.listen(SpokenLocale.englishUs),
+      skip: 1,
+      expect: () => <Matcher>[
+        isA<TripState>()
+            .having(
+              (state) => state.microphoneTrouble,
+              'trouble',
+              MicrophoneTrouble.failed,
+            )
+            .having((state) => state.heardNothing, 'heard nothing', isFalse),
+      ],
+    );
+
+    blocTest<ShoppingTripCubit, TripState>(
       'stops listening when what was heard cannot be listed',
       build: trip,
       setUp: () {

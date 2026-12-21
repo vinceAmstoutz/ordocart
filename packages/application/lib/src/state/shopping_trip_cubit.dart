@@ -188,7 +188,10 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   /// Reads the list being shopped.
   Future<void> load() => _load();
 
-  Future<void> _load({bool heardNothing = false}) async {
+  Future<void> _load({
+    bool heardNothing = false,
+    MicrophoneTrouble? microphoneTrouble,
+  }) async {
     final shop = await _layouts.findActive();
     final list = await _lists.openFor(shop?.id);
     emit(
@@ -199,6 +202,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
         // A change made while the shopper talks leaves the microphone on.
         isListening: _microphoneOn,
         heardNothing: heardNothing,
+        microphoneTrouble: microphoneTrouble,
       ),
     );
   }
@@ -215,15 +219,23 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   Future<void> listen(SpokenLocale locale) async {
     _microphoneOn = true;
     emit(state.listening());
-    final String? heard;
+    String? heard;
+    MicrophoneTrouble? trouble;
     try {
-      heard = await _hear(locale);
+      heard = await _speech.listen(locale);
+    } on MicrophoneUnavailable catch (unavailable) {
+      trouble = unavailable.trouble;
+    } on Exception {
+      // A failure must not leave the button stuck listening.
+      trouble = MicrophoneTrouble.failed;
     } finally {
       _microphoneOn = false;
     }
     try {
       // A recogniser may write down silence as blanks: nothing was heard.
-      await (heard == null || heard.trim().isEmpty
+      await (trouble != null
+          ? _load(microphoneTrouble: trouble)
+          : heard == null || heard.trim().isEmpty
           ? _load(heardNothing: true)
           : _answerOrType(heard, locale));
     } finally {
@@ -335,16 +347,6 @@ final class ShoppingTripCubit extends Cubit<TripState> {
 
   /// Stops the microphone: what was heard so far is listed.
   Future<void> stopListening() => _speech.stop();
-
-  /// What the microphone heard, or nothing when it failed: a failure must
-  /// not leave the button stuck listening.
-  Future<String?> _hear(SpokenLocale locale) async {
-    try {
-      return await _speech.listen(locale);
-    } on Exception {
-      return null;
-    }
-  }
 
   /// Corrects [itemId] to what the shopper typed in [locale].
   Future<void> correct(

@@ -1,3 +1,4 @@
+import 'package:application/src/ports/speech_recognizer.dart';
 import 'package:domain/domain.dart';
 import 'package:meta/meta.dart';
 
@@ -12,6 +13,7 @@ final class TripState {
     this.isLoading = false,
     this.isListening = false,
     this.heardNothing = false,
+    this.microphoneTrouble,
   });
 
   /// Nothing known yet: the stored list is still being read.
@@ -34,6 +36,9 @@ final class TripState {
 
   /// Whether the microphone just ended without hearing anything to list.
   final bool heardNothing;
+
+  /// Why the microphone just could not listen, if it could not.
+  final MicrophoneTrouble? microphoneTrouble;
 
   /// This state with the microphone listening.
   TripState listening() => TripState(
