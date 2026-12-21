@@ -203,6 +203,23 @@ void main() {
       expect(find.widgetWithText(ListTile, 'Pets'), findsOneWidget);
     });
 
+    testWidgets(
+      'brings back a usual aisle once when its chip is tapped twice',
+      (tester) async {
+        await pumpShoppingApp(tester);
+        await mapShop(tester);
+        await scrollToLastAisle(tester);
+        await removeAisle(tester, 'Pets');
+
+        await tester.tap(find.widgetWithText(ActionChip, 'Pets'));
+        await tester.tap(find.widgetWithText(ActionChip, 'Pets'));
+        await tester.pumpAndSettle();
+
+        await scrollToLastAisle(tester);
+        expect(find.widgetWithText(ListTile, 'Pets'), findsOneWidget);
+      },
+    );
+
     testWidgets('keeps the aisles of each shop to itself', (tester) async {
       await pumpShoppingApp(tester);
       await mapShop(tester);
