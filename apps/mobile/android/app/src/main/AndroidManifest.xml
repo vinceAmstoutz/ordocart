@@ -44,6 +44,20 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
+        <!-- How the home screen widget and the quick settings tile open the app
+             on one of its links, to dictate for instance. Not exported: another
+             app cannot, see OwnLinks. -->
+        <activity-alias
+            android:name=".OwnLinkEntry"
+            android:exported="false"
+            android:targetActivity=".MainActivity">
+            <!-- Flutter reads it from the component the app was opened
+                 through: the same as MainActivity's. -->
+            <meta-data
+              android:name="io.flutter.embedding.android.NormalTheme"
+              android:resource="@style/NormalTheme"
+              />
+        </activity-alias>
         <!-- The list on the home screen, with a microphone to add by voice. -->
         <receiver
             android:name=".ListWidget"

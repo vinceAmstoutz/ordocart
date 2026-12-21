@@ -11,7 +11,6 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
-import es.antonborri.home_widget.HomeWidgetLaunchIntent
 import org.json.JSONArray
 import org.json.JSONObject
 import es.antonborri.home_widget.HomeWidgetPlugin
@@ -95,10 +94,7 @@ class ListWidget : HomeWidgetProvider() {
         widgetData.getString("speak", null)?.let {
             views.setContentDescription(R.id.list_widget_speak, it)
         }
-        views.setOnClickPendingIntent(
-            R.id.list_widget_root,
-            HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java),
-        )
+        views.setOnClickPendingIntent(R.id.list_widget_root, OwnLinks.opening(context))
         views.setOnClickPendingIntent(
             R.id.list_widget_speak,
             Dictation.opening(context),
@@ -115,11 +111,7 @@ class ListWidget : HomeWidgetProvider() {
         // What else can be done with it, from the item's menu in the app.
         row.setOnClickPendingIntent(
             R.id.list_widget_item_menu,
-            HomeWidgetLaunchIntent.getActivity(
-                context,
-                MainActivity::class.java,
-                Uri.parse("ordocart://item/${Uri.encode(item.id)}"),
-            ),
+            OwnLinks.opening(context, Uri.parse("ordocart://item/${Uri.encode(item.id)}")),
         )
         // Told apart by their link, so each box ticks its own item.
         val tick =

@@ -25,7 +25,7 @@ class DictateTileTest {
         tile.onClick()
 
         val opened = shadowOf(Shadow.extract<CollapsingTileService>(tile).opened).savedIntent
-        assertEquals(MainActivity::class.java.name, opened.component?.className)
+        assertEquals(OwnLinks.ENTRY, opened.component?.className)
         assertEquals(HomeWidgetLaunchIntent.HOME_WIDGET_LAUNCH_ACTION, opened.action)
         assertEquals(Uri.parse("ordocart://dictate"), opened.data)
     }
@@ -36,7 +36,7 @@ class DictateTileTest {
         tile.onClick()
 
         val opened = shadowOf(ApplicationProvider.getApplicationContext<Application>()).nextStartedActivity
-        assertEquals(MainActivity::class.java.name, opened.component?.className)
+        assertEquals(OwnLinks.ENTRY, opened.component?.className)
         assertEquals(HomeWidgetLaunchIntent.HOME_WIDGET_LAUNCH_ACTION, opened.action)
         assertEquals(Uri.parse("ordocart://dictate"), opened.data)
     }

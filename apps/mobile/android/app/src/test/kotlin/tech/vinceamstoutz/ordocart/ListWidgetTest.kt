@@ -165,7 +165,7 @@ class ListWidgetTest {
         rows.getChildAt(1).findViewById<View>(R.id.list_widget_item_menu).performClick()
 
         val opened = shadowOf(context as Application).nextStartedActivity
-        assertEquals(MainActivity::class.java.name, opened.component?.className)
+        assertEquals(OwnLinks.ENTRY, opened.component?.className)
         assertEquals(Uri.parse("ordocart://item/id-1"), opened.data)
     }
 
@@ -231,7 +231,7 @@ class ListWidgetTest {
         drawn().findViewById<View>(R.id.list_widget_speak).performClick()
 
         val opened = shadowOf(context as Application).nextStartedActivity
-        assertEquals(MainActivity::class.java.name, opened.component?.className)
+        assertEquals(OwnLinks.ENTRY, opened.component?.className)
         assertEquals(Uri.parse("ordocart://dictate"), opened.data)
     }
 
@@ -240,7 +240,7 @@ class ListWidgetTest {
         drawn().findViewById<View>(R.id.list_widget_root).performClick()
 
         val opened = shadowOf(context as Application).nextStartedActivity
-        assertEquals(MainActivity::class.java.name, opened.component?.className)
+        assertEquals(OwnLinks.ENTRY, opened.component?.className)
         assertNull(opened.data)
     }
 }
