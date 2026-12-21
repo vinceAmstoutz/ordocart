@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,5 +16,23 @@ void main() {
       expect(find.text('OrdoCart privacy policy'), findsOneWidget);
       expect(find.textContaining('OrdoCart collects nothing'), findsOneWidget);
     });
+
+    testWidgets('reads in the language of the app', (tester) async {
+      await pumpShoppingApp(tester, deviceLocale: const Locale('de', 'DE'));
+      await tester.tapAndSettle(find.byTooltip('Einstellungen'));
+
+      await tester.tapAndSettle(find.text('Datenschutzerklärung'));
+
+      expect(find.text('Datenschutzerklärung von OrdoCart'), findsOneWidget);
+    });
+
+    for (final language in ['en', 'fr', 'es', 'de']) {
+      test('in $language is the one published', () {
+        final published = File('../../docs/privacy/$language.md');
+        final bundled = File('assets/privacy/$language.md');
+
+        expect(bundled.readAsStringSync(), published.readAsStringSync());
+      });
+    }
   });
 }
