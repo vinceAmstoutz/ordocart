@@ -414,12 +414,13 @@ class UtteranceParser {
       };
 
   /// The amount [token] says, or null when it says none. Nobody buys zero
-  /// of something: "yaourt 0 %" names the yoghurt.
+  /// of something: "yaourt 0 %" names the yoghurt; nor an endless amount:
+  /// "Infinity shampoo" names the shampoo.
   double? _amount(String token, Lexicon lexicon) {
     final amount =
         double.tryParse(token.replaceAll(',', '.')) ??
         lexicon.numbers[token.toLowerCase()];
-    return amount != null && amount > 0 ? amount : null;
+    return amount != null && amount.isFinite && amount > 0 ? amount : null;
   }
 
   /// The words of [fragment]. A count written "x 2", "x2" or "2x" is the

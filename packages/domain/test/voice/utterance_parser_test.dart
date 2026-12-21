@@ -54,6 +54,15 @@ void main() {
       expect(item.label, ItemLabel('yaourt 0 % de matière grasse'));
     });
 
+    test('reads a figure too large to count as part of the name', () {
+      for (final said in ['Infinity shampoo', '1e999 shampoo']) {
+        final item = _parse(said).single;
+
+        expect(item.label.value, said);
+        expect(item.quantity, Quantity.single);
+      }
+    });
+
     test('takes a spelled-out number as the amount', () {
       final item = _parse('three apples').single;
 
