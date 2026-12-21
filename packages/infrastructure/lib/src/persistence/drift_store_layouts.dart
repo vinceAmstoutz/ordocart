@@ -96,10 +96,9 @@ final class DriftStoreLayouts implements StoreLayoutRepository {
         StoreSection(
           id: Id<StoreSection>(row.id),
           name: SectionName(row.name),
-          seededFrom: switch (row.seededFrom) {
-            final String seed => SeededSection.values.byName(seed),
-            null => null,
-          },
+          // A kind written by a newer app reads as an aisle the shopper
+          // made.
+          seededFrom: SeededSection.values.asNameMap()[row.seededFrom],
         ),
       );
     }

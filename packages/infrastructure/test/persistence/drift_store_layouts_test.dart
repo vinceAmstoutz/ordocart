@@ -110,5 +110,18 @@ void main() {
         [Id<StoreLayout>('s2')],
       );
     });
+
+    test('reads an aisle seeded from a kind it does not know as one the '
+        'shopper made', () async {
+      await layouts.save(_shop('s1'));
+      await database.customStatement(
+        "UPDATE store_sections SET seeded_from = 'pet food'",
+      );
+
+      final shop = (await layouts.findAll()).single;
+
+      expect(shop.sections.first.name, SectionName('Frozen'));
+      expect(shop.sections.first.seededFrom, isNull);
+    });
   });
 }
