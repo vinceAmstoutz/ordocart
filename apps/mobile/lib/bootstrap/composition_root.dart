@@ -110,6 +110,7 @@ final class CompositionRoot {
   TransferCubit transfer() => TransferCubit(
     lists: lists,
     layouts: layouts,
+    memory: memory,
     file: file,
     transaction: DriftTransaction(_database),
     ids: UuidIdFactory(),

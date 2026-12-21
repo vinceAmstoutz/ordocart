@@ -1,4 +1,5 @@
 import 'package:application/src/ports/id_factory.dart';
+import 'package:application/src/ports/section_memory.dart';
 import 'package:application/src/ports/shopping_list_repository.dart';
 import 'package:application/src/ports/snapshot_file.dart';
 import 'package:application/src/ports/store_layout_repository.dart';
@@ -8,12 +9,14 @@ import 'package:domain/domain.dart';
 /// How many lists and shops a file added.
 typedef Imported = ({int lists, int shops});
 
-/// Adds the lists and shops of a file to those on the phone.
+/// Adds the lists and shops of a file, and where the shops keep things, to
+/// those on the phone.
 class ImportEverything {
   /// Creates the use case.
   const new({
     required this._lists,
     required this._layouts,
+    required this._memory,
     required this._file,
     required this._transaction,
     required this._ids,
@@ -21,6 +24,7 @@ class ImportEverything {
 
   final ShoppingListRepository _lists;
   final StoreLayoutRepository _layouts;
+  final SectionMemory _memory;
   final SnapshotFile _file;
   final Transaction _transaction;
   final IdFactory _ids;
@@ -68,6 +72,12 @@ class ImportEverything {
     // The file has them newest first, and the newest stored comes first:
     // stored oldest first, they keep their order.
     await _lists.saveAll(newLists.reversed.toList(growable: false));
+    for (final aisle in snapshot.aisles) {
+      // Where the phone already files a thing is what the shopper did since.
+      if (await _memory.recall(aisle.label, aisle.layoutId) == null) {
+        await _memory.remember(aisle.label, aisle.sectionId, aisle.layoutId);
+      }
+    }
     await _walkAShop();
     return (lists: newLists.length, shops: newShops.length);
   }

@@ -15,13 +15,17 @@ void main() {
     file = KeptFile();
   });
 
-  TransferCubit transfer() => TransferCubit(
-    lists: lists,
-    layouts: layouts,
-    file: file,
-    transaction: InMemoryTransaction(lists, layouts, InMemorySectionMemory()),
-    ids: SequentialIds(),
-  );
+  TransferCubit transfer() {
+    final memory = InMemorySectionMemory();
+    return TransferCubit(
+      lists: lists,
+      layouts: layouts,
+      memory: memory,
+      file: file,
+      transaction: InMemoryTransaction(lists, layouts, memory),
+      ids: SequentialIds(),
+    );
+  }
 
   group('TransferCubit', () {
     test('saves the lists to a file', () async {

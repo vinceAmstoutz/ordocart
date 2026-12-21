@@ -7,11 +7,13 @@ import '../support/fakes.dart';
 void main() {
   late InMemoryShoppingLists lists;
   late InMemoryStoreLayouts layouts;
+  late InMemorySectionMemory memory;
   late KeptFile file;
 
   setUp(() {
     lists = InMemoryShoppingLists();
     layouts = InMemoryStoreLayouts();
+    memory = InMemorySectionMemory();
     file = KeptFile();
   });
 
@@ -27,14 +29,36 @@ void main() {
   );
 
   group('ExportEverything', () {
+    ExportEverything exporter() => ExportEverything(
+      lists: lists,
+      layouts: layouts,
+      memory: memory,
+      file: file,
+    );
+
     test('saves every list and every shop to the file', () async {
       await lists.save(listNumbered(1));
       await layouts.save(shopCalled('Market'));
 
-      await ExportEverything(lists: lists, layouts: layouts, file: file)();
+      await exporter()();
 
       expect(file.saved!.lists.single.id, Id<ShoppingList>('list1'));
       expect(file.saved!.shops.single.id, Id<StoreLayout>('Market'));
+    });
+
+    test('saves where each shop keeps what it was taught', () async {
+      await memory.remember(
+        ItemLabel('milk'),
+        Id<StoreSection>('dairy'),
+        Id<StoreLayout>('Market'),
+      );
+
+      await exporter()();
+
+      final aisle = file.saved!.aisles.single;
+      expect(aisle.label, ItemLabel('milk'));
+      expect(aisle.sectionId, Id<StoreSection>('dairy'));
+      expect(aisle.layoutId, Id<StoreLayout>('Market'));
     });
   });
 
@@ -43,7 +67,8 @@ void main() {
       lists: lists,
       layouts: layouts,
       file: file,
-      transaction: InMemoryTransaction(lists, layouts, InMemorySectionMemory()),
+      memory: memory,
+      transaction: InMemoryTransaction(lists, layouts, memory),
       ids: SequentialIds(),
     );
 
@@ -181,6 +206,53 @@ void main() {
         Id<ShoppingList>('list2'),
         Id<ShoppingList>('list1'),
       ]);
+    });
+
+    test('remembers where the shops of the file keep things', () async {
+      file.picked = Snapshot(
+        lists: const [],
+        shops: const [],
+        aisles: [
+          RememberedAisle(
+            label: ItemLabel('milk'),
+            sectionId: Id<StoreSection>('dairy'),
+            layoutId: Id<StoreLayout>('Market'),
+          ),
+        ],
+      );
+
+      await importer()();
+
+      expect(
+        await memory.recall(ItemLabel('milk'), Id<StoreLayout>('Market')),
+        Id<StoreSection>('dairy'),
+      );
+    });
+
+    test('keeps where the phone remembers a thing to be', () async {
+      await memory.remember(
+        ItemLabel('milk'),
+        Id<StoreSection>('fridge'),
+        Id<StoreLayout>('Market'),
+      );
+      file.picked = Snapshot(
+        lists: const [],
+        shops: const [],
+        aisles: [
+          RememberedAisle(
+            label: ItemLabel('milk'),
+            sectionId: Id<StoreSection>('dairy'),
+            layoutId: Id<StoreLayout>('Market'),
+          ),
+        ],
+      );
+
+      await importer()();
+
+      expect(
+        await memory.recall(ItemLabel('milk'), Id<StoreLayout>('Market')),
+        Id<StoreSection>('fridge'),
+      );
     });
   });
 }
