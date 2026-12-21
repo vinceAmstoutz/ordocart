@@ -31,10 +31,8 @@ class AisleCard extends StatelessWidget {
   };
 
   /// The card; the aisle an item would land in if dropped now stands out.
-  Widget _card(BuildContext context, {required bool hovered}) => Card(
-    color: hovered ? Theme.of(context).colorScheme.secondaryContainer : null,
-    margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-    child: Padding(
+  Widget _card(BuildContext context, {required bool hovered}) {
+    final content = Padding(
       padding: const EdgeInsets.only(top: 8, bottom: 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -43,8 +41,31 @@ class AisleCard extends StatelessWidget {
           for (final item in items) ItemTile(item),
         ],
       ),
-    ),
-  );
+    );
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Card(
+      color: hovered ? colors.secondaryContainer : null,
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      // Always under a theme, so the items keep their place in the tree,
+      // and a drag started from this card, as it highlights.
+      child: Theme(data: hovered ? _onHighlight(theme) : theme, child: content),
+    );
+  }
+
+  /// [theme] for what is drawn on the highlighted card: in the colour made
+  /// to be read on it, light or dark phone alike.
+  static ThemeData _onHighlight(ThemeData theme) {
+    final on = theme.colorScheme.onSecondaryContainer;
+    return theme.copyWith(
+      colorScheme: theme.colorScheme.copyWith(
+        onSurface: on,
+        onSurfaceVariant: on,
+      ),
+      textTheme: theme.textTheme.apply(bodyColor: on, displayColor: on),
+      listTileTheme: theme.listTileTheme.copyWith(textColor: on, iconColor: on),
+    );
+  }
 }
 
 class _Heading extends StatelessWidget {
