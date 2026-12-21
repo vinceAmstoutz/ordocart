@@ -241,21 +241,26 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     await load();
   });
 
-  /// Does what the shopper typed or said in [locale]: puts it on the list,
-  /// opening one when none is being shopped, or removes or ticks off what
-  /// they name after "remove" or "got".
-  Future<void> type(String text, SpokenLocale locale) => _serial.run(() async {
-    await _obey(Utterance(text: text, language: locale.language));
+  /// Does what the shopper typed in [locale]: puts it on the list, opening
+  /// one when none is being shopped, or removes or ticks off what they name
+  /// after "remove" or "got". Typing, the shopper separates the things they
+  /// list themselves, so "rice cakes" stays one item.
+  Future<void> type(String text, SpokenLocale locale) =>
+      _do(Utterance(text: text, language: locale.language, typed: true));
+
+  /// Does what the shopper typed or said.
+  Future<void> _do(Utterance utterance) => _serial.run(() async {
+    await _obey(utterance);
     await load();
   });
 
   /// Answers aloud what the shopper [heard] asks, "What's left?", so they
-  /// can keep their eyes on the shelves; anything else is done as typed.
+  /// can keep their eyes on the shelves; anything else is done as said.
   /// Only a spoken question is answered: typed, it is listed as written.
   Future<void> _answerOrType(String heard, SpokenLocale locale) {
     final said = Utterance(text: heard, language: locale.language);
     if (SpokenCommand.of(said).intent != SpokenIntent.readOut) {
-      return type(heard, locale);
+      return _do(said);
     }
     return _serial.run(() async {
       final answer = whatIsLeft;
@@ -347,7 +352,10 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     String text,
     SpokenLocale locale,
   ) => _serial.run(() async {
-    await _correct(itemId, Utterance(text: text, language: locale.language));
+    await _correct(
+      itemId,
+      Utterance(text: text, language: locale.language, typed: true),
+    );
     await load();
   });
 

@@ -31,15 +31,17 @@ void main() {
     speaker = RecordedSpeaker();
   });
 
-  ShoppingTripCubit trip() => ShoppingTripCubit(
+  ShoppingTripCubit trip({
+    ProductCatalogue catalogue = const ProductCatalogue(
+      <SpokenLanguage, Map<String, SeededSection>>{},
+    ),
+  }) => ShoppingTripCubit(
     lists: lists,
     layouts: layouts,
     memory: InMemorySectionMemory(),
     clock: FixedClock(DateTime(2026, 12, 14)),
     ids: SequentialIds(),
-    catalogue: const ProductCatalogue(
-      <SpokenLanguage, Map<String, SeededSection>>{},
-    ),
+    catalogue: catalogue,
     speech: speech,
     shortcuts: shortcuts,
     sharing: sharing,
@@ -150,6 +152,49 @@ void main() {
         ),
       ],
     );
+
+    group('with products it knows run together', () {
+      const riceAndCakes = ProductCatalogue(
+        <SpokenLanguage, Map<String, SeededSection>>{
+          SpokenLanguage.english: <String, SeededSection>{
+            'rice': SeededSection.dryGoods,
+            'cakes': SeededSection.bakery,
+          },
+        },
+      );
+      Iterable<String> labels(ShoppingTripCubit cubit) =>
+          cubit.state.items.map((item) => item.label.value);
+
+      test('keeps a typed name of several products whole', () async {
+        final cubit = trip(catalogue: riceAndCakes);
+
+        await cubit.type('rice cakes', SpokenLocale.englishUs);
+
+        expect(labels(cubit), ['rice cakes']);
+      });
+
+      test('keeps a correction of several products whole', () async {
+        final cubit = trip(catalogue: riceAndCakes);
+        await cubit.type('rice', SpokenLocale.englishUs);
+
+        await cubit.correct(
+          cubit.state.items.single.id,
+          'rice cakes',
+          SpokenLocale.englishUs,
+        );
+
+        expect(labels(cubit), ['rice cakes']);
+      });
+
+      test('parts the products the shopper said in a row', () async {
+        speech.heard = 'rice cakes';
+        final cubit = trip(catalogue: riceAndCakes);
+
+        await cubit.listen(SpokenLocale.englishUs);
+
+        expect(labels(cubit), ['rice', 'cakes']);
+      });
+    });
 
     blocTest<ShoppingTripCubit, TripState>(
       'renames the list the way the shopper wants',
