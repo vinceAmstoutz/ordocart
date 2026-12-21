@@ -59,4 +59,26 @@ void main() {
 
     expect(dictated, 0);
   });
+
+  test('offers the dictation shortcut under 128 random bits', () async {
+    await DeviceLauncherShortcuts().offerDictation('Add by voice', () {});
+
+    // 16 bytes, base64url without padding: no other app can guess it.
+    expect(
+      launcher.offered.single.type,
+      matches(RegExp(r'^dictate\.[A-Za-z0-9_-]{22}$')),
+    );
+  });
+
+  test('ignores a launch under the type it used to offer', () async {
+    var dictated = 0;
+    await DeviceLauncherShortcuts().offerDictation(
+      'Add by voice',
+      () => dictated++,
+    );
+
+    launcher.handler!('dictate');
+
+    expect(dictated, 0);
+  });
 }
