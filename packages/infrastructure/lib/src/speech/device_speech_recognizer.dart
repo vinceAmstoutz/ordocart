@@ -36,6 +36,10 @@ final class DeviceSpeechRecognizer implements SpeechRecognizer {
       onStatus: _onStatus,
       onError: (_) => _finish(null),
     )) {
+      // Asked for once; refused, the phone's settings are the way back.
+      if (!await _speech.hasPermission) {
+        throw const MicrophoneUnavailable(MicrophoneTrouble.denied);
+      }
       return null;
     }
     // A listen still waiting would never be answered: the device reports to

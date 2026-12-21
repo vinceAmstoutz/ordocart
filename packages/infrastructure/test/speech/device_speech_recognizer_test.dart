@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:application/application.dart';
 import 'package:domain/domain.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +14,12 @@ import 'package:speech_to_text_platform_interface/speech_to_text_platform_interf
 class _FakeSpeechPlatform extends SpeechToTextPlatform
     with MockPlatformInterfaceMixin {
   bool available = true;
+
+  /// False when the shopper has not let the app use the microphone.
+  bool allowed = true;
+
+  @override
+  Future<bool> hasPermission() async => allowed;
 
   /// False when the device is still busy and silently refuses to start.
   bool starts = true;
@@ -133,6 +140,23 @@ void main() {
       platform.available = false;
 
       expect(await recognizer.listen(SpokenLocale.englishUs), isNull);
+    });
+
+    test('says the microphone is not allowed when it is not', () async {
+      platform
+        ..available = false
+        ..allowed = false;
+
+      await expectLater(
+        recognizer.listen(SpokenLocale.englishUs),
+        throwsA(
+          isA<MicrophoneUnavailable>().having(
+            (unavailable) => unavailable.trouble,
+            'trouble',
+            MicrophoneTrouble.denied,
+          ),
+        ),
+      );
     });
 
     test('listens in the language the shopper speaks', () async {
