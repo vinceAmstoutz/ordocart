@@ -96,6 +96,23 @@ void main() {
       );
     });
 
+    testWidgets('keeps a two-digit aisle number on one line in large text', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester);
+      await mapShop(tester);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(find.text('10'), 200);
+
+      expect(
+        tester.getSize(find.text('10')).height,
+        tester.getSize(find.text('9')).height,
+      );
+    });
+
     testWidgets('moves an aisle to where it is walked', (tester) async {
       await pumpShoppingApp(tester);
       await mapShop(tester);

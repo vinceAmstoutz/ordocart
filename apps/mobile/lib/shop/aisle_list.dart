@@ -18,6 +18,7 @@ class AisleList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
+    final numberWidth = MediaQuery.textScalerOf(context).scale(20);
     return ReorderableListView(
       buildDefaultDragHandles: false,
       padding: clearOfFloatingButton,
@@ -64,9 +65,15 @@ class AisleList extends StatelessWidget {
                   spacing: 12,
                   children: [
                     const Icon(Icons.drag_handle),
-                    SizedBox(
-                      width: 20,
-                      child: Text('${index + 1}', textAlign: TextAlign.end),
+                    // Room for two digits at any font size, and more when
+                    // needed rather than a number broken over two lines.
+                    ConstrainedBox(
+                      constraints: BoxConstraints(minWidth: numberWidth),
+                      child: Text(
+                        '${index + 1}',
+                        textAlign: TextAlign.end,
+                        softWrap: false,
+                      ),
                     ),
                   ],
                 ),
