@@ -117,5 +117,14 @@ void main() {
     test('refuses when no list is being shopped', () async {
       expect(closeTrip.call, throwsA(isA<NoListBeingShopped>()));
     });
+
+    test('finishes nothing when the leftovers cannot be carried', () async {
+      await givenAnOpenListWhere(somethingWasMissing: true);
+      lists.unwritable = Id<ShoppingList>('id-1');
+
+      await expectLater(closeTrip.call, throwsStateError);
+
+      expect((await lists.findOpen()).single.id, Id<ShoppingList>('l1'));
+    });
   });
 }
