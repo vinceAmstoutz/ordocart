@@ -30,5 +30,7 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
           cache: true
+      - name: Test the replay itself
+        run: bash tool/verify_tdd_history_test.sh
       - name: Replay the cycles
         run: bash tool/verify_tdd_history.sh origin/main

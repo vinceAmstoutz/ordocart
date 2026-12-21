@@ -13,7 +13,9 @@
 # code that already existed, and it is reported.
 #
 # A compile failure counts as red. A test that cannot even reference the class
-# it specifies is failing for exactly the intended reason.
+# it specifies is failing for exactly the intended reason. A replay that cannot
+# run at all, with no toolchain or no dependency resolution, proves nothing:
+# it exits with 2 rather than counting the cycle as red.
 #
 # Usage:  bash tool/verify_tdd_history.sh [base-ref]
 #
@@ -26,6 +28,13 @@ readonly ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 readonly BASE="${1:-main}"
+
+for tool in dart flutter; do
+  if ! command -v "$tool" >/dev/null 2>&1; then
+    echo "The replay needs $tool on PATH; without it every cycle would look red." >&2
+    exit 2
+  fi
+done
 readonly WORKTREE="$(mktemp -d)"
 
 CYCLES=0
@@ -114,11 +123,11 @@ for commit in $(git rev-list --reverse "${BASE}..HEAD"); do
     [[ -z "$package" ]] && continue
     [[ -d "${WORKTREE}/${package}" ]] || continue
 
-    if ! (cd "$WORKTREE" && dart pub get --offline >/dev/null 2>&1 \
-          || cd "$WORKTREE" && dart pub get >/dev/null 2>&1); then
-      # Resolution failure at this commit is itself a red state.
-      red=true
-      break
+    if ! (cd "$WORKTREE" && { dart pub get --offline || dart pub get; }) \
+          >/dev/null 2>&1; then
+      # The tests never ran, so they were neither red nor green.
+      echo "Could not resolve the dependencies at $short: nothing was proven." >&2
+      exit 2
     fi
 
     if ! run_suite "${WORKTREE}/${package}"; then
