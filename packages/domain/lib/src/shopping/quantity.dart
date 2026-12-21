@@ -42,6 +42,16 @@ class NonPositiveQuantity implements Exception {
   final double amount;
 }
 
+/// Raised when an amount is not a finite number: "1e999" bottles cannot be
+/// bought, stored or written out.
+class UnmeasurableQuantity implements Exception {
+  /// Creates the failure for [amount].
+  const new(this.amount);
+
+  /// The rejected amount.
+  final double amount;
+}
+
 /// Raised when two amounts measured differently are combined.
 class MismatchedUnits implements Exception {
   /// Creates the failure for [left] and [right].
@@ -59,6 +69,9 @@ class MismatchedUnits implements Exception {
 class Quantity {
   /// Creates a quantity of [amount] measured in [unit].
   factory(double amount, MeasurementUnit unit) {
+    if (!amount.isFinite) {
+      throw UnmeasurableQuantity(amount);
+    }
     if (amount <= 0) {
       throw NonPositiveQuantity(amount);
     }
@@ -78,7 +91,8 @@ class Quantity {
 
   /// Returns this quantity increased by [other].
   ///
-  /// Throws [MismatchedUnits] when [other] is measured differently. Converting
+  /// Throws [UnmeasurableQuantity] when the sum is too large to be a number,
+  /// and [MismatchedUnits] when [other] is measured differently. Converting
   /// between units is deliberately not attempted: two litres of milk and three
   /// hundred grams of milk are two different purchases, and guessing which one
   /// was meant would silently corrupt the list.
@@ -86,7 +100,7 @@ class Quantity {
     if (other.unit != unit) {
       throw MismatchedUnits(unit, other.unit);
     }
-    return Quantity._(amount + other.amount, unit);
+    return Quantity(amount + other.amount, unit);
   }
 
   @override

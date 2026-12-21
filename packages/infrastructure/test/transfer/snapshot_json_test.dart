@@ -129,30 +129,6 @@ void main() {
       );
     });
 
-    test('writes an amount too large to write as one', () {
-      final snapshot = Snapshot(
-        lists: [
-          ShoppingList.opened(
-            id: Id<ShoppingList>('l1'),
-            name: PeriodListName(month: 12, year: 2026),
-          ).add(
-            ShoppingItem.pending(
-              id: Id<ShoppingItem>('shampoo'),
-              label: ItemLabel('shampoo'),
-              quantity: Quantity(double.infinity, MeasurementUnit.bottle),
-            ),
-          ),
-        ],
-        shops: const [],
-      );
-
-      final read = SnapshotJson.decode(SnapshotJson.encode(snapshot));
-
-      final quantity = read.lists.single.items.single.quantity;
-      expect(quantity.amount, 1);
-      expect(quantity.unit, MeasurementUnit.bottle);
-    });
-
     test('reads a file written before learned aisles were kept', () {
       const text = '{"version": 1, "shops": [], "lists": []}';
 
