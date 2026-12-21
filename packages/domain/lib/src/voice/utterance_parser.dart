@@ -165,7 +165,9 @@ class UtteranceParser {
       if (joins || opensAnother) {
         fragments.add(<String>[]);
       }
-      if (!joins) {
+      // "milk and also bread": asking that opens a thing is not part of it.
+      final asks = fragments.last.isEmpty && _asksAt(tokens, index, lexicon);
+      if (!joins && !asks) {
         fragments.last.add(token);
       }
     }

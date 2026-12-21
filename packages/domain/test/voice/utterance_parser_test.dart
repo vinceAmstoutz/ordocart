@@ -28,6 +28,17 @@ void main() {
       expect(items.map((i) => i.label.value), <String>['milk', 'bread']);
     });
 
+    test('drops the asking that opens the next thing to buy', () {
+      expect(_parse('milk and also bread').map((item) => item.label.value), [
+        'milk',
+        'bread',
+      ]);
+      expect(_parse('milk and can opener').map((item) => item.label.value), [
+        'milk',
+        'can opener',
+      ]);
+    });
+
     test('splits on a comma', () {
       final items = _parse('milk, bread, cheese');
 
