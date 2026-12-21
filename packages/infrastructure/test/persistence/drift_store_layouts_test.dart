@@ -86,5 +86,29 @@ void main() {
       final active = await layouts.findActive();
       expect(active?.sections.first.name, SectionName('Tea'));
     });
+
+    test('forgets where a removed shop kept things, not where the others '
+        'do', () async {
+      final memory = DriftSectionMemory(database);
+      await layouts.save(_shop('s1'));
+      await layouts.save(_shop('s2'));
+      await memory.remember(
+        ItemLabel('milk'),
+        Id<StoreSection>('s1-frozen'),
+        Id<StoreLayout>('s1'),
+      );
+      await memory.remember(
+        ItemLabel('milk'),
+        Id<StoreSection>('s2-frozen'),
+        Id<StoreLayout>('s2'),
+      );
+
+      await layouts.remove(Id<StoreLayout>('s1'));
+
+      expect(
+        [for (final aisle in await memory.recallAll()) aisle.layoutId],
+        [Id<StoreLayout>('s2')],
+      );
+    });
   });
 }

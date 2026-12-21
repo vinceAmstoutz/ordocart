@@ -57,6 +57,9 @@ final class DriftStoreLayouts implements StoreLayoutRepository {
   Future<void> remove(Id<StoreLayout> layoutId) =>
       _database.transaction(() async {
         await (_database.delete(
+          _database.sectionMemories,
+        )..where((memory) => memory.layoutId.equals(layoutId.value))).go();
+        await (_database.delete(
           _database.storeSections,
         )..where((section) => section.layoutId.equals(layoutId.value))).go();
         await (_database.delete(
