@@ -1,4 +1,5 @@
 import 'package:application/application.dart';
+import 'package:domain/domain.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordocart/l10n/generated/app_localizations.dart';
@@ -84,7 +85,9 @@ class AddBar extends StatelessWidget {
       title: strings.typeItems,
       fieldLabel: strings.items,
       confirmLabel: strings.add,
-      read: typedText,
+      // A pasted list, one thing per line, is read as one item a line.
+      read: (text) => typedText(SharedList.of(text).typed),
+      keepsLines: true,
     );
     if (typed != null) await trip.type(typed, language);
   }

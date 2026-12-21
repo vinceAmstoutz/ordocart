@@ -113,6 +113,21 @@ void main() {
       expect(find.text('Milk'), findsOneWidget);
     });
 
+    testWidgets('lists each line of a pasted list as its own item', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester);
+
+      await tester.tapAndSettle(find.text('Type items'));
+      await tester.enterText(find.byType(TextField), '- milk\n- 2 bread\neggs');
+      await tester.pump();
+      await tester.tapAndSettle(find.text('Add'));
+
+      expect(find.widgetWithText(ListTile, 'Milk'), findsOneWidget);
+      expect(find.widgetWithText(ListTile, '2 Bread'), findsOneWidget);
+      expect(find.widgetWithText(ListTile, 'Eggs'), findsOneWidget);
+    });
+
     testWidgets('lists nothing when the shopper cancels typing', (
       tester,
     ) async {
