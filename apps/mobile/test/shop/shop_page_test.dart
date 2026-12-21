@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:infrastructure/infrastructure.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/harness.dart';
@@ -153,6 +154,21 @@ void main() {
         tester.getTopLeft(find.text('Bakery')).dy,
         greaterThan(tester.getTopLeft(find.text('Butcher')).dy),
       );
+    });
+
+    testWidgets('says when a change to the shops cannot be saved', (
+      tester,
+    ) async {
+      final database = AppDatabase.inMemory();
+      await pumpShoppingApp(tester, database: database);
+      await tester.tapAndSettle(find.byTooltip('Shop map'));
+      await tester.runAsync(
+        () => database.customStatement('DROP TABLE store_sections'),
+      );
+
+      await createShop(tester, mappedShop);
+
+      expect(find.text('This change could not be saved'), findsOneWidget);
     });
 
     testWidgets('waits for a name before mapping a shop', (tester) async {

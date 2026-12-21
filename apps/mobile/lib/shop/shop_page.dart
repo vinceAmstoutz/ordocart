@@ -2,6 +2,7 @@ import 'package:application/application.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ordocart/attempt.dart';
 import 'package:ordocart/l10n/generated/app_localizations.dart';
 import 'package:ordocart/shop/aisle_list.dart';
 import 'package:ordocart/shop/name_prompt.dart';
@@ -91,7 +92,7 @@ class ShopPage extends StatelessWidget {
     );
   }
 
-  Future<void> _create(BuildContext context) async {
+  Future<void> _create(BuildContext context) => attempt(context, () async {
     final shop = context.read<ShopCubit>();
     final strings = AppLocalizations.of(context);
     final name = await NamePrompt.ask(
@@ -101,7 +102,7 @@ class ShopPage extends StatelessWidget {
       confirmLabel: strings.create,
     );
     if (name != null) await shop.create(name);
-  }
+  });
 
   Future<void> _rename(BuildContext context, StoreLayout active) async {
     final shop = context.read<ShopCubit>();
