@@ -324,5 +324,18 @@ void main() {
       expect(item.status, ItemStatus.pending);
       expect(item.quantity, Quantity(2, MeasurementUnit.litre));
     });
+
+    test('reads an amount in a unit it does not know as a count, and the '
+        'rest of the store as it stands', () async {
+      await lists.save(_milkInBasket);
+      await database.customStatement(
+        "UPDATE shopping_items SET unit = 'gallon'",
+      );
+
+      final item = (await lists.findAll()).single.items.single;
+
+      expect(item.quantity, Quantity(2, MeasurementUnit.piece));
+      expect(item.status, ItemStatus.inBasket);
+    });
   });
 }

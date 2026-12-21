@@ -112,7 +112,11 @@ final class DriftShoppingLists implements ShoppingListRepository {
   ShoppingItem _toItem(ShoppingItemRow row) => ShoppingItem.restored(
     id: Id<ShoppingItem>(row.id),
     label: ItemLabel(row.label),
-    quantity: Quantity(row.amount, MeasurementUnit.values.byName(row.unit)),
+    quantity: Quantity(
+      row.amount,
+      // A unit written by a newer app is read as a count.
+      MeasurementUnit.values.asNameMap()[row.unit] ?? MeasurementUnit.piece,
+    ),
     // A state written by a newer app is read as still to find, rather than
     // losing the whole store to it.
     status: ItemStatus.values.asNameMap()[row.status] ?? ItemStatus.pending,
