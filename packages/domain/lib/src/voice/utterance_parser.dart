@@ -280,6 +280,12 @@ class UtteranceParser {
     var amount =
         _amount(tokens.first, lexicon) ?? _measuredHalf(tokens, lexicon);
     var index = amount == null ? 0 : 1;
+    // "ein halbes Kilo": a half said after the amount halves it.
+    if (amount != null &&
+        _measuredHalf(tokens.sublist(index), lexicon) != null) {
+      amount *= .5;
+      index += 1;
+    }
     // "half a dozen", "half a kilo": the article goes with what the amount
     // is a part of.
     if (amount != null && _articleBeforeMeasure(tokens, index, lexicon)) {
@@ -394,7 +400,7 @@ class UtteranceParser {
   /// The half that [tokens] open with when a measure follows it, "half a
   /// kilo"; "half fat cheese" is a product.
   double? _measuredHalf(List<String> tokens, Lexicon lexicon) =>
-      lexicon.halves.contains(tokens.first.toLowerCase()) &&
+      lexicon.halves.contains(tokens.firstOrNull?.toLowerCase()) &&
           (_measures(tokens.elementAtOrNull(1), lexicon) ||
               _articleBeforeMeasure(tokens, 1, lexicon))
       ? .5

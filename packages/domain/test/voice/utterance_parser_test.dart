@@ -484,6 +484,33 @@ void main() {
       expect(item.label, ItemLabel('eggs'));
     });
 
+    test('reads half a kilo in German', () {
+      final item = _parse(
+        'ein halbes Kilo Kartoffeln',
+        SpokenLanguage.german,
+      ).single;
+
+      expect(item.quantity, Quantity(.5, MeasurementUnit.kilogram));
+      expect(item.label, ItemLabel('Kartoffeln'));
+    });
+
+    test('reads half a dozen in German', () {
+      final item = _parse(
+        'ein halbes Dutzend Eier',
+        SpokenLanguage.german,
+      ).single;
+
+      expect(item.quantity, Quantity(6, MeasurementUnit.piece));
+      expect(item.label, ItemLabel('Eier'));
+    });
+
+    test('keeps a half that measures nothing in a German name', () {
+      final item = _parse('ein halbes Brot', SpokenLanguage.german).single;
+
+      expect(item.quantity, Quantity.single);
+      expect(item.label, ItemLabel('halbes Brot'));
+    });
+
     test('counts a bottle in German', () {
       final item = _parse('eine Flasche Wein', SpokenLanguage.german).single;
 

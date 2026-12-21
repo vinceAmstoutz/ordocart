@@ -477,6 +477,7 @@ class Lexicon {
         'streichen',
       },
       pickUps: <String>{'abhaken', 'abgehakt', 'gefunden', 'genommen'},
+      halves: <String>{'halb', 'halbe', 'halbes', 'halben'},
       reconsiders: <String>{'nicht gefunden', 'zurücklegen', 'zurück'},
       commandsLast: true,
       conjunctions: <String>{'und'},
