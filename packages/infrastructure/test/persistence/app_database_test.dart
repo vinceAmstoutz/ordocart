@@ -79,6 +79,27 @@ final String _firstReleaseWithoutShops = _firstReleaseLists.replaceFirst(
   '',
 );
 
+/// A first-release store whose upgrade by an earlier app was cut short after
+/// adding its new columns, before writing the version it reached.
+const String _firstReleaseCutShort =
+    '''
+CREATE TABLE shopping_lists (
+  id TEXT NOT NULL PRIMARY KEY,
+  status TEXT NOT NULL,
+  period_month INTEGER,
+  period_year INTEGER,
+  custom_name TEXT,
+  shop_id TEXT
+);
+$_itemsBeforeNotes
+ALTER TABLE shopping_items ADD COLUMN note TEXT;
+$_shops
+INSERT INTO shopping_lists VALUES ('l1', 'open', 12, 2026, NULL, NULL);
+INSERT INTO shopping_items
+  VALUES ('i1', 'l1', 0, 'milk', 1, 'piece', 'pending', NULL, 'organic');
+PRAGMA user_version = 1;
+''';
+
 /// The store kept in [raw], opened by the app; [raw] stays open after.
 AppDatabase _openedOver(Database raw) =>
     AppDatabase(NativeDatabase.opened(raw, closeUnderlyingOnClose: false));
@@ -212,5 +233,19 @@ void main() {
         expect(raw.userVersion, 2);
       },
     );
+
+    test('opens a store whose upgrade was cut short after adding its '
+        'columns', () async {
+      final database = AppDatabase(
+        NativeDatabase.memory(
+          setup: (raw) => raw.execute(_firstReleaseCutShort),
+        ),
+      );
+      addTearDown(database.close);
+
+      final open = (await DriftShoppingLists(database).findOpen()).single;
+
+      expect(open.items.single.note, 'organic');
+    });
   });
 }

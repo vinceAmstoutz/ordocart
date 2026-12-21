@@ -36,7 +36,7 @@ final class AppDatabase extends _$AppDatabase {
   Future<void> _upgradeTo(int version, Migrator migrator) async {
     switch (version) {
       case 2:
-        await migrator.addColumn(shoppingLists, shoppingLists.shopId);
+        await _addMissing(migrator, shoppingLists, shoppingLists.shopId);
         // The list being shopped before lists had a shop stays in view:
         // it now belongs to the shop being walked.
         await customStatement(
@@ -45,7 +45,24 @@ final class AppDatabase extends _$AppDatabase {
           "WHERE status = 'open'",
         );
       case 3:
-        await migrator.addColumn(shoppingItems, shoppingItems.note);
+        await _addMissing(migrator, shoppingItems, shoppingItems.note);
     }
+  }
+
+  /// Adds [column] to [table], unless an earlier release added it in an
+  /// upgrade cut short before it wrote the version it reached.
+  Future<void> _addMissing(
+    Migrator migrator,
+    TableInfo<Table, Object?> table,
+    GeneratedColumn<Object> column,
+  ) async {
+    final present = await customSelect(
+      'SELECT 1 FROM pragma_table_info(?) WHERE name = ?',
+      variables: <Variable<Object>>[
+        Variable<String>(table.actualTableName),
+        Variable<String>(column.name),
+      ],
+    ).get();
+    if (present.isEmpty) await migrator.addColumn(table, column);
   }
 }
