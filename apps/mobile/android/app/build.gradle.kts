@@ -51,6 +51,12 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // A snapshot (CI's build from main, -Psnapshot=true) has an
+        // application id of its own, so it installs beside the store app
+        // instead of replacing it. Store builds never set the property.
+        if (project.findProperty("snapshot") == "true") {
+            applicationIdSuffix = ".snapshot"
+        }
     }
 
     signingConfigs {

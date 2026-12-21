@@ -6,10 +6,12 @@ on:
   push:
     branches: [main]
 
-# A newer push to the same branch makes the in-flight run irrelevant.
+# A newer push to a pull request makes the in-flight run irrelevant. On main,
+# every commit gets a run of its own that is never cancelled: a release needs
+# green CI on its exact commit, and the snapshot is published from it.
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.workflow }}-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: read
@@ -336,95 +338,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # Gradle's downloads are cached, and the Maven repositories are retried
-      # with a longer back-off: a cold build makes hundreds of requests and
-      # Maven Central answers bursts with 429.
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: "21"
-          cache: gradle
-      - name: Retry rate-limited Maven downloads
-        run: |
-          mkdir -p ~/.gradle
-          printf '%s\n' \
-            'systemProp.org.gradle.internal.repository.max.retries=8' \
-            'systemProp.org.gradle.internal.repository.initial.backoff=2000' \
-            >> ~/.gradle/gradle.properties
-      # Maven Central rate-limits the shared runners. Google's mirror of it is
-      # tried first, in every build Gradle runs (the app and Flutter's plugin
-      # loader). A build that refuses project repositories, as the plugin
-      # loader does, gets the mirror in its settings repositories only. A build
-      # that declares no plugin repositories, as Flutter's Gradle plugin does,
-      # keeps the Gradle Plugin Portal it would have used by default. Flutter's
-      # engine artifacts live only in Flutter's repository, added last: Maven
-      # Central is never asked for them, so its 429 cannot fail their lookup.
-      - name: Prefer Google's Maven Central mirror
-        run: |
-          mkdir -p ~/.gradle/init.d
-          cat > ~/.gradle/init.d/maven-central-mirror.gradle <<'GRADLE'
-          import org.gradle.api.initialization.resolve.RepositoriesMode
-
-          def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
-          beforeSettings { settings ->
-            settings.pluginManagement.repositories { maven { url = mirror } }
-            settings.dependencyResolutionManagement.repositories { maven { url = mirror } }
-          }
-          settingsEvaluated { settings ->
-            if (settings.pluginManagement.repositories.size() == 1) {
-              settings.pluginManagement.repositories { gradlePluginPortal() }
-            }
-            if (settings.dependencyResolutionManagement.repositoriesMode.get() == RepositoriesMode.PREFER_PROJECT) {
-              settings.gradle.allprojects { repositories { maven { url = mirror } } }
-            }
-          }
-          allprojects {
-            buildscript.repositories { maven { url = mirror } }
-            repositories.withType(MavenArtifactRepository).configureEach { repo ->
-              if (repo.url.toString().startsWith('https://repo.maven.apache.org/')) {
-                repo.content { excludeGroup 'io.flutter' }
-              }
-            }
-          }
-          GRADLE
-      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+      - uses: $/.github/actions/android-toolchain
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
-          channel: stable
-          cache: true
-      # The NDK the Flutter Gradle plugin asks for is not on the runner image,
-      # and its download sometimes arrives broken. Cache it, and retry the
-      # install when the cache is cold.
-      - name: Find the NDK the Flutter Gradle plugin asks for
-        id: ndk
-        run: |
-          flutter_root="$(dirname "$(dirname "$(command -v flutter)")")"
-          version=$(grep -oP 'val ndkVersion: String = "\K[0-9.]+' \
-            "$flutter_root/packages/flutter_tools/gradle/src/main/kotlin/FlutterExtension.kt")
-          { echo "version=$version"; echo "path=$ANDROID_HOME/ndk/$version"; } >> "$GITHUB_OUTPUT"
-      - name: Cache the NDK
-        id: ndk-cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ steps.ndk.outputs.path }}
-          key: android-ndk-${{ steps.ndk.outputs.version }}
-      - name: Install the NDK
-        if: steps.ndk-cache.outputs.cache-hit != 'true'
-        env:
-          NDK_VERSION: ${{ steps.ndk.outputs.version }}
-        run: |
-          for attempt in 1 2 3; do
-            if yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK_VERSION" > /dev/null; then
-              exit 0
-            fi
-            echo "NDK install attempt $attempt failed, retrying."
-            sleep $((attempt * 20))
-          done
-          exit 1
-      - name: Install Melos
-        run: dart pub global activate melos ${{ env.MELOS_VERSION }}
-      - name: Bootstrap
-        run: melos bootstrap --enforce-lockfile
+          melos-version: ${{ env.MELOS_VERSION }}
       - name: Test the release signature check
         run: bash tool/check_release_signature_test.sh
       - name: Test the internet permission check
@@ -436,35 +353,25 @@ jobs:
       - name: Test the app size check
         run: bash tool/check_app_size_test.sh
       # Release builds are signed with the key from key.properties, never the
-      # debug key. The snapshot key, when its secrets are set, keeps every
-      # snapshot APK installable over the previous one; otherwise (Dependabot
-      # pull requests get no secrets) a throwaway key still proves the wiring.
-      # The store upload key only exists in the release workflow.
-      - name: Configure the signing key
+      # debug key. This job runs the code of every pull request, so it only
+      # ever gets a throwaway key, made here, which still proves the wiring.
+      # The snapshot key lives in the snapshot-apk job, on main only; the
+      # store upload key, in the release workflow.
+      - name: Configure a throwaway signing key
         id: signing
-        env:
-          SNAPSHOT_KEYSTORE_BASE64: ${{ secrets.SNAPSHOT_KEYSTORE_BASE64 }}
-          SNAPSHOT_KEYSTORE_PASSWORD: ${{ secrets.SNAPSHOT_KEYSTORE_PASSWORD }}
         run: |
-          if [[ -n "$SNAPSHOT_KEYSTORE_BASE64" ]]; then
-            base64 --decode <<< "$SNAPSHOT_KEYSTORE_BASE64" > "$RUNNER_TEMP/upload.jks"
-            password="$SNAPSHOT_KEYSTORE_PASSWORD"
-            alias=snapshot
-          else
-            password=throwaway
-            alias=upload
-            keytool -genkeypair -keystore "$RUNNER_TEMP/upload.jks" \
-              -storepass "$password" -keypass "$password" -alias "$alias" \
-              -keyalg RSA -keysize 2048 -validity 1 \
-              -dname 'CN=OrdoCart CI, O=OrdoCart, C=FR'
-          fi
+          password="$(openssl rand -hex 16)"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/upload.jks" \
+            -storepass "$password" -keypass "$password" -alias upload \
+            -keyalg RSA -keysize 2048 -validity 1 \
+            -dname 'CN=OrdoCart CI, O=OrdoCart, C=FR'
           printf '%s\n' \
             "storeFile=$RUNNER_TEMP/upload.jks" \
             "storePassword=$password" \
-            "keyAlias=$alias" \
+            "keyAlias=upload" \
             "keyPassword=$password" > apps/mobile/android/key.properties
           fingerprint="$(keytool -list -keystore "$RUNNER_TEMP/upload.jks" \
-            -storepass "$password" -alias "$alias" \
+            -storepass "$password" -alias upload \
             | sed -n 's/^Certificate fingerprint (SHA-256): //p')"
           echo "sha256=$fingerprint" >> "$GITHUB_OUTPUT"
       # The App Bundle is what Google Play receives. Unlike an APK, which
@@ -472,7 +379,7 @@ jobs:
       - name: Build release App Bundle
         working-directory: apps/mobile
         run: flutter build appbundle --release
-      # Pinned to the key just configured: this proves the wiring, the release
+      # Pinned to the key just made: this proves the wiring, the release
       # workflow pins the upload certificate itself.
       - name: Check the release App Bundle signature
         env:
@@ -496,22 +403,18 @@ jobs:
           name: widget-screenshot-diffs
           path: apps/mobile/build/app/outputs/roborazzi/
           retention-days: 7
-      # A snapshot APK installs on any 64-bit Arm Android device, nearly every
-      # phone in use, for testing before a store release. Built for that one
-      # ABI, it carries a third of the native code of a universal APK, and
-      # Flutter breaks its size down by package and asset. The run number is
-      # its version code, so each snapshot installs over the previous one.
-      - name: Build the snapshot APK and analyse its size
+      # The APK testers install is built for 64-bit Arm, nearly every phone in
+      # use: it carries a third of the native code of a universal APK, and
+      # Flutter breaks its size down by package and asset.
+      - name: Build the APK and analyse its size
         working-directory: apps/mobile
-        env:
-          BUILD_NUMBER: ${{ github.run_number }}
         run: |
-          flutter build apk --release --build-number="$BUILD_NUMBER" \
+          flutter build apk --release \
             --target-platform android-arm64 --analyze-size \
             --code-size-directory="$RUNNER_TEMP/code-size"
       # The budget keeps the app light to download and quick to start: raise
       # it only for a reason worth the extra megabytes.
-      - name: Check the snapshot APK stays within its size budget
+      - name: Check the APK stays within its size budget
         run: >-
           bash tool/check_app_size.sh
           apps/mobile/build/app/outputs/flutter-apk/app-release.apk 25
@@ -522,6 +425,54 @@ jobs:
           path: ${{ runner.temp }}/code-size
           retention-days: 14
           if-no-files-found: error
+
+  # A snapshot APK installs on any 64-bit Arm Android device for testing
+  # before a store release. It is signed with the snapshot key, so each one
+  # installs over the previous one, and carries the .snapshot application id,
+  # so it installs beside the store app rather than over it. The key is a
+  # secret of the `snapshot` environment, which only main may deploy to: no
+  # pull request ever runs next to it. The run number is the version code.
+  snapshot-apk:
+    name: Sign the snapshot APK
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build-android
+    runs-on: ubuntu-latest
+    environment: snapshot
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/android-toolchain
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          melos-version: ${{ env.MELOS_VERSION }}
+      - name: Configure the snapshot key
+        env:
+          SNAPSHOT_KEYSTORE_BASE64: ${{ secrets.SNAPSHOT_KEYSTORE_BASE64 }}
+          SNAPSHOT_KEYSTORE_PASSWORD: ${{ secrets.SNAPSHOT_KEYSTORE_PASSWORD }}
+        run: |
+          if [[ -z "$SNAPSHOT_KEYSTORE_BASE64" || -z "$SNAPSHOT_KEYSTORE_PASSWORD" ]]; then
+            echo "::error::The snapshot environment has no SNAPSHOT_KEYSTORE_BASE64 or SNAPSHOT_KEYSTORE_PASSWORD secret."
+            exit 1
+          fi
+          base64 --decode <<< "$SNAPSHOT_KEYSTORE_BASE64" > "$RUNNER_TEMP/snapshot.jks"
+          printf '%s\n' \
+            "storeFile=$RUNNER_TEMP/snapshot.jks" \
+            "storePassword=$SNAPSHOT_KEYSTORE_PASSWORD" \
+            "keyAlias=snapshot" \
+            "keyPassword=$SNAPSHOT_KEYSTORE_PASSWORD" > apps/mobile/android/key.properties
+      - name: Build the snapshot APK
+        working-directory: apps/mobile
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          flutter build apk --release --build-number="$BUILD_NUMBER" \
+            --target-platform android-arm64 \
+            --android-project-arg=snapshot=true
+      - name: Check the snapshot APK stays within its size budget
+        run: >-
+          bash tool/check_app_size.sh
+          apps/mobile/build/app/outputs/flutter-apk/app-release.apk 25
       - name: Upload the snapshot APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -530,11 +481,11 @@ jobs:
           retention-days: 14
           if-no-files-found: error
 
-  # Every green push to main replaces the "snapshot" pre-release, so the latest
+  # Every green push to main updates the "snapshot" pre-release, so the latest
   # APK is always one tap away on a phone, without signing in to GitHub.
   snapshot:
     name: Publish the snapshot APK
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs:
       - workflows
       - secrets
@@ -546,14 +497,22 @@ jobs:
       - dependencies
       - gate-self-check
       - build-android
+      - snapshot-apk
     runs-on: ubuntu-latest
+    # Runs of main overlap; their publications take turns, never cancelled.
+    concurrency:
+      group: snapshot-release
+      cancel-in-progress: false
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: ordocart-snapshot-apk
-      - name: Replace the snapshot pre-release
+      # The release is updated in place, never deleted first: the new APK is
+      # attached before the old one goes, so there is always one to install.
+      # A run that finishes after a newer commit was published leaves it be.
+      - name: Update the snapshot pre-release
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
@@ -562,7 +521,24 @@ jobs:
         run: |
           apk="ordocart-snapshot-$BUILD_NUMBER.apk"
           mv app-release.apk "$apk"
-          gh release delete snapshot --repo "$REPOSITORY" --cleanup-tag --yes || true
-          gh release create snapshot "$apk" --repo "$REPOSITORY" \
-            --prerelease --target "$SHA" --title "Snapshot $BUILD_NUMBER" \
-            --notes "Test build of ${SHA:0:7}, not a store release. Install the APK on any 64-bit Arm Android device; it updates the previous snapshot."
+          title="Snapshot $BUILD_NUMBER"
+          notes="Test build of ${SHA:0:7}, not a store release. Install the APK on any 64-bit Arm Android device; it updates the previous snapshot and installs beside the store app."
+          if ! published="$(gh api "repos/$REPOSITORY/git/ref/tags/snapshot" --jq .object.sha 2>/dev/null)"; then
+            gh release create snapshot "$apk" --repo "$REPOSITORY" \
+              --prerelease --target "$SHA" --title "$title" --notes "$notes"
+            exit 0
+          fi
+          order="$(gh api "repos/$REPOSITORY/compare/$published...$SHA" --jq .status)"
+          if [[ "$order" == behind || "$order" == identical ]]; then
+            echo "The snapshot already holds ${published:0:7}, newer than or equal to ${SHA:0:7}."
+            exit 0
+          fi
+          previous="$(gh release view snapshot --repo "$REPOSITORY" --json assets --jq '.assets[].name')"
+          gh release upload snapshot "$apk" --repo "$REPOSITORY" --clobber
+          gh api -X PATCH "repos/$REPOSITORY/git/refs/tags/snapshot" -f sha="$SHA" -F force=true > /dev/null
+          gh release edit snapshot --repo "$REPOSITORY" --prerelease --title "$title" --notes "$notes"
+          while IFS= read -r asset; do
+            if [[ -n "$asset" && "$asset" != "$apk" ]]; then
+              gh release delete-asset snapshot "$asset" --repo "$REPOSITORY" --yes
+            fi
+          done <<< "$previous"
