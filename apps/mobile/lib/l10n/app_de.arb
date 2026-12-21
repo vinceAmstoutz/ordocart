@@ -8,7 +8,7 @@
   "itemInJars": "{count, plural, =1{1 Glas · {label}} other{{count} Gläser · {label}}}",
   "itemInBags": "{count, plural, =1{1 Beutel · {label}} other{{count} Beutel · {label}}}",
   "heardNothing": "Nichts gehört. Tippe auf das Mikrofon und versuche es noch einmal.",
-  "sharedAdded": "{count, plural, =1{1 Artikel aus dem Geteilten hinzugefügt} other{{count} Artikel aus dem Geteilten hinzugefügt}}",
+  "sharedAdded": "{count, plural, =1{1 geteilter Artikel hinzugefügt} other{{count} geteilte Artikel hinzugefügt}}",
   "microphoneDenied": "Das Mikrofon ist nicht erlaubt. Erlaube es unter Einstellungen > Apps > OrdoCart > Berechtigungen.",
   "speechUnavailable": "Dieses Telefon kann Sprache in dieser Sprache nicht selbst erkennen. Füge die Sprache in den Spracheinstellungen des Telefons hinzu oder tippe die Artikel ein.",
   "microphoneFailed": "Das Mikrofon hat nicht funktioniert. Tippe darauf und versuche es noch einmal.",
