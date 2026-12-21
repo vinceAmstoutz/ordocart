@@ -1,3 +1,4 @@
+import 'package:application/src/ports/id_factory.dart';
 import 'package:application/src/ports/shopping_list_repository.dart';
 import 'package:application/src/ports/snapshot_file.dart';
 import 'package:application/src/ports/store_layout_repository.dart';
@@ -15,12 +16,14 @@ class ImportEverything {
     required this._layouts,
     required this._file,
     required this._transaction,
+    required this._ids,
   });
 
   final ShoppingListRepository _lists;
   final StoreLayoutRepository _layouts;
   final SnapshotFile _file;
   final Transaction _transaction;
+  final IdFactory _ids;
 
   /// Reads the file the shopper picks and adds what it holds; returns how
   /// much was added, or null when they picked no file.
@@ -47,13 +50,17 @@ class ImportEverything {
       for (final list in known)
         if (list.status == ListStatus.open) list.shopId,
     };
+    final taken = {
+      for (final list in known)
+        for (final item in list.items) item.id,
+    };
     final newLists = [
       for (final list in snapshot.lists)
         if (!knownLists.contains(list.id))
           if (list.status == ListStatus.open && !shopping.add(list.shopId))
-            list.close().list
+            _withFreeIds(list.close().list, taken)
           else
-            list,
+            _withFreeIds(list, taken),
     ];
     for (final shop in newShops) {
       await _layouts.save(shop);
@@ -62,6 +69,33 @@ class ImportEverything {
     await _walkAShop();
     return (lists: newLists.length, shops: newShops.length);
   }
+
+  /// [list] with a fresh identity for each item whose identity is [taken],
+  /// and its own added to them.
+  ///
+  /// An item moved to another shop's list keeps its identity: a file made
+  /// after the move has it on a list the phone has not had yet.
+  ShoppingList _withFreeIds(ShoppingList list, Set<Id<ShoppingItem>> taken) =>
+      ShoppingList.restored(
+        id: list.id,
+        name: list.name,
+        status: list.status,
+        shopId: list.shopId,
+        items: [
+          for (final item in list.items)
+            if (taken.add(item.id))
+              item
+            else
+              ShoppingItem.restored(
+                id: _ids.create<ShoppingItem>(),
+                label: item.label,
+                quantity: item.quantity,
+                status: item.status,
+                sectionId: item.sectionId,
+                note: item.note,
+              ),
+        ],
+      );
 
   /// Walks a shop when none is, as on a phone the file is the first thing
   /// added to: with no shop walked, nothing imported would be in view.

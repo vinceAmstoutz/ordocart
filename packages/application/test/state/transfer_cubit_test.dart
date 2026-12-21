@@ -20,6 +20,7 @@ void main() {
     layouts: layouts,
     file: file,
     transaction: InMemoryTransaction(lists, layouts, InMemorySectionMemory()),
+    ids: SequentialIds(),
   );
 
   group('TransferCubit', () {

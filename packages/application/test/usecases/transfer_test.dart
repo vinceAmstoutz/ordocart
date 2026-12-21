@@ -44,6 +44,7 @@ void main() {
       layouts: layouts,
       file: file,
       transaction: InMemoryTransaction(lists, layouts, InMemorySectionMemory()),
+      ids: SequentialIds(),
     );
 
     test('adds the lists and shops of the file', () async {
@@ -129,6 +130,43 @@ void main() {
       await importer()();
 
       expect((await layouts.findActive())?.id, Id<StoreLayout>('Bakery'));
+    });
+
+    test('gives a fresh identity to an item already on the phone', () async {
+      // Moved to another shop's list since the last import, an item keeps
+      // its identity: the file has it on a list the phone does not.
+      final milk = ShoppingItem.pending(
+        id: Id<ShoppingItem>('milk'),
+        label: ItemLabel('milk'),
+      );
+      await lists.save(listNumbered(1).add(milk));
+      file.picked = Snapshot(
+        lists: [listNumbered(2).walkedIn(Id<StoreLayout>('Bakery')).add(milk)],
+        shops: const [],
+      );
+
+      await importer()();
+
+      final moved = (await lists.findAll()).firstWhere(
+        (list) => list.id == Id<ShoppingList>('list2'),
+      );
+      expect(moved.items.single.id, Id<ShoppingItem>('id-1'));
+      expect(moved.items.single.label, milk.label);
+    });
+
+    test('keeps the identity of an item new to the phone', () async {
+      final milk = ShoppingItem.pending(
+        id: Id<ShoppingItem>('milk'),
+        label: ItemLabel('milk'),
+      );
+      file.picked = Snapshot(
+        lists: [listNumbered(1).add(milk)],
+        shops: const [],
+      );
+
+      await importer()();
+
+      expect((await lists.findAll()).single.items.single.id, milk.id);
     });
   });
 }

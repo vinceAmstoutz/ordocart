@@ -112,6 +112,7 @@ final class CompositionRoot {
     layouts: layouts,
     file: file,
     transaction: DriftTransaction(_database),
+    ids: UuidIdFactory(),
   );
 
   /// The shops the shopper has mapped.
