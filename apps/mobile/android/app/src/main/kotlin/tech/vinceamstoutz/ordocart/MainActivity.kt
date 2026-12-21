@@ -7,7 +7,10 @@ import io.flutter.embedding.android.FlutterActivity
 class MainActivity : FlutterActivity() {
     // Screened before Flutter's plugins read what the app was opened with.
     override fun onCreate(savedInstanceState: Bundle?) {
-        intent?.let { screen(it) }
+        intent?.let {
+            SharedText.screen(it, SharedText.alreadyTaken(it, restored = savedInstanceState != null))
+            OwnLinks.screen(it)
+        }
         super.onCreate(savedInstanceState)
     }
 

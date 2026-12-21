@@ -12,6 +12,7 @@ import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -135,6 +136,29 @@ class SharedTextTest {
         val shared = screened(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, long))
 
         assertEquals(long.take(SharedText.MAX_LENGTH), shared.getStringExtra(Intent.EXTRA_TEXT))
+    }
+
+    @Test
+    fun opensTheAppPlainlyOnAShareAlreadyTaken() {
+        val share = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "Milk")
+
+        SharedText.screen(share, alreadyTaken = true)
+
+        assertEquals(Intent.ACTION_MAIN, share.action)
+        assertFalse(share.hasExtra(Intent.EXTRA_TEXT))
+    }
+
+    @Test
+    fun knowsAShareReopenedFromRecentAppsWasAlreadyTaken() {
+        val share =
+            Intent(Intent.ACTION_SEND)
+                .setType("text/plain")
+                .putExtra(Intent.EXTRA_TEXT, "Milk")
+                .addFlags(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY)
+
+        assertTrue(SharedText.alreadyTaken(share, restored = false))
+        assertTrue(SharedText.alreadyTaken(share.setFlags(0), restored = true))
+        assertFalse(SharedText.alreadyTaken(share, restored = false))
     }
 
     @Test
