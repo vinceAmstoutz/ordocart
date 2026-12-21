@@ -26,11 +26,14 @@ abstract final class SnapshotJson {
 
   /// The snapshot written in [text].
   ///
-  /// Throws a [FormatException] when [text] is not a snapshot.
+  /// Throws a [FormatException] when [text] is not a snapshot, a
+  /// [NewerSnapshot] when it is one of a shape newer than this app reads.
   static Snapshot decode(String text) {
     try {
       final json = jsonDecode(text) as Map<String, Object?>;
-      if (json['version'] != _version) {
+      final version = json['version'];
+      if (version is int && version > _version) throw const NewerSnapshot();
+      if (version != _version) {
         throw const FormatException('Not an OrdoCart file');
       }
       return Snapshot(

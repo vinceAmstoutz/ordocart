@@ -20,6 +20,13 @@ final class Snapshot {
   final List<RememberedAisle> aisles;
 }
 
+/// Raised when a file was saved by a newer version of the app, in a shape
+/// this one cannot read: updating the app reads it.
+final class NewerSnapshot extends FormatException {
+  /// Creates the failure.
+  const new() : super('Saved by a newer OrdoCart');
+}
+
 /// A file the shopper picks on the phone, to save a snapshot to or read one
 /// from.
 abstract interface class SnapshotFile {
@@ -28,5 +35,8 @@ abstract interface class SnapshotFile {
 
   /// Reads the snapshot in a file the shopper picks, or null when they pick
   /// none.
+  ///
+  /// Throws a [FormatException] when the file is not one the app saved, a
+  /// [NewerSnapshot] when a newer version of the app saved it.
   Future<Snapshot?> open();
 }

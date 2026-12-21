@@ -118,6 +118,17 @@ void main() {
       expect(SnapshotJson.decode(text).lists.single.items.single.note, isNull);
     });
 
+    test('tells a file made by a newer app from one it never made', () {
+      expect(
+        () => SnapshotJson.decode('{"version": 2, "shops": [], "lists": []}'),
+        throwsA(isA<NewerSnapshot>()),
+      );
+      expect(
+        () => SnapshotJson.decode('{"version": 0, "shops": [], "lists": []}'),
+        throwsA(isNot(isA<NewerSnapshot>())),
+      );
+    });
+
     test('reads a file written before learned aisles were kept', () {
       const text = '{"version": 1, "shops": [], "lists": []}';
 
