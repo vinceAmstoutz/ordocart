@@ -19,6 +19,7 @@ CREATE TABLE shopping_lists (
 );
 $_itemsBeforeNotes
 $_shops
+$_memories
 INSERT INTO shopping_lists VALUES ('l1', 'open', 12, 2026, NULL);
 INSERT INTO shopping_lists VALUES ('l0', 'closed', 11, 2026, NULL);
 PRAGMA user_version = 1;
@@ -43,13 +44,16 @@ CREATE TABLE shopping_lists (
   shop_id TEXT
 );
 $_itemsBeforeNotes
+$_shops
+$_memories
 INSERT INTO shopping_lists VALUES ('l1', 'open', 12, 2026, NULL, NULL);
 INSERT INTO shopping_items
   VALUES ('i1', 'l1', 0, 'milk', 1, 'piece', 'pending', NULL);
 PRAGMA user_version = 2;
 ''';
 
-/// A store from before the items of a list were indexed.
+/// A store from before the items of a list were indexed, still remembering
+/// where a shop removed since kept tea.
 const String _storeBeforeIndex =
     '''
 CREATE TABLE shopping_lists (
@@ -62,6 +66,11 @@ CREATE TABLE shopping_lists (
 );
 $_itemsBeforeNotes
 ALTER TABLE shopping_items ADD COLUMN note TEXT;
+$_shops
+$_memories
+INSERT INTO store_layouts VALUES ('s1', 'Market', 1);
+INSERT INTO section_memories VALUES ('milk', 's1', 'dairy');
+INSERT INTO section_memories VALUES ('tea', 'gone', 'hot-drinks');
 PRAGMA user_version = 3;
 ''';
 
@@ -76,6 +85,16 @@ CREATE TABLE shopping_items (
   unit TEXT NOT NULL,
   status TEXT NOT NULL,
   section_id TEXT
+);
+''';
+
+/// The table of where each shop keeps things, in every release.
+const String _memories = '''
+CREATE TABLE section_memories (
+  label TEXT NOT NULL,
+  layout_id TEXT NOT NULL,
+  section_id TEXT NOT NULL,
+  PRIMARY KEY (label, layout_id)
 );
 ''';
 
@@ -110,6 +129,7 @@ CREATE TABLE shopping_lists (
 $_itemsBeforeNotes
 ALTER TABLE shopping_items ADD COLUMN note TEXT;
 $_shops
+$_memories
 INSERT INTO shopping_lists VALUES ('l1', 'open', 12, 2026, NULL, NULL);
 INSERT INTO shopping_items
   VALUES ('i1', 'l1', 0, 'milk', 1, 'piece', 'pending', NULL, 'organic');
@@ -322,6 +342,21 @@ void main() {
               ),
             ),
         throwsA(isA<SqliteException>()),
+      );
+    });
+
+    test('forgets where the shops removed before kept things', () async {
+      final database = AppDatabase(
+        NativeDatabase.memory(setup: (raw) => raw.execute(_storeBeforeIndex)),
+      );
+      addTearDown(database.close);
+
+      expect(
+        [
+          for (final aisle in await DriftSectionMemory(database).recallAll())
+            aisle.label,
+        ],
+        [ItemLabel('milk')],
       );
     });
   });

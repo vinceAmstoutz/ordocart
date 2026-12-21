@@ -51,6 +51,11 @@ final class AppDatabase extends _$AppDatabase {
         await _addMissing(migrator, shoppingItems, shoppingItems.note);
       case 4:
         await migrator.createIndex(shoppingItemsByList);
+        // Removing a shop left behind where it kept things.
+        await customStatement(
+          'DELETE FROM section_memories '
+          'WHERE layout_id NOT IN (SELECT id FROM store_layouts)',
+        );
     }
   }
 
