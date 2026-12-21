@@ -816,6 +816,45 @@ void main() {
       },
     );
 
+    test('keeps a list a share opened once more went on it', () async {
+      late SharedAddition added;
+      final cubit = trip()
+        ..acceptShares(
+          SpokenLocale.englishUs,
+          ready: () async => true,
+          onAdded: (addition) => added = addition,
+        );
+      shares.share('- eggs\n- jam');
+      await pumpEventQueue();
+      await cubit.type('milk', SpokenLocale.englishUs);
+
+      await cubit.takeBackShare(added);
+
+      expect(
+        (await lists.findOpen()).single.items.map((item) => item.label),
+        <ItemLabel>[ItemLabel('milk')],
+      );
+      await cubit.close();
+    });
+
+    test('keeps the empty list the shopper opened before a share', () async {
+      late SharedAddition added;
+      final cubit = trip()
+        ..acceptShares(
+          SpokenLocale.englishUs,
+          ready: () async => true,
+          onAdded: (addition) => added = addition,
+        );
+      await cubit.open();
+      shares.share('- eggs');
+      await pumpEventQueue();
+
+      await cubit.takeBackShare(added);
+
+      expect((await lists.findOpen()).single.items, isEmpty);
+      await cubit.close();
+    });
+
     test('only ever adds what another app shares', () async {
       await seedMilkAndBread();
       final cubit = trip()
