@@ -277,6 +277,18 @@ void main() {
       );
     });
 
+    test('reads every apostrophe a keyboard writes like a plain one', () {
+      for (final apostrophe in ['\u2018', '\u02BC']) {
+        expect(
+          _parse(
+            'j${apostrophe}ai besoin d$apostropheœufs',
+            SpokenLanguage.french,
+          ).single.label.value,
+          'œufs',
+        );
+      }
+    });
+
     test('keeps what follows the article, however the request was put', () {
       expect(
         _parse(
