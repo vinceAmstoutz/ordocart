@@ -204,6 +204,43 @@ void main() {
       );
     });
 
+    for (final (error, trouble) in [
+      ('error_permission', MicrophoneTrouble.denied),
+      ('error_language_unavailable', MicrophoneTrouble.unavailable),
+      ('error_language_not_supported', MicrophoneTrouble.unavailable),
+      ('error_network', MicrophoneTrouble.failed),
+    ]) {
+      test('says why it failed when the recogniser says $error', () async {
+        platform.failure = error;
+
+        await expectLater(
+          recognizer
+              .listen(SpokenLocale.frenchFrance)
+              .timeout(const Duration(seconds: 1)),
+          throwsA(
+            isA<MicrophoneUnavailable>().having(
+              (unavailable) => unavailable.trouble,
+              'trouble',
+              trouble,
+            ),
+          ),
+        );
+      });
+    }
+
+    for (final error in ['error_speech_timeout', 'error_client']) {
+      test('hears nothing when the recogniser says $error', () async {
+        platform.failure = error;
+
+        expect(
+          await recognizer
+              .listen(SpokenLocale.frenchFrance)
+              .timeout(const Duration(seconds: 1)),
+          isNull,
+        );
+      });
+    }
+
     test('stops waiting when the device never starts listening', () async {
       platform.starts = false;
 

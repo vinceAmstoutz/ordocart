@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:application/application.dart';
 import 'package:domain/domain.dart';
+import 'package:speech_to_text/speech_recognition_error.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
 /// The device's own speech recognition, through the platform plugin.
@@ -32,10 +33,7 @@ final class DeviceSpeechRecognizer implements SpeechRecognizer {
     // they report to whichever listen is in progress. A failure (nothing
     // understood, no network for the recogniser) ends that listen: waiting
     // for a result that will never come froze the microphone button.
-    if (!await _speech.initialize(
-      onStatus: _onStatus,
-      onError: (_) => _finish(null),
-    )) {
+    if (!await _speech.initialize(onStatus: _onStatus, onError: _onError)) {
       // Not allowed, the microphone can only be allowed again in the phone's
       // settings; allowed, the phone has no speech recognition to use.
       throw MicrophoneUnavailable(
@@ -90,6 +88,33 @@ final class DeviceSpeechRecognizer implements SpeechRecognizer {
         if (identical(_heard, waiting)) _finish(null);
       }),
     );
+  }
+
+  /// What the recogniser's errors mean, besides nothing heard.
+  static const Map<String, MicrophoneTrouble> _troubles = {
+    'error_permission': MicrophoneTrouble.denied,
+    'error_language_unavailable': MicrophoneTrouble.unavailable,
+    'error_language_not_supported': MicrophoneTrouble.unavailable,
+  };
+
+  /// The recogniser's errors that only mean nothing was heard.
+  static const Set<String> _unheard = {
+    'error_no_match',
+    'error_speech_timeout',
+    'error_client',
+  };
+
+  /// Ends the listen in progress on [error]: with nothing heard, or saying
+  /// why the microphone could not listen.
+  void _onError(SpeechRecognitionError error) {
+    final message = error.errorMsg;
+    if (_unheard.contains(message)) return _finish(null);
+    final heard = _heard;
+    if (heard != null && !heard.isCompleted) {
+      heard.completeError(
+        MicrophoneUnavailable(_troubles[message] ?? MicrophoneTrouble.failed),
+      );
+    }
   }
 
   void _finish(String? words) {
