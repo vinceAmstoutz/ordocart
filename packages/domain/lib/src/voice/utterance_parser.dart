@@ -21,13 +21,19 @@ class UtteranceParser {
 
   final ProductCatalogue _catalogue;
 
-  /// Returns the items understood from [utterance].
+  /// Returns the items understood from [utterance]. What was said can run
+  /// products together, "lait pain", so it is split where a product the
+  /// catalogue knows starts; what was typed is split only where the shopper
+  /// separated it, so a name such as "rice cakes" stays whole.
   List<ParsedItem> parse(Utterance utterance) {
     final lexicon = Lexicon.of(utterance.language);
 
     return <ParsedItem>[
       for (final said in _fragments(utterance, lexicon))
-        for (final fragment in _byProduct(said, utterance.language, lexicon))
+        for (final fragment
+            in utterance.typed
+                ? [said]
+                : _byProduct(said, utterance.language, lexicon))
           if (_item(fragment, utterance.language, lexicon)
               case final ParsedItem item)
             item,

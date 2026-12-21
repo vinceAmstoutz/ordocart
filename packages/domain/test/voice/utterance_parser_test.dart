@@ -608,6 +608,43 @@ void main() {
       expect(labels('lait pain'), ['lait', 'pain']);
     });
 
+    test('keeps a typed name of several products whole', () {
+      const typed = ProductCatalogue(
+        <SpokenLanguage, Map<String, SeededSection>>{
+          SpokenLanguage.french: <String, SeededSection>{
+            'glace': SeededSection.frozen,
+            'vanille': SeededSection.dryGoods,
+            'sandwich': SeededSection.bakery,
+            'jambon': SeededSection.butcher,
+            'beurre': SeededSection.dairy,
+          },
+          SpokenLanguage.english: <String, SeededSection>{
+            'rice': SeededSection.dryGoods,
+            'cakes': SeededSection.bakery,
+            'tuna': SeededSection.dryGoods,
+            'salad': SeededSection.produce,
+          },
+        },
+      );
+      List<String> typedLabels(String text, SpokenLanguage language) => [
+        for (final item in const UtteranceParser(
+          catalogue: typed,
+        ).parse(Utterance(text: text, language: language, typed: true)))
+          item.label.value,
+      ];
+
+      expect(typedLabels('glace vanille', SpokenLanguage.french), [
+        'glace vanille',
+      ]);
+      expect(typedLabels('sandwich jambon beurre', SpokenLanguage.french), [
+        'sandwich jambon beurre',
+      ]);
+      expect(typedLabels('rice cakes, tuna salad', SpokenLanguage.english), [
+        'rice cakes',
+        'tuna salad',
+      ]);
+    });
+
     test('keeps a brand said right after its product on its line', () {
       const branded = ProductCatalogue(
         <SpokenLanguage, Map<String, SeededSection>>{
