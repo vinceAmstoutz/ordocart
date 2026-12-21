@@ -45,5 +45,16 @@ void main() {
 
       expect(find.widgetWithText(ListTile, 'Milk'), findsOneWidget);
     });
+
+    testWidgets('lists a suggestion once', (tester) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      await tapMicrophone(tester);
+      await tester.tapAndSettle(find.byType(Checkbox));
+      await tester.tapAndSettle(find.text('Start a new list'));
+
+      await doubleTap(tester, find.widgetWithText(ActionChip, 'Milk'));
+
+      expect(find.widgetWithText(ListTile, 'Milk'), findsOneWidget);
+    });
   });
 }
