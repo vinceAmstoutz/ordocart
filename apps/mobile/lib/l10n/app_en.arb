@@ -255,5 +255,6 @@
       }
     }
   },
-  "widgetEmptyHint": "Tap the microphone to add something"
+  "widgetEmptyHint": "Tap the microphone to add something",
+  "privacyPolicy": "Privacy policy"
 }

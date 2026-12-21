@@ -88,5 +88,6 @@
   "note": "Notiz",
   "tickOffOnWidget": "{item} abhaken",
   "moreForOnWidget": "Mehr zu {item}",
-  "widgetEmptyHint": "Tippe auf das Mikrofon, um etwas hinzuzufügen"
+  "widgetEmptyHint": "Tippe auf das Mikrofon, um etwas hinzuzufügen",
+  "privacyPolicy": "Datenschutzerklärung"
 }
