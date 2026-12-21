@@ -5,14 +5,17 @@ import android.os.Bundle
 
 /**
  * What another app shares, screened before receive_sharing_intent reads it
- * (see DeviceSharedTexts): only its text goes on, never a file. The plugin
- * copies a shared file into the app's own folder under the name the sending
- * app gave it, so a file is not let through at all.
+ * (see DeviceSharedTexts): only its text goes on, never a file, which the
+ * plugin would copy into the app's own storage.
  */
 internal object SharedText {
+    /** The most text taken from one share: a long list, not a book. */
+    const val MAX_LENGTH = 10_000
+
     /**
      * Leaves [intent], if it shares or opens anything, with only the text it
-     * shares; one that shares no text becomes a plain launch of the app.
+     * shares, cut to [MAX_LENGTH]; one that shares no text becomes a plain
+     * launch of the app.
      */
     fun screen(intent: Intent) {
         when (intent.action) {
@@ -36,6 +39,6 @@ internal object SharedText {
             return
         }
         intent.setDataAndType(null, "text/plain")
-        intent.putExtra(Intent.EXTRA_TEXT, text)
+        intent.putExtra(Intent.EXTRA_TEXT, text.take(MAX_LENGTH))
     }
 }

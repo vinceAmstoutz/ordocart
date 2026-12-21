@@ -125,4 +125,13 @@ class SharedTextTest {
         assertEquals(Intent.ACTION_MAIN, screened(launch).action)
         assertEquals(setOf(Intent.CATEGORY_LAUNCHER), launch.categories)
     }
+
+    @Test
+    fun cutsTextLongerThanAListWouldBe() {
+        val long = "Milk\n".repeat(SharedText.MAX_LENGTH)
+
+        val shared = screened(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, long))
+
+        assertEquals(long.take(SharedText.MAX_LENGTH), shared.getStringExtra(Intent.EXTRA_TEXT))
+    }
 }
