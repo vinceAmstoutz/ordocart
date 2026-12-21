@@ -141,6 +141,19 @@ void main() {
       }
     });
 
+    test('reads what goes back to be found in german', () {
+      for (final (said, about) in [
+        ('Milch nicht gefunden', 'Milch'),
+        ('Milch zurücklegen', 'Milch'),
+        ('lege die Milch zurück', 'die Milch'),
+      ]) {
+        final command = _read(said, SpokenLanguage.german);
+
+        expect(command.intent, SpokenIntent.reconsider, reason: said);
+        expect(command.utterance.text, about, reason: said);
+      }
+    });
+
     test('adds a name ending like a command where commands come first', () {
       final command = _read('leche de marca', SpokenLanguage.spanish);
 

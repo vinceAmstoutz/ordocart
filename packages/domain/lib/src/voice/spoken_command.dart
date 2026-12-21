@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:domain/src/voice/lexicon.dart';
 import 'package:domain/src/voice/utterance.dart';
 import 'package:meta/meta.dart';
@@ -72,10 +74,14 @@ final class SpokenCommand {
 
     final first = commanded(asking < words.length ? bare(words[asking]) : null);
     if (first != null) return about(first, words.skip(asking + 1));
-    // "Milch abhaken": German says its command last.
-    final last = lexicon.commandsLast ? commanded(bare(words.last)) : null;
-    if (last != null) {
-      return about(last, words.sublist(asking, words.length - 1));
+    // "Milch abhaken": German says its command last, in up to two words,
+    // the longer deciding: "Milch nicht gefunden".
+    if (lexicon.commandsLast) {
+      for (final length in [2, 1]) {
+        final from = math.max(asking, words.length - length);
+        final last = commanded(words.sublist(from).map(bare).join(' '));
+        if (last != null) return about(last, words.sublist(asking, from));
+      }
     }
     return SpokenCommand(intent: SpokenIntent.add, utterance: said);
   }

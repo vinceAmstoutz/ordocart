@@ -93,7 +93,7 @@ class Lexicon {
   final Set<String> pickUps;
 
   /// Words that put a found thing back among those to find: "**untick** the
-  /// milk".
+  /// milk"; said last, they may be two: "Milch **nicht gefunden**".
   final Set<String> reconsiders;
 
   /// Whether a command may also be said after what it is about, as German
@@ -470,6 +470,7 @@ class Lexicon {
     SpokenLanguage.german: Lexicon(
       removals: <String>{'entferne', 'lösche', 'streiche'},
       pickUps: <String>{'abhaken', 'abgehakt', 'gefunden', 'genommen'},
+      reconsiders: <String>{'nicht gefunden', 'zurücklegen', 'zurück'},
       commandsLast: true,
       conjunctions: <String>{'und'},
       lists: <String>{'einkaufsliste', 'liste'},
@@ -514,6 +515,8 @@ class Lexicon {
         'muss',
         'müssen',
         'hinzufügen',
+        'leg',
+        'lege',
         'vergiss',
         'nicht',
       },
