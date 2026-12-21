@@ -40,6 +40,16 @@ final class DriftSectionMemory implements SectionMemory {
         ),
       );
 
+  @override
+  Future<List<RememberedAisle>> recallAll() async => <RememberedAisle>[
+    for (final row in await _database.select(_database.sectionMemories).get())
+      RememberedAisle(
+        label: ItemLabel(row.label),
+        sectionId: Id<StoreSection>(row.sectionId),
+        layoutId: Id<StoreLayout>(row.layoutId),
+      ),
+  ];
+
   /// A thing is the same whatever its case: the keyboard capitalises what is
   /// typed, the recogniser writes what is said in lower case.
   String _key(ItemLabel label) => label.value.toLowerCase();

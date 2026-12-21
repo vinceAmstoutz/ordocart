@@ -107,6 +107,16 @@ class InMemorySectionMemory implements SectionMemory {
     _byKey[_key(label, layoutId)] = sectionId;
   }
 
+  @override
+  Future<List<RememberedAisle>> recallAll() async => [
+    for (final MapEntry(:key, :value) in _byKey.entries)
+      RememberedAisle(
+        label: ItemLabel(key.split('::').last),
+        sectionId: value,
+        layoutId: Id<StoreLayout>(key.split('::').first),
+      ),
+  ];
+
   String _key(ItemLabel label, Id<StoreLayout> layoutId) =>
       '${layoutId.value}::${label.value.toLowerCase()}';
 }
