@@ -243,6 +243,10 @@
     }
   },
   "notAnExport": "This file was not saved by OrdoCart",
+  "tooLargeExport": "This file is too large to be an OrdoCart export",
+  "@tooLargeExport": {
+    "description": "Shown when the file picked to import is far larger than any the app saves."
+  },
   "stillToFind": "Still to find: {items}.",
   "@stillToFind": {
     "description": "Read aloud: the items still to find, joined by commas.",

@@ -148,6 +148,20 @@ void main() {
       );
     });
 
+    testWidgets('says so when the file is too large to be one it saved', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester, file: _HugeFile());
+      await openExportAndImport(tester);
+
+      await tester.tapAndSettle(find.text('Import lists and shops'));
+
+      expect(
+        find.text('This file is too large to be an OrdoCart export'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('adds nothing when no file is picked', (tester) async {
       await pumpShoppingApp(tester);
       await openExportAndImport(tester);
@@ -180,6 +194,12 @@ class _BrokenFile extends KeptFile {
 class _NewerFile extends KeptFile {
   @override
   Future<Snapshot?> open() async => throw const NewerSnapshot();
+}
+
+/// A file far larger than any the app saves.
+class _HugeFile extends KeptFile {
+  @override
+  Future<Snapshot?> open() async => throw const SnapshotTooLarge();
 }
 
 /// A file picker that stays open until the shopper names the file.

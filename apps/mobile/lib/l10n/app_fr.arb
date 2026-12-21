@@ -82,6 +82,7 @@
   "importEverything": "Importer listes et magasins",
   "imported": "Ajouté : {lists, plural, =1{1 liste} other{{lists} listes}} et {shops, plural, =1{1 magasin} other{{shops} magasins}}",
   "notAnExport": "Ce fichier n’a pas été enregistré par OrdoCart",
+  "tooLargeExport": "Ce fichier est trop volumineux pour être un export OrdoCart",
   "pastLists": "Listes passées",
   "shopAgain": "Racheter",
   "noPastLists": "Aucune course terminée pour l’instant",
