@@ -36,6 +36,7 @@ import 'package:application/src/usecases/rename_list.dart';
 import 'package:application/src/usecases/reopen_trip.dart';
 import 'package:application/src/usecases/shop_again.dart';
 import 'package:application/src/usecases/suggest_items.dart';
+import 'package:application/src/usecases/take_back_share.dart';
 import 'package:application/src/usecases/walk_the_list.dart';
 import 'package:bloc/bloc.dart';
 import 'package:domain/domain.dart';
@@ -99,6 +100,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
        _putBack = PutItemBack(lists: lists),
        _reopen = ReopenTrip(lists: lists),
        _suggest = SuggestItems(lists: lists),
+       _takeBackShare = TakeBackShare(lists: lists),
        _past = PastLists(lists: lists),
        _shopAgain = ShopAgain(
          lists: lists,
@@ -179,6 +181,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   final PutItemBack _putBack;
   final ReopenTrip _reopen;
   final SuggestItems _suggest;
+  final TakeBackShare _takeBackShare;
   final PastLists _past;
   final ShopAgain _shopAgain;
   final ReconsiderItem _reconsider;
@@ -315,7 +318,8 @@ final class ShoppingTripCubit extends Cubit<TripState> {
 
   /// Puts on the list, in [locale], what other apps share as text, one
   /// thing per line, once [ready] settled what it needs, such as the shop a
-  /// new list is for, and hands what changed to [onAdded].
+  /// new list is for, and hands what changed to [onAdded], for
+  /// [takeBackShare] to undo it.
   void acceptShares(
     SpokenLocale locale, {
     required Future<bool> Function() ready,
@@ -333,6 +337,12 @@ final class ShoppingTripCubit extends Cubit<TripState> {
         await load();
         return addition;
       });
+
+  /// Undoes [addition]: the list is as it was before the share.
+  Future<void> takeBackShare(SharedAddition addition) => _serial.run(() async {
+    await _takeBackShare(addition);
+    await load();
+  });
 
   /// Shows [list], what is left to find, on the home screen widget.
   Future<void> showOnHomeScreen(HomeScreenList list) => _homeScreen.show(list);
