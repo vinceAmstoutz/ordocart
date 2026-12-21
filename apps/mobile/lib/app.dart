@@ -99,6 +99,7 @@ class _ShoppingAppState extends State<ShoppingApp> {
           home: FutureBuilder<void>(
             future: _started,
             builder: (context, started) => switch (started.connectionState) {
+              ConnectionState.done when started.hasError => const _Unreadable(),
               ConnectionState.done => const _SwipeTourOffered(
                 child: DictationShortcut(
                   child: SharedText(
@@ -137,4 +138,35 @@ class _SwipeTourOfferedState extends State<_SwipeTourOffered> {
 
   @override
   Widget build(BuildContext context) => widget.child;
+}
+
+/// Shown instead of the lists when the store cannot be read, rather than an
+/// empty list that would look as if everything were gone.
+class _Unreadable extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    return Scaffold(
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(40),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 16,
+            children: [
+              const Icon(Icons.error_outline, size: 48),
+              Text(
+                strings.storeUnreadable,
+                style: TextTheme.of(context).titleLarge,
+                textAlign: TextAlign.center,
+              ),
+              Text(strings.storeUnreadableHint, textAlign: TextAlign.center),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

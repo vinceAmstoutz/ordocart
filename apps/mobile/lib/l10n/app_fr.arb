@@ -96,5 +96,7 @@
   "exported": "Listes et magasins exportés",
   "exportFailed": "Les listes et magasins n'ont pas pu être exportés",
   "importFailed": "Ce fichier n'a pas pu être importé",
-  "newerExport": "Une version plus récente d'OrdoCart a enregistré ce fichier : mettez l'application à jour pour l'importer"
+  "newerExport": "Une version plus récente d'OrdoCart a enregistré ce fichier : mettez l'application à jour pour l'importer",
+  "storeUnreadable": "Vos listes n'ont pas pu être ouvertes",
+  "storeUnreadableHint": "Fermez OrdoCart et rouvrez-le. Si cela se reproduit, merci de le signaler."
 }

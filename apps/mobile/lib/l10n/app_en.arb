@@ -286,5 +286,13 @@
   "newerExport": "A newer OrdoCart saved this file: update the app to import it",
   "@newerExport": {
     "description": "Shown when the file picked was saved by a newer version of the app."
+  },
+  "storeUnreadable": "Your lists could not be opened",
+  "@storeUnreadable": {
+    "description": "Title shown instead of the lists when the phone cannot read where they are stored."
+  },
+  "storeUnreadableHint": "Close OrdoCart and open it again. If this keeps happening, please report it.",
+  "@storeUnreadableHint": {
+    "description": "What to do when the lists could not be opened."
   }
 }
