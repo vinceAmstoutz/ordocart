@@ -4,7 +4,6 @@ import 'package:application/application.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordocart/l10n/generated/app_localizations.dart';
-import 'package:ordocart/spoken_locale_of.dart';
 import 'package:ordocart/trip/shop_choice.dart';
 
 /// Offers the launcher a "Speak" shortcut, titled in the app's
@@ -25,16 +24,30 @@ class _DictationShortcutState extends State<DictationShortcut> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Offered again whenever the language changes, to retitle it.
+    // Offered again whenever the screen language changes, to retitle it.
+    _offer();
+  }
+
+  /// Offers the shortcut in the language the shopper speaks, once it is
+  /// known: a launch from the shortcut waits for it rather than listening
+  /// in a language worked out too early.
+  void _offer() {
+    final language = context.read<LanguageCubit>().state;
+    if (language == null) return;
     unawaited(
       context.read<ShoppingTripCubit>().offerDictation(
         AppLocalizations.of(context).speak,
-        context.spokenLocale,
+        language.locale,
         ready: () => shopChosenFor(context),
       ),
     );
   }
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) =>
+      BlocListener<LanguageCubit, AppLanguage?>(
+        // Offered again whenever the spoken language changes, to listen in it.
+        listener: (_, _) => _offer(),
+        child: widget.child,
+      );
 }

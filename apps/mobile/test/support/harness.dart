@@ -49,8 +49,16 @@ Future<CompositionRoot> pumpShoppingApp(
   addTearDown(root.dispose);
   // Past the first start, the tour of the swipes was already seen.
   if (!firstStart) await root.gestureSettings.sawSwipeTour();
+  // The phone itself speaks the device language, as a real phone does: a
+  // test binding left in US English would hide what only shows there.
+  final platform = tester.platformDispatcher
+    ..localeTestValue = deviceLocale
+    ..localesTestValue = [deviceLocale];
   await tester.pumpWidget(ShoppingApp(root: root, deviceLocale: deviceLocale));
   if (settle) await tester.pumpAndSettle();
+  // Put back while the store is still open: the app hears the change.
+  addTearDown(platform.clearLocalesTestValue);
+  addTearDown(platform.clearLocaleTestValue);
   return root;
 }
 
