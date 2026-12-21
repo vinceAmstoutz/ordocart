@@ -4,3 +4,7 @@ rules:
       # Listens to issue_comment so the owner's /bot mentions reach the bot at
       # once. It runs no code from the comment and only hands its id over.
       - bot-mention.yaml
+  self-repository:
+    # The local toolchain action is referenced as ./.github/actions/..., the
+    # form every reviewer and linter knows, rather than the newer $/ form.
+    disable: true

@@ -70,7 +70,7 @@ jobs:
       - name: Check the backup rules
         run: bash tool/check_backup_rules.sh apps/mobile/android/app/src/main
       # No cache: a store release is built from nothing another run wrote.
-      - uses: $/.github/actions/android-toolchain
+      - uses: ./.github/actions/android-toolchain
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           melos-version: ${{ env.MELOS_VERSION }}
