@@ -59,18 +59,16 @@ final class DriftShoppingLists implements ShoppingListRepository {
       });
 
   @override
-  Future<void> discard(
-    Id<ShoppingList> discarded, {
-    required ShoppingList keeping,
-  }) => _database.transaction(() async {
-    await (_database.delete(
-      _database.shoppingItems,
-    )..where((item) => item.listId.equals(discarded.value))).go();
-    await (_database.delete(
-      _database.shoppingLists,
-    )..where((list) => list.id.equals(discarded.value))).go();
-    await save(keeping);
-  });
+  Future<void> discard(Id<ShoppingList> discarded, {ShoppingList? keeping}) =>
+      _database.transaction(() async {
+        await (_database.delete(
+          _database.shoppingItems,
+        )..where((item) => item.listId.equals(discarded.value))).go();
+        await (_database.delete(
+          _database.shoppingLists,
+        )..where((list) => list.id.equals(discarded.value))).go();
+        if (keeping != null) await save(keeping);
+      });
 
   Future<Map<String, List<ShoppingItem>>> _itemsByList() async {
     final query = _database.select(_database.shoppingItems)

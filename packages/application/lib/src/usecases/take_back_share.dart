@@ -11,10 +11,14 @@ class TakeBackShare {
 
   /// Takes what [addition] put on its list off it again, and gives the
   /// lines it added to their quantity back, unless that trip is over: a
-  /// finished list is left as it was bought.
+  /// finished list is left as it was bought. A list the share opened goes
+  /// with it.
   Future<void> call(SharedAddition addition) async {
     for (final list in await _lists.findOpen()) {
-      if (list.id == addition.listId) {
+      if (list.id != addition.listId) continue;
+      if (addition.opened) {
+        await _lists.discard(list.id);
+      } else {
         await _lists.save(
           addition.merged.fold<ShoppingList>(
             addition.added.fold<ShoppingList>(

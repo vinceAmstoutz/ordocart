@@ -52,10 +52,10 @@ class InMemoryShoppingLists implements ShoppingListRepository {
   @override
   Future<void> discard(
     Id<ShoppingList> discarded, {
-    required ShoppingList keeping,
+    ShoppingList? keeping,
   }) async {
     _byId.remove(discarded.value);
-    await save(keeping);
+    if (keeping != null) await save(keeping);
   }
 }
 

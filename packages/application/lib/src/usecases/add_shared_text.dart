@@ -11,8 +11,14 @@ import 'package:meta/meta.dart';
 @immutable
 final class SharedAddition {
   /// Records that the share put the lines [added] on the list [listId] and
-  /// added to the quantity of the lines [merged], given as they were before.
-  const new({required this.listId, required this.added, required this.merged});
+  /// added to the quantity of the lines [merged], given as they were before;
+  /// [opened] tells whether the share opened that list.
+  const new({
+    required this.listId,
+    required this.added,
+    required this.merged,
+    required this.opened,
+  });
 
   /// The list the share went on.
   final Id<ShoppingList> listId;
@@ -23,6 +29,9 @@ final class SharedAddition {
   /// The lines already on the list whose quantity the share added to, as
   /// they were before it.
   final List<ShoppingItem> merged;
+
+  /// Whether the share opened the list, none being open before it.
+  final bool opened;
 
   /// How many lines the share put on the list or added to.
   int get count => added.length + merged.length;
@@ -53,10 +62,9 @@ class AddSharedText {
     final read = text.substring(0, min(text.length, _sharedCharacters));
     final things = SharedList.of(read).items.take(_sharedThings);
     final shop = await _layouts.findActive();
+    final open = await _lists.openFor(shop?.id);
     final before = <Id<ShoppingItem>, ShoppingItem>{
-      for (final item
-          in (await _lists.openFor(shop?.id))?.items ?? const <ShoppingItem>[])
-        item.id: item,
+      for (final item in open?.items ?? const <ShoppingItem>[]) item.id: item,
     };
     final after = await _add(
       Utterance(text: things.join(', '), language: language),
@@ -74,6 +82,7 @@ class AddSharedText {
               when was.quantity != item.quantity)
             was,
       ],
+      opened: open == null,
     );
     return addition.count == 0 ? null : addition;
   }

@@ -795,6 +795,27 @@ void main() {
       await cubit.close();
     });
 
+    test(
+      'leaves no list behind when taking back a share that opened it',
+      () async {
+        late SharedAddition added;
+        final cubit = trip()
+          ..acceptShares(
+            SpokenLocale.englishUs,
+            ready: () async => true,
+            onAdded: (addition) => added = addition,
+          );
+        shares.share('- eggs\n- jam');
+        await pumpEventQueue();
+
+        await cubit.takeBackShare(added);
+
+        expect(await lists.findAll(), isEmpty);
+        expect(cubit.state.list, isNull);
+        await cubit.close();
+      },
+    );
+
     test('only ever adds what another app shares', () async {
       await seedMilkAndBread();
       final cubit = trip()
