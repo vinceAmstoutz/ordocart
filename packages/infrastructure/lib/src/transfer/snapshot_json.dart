@@ -89,7 +89,8 @@ abstract final class SnapshotJson {
         {
           'id': item.id.value,
           'label': item.label.value,
-          'amount': item.quantity.amount,
+          // JSON has no infinity: an amount past counting is written as one.
+          'amount': item.quantity.amount.isFinite ? item.quantity.amount : 1,
           'unit': item.quantity.unit.name,
           'status': item.status.name,
           'sectionId': item.sectionId?.value,
