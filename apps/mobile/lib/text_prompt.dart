@@ -66,6 +66,12 @@ class _TextPromptState<T extends Object> extends State<TextPrompt<T>> {
     super.dispose();
   }
 
+  /// Accepts the text typed, if it means something.
+  void _confirm() {
+    final value = widget.read(_text.text);
+    if (value != null) Navigator.of(context).pop(value);
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
@@ -75,6 +81,9 @@ class _TextPromptState<T extends Object> extends State<TextPrompt<T>> {
         controller: _text,
         autofocus: true,
         decoration: InputDecoration(labelText: widget.fieldLabel),
+        // The keyboard's Done accepts the text, as the button does.
+        textInputAction: TextInputAction.done,
+        onSubmitted: (_) => _confirm(),
       ),
       actions: [
         TextButton(
@@ -86,9 +95,7 @@ class _TextPromptState<T extends Object> extends State<TextPrompt<T>> {
           builder: (context, _) {
             final value = widget.read(_text.text);
             return FilledButton(
-              onPressed: value == null
-                  ? null
-                  : () => Navigator.of(context).pop(value),
+              onPressed: value == null ? null : _confirm,
               child: Text(widget.confirmLabel),
             );
           },

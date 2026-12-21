@@ -99,6 +99,20 @@ void main() {
       expect(find.text('Bread'), findsOneWidget);
     });
 
+    testWidgets("lists what the shopper types on the keyboard's Done", (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester);
+
+      await tester.tapAndSettle(find.text('Type items'));
+      await tester.enterText(find.byType(TextField), 'milk');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(TextField), findsNothing);
+      expect(find.text('Milk'), findsOneWidget);
+    });
+
     testWidgets('lists nothing when the shopper cancels typing', (
       tester,
     ) async {
