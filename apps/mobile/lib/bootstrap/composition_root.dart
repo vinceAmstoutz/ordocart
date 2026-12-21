@@ -107,8 +107,12 @@ final class CompositionRoot {
   );
 
   /// Moves the lists and shops to a file and back.
-  TransferCubit transfer() =>
-      TransferCubit(lists: lists, layouts: layouts, file: file);
+  TransferCubit transfer() => TransferCubit(
+    lists: lists,
+    layouts: layouts,
+    file: file,
+    transaction: DriftTransaction(_database),
+  );
 
   /// The shops the shopper has mapped.
   ShopCubit shop() =>

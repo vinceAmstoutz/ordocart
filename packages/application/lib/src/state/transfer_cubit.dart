@@ -1,6 +1,7 @@
 import 'package:application/src/ports/shopping_list_repository.dart';
 import 'package:application/src/ports/snapshot_file.dart';
 import 'package:application/src/ports/store_layout_repository.dart';
+import 'package:application/src/ports/transaction.dart';
 import 'package:application/src/usecases/export_everything.dart';
 import 'package:application/src/usecases/import_everything.dart';
 import 'package:bloc/bloc.dart';
@@ -8,13 +9,19 @@ import 'package:bloc/bloc.dart';
 /// Carries the lists and shops to a file and back, to move to another phone.
 final class TransferCubit extends Cubit<void> {
   /// Creates the cubit over the stored [lists] and [layouts] and the [file]
-  /// the shopper picks.
+  /// the shopper picks; a file is added in one [transaction].
   new({
     required ShoppingListRepository lists,
     required StoreLayoutRepository layouts,
     required SnapshotFile file,
+    required Transaction transaction,
   }) : _export = ExportEverything(lists: lists, layouts: layouts, file: file),
-       _import = ImportEverything(lists: lists, layouts: layouts, file: file),
+       _import = ImportEverything(
+         lists: lists,
+         layouts: layouts,
+         file: file,
+         transaction: transaction,
+       ),
        super(null);
 
   final ExportEverything _export;

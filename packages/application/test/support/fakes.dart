@@ -110,6 +110,40 @@ class InMemorySectionMemory implements SectionMemory {
       '${layoutId.value}::${label.value.toLowerCase()}';
 }
 
+/// Changes to the in-memory stores made together: what work that fails
+/// changed is undone, as a database rolls a transaction back.
+class InMemoryTransaction implements Transaction {
+  /// Creates the transaction over [_lists], [_layouts] and [_memory].
+  new(this._lists, this._layouts, this._memory);
+
+  final InMemoryShoppingLists _lists;
+  final InMemoryStoreLayouts _layouts;
+  final InMemorySectionMemory _memory;
+
+  @override
+  Future<T> run<T>(Future<T> Function() work) async {
+    final lists = {..._lists._byId};
+    final layouts = {..._layouts._byId};
+    final active = _layouts._activeId;
+    final memory = {..._memory._byKey};
+    try {
+      return await work();
+    } on Object {
+      _lists._byId
+        ..clear()
+        ..addAll(lists);
+      _layouts._byId
+        ..clear()
+        ..addAll(layouts);
+      _layouts._activeId = active;
+      _memory._byKey
+        ..clear()
+        ..addAll(memory);
+      rethrow;
+    }
+  }
+}
+
 /// A clock stopped at a chosen moment.
 class FixedClock implements Clock {
   /// Creates a clock reading [_moment].

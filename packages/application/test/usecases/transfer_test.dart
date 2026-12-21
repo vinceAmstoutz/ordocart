@@ -39,8 +39,12 @@ void main() {
   });
 
   group('ImportEverything', () {
-    ImportEverything importer() =>
-        ImportEverything(lists: lists, layouts: layouts, file: file);
+    ImportEverything importer() => ImportEverything(
+      lists: lists,
+      layouts: layouts,
+      file: file,
+      transaction: InMemoryTransaction(lists, layouts, InMemorySectionMemory()),
+    );
 
     test('adds the lists and shops of the file', () async {
       file.picked = Snapshot(
@@ -95,6 +99,18 @@ void main() {
       await importer()();
 
       expect((await lists.findOpen()).single.id, Id<ShoppingList>('list2'));
+    });
+
+    test('adds nothing when part of the file cannot be stored', () async {
+      file.picked = Snapshot(
+        lists: [listNumbered(1)],
+        shops: [shopCalled('Market')],
+      );
+      lists.unwritable = Id<ShoppingList>('list1');
+
+      await expectLater(importer().call, throwsStateError);
+
+      expect(await layouts.findAll(), isEmpty);
     });
   });
 }

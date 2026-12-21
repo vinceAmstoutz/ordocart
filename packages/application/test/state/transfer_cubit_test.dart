@@ -15,8 +15,12 @@ void main() {
     file = KeptFile();
   });
 
-  TransferCubit transfer() =>
-      TransferCubit(lists: lists, layouts: layouts, file: file);
+  TransferCubit transfer() => TransferCubit(
+    lists: lists,
+    layouts: layouts,
+    file: file,
+    transaction: InMemoryTransaction(lists, layouts, InMemorySectionMemory()),
+  );
 
   group('TransferCubit', () {
     test('saves the lists to a file', () async {
