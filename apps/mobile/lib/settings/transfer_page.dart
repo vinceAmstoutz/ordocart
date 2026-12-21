@@ -16,19 +16,24 @@ class TransferPage extends StatelessWidget {
       listener: _tell,
       child: Scaffold(
         appBar: AppBar(title: Text(strings.exportAndImport)),
-        body: ListView(
-          children: [
-            ListTile(
-              leading: const Icon(Icons.upload_file),
-              title: Text(strings.exportEverything),
-              onTap: () => context.read<TransferCubit>().export(),
-            ),
-            ListTile(
-              leading: const Icon(Icons.download),
-              title: Text(strings.importEverything),
-              onTap: () => context.read<TransferCubit>().import(),
-            ),
-          ],
+        // Neither way is offered while a file picker is open.
+        body: BlocBuilder<TransferCubit, TransferState>(
+          builder: (context, transfer) => ListView(
+            children: [
+              ListTile(
+                leading: const Icon(Icons.upload_file),
+                title: Text(strings.exportEverything),
+                enabled: transfer is! TransferWorking,
+                onTap: () => context.read<TransferCubit>().export(),
+              ),
+              ListTile(
+                leading: const Icon(Icons.download),
+                title: Text(strings.importEverything),
+                enabled: transfer is! TransferWorking,
+                onTap: () => context.read<TransferCubit>().import(),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:application/application.dart';
@@ -44,6 +45,34 @@ void main() {
       await tester.tapAndSettle(find.text('Export lists and shops'));
 
       expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('offers neither way while a file is being saved', (
+      tester,
+    ) async {
+      final file = _SlowFile();
+      await pumpShoppingApp(tester, file: file);
+      await openExportAndImport(tester);
+
+      await tester.tap(find.text('Export lists and shops'));
+      await tester.pump();
+
+      for (final way in ['Export lists and shops', 'Import lists and shops']) {
+        expect(
+          tester.widget<ListTile>(find.widgetWithText(ListTile, way)).enabled,
+          isFalse,
+        );
+      }
+      file.chosen.complete(true);
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<ListTile>(
+              find.widgetWithText(ListTile, 'Export lists and shops'),
+            )
+            .enabled,
+        isTrue,
+      );
     });
 
     testWidgets('says so when the file cannot be saved', (tester) async {
@@ -151,6 +180,15 @@ class _BrokenFile extends KeptFile {
 class _NewerFile extends KeptFile {
   @override
   Future<Snapshot?> open() async => throw const NewerSnapshot();
+}
+
+/// A file picker that stays open until the shopper names the file.
+class _SlowFile extends KeptFile {
+  /// Completed, with whether it was saved, when the shopper names the file.
+  final Completer<bool> chosen = Completer();
+
+  @override
+  Future<bool> save(Snapshot snapshot) => chosen.future;
 }
 
 /// Opens the screen to export and import from the settings, keeping the
