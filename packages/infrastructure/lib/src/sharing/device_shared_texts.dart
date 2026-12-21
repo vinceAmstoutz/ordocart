@@ -20,13 +20,15 @@ class DeviceSharedTexts implements SharedTexts {
     if (_listening) return;
     _listening = true;
     final sharing = ReceiveSharingIntent.instance;
-    sharing.getMediaStream().listen(_hand);
+    // A share the plugin cannot read, such as styled text, is left out
+    // rather than left to crash the app.
+    sharing.getMediaStream().listen(_hand, onError: _leaveOut);
     // What was shared to open the app, handed over once only.
     unawaited(
-      sharing.getInitialMedia().then((shared) async {
-        _hand(shared);
-        await sharing.reset();
-      }),
+      sharing
+          .getInitialMedia()
+          .then(_hand, onError: _leaveOut)
+          .whenComplete(sharing.reset),
     );
   }
 
@@ -36,4 +38,7 @@ class DeviceSharedTexts implements SharedTexts {
       if (file.type == SharedMediaType.text) _onShared!(file.path);
     }
   }
+
+  /// Leaves out a share that could not be read: nothing goes on the list.
+  void _leaveOut(Object _) {}
 }
