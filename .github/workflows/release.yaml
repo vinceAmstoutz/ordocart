@@ -1,0 +1,127 @@
+name: Release
+
+# A version tag builds the store App Bundle and runs every release gate on
+# that exact file: store identifiers, backup rules, the upload certificate,
+# no internet access and the size budget. The bundle is kept as an artifact of
+# the run; uploading it to Google Play stays a manual step.
+#
+# Set up once in the repository settings:
+# - an Environment `release`, deployable from `v*` tags only (ideally with a
+#   required reviewer), holding the secrets UPLOAD_KEYSTORE_BASE64 and
+#   UPLOAD_KEYSTORE_PASSWORD, and optionally the variable UPLOAD_KEY_ALIAS
+#   (default `upload`);
+# - a repository variable UPLOAD_CERT_SHA256, the SHA-256 fingerprint of the
+#   upload certificate as the Play Console shows it.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  FLUTTER_VERSION: 3.50.3
+  MELOS_VERSION: 8.11.0
+
+jobs:
+  # A tag can point at any commit. Only one that went through main and came
+  # out green is built: if its CI run is still going, wait for it and re-run
+  # this workflow.
+  ci:
+    name: CI passed on the tagged commit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read # reads the CI runs of the tagged commit
+    steps:
+      - name: Require a green CI run of main on this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          green="$(gh run list --repo "$REPOSITORY" --workflow ci.yaml \
+            --commit "$SHA" --event push --branch main --status success \
+            --json databaseId --jq length)"
+          if [[ "$green" -eq 0 ]]; then
+            echo "::error::No successful CI run of main for ${SHA:0:7}. Tag a commit of main once its CI is green."
+            exit 1
+          fi
+
+  bundle:
+    name: Build and check the store App Bundle
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: release
+    env:
+      BUNDLE: apps/mobile/build/app/outputs/bundle/release/app-release.aab
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Reject placeholder application identifiers
+        run: bash tool/check_app_id.sh
+      - name: Check the backup rules
+        run: bash tool/check_backup_rules.sh apps/mobile/android/app/src/main
+      # No cache: a store release is built from nothing another run wrote.
+      - uses: $/.github/actions/android-toolchain
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          melos-version: ${{ env.MELOS_VERSION }}
+          cache: "false"
+      - name: Test the release gates
+        run: |
+          bash tool/check_release_signature_test.sh
+          bash tool/check_no_internet_permission_test.sh
+          bash tool/check_backup_rules_test.sh
+          bash tool/check_app_size_test.sh
+      - name: Configure the upload key
+        env:
+          UPLOAD_KEYSTORE_BASE64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+          UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
+          UPLOAD_KEY_ALIAS: ${{ vars.UPLOAD_KEY_ALIAS || 'upload' }}
+        run: |
+          if [[ -z "$UPLOAD_KEYSTORE_BASE64" || -z "$UPLOAD_KEYSTORE_PASSWORD" ]]; then
+            echo "::error::The release environment has no UPLOAD_KEYSTORE_BASE64 or UPLOAD_KEYSTORE_PASSWORD secret."
+            exit 1
+          fi
+          base64 --decode <<< "$UPLOAD_KEYSTORE_BASE64" > "$RUNNER_TEMP/upload.jks"
+          printf '%s\n' \
+            "storeFile=$RUNNER_TEMP/upload.jks" \
+            "storePassword=$UPLOAD_KEYSTORE_PASSWORD" \
+            "keyAlias=$UPLOAD_KEY_ALIAS" \
+            "keyPassword=$UPLOAD_KEYSTORE_PASSWORD" > apps/mobile/android/key.properties
+      # ORDOCART_RELEASE makes Gradle fail rather than fall back to the debug
+      # key should key.properties be missing.
+      - name: Build the store App Bundle
+        working-directory: apps/mobile
+        env:
+          ORDOCART_RELEASE: "true"
+        run: flutter build appbundle --release
+      - name: Check the App Bundle is signed with the upload key
+        env:
+          UPLOAD_CERT_SHA256: ${{ vars.UPLOAD_CERT_SHA256 }}
+        run: bash tool/check_release_signature.sh "$BUNDLE"
+      # The privacy policy promises the app never asks for internet access.
+      - name: Check the App Bundle asks for no internet access
+        run: bash tool/check_no_internet_permission.sh "$BUNDLE"
+      # The bundle holds the native code of three ABIs, of which a phone
+      # downloads one: three times the APK's 25 MiB budget bounds it.
+      - name: Check the App Bundle stays within its size budget
+        run: bash tool/check_app_size.sh "$BUNDLE" 75
+      - name: Keep the App Bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ordocart-${{ github.ref_name }}-aab
+          path: ${{ env.BUNDLE }}
+          retention-days: 90
+          if-no-files-found: error
+      - name: Remove the upload key from the runner
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks" apps/mobile/android/key.properties

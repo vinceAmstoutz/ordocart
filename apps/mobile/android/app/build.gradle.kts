@@ -15,10 +15,22 @@ roborazzi {
 }
 
 // The upload key is read from android/key.properties, which is never
-// committed: the release workflow writes it from secrets. Without it, release
-// builds fall back to the debug key so `flutter run --release` keeps working,
-// and tool/check_release_signature.sh stops such a build from being shipped.
+// committed: the release workflow writes it from the secrets of the `release`
+// environment. Without it, release builds fall back to the debug key so
+// `flutter run --release` keeps working, and tool/check_release_signature.sh
+// stops such a build from being shipped. A store release says so with
+// ORDOCART_RELEASE=true (or -Pordocart.release=true): then a missing
+// key.properties fails the build instead of signing it with the debug key.
 val keystorePropertiesFile = rootProject.file("key.properties")
+val storeReleaseRequested =
+    providers.environmentVariable("ORDOCART_RELEASE").orNull == "true" ||
+        providers.gradleProperty("ordocart.release").orNull == "true"
+if (storeReleaseRequested && !keystorePropertiesFile.exists()) {
+    throw GradleException(
+        "A store release must be signed with the upload key, " +
+            "but ${keystorePropertiesFile.path} is missing.",
+    )
+}
 val keystoreProperties =
     Properties().apply {
         if (keystorePropertiesFile.exists()) {
