@@ -171,7 +171,9 @@ jobs:
   mutation-shard:
     name: Mutation (${{ matrix.package }}, 100% MSI)
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # Each infrastructure mutant reruns that package's Flutter suite: a pull
+    # request touching many of its files needs more than 45 minutes.
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
