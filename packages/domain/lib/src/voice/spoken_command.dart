@@ -51,25 +51,31 @@ final class SpokenCommand {
       );
     }
     // "Coche, le lait": the recogniser may punctuate after the command.
-    final command = asking < words.length
-        ? words[asking].toLowerCase().replaceAll(RegExp(r'[,.;:!?]+$'), '')
-        : null;
-    final intent = lexicon.removals.contains(command)
+    String bare(String word) =>
+        word.toLowerCase().replaceAll(RegExp(r'[,.;:!?]+$'), '');
+    SpokenIntent? commanded(String? word) => lexicon.removals.contains(word)
         ? SpokenIntent.remove
-        : lexicon.pickUps.contains(command)
+        : lexicon.pickUps.contains(word)
         ? SpokenIntent.pickUp
-        : lexicon.reconsiders.contains(command)
+        : lexicon.reconsiders.contains(word)
         ? SpokenIntent.reconsider
         : null;
-    if (intent != null) {
-      return SpokenCommand(
-        intent: intent,
-        utterance: Utterance(
-          text: words.skip(asking + 1).join(' '),
-          language: said.language,
-          typed: said.typed,
-        ),
-      );
+    SpokenCommand about(SpokenIntent intent, Iterable<String> things) =>
+        SpokenCommand(
+          intent: intent,
+          utterance: Utterance(
+            text: things.join(' '),
+            language: said.language,
+            typed: said.typed,
+          ),
+        );
+
+    final first = commanded(asking < words.length ? bare(words[asking]) : null);
+    if (first != null) return about(first, words.skip(asking + 1));
+    // "Milch abhaken": German says its command last.
+    final last = lexicon.commandsLast ? commanded(bare(words.last)) : null;
+    if (last != null) {
+      return about(last, words.sublist(asking, words.length - 1));
     }
     return SpokenCommand(intent: SpokenIntent.add, utterance: said);
   }

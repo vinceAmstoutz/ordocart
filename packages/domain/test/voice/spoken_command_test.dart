@@ -132,6 +132,22 @@ void main() {
       expect(command.utterance.text, 'die Milch');
     });
 
+    test('reads what was found in german, said before the verb', () {
+      for (final said in ['Milch abhaken', 'Milch gefunden.']) {
+        final command = _read(said, SpokenLanguage.german);
+
+        expect(command.intent, SpokenIntent.pickUp);
+        expect(command.utterance.text, 'Milch');
+      }
+    });
+
+    test('adds a name ending like a command where commands come first', () {
+      final command = _read('leche de marca', SpokenLanguage.spanish);
+
+      expect(command.intent, SpokenIntent.add);
+      expect(command.utterance.text, 'leche de marca');
+    });
+
     test('reads what was found in french', () {
       final command = _read("j'ai pris le lait", SpokenLanguage.french);
 

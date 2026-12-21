@@ -27,6 +27,7 @@ class Lexicon {
     this.pickUps = const <String>{},
     this.reconsiders = const <String>{},
     this.readOuts = const <String>{},
+    this.commandsLast = false,
   });
 
   /// Returns the lexicon for [language].
@@ -94,6 +95,10 @@ class Lexicon {
   /// Words that put a found thing back among those to find: "**untick** the
   /// milk".
   final Set<String> reconsiders;
+
+  /// Whether a command may also be said after what it is about, as German
+  /// puts its verbs last: "Milch **abhaken**".
+  final bool commandsLast;
 
   /// Whole questions asking to hear what is left to find, lower-cased and
   /// without punctuation: "**what's left**".
@@ -464,6 +469,8 @@ class Lexicon {
     ),
     SpokenLanguage.german: Lexicon(
       removals: <String>{'entferne', 'lösche', 'streiche'},
+      pickUps: <String>{'abhaken', 'abgehakt', 'gefunden', 'genommen'},
+      commandsLast: true,
       conjunctions: <String>{'und'},
       lists: <String>{'einkaufsliste', 'liste'},
       destinations: <String>{'auf'},
