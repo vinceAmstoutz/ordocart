@@ -44,9 +44,11 @@ class _SharedTextState extends State<SharedText> {
     );
   }
 
-  /// Says how many lines what was shared put on the list.
+  /// Says how many lines what was shared put on the list, offering to take
+  /// them back.
   void _offerToUndo(SharedAddition addition) {
     if (!mounted) return;
+    final trip = context.read<ShoppingTripCubit>();
     final strings = AppLocalizations.of(context);
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -55,6 +57,10 @@ class _SharedTextState extends State<SharedText> {
           content: Text(strings.sharedAdded(addition.count)),
           // Goes away on its own, as Android's offers to undo do.
           persist: false,
+          action: SnackBarAction(
+            label: strings.undo,
+            onPressed: () => trip.takeBackShare(addition),
+          ),
         ),
       );
   }

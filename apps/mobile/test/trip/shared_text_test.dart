@@ -21,6 +21,23 @@ void main() {
       expect(find.text('Added 3 items from a share'), findsOneWidget);
     });
 
+    testWidgets('can be taken back, leaving the list as it was', (
+      tester,
+    ) async {
+      final shares = OfferedShares();
+      await pumpShoppingApp(tester, shares: shares);
+      shares.share('- milk');
+      await tester.pumpAndSettle();
+
+      shares.share('- 2 milk\n- eggs');
+      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.text('Undo'));
+
+      expect(find.widgetWithText(ListTile, 'Milk'), findsOneWidget);
+      expect(find.widgetWithText(ListTile, '3 Milk'), findsNothing);
+      expect(find.widgetWithText(ListTile, 'Eggs'), findsNothing);
+    });
+
     testWidgets('asks which shop it is for when there are several', (
       tester,
     ) async {
