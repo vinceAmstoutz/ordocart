@@ -31,6 +31,9 @@ final class AppDatabase extends _$AppDatabase {
         });
       }
     },
+    // SQLite checks the links between tables only when asked, on each
+    // connection.
+    beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );
 
   Future<void> _upgradeTo(int version, Migrator migrator) async {

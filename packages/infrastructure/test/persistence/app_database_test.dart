@@ -302,5 +302,27 @@ void main() {
         expect(await _howItemsOfAListAreFound(database), _searchedByList);
       });
     }
+
+    test('refuses an item of a list it does not keep', () async {
+      final database = AppDatabase.inMemory();
+      addTearDown(database.close);
+
+      await expectLater(
+        database
+            .into(database.shoppingItems)
+            .insert(
+              ShoppingItemsCompanion.insert(
+                id: 'i1',
+                listId: 'nowhere',
+                position: 0,
+                label: 'milk',
+                amount: 1,
+                unit: 'piece',
+                status: 'pending',
+              ),
+            ),
+        throwsA(isA<SqliteException>()),
+      );
+    });
   });
 }
