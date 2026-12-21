@@ -6,10 +6,16 @@
 # FLUTTER_VERSION in .github/workflows/ci.yaml.
 #
 # The SDK comes from the official release archive rather than a community image,
-# because community images lag behind the stable channel.
-FROM debian:trixie-slim
+# because community images lag behind the stable channel. The archive is checked
+# against the SHA-256 Flutter publishes for it in
+# https://storage.googleapis.com/flutter_infra_release/releases/releases_linux.json:
+# bump FLUTTER_SHA256 with FLUTTER_VERSION. The base image is pinned by digest,
+# so a re-pushed tag cannot change it unseen; Dependabot moves tag and digest
+# together.
+FROM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
 
 ARG FLUTTER_VERSION=3.50.3
+ARG FLUTTER_SHA256=2e33e549e2dc61593bad95296ca55da2bae072c2d84e9c010d80a982037364ce
 ARG MELOS_VERSION=8.11.0
 ARG UID=1000
 ARG GID=1000
@@ -35,9 +41,11 @@ RUN groupadd -g "${GID}" flutter \
 USER flutter
 WORKDIR /workspace
 
-RUN curl -fsSL \
+RUN curl -fsSL -o /tmp/flutter.tar.xz \
       "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz" \
-    | tar -xJ -C /opt \
+    && echo "${FLUTTER_SHA256}  /tmp/flutter.tar.xz" | sha256sum --check --strict \
+    && tar -xJf /tmp/flutter.tar.xz -C /opt \
+    && rm /tmp/flutter.tar.xz \
     && git config --global --add safe.directory "${FLUTTER_HOME}" \
     && flutter --disable-analytics \
     && flutter precache --no-android --no-ios --no-web \
