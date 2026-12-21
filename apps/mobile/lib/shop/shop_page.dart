@@ -57,9 +57,12 @@ class ShopPage extends StatelessWidget {
           ),
           final StoreLayout active => Column(
             children: [
+              // Under its title, across the width: a long shop name does not
+              // squeeze it, and one longer still ends in an ellipsis.
               ListTile(
                 title: Text(strings.activeShop),
-                trailing: DropdownButton<Id<StoreLayout>>(
+                subtitle: DropdownButton<Id<StoreLayout>>(
+                  isExpanded: true,
                   value: active.id,
                   onChanged: (chosen) =>
                       context.read<ShopCubit>().choose(chosen!),
@@ -67,7 +70,10 @@ class ShopPage extends StatelessWidget {
                     for (final layout in shop.shops)
                       DropdownMenuItem(
                         value: layout.id,
-                        child: Text(layout.name.value),
+                        child: Text(
+                          layout.name.value,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                   ],
                 ),

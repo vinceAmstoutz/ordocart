@@ -69,6 +69,20 @@ void main() {
       expect(find.text(mappedShop), findsOneWidget);
     });
 
+    testWidgets('shows a long shop name whole beside the shop switch', (
+      tester,
+    ) async {
+      const name = 'Hypermarché du centre commercial de la Part-Dieu';
+      await pumpShoppingApp(tester);
+      await tester.tapAndSettle(find.byTooltip('Shop map'));
+
+      await createShop(tester, name);
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Shop'), findsOneWidget);
+      expect(find.text(name), findsOneWidget);
+    });
+
     testWidgets('numbers each aisle in the order it is walked', (tester) async {
       await pumpShoppingApp(tester);
       await mapShop(tester);
