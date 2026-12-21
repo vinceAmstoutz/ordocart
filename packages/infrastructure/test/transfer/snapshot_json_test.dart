@@ -162,6 +162,13 @@ void main() {
             '"i1", "label": "milk", "amount": 0, "unit": "piece", '
             '"status": "pending"}]}]}',
       ),
+      (
+        'an item wanted more times than a number counts',
+        '{"version": 1, "shops": [], "lists": [{"id": "l1", '
+            '"status": "open", "month": 12, "year": 2026, "items": [{"id": '
+            '"i1", "label": "shampoo", "amount": 1e999, "unit": "piece", '
+            '"status": "pending"}]}]}',
+      ),
     ]) {
       test('refuses $kind', () {
         expect(() => SnapshotJson.decode(text), throwsFormatException);
