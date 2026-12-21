@@ -602,6 +602,11 @@ void main() {
       expect(_parse('a bottle').single.label.value, 'bottle');
     });
 
+    test('keeps a unit word that also asks when it names the thing', () {
+      expect(_parse('can opener').single.label.value, 'can opener');
+      expect(_parse('can you add milk').single.label.value, 'milk');
+    });
+
     test('keeps a unit word that no amount comes before', () {
       expect(_parse('packet soup').single.label.value, 'packet soup');
     });

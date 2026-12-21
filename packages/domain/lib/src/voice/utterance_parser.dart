@@ -246,9 +246,21 @@ class UtteranceParser {
         !_namesProductBefore(spoken, start, language, lexicon)) {
       return spoken.sublist(start);
     }
-    return spoken
-        .skipWhile((token) => lexicon.asks(token))
-        .toList(growable: false);
+    final asking = Iterable<int>.generate(spoken.length)
+        .takeWhile((index) => _asksAt(spoken, index, lexicon))
+        .length;
+    return spoken.sublist(asking);
+  }
+
+  /// Whether the word of [tokens] at [index] asks. A unit that asks, "can",
+  /// asks only when more asking follows, "can you add milk"; otherwise it
+  /// names the thing: "can opener".
+  bool _asksAt(List<String> tokens, int index, Lexicon lexicon) {
+    final token = tokens[index];
+    if (!lexicon.asks(token)) return false;
+    if (!lexicon.units.containsKey(token.toLowerCase())) return true;
+    final next = tokens.elementAtOrNull(index + 1);
+    return next != null && lexicon.asks(next);
   }
 
   /// Whether a product the catalogue knows is said before [end]: "il me faut
