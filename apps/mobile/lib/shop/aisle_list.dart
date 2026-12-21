@@ -75,8 +75,7 @@ class AisleList extends StatelessWidget {
               trailing: IconButton(
                 tooltip: strings.removeAisle,
                 icon: const Icon(Icons.delete_outline),
-                onPressed: () =>
-                    context.read<ShopCubit>().removeAisle(section.id),
+                onPressed: () => _removeAisle(context, section),
               ),
             ),
           ),
@@ -88,6 +87,31 @@ class AisleList extends StatelessWidget {
   Iterable<SeededSection> _missingUsualAisles() {
     final present = {for (final section in shop.sections) section.seededFrom};
     return SeededSection.values.where((seed) => !present.contains(seed));
+  }
+
+  /// Takes [section] off the shop once the shopper confirms: what the shop
+  /// remembers finding there goes with it.
+  Future<void> _removeAisle(BuildContext context, StoreSection section) async {
+    final shop = context.read<ShopCubit>();
+    final strings = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(strings.removeAisleQuestion(strings.sectionTitle(section))),
+        content: Text(strings.removeAisleForgets),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(false),
+            child: Text(strings.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialog).pop(true),
+            child: Text(strings.removeAisle),
+          ),
+        ],
+      ),
+    );
+    if (confirmed ?? false) await shop.removeAisle(section.id);
   }
 
   Future<void> _addAisle(BuildContext context) async {

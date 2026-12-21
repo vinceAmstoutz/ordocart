@@ -90,5 +90,7 @@
   "moreForOnWidget": "Plus pour {item}",
   "widgetEmptyHint": "Touchez le micro pour ajouter un article",
   "privacyPolicy": "Politique de confidentialité",
-  "licenses": "Licences"
+  "licenses": "Licences",
+  "removeAisleQuestion": "Retirer {name} ?",
+  "removeAisleForgets": "Ce qui y a été trouvé est oublié."
 }

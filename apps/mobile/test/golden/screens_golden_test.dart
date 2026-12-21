@@ -145,12 +145,7 @@ final Map<String, _Scene> _scenes = {
   },
   'shop_aisles': (tester) async {
     await mapShop(tester);
-    await tester.tapAndSettle(
-      find.descendant(
-        of: find.widgetWithText(ListTile, 'Pets'),
-        matching: find.byTooltip('Remove aisle'),
-      ),
-    );
+    await removeAisle(tester, 'Pets');
   },
   'shop_add_aisle': (tester) async {
     await mapShop(tester);

@@ -610,12 +610,7 @@ void main() {
 
       await tester.tapAndSettle(find.byTooltip('Shop map'));
       await createShop(tester, 'Leclerc');
-      await tester.tapAndSettle(
-        find.descendant(
-          of: find.widgetWithText(ListTile, 'Dairy'),
-          matching: find.byTooltip('Remove aisle'),
-        ),
-      );
+      await removeAisle(tester, 'Dairy');
       await tester.pageBack();
       await tester.pumpAndSettle();
       await tester.tapAndSettle(find.byTooltip('Shop'));
@@ -1225,12 +1220,7 @@ void main() {
       final speech = ScriptedSpeech();
       await pumpShoppingApp(tester, speech: speech);
       await mapShop(tester);
-      await tester.tapAndSettle(
-        find.descendant(
-          of: find.widgetWithText(ListTile, 'Dairy'),
-          matching: find.byTooltip('Remove aisle'),
-        ),
-      );
+      await removeAisle(tester, 'Dairy');
       await tester.pageBack();
       await tester.pumpAndSettle();
       speech.heard = 'milk';
@@ -1257,12 +1247,7 @@ void main() {
       final speech = ScriptedSpeech();
       await pumpShoppingApp(tester, speech: speech);
       await mapShop(tester);
-      await tester.tapAndSettle(
-        find.descendant(
-          of: find.widgetWithText(ListTile, 'Dairy'),
-          matching: find.byTooltip('Remove aisle'),
-        ),
-      );
+      await removeAisle(tester, 'Dairy');
       await tester.pageBack();
       await tester.pumpAndSettle();
       speech.heard = 'milk';
@@ -1298,12 +1283,7 @@ void main() {
       await tapMicrophone(tester);
 
       await tester.tapAndSettle(find.byTooltip('Shop map'));
-      await tester.tapAndSettle(
-        find.descendant(
-          of: find.widgetWithText(ListTile, 'Dairy'),
-          matching: find.byTooltip('Remove aisle'),
-        ),
-      );
+      await removeAisle(tester, 'Dairy');
       await scrollToLastAisle(tester);
       await tester.tapAndSettle(find.widgetWithText(ActionChip, 'Dairy'));
       await tester.pageBack();
@@ -1328,6 +1308,9 @@ void main() {
       await tester.tapAndSettle(find.text('Créer'));
       while (find.byTooltip('Retirer le rayon').evaluate().isNotEmpty) {
         await tester.tapAndSettle(find.byTooltip('Retirer le rayon').first);
+        await tester.tapAndSettle(
+          find.widgetWithText(FilledButton, 'Retirer le rayon'),
+        );
       }
       await tester.tapAndSettle(find.byType(BackButton));
       await tester.tapAndSettle(find.text('Saisir des articles'));

@@ -90,5 +90,7 @@
   "moreForOnWidget": "Mehr zu {item}",
   "widgetEmptyHint": "Tippe auf das Mikrofon, um etwas hinzuzufügen",
   "privacyPolicy": "Datenschutzerklärung",
-  "licenses": "Lizenzen"
+  "licenses": "Lizenzen",
+  "removeAisleQuestion": "{name} entfernen?",
+  "removeAisleForgets": "Was dort gefunden wurde, wird vergessen."
 }

@@ -99,6 +99,17 @@ Future<void> moveAisle(
   await tester.pumpAndSettle();
 }
 
+/// Takes the aisle [name] off the shop map, confirming it.
+Future<void> removeAisle(WidgetTester tester, String name) async {
+  await tester.tapAndSettle(
+    find.descendant(
+      of: find.widgetWithText(ListTile, name),
+      matching: find.byTooltip('Remove aisle'),
+    ),
+  );
+  await tester.tapAndSettle(find.widgetWithText(FilledButton, 'Remove aisle'));
+}
+
 /// Scrolls the shop map down to its last aisle and the missing ones.
 Future<void> scrollToLastAisle(WidgetTester tester) async {
   await tester.drag(find.byType(ReorderableListView), const Offset(0, -800));

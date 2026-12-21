@@ -257,5 +257,18 @@
   },
   "widgetEmptyHint": "Tap the microphone to add something",
   "privacyPolicy": "Privacy policy",
-  "licenses": "Licenses"
+  "licenses": "Licenses",
+  "removeAisleQuestion": "Remove {name}?",
+  "@removeAisleQuestion": {
+    "description": "Title of the dialog confirming that an aisle is taken off the shop",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeAisleForgets": "Where things were found in it is forgotten.",
+  "@removeAisleForgets": {
+    "description": "Body of the dialog confirming that an aisle is taken off the shop"
+  }
 }

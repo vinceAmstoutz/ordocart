@@ -154,14 +154,25 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      await removeAisle(tester, 'Pets');
+
+      expect(find.widgetWithText(ListTile, 'Pets'), findsNothing);
+    });
+
+    testWidgets('keeps an aisle when its removal is cancelled', (tester) async {
+      await pumpShoppingApp(tester);
+      await mapShop(tester);
+      await scrollToLastAisle(tester);
+
       await tester.tapAndSettle(
         find.descendant(
           of: find.widgetWithText(ListTile, 'Pets'),
           matching: find.byTooltip('Remove aisle'),
         ),
       );
+      await tester.tapAndSettle(find.text('Cancel'));
 
-      expect(find.widgetWithText(ListTile, 'Pets'), findsNothing);
+      expect(find.widgetWithText(ListTile, 'Pets'), findsOneWidget);
     });
 
     testWidgets('adds an aisle of its own to the shop', (tester) async {
@@ -184,12 +195,7 @@ void main() {
       await pumpShoppingApp(tester);
       await mapShop(tester);
       await scrollToLastAisle(tester);
-      await tester.tapAndSettle(
-        find.descendant(
-          of: find.widgetWithText(ListTile, 'Pets'),
-          matching: find.byTooltip('Remove aisle'),
-        ),
-      );
+      await removeAisle(tester, 'Pets');
 
       await tester.tapAndSettle(find.widgetWithText(ActionChip, 'Pets'));
 
@@ -201,12 +207,7 @@ void main() {
       await pumpShoppingApp(tester);
       await mapShop(tester);
       await scrollToLastAisle(tester);
-      await tester.tapAndSettle(
-        find.descendant(
-          of: find.widgetWithText(ListTile, 'Pets'),
-          matching: find.byTooltip('Remove aisle'),
-        ),
-      );
+      await removeAisle(tester, 'Pets');
 
       await createShop(tester, 'Hypermarket');
 
