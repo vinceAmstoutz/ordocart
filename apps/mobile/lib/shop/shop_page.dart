@@ -65,8 +65,10 @@ class ShopPage extends StatelessWidget {
                 subtitle: DropdownButton<Id<StoreLayout>>(
                   isExpanded: true,
                   value: active.id,
-                  onChanged: (chosen) =>
-                      context.read<ShopCubit>().choose(chosen!),
+                  onChanged: (chosen) => attempt(
+                    context,
+                    () => context.read<ShopCubit>().choose(chosen!),
+                  ),
                   items: [
                     for (final layout in shop.shops)
                       DropdownMenuItem(
@@ -104,54 +106,57 @@ class ShopPage extends StatelessWidget {
     if (name != null) await shop.create(name);
   });
 
-  Future<void> _rename(BuildContext context, StoreLayout active) async {
-    final shop = context.read<ShopCubit>();
-    final strings = AppLocalizations.of(context);
-    final name = await NamePrompt.ask(
-      context,
-      title: strings.renameShop,
-      fieldLabel: strings.shopName,
-      confirmLabel: strings.save,
-      initial: active.name,
-    );
-    if (name != null) await shop.rename(name);
-  }
+  Future<void> _rename(BuildContext context, StoreLayout active) =>
+      attempt(context, () async {
+        final shop = context.read<ShopCubit>();
+        final strings = AppLocalizations.of(context);
+        final name = await NamePrompt.ask(
+          context,
+          title: strings.renameShop,
+          fieldLabel: strings.shopName,
+          confirmLabel: strings.save,
+          initial: active.name,
+        );
+        if (name != null) await shop.rename(name);
+      });
 
-  Future<void> _duplicate(BuildContext context, StoreLayout active) async {
-    final shop = context.read<ShopCubit>();
-    final strings = AppLocalizations.of(context);
-    final name = await NamePrompt.ask(
-      context,
-      title: strings.duplicateShop,
-      fieldLabel: strings.shopName,
-      confirmLabel: strings.duplicateShop,
-      initial: active.name,
-    );
-    if (name != null) await shop.duplicate(name);
-  }
+  Future<void> _duplicate(BuildContext context, StoreLayout active) =>
+      attempt(context, () async {
+        final shop = context.read<ShopCubit>();
+        final strings = AppLocalizations.of(context);
+        final name = await NamePrompt.ask(
+          context,
+          title: strings.duplicateShop,
+          fieldLabel: strings.shopName,
+          confirmLabel: strings.duplicateShop,
+          initial: active.name,
+        );
+        if (name != null) await shop.duplicate(name);
+      });
 
-  Future<void> _delete(BuildContext context, StoreLayout active) async {
-    final shop = context.read<ShopCubit>();
-    final strings = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        title: Text(strings.deleteShopQuestion(active.name.value)),
-        content: Text(strings.deleteShopKeepsLists),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialog).pop(false),
-            child: Text(strings.cancel),
+  Future<void> _delete(BuildContext context, StoreLayout active) =>
+      attempt(context, () async {
+        final shop = context.read<ShopCubit>();
+        final strings = AppLocalizations.of(context);
+        final confirmed = await showDialog<bool>(
+          context: context,
+          builder: (dialog) => AlertDialog(
+            title: Text(strings.deleteShopQuestion(active.name.value)),
+            content: Text(strings.deleteShopKeepsLists),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialog).pop(false),
+                child: Text(strings.cancel),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.of(dialog).pop(true),
+                child: Text(strings.remove),
+              ),
+            ],
           ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialog).pop(true),
-            child: Text(strings.remove),
-          ),
-        ],
-      ),
-    );
-    if (confirmed ?? false) await shop.delete();
-  }
+        );
+        if (confirmed ?? false) await shop.delete();
+      });
 }
 
 enum _ShopAction { rename, duplicate, delete }

@@ -171,6 +171,41 @@ void main() {
       expect(find.text('This change could not be saved'), findsOneWidget);
     });
 
+    testWidgets('says when a change to the aisles cannot be saved', (
+      tester,
+    ) async {
+      final database = AppDatabase.inMemory();
+      await pumpShoppingApp(tester, database: database);
+      await mapShop(tester);
+      await scrollToLastAisle(tester);
+      await tester.runAsync(
+        () => database.customStatement('DROP TABLE store_sections'),
+      );
+
+      await removeAisle(tester, 'Pets');
+
+      expect(find.text('This change could not be saved'), findsOneWidget);
+    });
+
+    testWidgets('says when a change to the shop cannot be saved', (
+      tester,
+    ) async {
+      final database = AppDatabase.inMemory();
+      await pumpShoppingApp(tester, database: database);
+      await mapShop(tester);
+      await tester.runAsync(
+        () => database.customStatement('DROP TABLE store_sections'),
+      );
+
+      await tester.tapAndSettle(find.byTooltip('Shop options'));
+      await tester.tapAndSettle(find.text('Rename'));
+      await tester.enterText(find.byType(TextField), 'Lidl');
+      await tester.pump();
+      await tester.tapAndSettle(find.text('Save'));
+
+      expect(find.text('This change could not be saved'), findsOneWidget);
+    });
+
     testWidgets('waits for a name before mapping a shop', (tester) async {
       await pumpShoppingApp(tester);
       await tester.tapAndSettle(find.byTooltip('Shop map'));

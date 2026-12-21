@@ -2,6 +2,7 @@ import 'package:application/application.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ordocart/attempt.dart';
 import 'package:ordocart/l10n/generated/app_localizations.dart';
 import 'package:ordocart/layout.dart';
 import 'package:ordocart/shop/name_prompt.dart';
@@ -40,16 +41,20 @@ class AisleList extends StatelessWidget {
                     visualDensity: VisualDensity.compact,
                     avatar: const Icon(Icons.add),
                     label: Text(strings.seededTitle(seed)),
-                    onPressed: () =>
-                        context.read<ShopCubit>().restoreAisle(seed),
+                    onPressed: () => attempt(
+                      context,
+                      () => context.read<ShopCubit>().restoreAisle(seed),
+                    ),
                   ),
               ],
             ),
           ),
         ],
       ),
-      onReorderItem: (from, to) =>
-          context.read<ShopCubit>().move(shop.sections[from].id, to: to),
+      onReorderItem: (from, to) => attempt(
+        context,
+        () => context.read<ShopCubit>().move(shop.sections[from].id, to: to),
+      ),
       children: [
         for (final (index, section) in shop.sections.indexed)
           ReorderableDelayedDragStartListener(
@@ -98,30 +103,33 @@ class AisleList extends StatelessWidget {
 
   /// Takes [section] off the shop once the shopper confirms: what the shop
   /// remembers finding there goes with it.
-  Future<void> _removeAisle(BuildContext context, StoreSection section) async {
-    final shop = context.read<ShopCubit>();
-    final strings = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        title: Text(strings.removeAisleQuestion(strings.sectionTitle(section))),
-        content: Text(strings.removeAisleForgets),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialog).pop(false),
-            child: Text(strings.cancel),
+  Future<void> _removeAisle(BuildContext context, StoreSection section) =>
+      attempt(context, () async {
+        final shop = context.read<ShopCubit>();
+        final strings = AppLocalizations.of(context);
+        final confirmed = await showDialog<bool>(
+          context: context,
+          builder: (dialog) => AlertDialog(
+            title: Text(
+              strings.removeAisleQuestion(strings.sectionTitle(section)),
+            ),
+            content: Text(strings.removeAisleForgets),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialog).pop(false),
+                child: Text(strings.cancel),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.of(dialog).pop(true),
+                child: Text(strings.removeAisle),
+              ),
+            ],
           ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialog).pop(true),
-            child: Text(strings.removeAisle),
-          ),
-        ],
-      ),
-    );
-    if (confirmed ?? false) await shop.removeAisle(section.id);
-  }
+        );
+        if (confirmed ?? false) await shop.removeAisle(section.id);
+      });
 
-  Future<void> _addAisle(BuildContext context) async {
+  Future<void> _addAisle(BuildContext context) => attempt(context, () async {
     final shop = context.read<ShopCubit>();
     final strings = AppLocalizations.of(context);
     final name = await NamePrompt.ask(
@@ -142,5 +150,5 @@ class AisleList extends StatelessWidget {
     } else {
       await shop.addAisle(name);
     }
-  }
+  });
 }
