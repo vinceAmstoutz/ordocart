@@ -16,15 +16,17 @@ readonly DATABASE='<include domain="root" path="app_flutter/" />'
 # Builds a source tree whose Android 12+ cloud backup holds the given rule, and
 # whose Android 11 and older backup holds the second one (the first by default).
 # The cloud backup is skipped on a device that cannot encrypt it end to end,
-# unless the fourth argument says otherwise.
+# unless the fourth argument says otherwise. The fifth one is the manifest's
+# android:allowBackup.
 app_backing_up() {
   local name="$1" rule="$2" legacy="${3:-$2}"
   local cloud="${4-disableIfNoEncryptionCapabilities=\"true\"}"
+  local allowed="${5:-true}"
   mkdir -p "$WORK/$name/res/xml"
-  cat > "$WORK/$name/AndroidManifest.xml" <<'XML'
+  cat > "$WORK/$name/AndroidManifest.xml" <<XML
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:allowBackup="true"
+        android:allowBackup="$allowed"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules">
     </application>
@@ -62,6 +64,11 @@ fi
 plain="$(app_backing_up plain "$DATABASE" "$DATABASE" '')"
 if bash "$CHECK" "$plain" >/dev/null 2>&1; then
   fail 'an app whose cloud backup may go unencrypted is rejected'
+fi
+
+off="$(app_backing_up off "$DATABASE" "$DATABASE" 'disableIfNoEncryptionCapabilities="true"' false)"
+if bash "$CHECK" "$off" >/dev/null 2>&1; then
+  fail 'an app that turns the backup off is rejected'
 fi
 
 echo 'check_backup_rules_test: ok'

@@ -1331,7 +1331,7 @@ void main() {
       }
       await tester.tapAndSettle(find.byType(BackButton));
       await tester.tapAndSettle(find.text('Saisir des articles'));
-      await tester.enterText(find.byType(TextField), 'tomates pommes de terre');
+      await tester.enterText(find.byType(TextField), 'tomates,pommes de terre');
       await tester.pump();
       await tester.tapAndSettle(find.text('Ajouter'));
 

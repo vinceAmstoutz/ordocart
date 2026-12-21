@@ -34,6 +34,11 @@ holds_database() {
     | grep '<include' | grep 'domain="root"' | grep -q 'path="app_flutter/"'
 }
 
+if ! grep -q 'android:allowBackup="true"' "$MANIFEST"; then
+  echo "$MANIFEST turns the backup off (android:allowBackup is not \"true\")." >&2
+  exit 1
+fi
+
 cloud="$(rules_named_by dataExtractionRules)"
 if ! holds_database "$cloud" cloud-backup; then
   echo "$cloud leaves the database (app_flutter/) out of the cloud backup." >&2
