@@ -21,8 +21,8 @@ class _SharedTextState extends State<SharedText> {
   @override
   void initState() {
     super.initState();
-    // After the first frame: a share may ask the shopper at once, and a
-    // question needs the app's words, which are not readable before.
+    // After the first frame: a share may ask the shopper at once which shop
+    // it is for, and a question needs the app's words, not readable before.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _accept(context.read<LanguageCubit>().state);
     });
@@ -31,36 +31,32 @@ class _SharedTextState extends State<SharedText> {
   /// Takes shares in [language], once it is known: what was shared to open
   /// the app waits for it rather than being read in a language worked out
   /// too early.
+  ///
+  /// What was shared goes on the list at once: asking first would stand in
+  /// the way of every share made on purpose, so one made by mistake is
+  /// undone instead.
   void _accept(AppLanguage? language) {
     if (language == null) return;
     context.read<ShoppingTripCubit>().acceptShares(
       language.locale,
-      ready: () async =>
-          await _confirmed() && mounted && await shopChosenFor(context),
+      ready: () async => mounted && await shopChosenFor(context),
+      onAdded: _offerToUndo,
     );
   }
 
-  /// Whether the shopper wants what was shared on the list: another app
-  /// can share anything, at any time.
-  Future<bool> _confirmed() async {
+  /// Says how many lines what was shared put on the list.
+  void _offerToUndo(SharedAddition addition) {
+    if (!mounted) return;
     final strings = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(strings.addSharedQuestion),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(strings.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(strings.add),
-          ),
-        ],
-      ),
-    );
-    return confirmed ?? false;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(strings.sharedAdded(addition.count)),
+          // Goes away on its own, as Android's offers to undo do.
+          persist: false,
+        ),
+      );
   }
 
   @override

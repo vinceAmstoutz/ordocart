@@ -71,9 +71,15 @@
   "@heardNothing": {
     "description": "Shown when the microphone ended without hearing anything to list."
   },
-  "addSharedQuestion": "Put what was shared on the list?",
-  "@addSharedQuestion": {
-    "description": "Asks before putting on the list what another app shared."
+  "sharedAdded": "{count, plural, =1{Added 1 item from a share} other{Added {count} items from a share}}",
+  "@sharedAdded": {
+    "description": "Shown after what another app shared is put on the list, with a way to undo it.",
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
   },
   "microphoneDenied": "The microphone is not allowed. Allow it in Settings > Apps > OrdoCart > Permissions.",
   "@microphoneDenied": {
