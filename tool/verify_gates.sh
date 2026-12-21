@@ -43,15 +43,27 @@ expect_acceptance() {
   fi
 }
 
-# Asserts that running <command> exits non-zero while <file> exists.
+# Asserts that running <command> fails the way the gate fails: with exit code
+# <status> and output matching the extended regular expression <reason>. Any
+# other failure, such as a crash, a missing tool or a probe that does not even
+# compile, proves nothing about the gate and is reported as such.
 expect_rejection() {
   local description="$1"
   local command="$2"
+  local expected_status="$3"
+  local reason="$4"
+  local output status=0
 
   printf '  %-52s' "$description"
 
-  if eval "$command" >/dev/null 2>&1; then
+  output="$(eval "$command" 2>&1)" || status=$?
+
+  if [[ "$status" -eq 0 ]]; then
     printf 'NOT REJECTED\n'
+    FAILURES=$((FAILURES + 1))
+  elif [[ "$status" -ne "$expected_status" ]] || ! grep -Eq -- "$reason" <<< "$output"; then
+    printf 'FAILED FOR ANOTHER REASON (exit %s)\n' "$status"
+    printf '%s\n' "$output" | tail -n 20 | sed 's/^/      /'
     FAILURES=$((FAILURES + 1))
   else
     printf 'rejected\n'
@@ -67,7 +79,8 @@ VIOLATION="packages/domain/lib/src/_gate_probe_format.dart"
 CREATED_FILES+=("$VIOLATION")
 printf '/// Probe.\nclass   GateProbe{final int   x;GateProbe(this.x);}\n' > "$VIOLATION"
 expect_rejection "format rejects non-canonical source" \
-  "dart format --set-exit-if-changed --output=none $VIOLATION"
+  "dart format --set-exit-if-changed --output=none $VIOLATION" \
+  1 "^Changed $VIOLATION"
 rm -f "$VIOLATION"
 
 # ------------------------------------------------------------------ analysis
@@ -78,7 +91,8 @@ cat > "$VIOLATION" <<'DART'
 int probe(dynamic value) => value;
 DART
 expect_rejection "analyze rejects an implicit dynamic downcast" \
-  "dart analyze --fatal-infos --fatal-warnings $VIOLATION"
+  "dart analyze --fatal-infos --fatal-warnings $VIOLATION" \
+  3 'return_of_invalid_type'
 rm -f "$VIOLATION"
 
 # -------------------------------------------------------------- architecture
@@ -92,7 +106,8 @@ import 'package:flutter/material.dart';
 const Object probe = Colors;
 DART
 expect_rejection "architecture rejects a forbidden import in domain" \
-  "dart run architecture_guard:verify"
+  "dart run architecture_guard:verify" \
+  1 "$VIOLATION:[0-9]+ +domain must not import package:flutter/material.dart"
 rm -f "$VIOLATION"
 
 VIOLATION="packages/domain/lib/src/_gate_probe_locator.dart"
@@ -102,7 +117,8 @@ cat > "$VIOLATION" <<'DART'
 Object probe() => getIt<Object>();
 DART
 expect_rejection "architecture rejects getIt outside the composition root" \
-  "dart run architecture_guard:verify"
+  "dart run architecture_guard:verify" \
+  1 "$VIOLATION:[0-9]+ +getIt must not be used"
 rm -f "$VIOLATION"
 
 # --------------------------------------------------------------------- tests
@@ -115,7 +131,8 @@ import 'package:test/test.dart';
 void main() => test('gate probe', () => fail('gate probe'));
 DART
 expect_rejection "tests reject a failing test in a pure Dart package" \
-  "MELOS_PACKAGES=domain melos run test"
+  "MELOS_PACKAGES=domain melos run test" \
+  1 '_gate_probe_failing_test\.dart: gate probe \[E\]'
 rm -f "$VIOLATION"
 
 # ------------------------------------------------------------------ coverage
@@ -136,7 +153,8 @@ class GateProbeUncovered {
 }
 DART
 expect_rejection "coverage rejects unexercised production code" \
-  "dart run tool/check_coverage.dart"
+  "dart run tool/check_coverage.dart" \
+  1 'never loaded by a test: lib/src/_gate_probe_uncovered\.dart'
 rm -f "$VIOLATION"
 
 echo
