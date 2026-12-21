@@ -2,6 +2,21 @@ import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:infrastructure/infrastructure.dart';
 
+/// An open list holding two litres of milk, in the basket.
+final ShoppingList _milkInBasket =
+    ShoppingList.opened(
+          id: Id<ShoppingList>('l1'),
+          name: PeriodListName(month: 12, year: 2026),
+        )
+        .add(
+          ShoppingItem.pending(
+            id: Id<ShoppingItem>('i1'),
+            label: ItemLabel('milk'),
+            quantity: Quantity(2, MeasurementUnit.litre),
+          ),
+        )
+        .pickUp(Id<ShoppingItem>('i1'));
+
 ShoppingList _list(String id) => ShoppingList.opened(
   id: Id<ShoppingList>(id),
   name: PeriodListName(month: 12, year: 2026),
@@ -295,6 +310,19 @@ void main() {
         [for (final item in (await lists.findAll()).single.items) item.label],
         [ItemLabel('bread'), ItemLabel('milk')],
       );
+    });
+
+    test('reads an item in a state it does not know as still to find, '
+        'and the rest of the store as it stands', () async {
+      await lists.save(_milkInBasket);
+      await database.customStatement(
+        "UPDATE shopping_items SET status = 'misplaced'",
+      );
+
+      final item = (await lists.findAll()).single.items.single;
+
+      expect(item.status, ItemStatus.pending);
+      expect(item.quantity, Quantity(2, MeasurementUnit.litre));
     });
   });
 }

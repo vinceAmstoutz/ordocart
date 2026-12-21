@@ -113,7 +113,9 @@ final class DriftShoppingLists implements ShoppingListRepository {
     id: Id<ShoppingItem>(row.id),
     label: ItemLabel(row.label),
     quantity: Quantity(row.amount, MeasurementUnit.values.byName(row.unit)),
-    status: ItemStatus.values.byName(row.status),
+    // A state written by a newer app is read as still to find, rather than
+    // losing the whole store to it.
+    status: ItemStatus.values.asNameMap()[row.status] ?? ItemStatus.pending,
     sectionId: switch (row.sectionId) {
       final String section => Id<StoreSection>(section),
       null => null,
