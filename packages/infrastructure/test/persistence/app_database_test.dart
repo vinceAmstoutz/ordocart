@@ -17,16 +17,7 @@ CREATE TABLE shopping_lists (
   period_year INTEGER,
   custom_name TEXT
 );
-CREATE TABLE shopping_items (
-  id TEXT NOT NULL PRIMARY KEY,
-  list_id TEXT NOT NULL,
-  position INTEGER NOT NULL,
-  label TEXT NOT NULL,
-  amount REAL NOT NULL,
-  unit TEXT NOT NULL,
-  status TEXT NOT NULL,
-  section_id TEXT
-);
+$_itemsBeforeNotes
 $_shops
 INSERT INTO shopping_lists VALUES ('l1', 'open', 12, 2026, NULL);
 INSERT INTO shopping_lists VALUES ('l0', 'closed', 11, 2026, NULL);
@@ -41,7 +32,8 @@ INSERT INTO store_layouts VALUES ('s1', 'Market', 1);
 ''';
 
 /// A store from before items had notes: its lists already have a shop.
-const String _storeBeforeNotes = '''
+const String _storeBeforeNotes =
+    '''
 CREATE TABLE shopping_lists (
   id TEXT NOT NULL PRIMARY KEY,
   status TEXT NOT NULL,
@@ -50,6 +42,15 @@ CREATE TABLE shopping_lists (
   custom_name TEXT,
   shop_id TEXT
 );
+$_itemsBeforeNotes
+INSERT INTO shopping_lists VALUES ('l1', 'open', 12, 2026, NULL, NULL);
+INSERT INTO shopping_items
+  VALUES ('i1', 'l1', 0, 'milk', 1, 'piece', 'pending', NULL);
+PRAGMA user_version = 2;
+''';
+
+/// The items table of the stores from before notes.
+const String _itemsBeforeNotes = '''
 CREATE TABLE shopping_items (
   id TEXT NOT NULL PRIMARY KEY,
   list_id TEXT NOT NULL,
@@ -60,10 +61,6 @@ CREATE TABLE shopping_items (
   status TEXT NOT NULL,
   section_id TEXT
 );
-INSERT INTO shopping_lists VALUES ('l1', 'open', 12, 2026, NULL, NULL);
-INSERT INTO shopping_items
-  VALUES ('i1', 'l1', 0, 'milk', 1, 'piece', 'pending', NULL);
-PRAGMA user_version = 2;
 ''';
 
 /// The shops table of every release.
@@ -198,5 +195,22 @@ void main() {
         ['l0', 'l1'],
       );
     });
+
+    test(
+      'keeps each step of an upgrade done before a later one fails',
+      () async {
+        final raw = sqlite3.openInMemory()
+          ..execute(_firstReleaseLists.replaceFirst(_itemsBeforeNotes, ''));
+        addTearDown(raw.close);
+        final failed = _openedOver(raw);
+        await expectLater(
+          DriftShoppingLists(failed).findAll(),
+          throwsA(isA<SqliteException>()),
+        );
+        await failed.close();
+
+        expect(raw.userVersion, 2);
+      },
+    );
   });
 }

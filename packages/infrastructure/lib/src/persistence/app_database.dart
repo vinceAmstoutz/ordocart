@@ -21,10 +21,21 @@ final class AppDatabase extends _$AppDatabase {
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-    // An upgrade cut short leaves the store as it was, to be upgraded again
-    // on the next launch.
-    onUpgrade: (migrator, from, to) => transaction(() async {
-      if (from < 2) {
+    onUpgrade: (migrator, from, to) async {
+      for (var version = from + 1; version <= to; version++) {
+        // Each step is written with the version it reaches, or not at all:
+        // an upgrade cut short goes on from there on the next launch.
+        await transaction(() async {
+          await _upgradeTo(version, migrator);
+          await customStatement('PRAGMA user_version = $version');
+        });
+      }
+    },
+  );
+
+  Future<void> _upgradeTo(int version, Migrator migrator) async {
+    switch (version) {
+      case 2:
         await migrator.addColumn(shoppingLists, shoppingLists.shopId);
         // The list being shopped before lists had a shop stays in view:
         // it now belongs to the shop being walked.
@@ -33,10 +44,8 @@ final class AppDatabase extends _$AppDatabase {
           '(SELECT id FROM store_layouts WHERE is_active) '
           "WHERE status = 'open'",
         );
-      }
-      if (from < 3) {
+      case 3:
         await migrator.addColumn(shoppingItems, shoppingItems.note);
-      }
-    }),
-  );
+    }
+  }
 }
