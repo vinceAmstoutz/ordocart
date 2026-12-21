@@ -28,19 +28,22 @@ final class CompositionRoot {
        gestureSettings = DriftGestureSettings(database);
 
   /// Wires the app over the device's own store and microphone.
-  new onDevice()
-    : this(
-        database: AppDatabase.onDevice(),
-        speech: DeviceSpeechRecognizer(),
-        shortcuts: DeviceLauncherShortcuts(),
-        sharing: DeviceTextSharing(),
-        homeScreen: DeviceHomeScreenWidget(),
-        shares: DeviceSharedTexts(),
-        screen: DeviceScreenWake(),
-        file: DeviceSnapshotFile(),
-        speaker: DeviceSpeaker(),
-        clock: SystemClock(),
-      );
+  factory onDevice() {
+    final database = AppDatabase.onDevice();
+    return CompositionRoot(
+      database: database,
+      speech: DeviceSpeechRecognizer(),
+      // The shortcut's secret type is kept in the store.
+      shortcuts: DeviceLauncherShortcuts(database),
+      sharing: DeviceTextSharing(),
+      homeScreen: DeviceHomeScreenWidget(),
+      shares: DeviceSharedTexts(),
+      screen: DeviceScreenWake(),
+      file: DeviceSnapshotFile(),
+      speaker: DeviceSpeaker(),
+      clock: SystemClock(),
+    );
+  }
 
   final AppDatabase _database;
 
