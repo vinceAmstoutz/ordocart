@@ -112,5 +112,23 @@ void main() {
 
       expect(await layouts.findAll(), isEmpty);
     });
+
+    test('walks a shop of the file when the phone walks none', () async {
+      file.picked = Snapshot(lists: const [], shops: [shopCalled('Market')]);
+
+      await importer()();
+
+      expect((await layouts.findActive())?.id, Id<StoreLayout>('Market'));
+    });
+
+    test('keeps walking the shop the phone walks', () async {
+      await layouts.save(shopCalled('Bakery'));
+      await layouts.activate(Id<StoreLayout>('Bakery'));
+      file.picked = Snapshot(lists: const [], shops: [shopCalled('Market')]);
+
+      await importer()();
+
+      expect((await layouts.findActive())?.id, Id<StoreLayout>('Bakery'));
+    });
   });
 }

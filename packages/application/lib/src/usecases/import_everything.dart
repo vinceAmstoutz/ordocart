@@ -59,6 +59,15 @@ class ImportEverything {
       await _layouts.save(shop);
     }
     await _lists.saveAll(newLists);
+    await _walkAShop();
     return (lists: newLists.length, shops: newShops.length);
+  }
+
+  /// Walks a shop when none is, as on a phone the file is the first thing
+  /// added to: with no shop walked, nothing imported would be in view.
+  Future<void> _walkAShop() async {
+    if (await _layouts.findActive() != null) return;
+    final shops = await _layouts.findAll();
+    if (shops.isNotEmpty) await _layouts.activate(shops.first.id);
   }
 }
