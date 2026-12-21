@@ -56,6 +56,11 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/list_widget_info" />
         </receiver>
+        <!-- A box ticked on the widget. Not exported: only the widget's own
+             boxes reach it, never another app. -->
+        <receiver
+            android:name=".ListWidgetTick"
+            android:exported="false" />
         <!-- A quick settings tile that opens the app to dictate. -->
         <service
             android:name=".DictateTile"

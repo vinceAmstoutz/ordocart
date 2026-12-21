@@ -2,6 +2,7 @@ package tech.vinceamstoutz.ordocart
 
 import android.app.Application
 import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -13,6 +14,7 @@ import androidx.test.core.app.ApplicationProvider
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -92,9 +94,48 @@ class ListWidgetTest {
         drawn("items" to items("Milk", "Eggs"))
         val id = shadowOf(manager).createWidget(ListWidget::class.java, R.layout.list_widget)
 
-        ListWidget().onReceive(context, Intent(ListWidget.TICK))
+        ListWidgetTick().onReceive(context, Intent(ListWidgetTick.ACTION))
 
         assertEquals(listOf("Milk", "Eggs"), shadowOf(manager).getViewFor(id).rows())
+    }
+
+    @Test
+    fun ignoresATickSentToTheWidgetItself() {
+        val manager = AppWidgetManager.getInstance(context)
+        drawn("items" to items("Milk", "Eggs"))
+        val id = shadowOf(manager).createWidget(ListWidget::class.java, R.layout.list_widget)
+
+        ListWidget().onReceive(context, Intent(ListWidgetTick.ACTION, Uri.parse("ordocart://tick/id-0")))
+
+        assertEquals(listOf("Milk", "Eggs"), shadowOf(manager).getViewFor(id).rows())
+    }
+
+    @Test
+    fun keepsNoTickForAnItemItDoesNotShow() {
+        drawn("items" to items("Milk", "Eggs"))
+
+        ListWidgetTick().onReceive(context, Intent(ListWidgetTick.ACTION, Uri.parse("ordocart://tick/elsewhere")))
+
+        assertNull(context.getSharedPreferences("HomeWidgetPreferences", Context.MODE_PRIVATE).getString("ticked", null))
+    }
+
+    @Test
+    fun keepsATickedItemOnce() {
+        drawn("items" to items("Milk", "Eggs"))
+        val tick = Intent(ListWidgetTick.ACTION, Uri.parse("ordocart://tick/id-0"))
+
+        ListWidgetTick().onReceive(context, tick)
+        ListWidgetTick().onReceive(context, tick)
+
+        val ticked = context.getSharedPreferences("HomeWidgetPreferences", Context.MODE_PRIVATE).getString("ticked", null)
+        assertEquals("[\"id-0\"]", ticked)
+    }
+
+    @Test
+    fun takesTicksOnlyFromItsOwnBoxes() {
+        val tick = context.packageManager.getReceiverInfo(ComponentName(context, ListWidgetTick::class.java), 0)
+
+        assertFalse(tick.exported)
     }
 
     @Test

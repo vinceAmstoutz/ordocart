@@ -2,6 +2,7 @@ package tech.vinceamstoutz.ordocart
 
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -33,18 +34,16 @@ class ListWidget : HomeWidgetProvider() {
     }
 
     companion object {
-        /** What a ticked box sends the widget. */
-        const val TICK = "tech.vinceamstoutz.ordocart.TICK"
-    }
-
-    /** A box ticked: the item is off the widget at once, and off the list when the app next opens. */
-    override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != TICK) return super.onReceive(context, intent)
-        val id = intent.data?.lastPathSegment ?: return
-        val widgetData = HomeWidgetPlugin.getData(context)
-        Ticks.add(widgetData, id)
-        val manager = AppWidgetManager.getInstance(context)
-        onUpdate(context, manager, manager.getAppWidgetIds(ComponentName(context, ListWidget::class.java)), widgetData)
+        /** Draws every widget on the home screen again, from [widgetData]. */
+        fun redraw(context: Context, widgetData: SharedPreferences) {
+            val manager = AppWidgetManager.getInstance(context)
+            ListWidget().onUpdate(
+                context,
+                manager,
+                manager.getAppWidgetIds(ComponentName(context, ListWidget::class.java)),
+                widgetData,
+            )
+        }
     }
 
     /** Resized: as many rows as now fit. */
@@ -123,7 +122,10 @@ class ListWidget : HomeWidgetProvider() {
             ),
         )
         // Told apart by their link, so each box ticks its own item.
-        val tick = Intent(context, ListWidget::class.java).setAction(TICK).setData(Uri.parse("ordocart://tick/${Uri.encode(item.id)}"))
+        val tick =
+            Intent(context, ListWidgetTick::class.java)
+                .setAction(ListWidgetTick.ACTION)
+                .setData(Uri.parse("ordocart://tick/${Uri.encode(item.id)}"))
         row.setOnClickPendingIntent(
             R.id.list_widget_item_tick,
             PendingIntent.getBroadcast(context, 0, tick, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT),
@@ -175,6 +177,30 @@ internal data class Item(val id: String, val text: String, val tick: String, val
  */
 internal fun jsonList(widgetData: SharedPreferences, key: String): JSONArray =
     runCatching { JSONArray(widgetData.getString(key, null) ?: "[]") }.getOrDefault(JSONArray())
+
+/**
+ * A box ticked on the widget: the item is off the widget at once, and off the
+ * list when the app next opens. Not exported, unlike the widget itself: only
+ * the widget's own boxes, handed to the home screen as pending intents, reach
+ * it.
+ */
+class ListWidgetTick : BroadcastReceiver() {
+    companion object {
+        /** What a ticked box sends. */
+        const val ACTION = "tech.vinceamstoutz.ordocart.TICK"
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != ACTION) return
+        val id = intent.data?.lastPathSegment ?: return
+        val widgetData = HomeWidgetPlugin.getData(context)
+        // Only an item the widget shows, and once: what is kept is never
+        // longer than the list.
+        if (Item.listed(widgetData).none { it.id == id }) return
+        Ticks.add(widgetData, id)
+        ListWidget.redraw(context, widgetData)
+    }
+}
 
 /**
  * The items ticked on the widget, by id, for the app to tick off its list
