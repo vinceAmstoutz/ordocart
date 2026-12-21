@@ -15,6 +15,22 @@ void main() {
       expect(command.utterance.text, 'milk');
     });
 
+    test('keeps what the command is about typed when it was typed', () {
+      final command = SpokenCommand.of(
+        const Utterance(
+          text: 'remove rice cakes',
+          language: SpokenLanguage.english,
+          typed: true,
+        ),
+      );
+
+      expect(command.utterance.typed, isTrue);
+    });
+
+    test('keeps what the command is about spoken when it was said', () {
+      expect(_read('remove rice cakes').utterance.typed, isFalse);
+    });
+
     test('reads a question about what is left as asking to hear it', () {
       expect(_read("What's left?").intent, SpokenIntent.readOut);
     });

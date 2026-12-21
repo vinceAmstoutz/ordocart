@@ -67,6 +67,7 @@ final class SpokenCommand {
         utterance: Utterance(
           text: words.skip(asking + 1).join(' '),
           language: said.language,
+          typed: said.typed,
         ),
       );
     }
