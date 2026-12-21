@@ -156,4 +156,24 @@ void main() {
 
     expect(read?.lists.single.id, Id<ShoppingList>('l1'));
   });
+
+  test('tells a file it never made from one a newer app made', () async {
+    dialogs.picked = _PickedFile('{"version": 2, "shops": [], "lists": []}');
+    await expectLater(
+      DeviceSnapshotFile().open(),
+      throwsA(isA<NewerSnapshot>()),
+    );
+
+    dialogs.picked = _PickedFile('a shopping list');
+    await expectLater(
+      DeviceSnapshotFile().open(),
+      throwsA(
+        isA<FormatException>().having(
+          (failure) => failure,
+          'failure',
+          isNot(isA<NewerSnapshot>()),
+        ),
+      ),
+    );
+  });
 }
