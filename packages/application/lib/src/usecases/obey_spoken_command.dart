@@ -37,10 +37,17 @@ class ObeySpokenCommand {
     final named = UtteranceParser(catalogue: _catalogue)
         .parse(command.utterance);
     for (final thing in named) {
-      // Something the list does not have is nothing to act on.
-      final match = list.items
-          .where((item) => item.label.namesSameAs(thing.label))
-          .firstOrNull;
+      final lines = list.items.where(
+        (item) => item.label.namesSameAs(thing.label),
+      );
+      // A thing listed again once bought is on the list twice: the line the
+      // command makes sense for is the one meant. Something the list does
+      // not have is nothing to act on.
+      final match =
+          lines
+              .where((item) => _meantFor(command.intent, item.status))
+              .firstOrNull ??
+          lines.firstOrNull;
       if (match == null) continue;
       list = switch (command.intent) {
         SpokenIntent.remove => list.remove(match.id),
@@ -50,4 +57,12 @@ class ObeySpokenCommand {
     }
     await _lists.save(list);
   }
+
+  /// Whether a line in [status] is one [intent] makes sense for: unticking
+  /// is for what is no longer to find, the rest for what still is.
+  static bool _meantFor(SpokenIntent intent, ItemStatus status) =>
+      switch (intent) {
+        SpokenIntent.reconsider => status != ItemStatus.pending,
+        _ => status == ItemStatus.pending,
+      };
 }
