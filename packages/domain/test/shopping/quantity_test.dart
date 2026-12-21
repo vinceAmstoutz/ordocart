@@ -22,6 +22,30 @@ void main() {
       );
     });
 
+    test('rejects an endless amount', () {
+      expect(
+        () => Quantity(double.infinity, MeasurementUnit.piece),
+        throwsA(isA<UnmeasurableQuantity>()),
+      );
+    });
+
+    test('rejects an amount that is not a number', () {
+      expect(
+        () => Quantity(double.nan, MeasurementUnit.piece),
+        throwsA(isA<UnmeasurableQuantity>()),
+      );
+    });
+
+    test('refuses a sum too large to measure', () {
+      expect(
+        () => Quantity(
+          double.maxFinite,
+          MeasurementUnit.piece,
+        ).plus(Quantity(double.maxFinite, MeasurementUnit.piece)),
+        throwsA(isA<UnmeasurableQuantity>()),
+      );
+    });
+
     test('adds another amount measured in the same unit', () {
       final total = Quantity(
         2,

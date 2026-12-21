@@ -28,5 +28,14 @@ void main() {
 
       expect(await settings.chosen(), isNull);
     });
+
+    test('follows the device when the language kept is one it does not '
+        'know', () async {
+      await database.customStatement(
+        "INSERT INTO preferences VALUES ('language', 'klingon')",
+      );
+
+      expect(await settings.chosen(), isNull);
+    });
   });
 }

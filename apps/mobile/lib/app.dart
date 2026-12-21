@@ -18,7 +18,7 @@ import 'package:ordocart/trip/trip_page.dart';
 import 'package:ordocart/trip/what_is_left.dart';
 
 /// The application: state machines provided above a localised material app.
-class ShoppingApp extends StatelessWidget {
+class ShoppingApp extends StatefulWidget {
   /// Creates the app over [root], on a device set to [deviceLocale].
   const new({required this.root, required this.deviceLocale, super.key});
 
@@ -29,26 +29,52 @@ class ShoppingApp extends StatelessWidget {
   final Locale deviceLocale;
 
   @override
+  State<ShoppingApp> createState() => _ShoppingAppState();
+}
+
+class _ShoppingAppState extends State<ShoppingApp> {
+  late final LanguageCubit _language = widget.root.language();
+  late final ShoppingTripCubit _trip = widget.root.trip();
+  late final ShopCubit _shop = widget.root.shop();
+  late final GestureCubit _gestures = widget.root.gestures();
+  late final SwipeTourCubit _tour = widget.root.swipeTour();
+  late final TransferCubit _transfer = widget.root.transfer();
+
+  /// Everything stored read once: until then the app shows it is reading.
+  late final Future<void> _started = Future.wait([
+    _language.start(
+      deviceLanguageCode: widget.deviceLocale.languageCode,
+      deviceCountryCode: widget.deviceLocale.countryCode ?? '',
+    ),
+    _trip.load(),
+    _shop.load(),
+    _gestures.load(),
+  ]);
+
+  @override
+  void dispose() {
+    for (final cubit in <BlocBase<Object?>>[
+      _language,
+      _trip,
+      _shop,
+      _gestures,
+      _tour,
+      _transfer,
+    ]) {
+      unawaited(cubit.close());
+    }
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) => MultiBlocProvider(
     providers: [
-      BlocProvider(
-        create: (_) => _started(
-          root.language(),
-          (language) => language.start(
-            deviceLanguageCode: deviceLocale.languageCode,
-            deviceCountryCode: deviceLocale.countryCode ?? '',
-          ),
-        ),
-      ),
-      BlocProvider(create: (_) => _started(root.trip(), (trip) => trip.load())),
-      BlocProvider(create: (_) => _started(root.shop(), (shop) => shop.load())),
-      BlocProvider(
-        create: (_) => _started(root.gestures(), (gestures) => gestures.load()),
-      ),
-      BlocProvider(
-        create: (_) => _started(root.swipeTour(), (tour) => tour.load()),
-      ),
-      BlocProvider(create: (_) => root.transfer()),
+      BlocProvider.value(value: _language),
+      BlocProvider.value(value: _trip),
+      BlocProvider.value(value: _shop),
+      BlocProvider.value(value: _gestures),
+      BlocProvider.value(value: _tour),
+      BlocProvider.value(value: _transfer),
     ],
     child: DeviceLocaleListener(
       child: BlocBuilder<LanguageCubit, AppLanguage?>(
@@ -70,10 +96,21 @@ class ShoppingApp extends StatelessWidget {
             GlobalCupertinoLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const DictationShortcut(
-            child: SharedText(
-              child: WhatIsLeft(child: HomeScreenSync(child: TripPage())),
-            ),
+          home: FutureBuilder<void>(
+            future: _started,
+            builder: (context, started) => switch (started.connectionState) {
+              ConnectionState.done when started.hasError => const _Unreadable(),
+              ConnectionState.done => const _SwipeTourOffered(
+                child: DictationShortcut(
+                  child: SharedText(
+                    child: WhatIsLeft(child: HomeScreenSync(child: TripPage())),
+                  ),
+                ),
+              ),
+              _ => const Scaffold(
+                body: Center(child: CircularProgressIndicator()),
+              ),
+            },
           ),
         ),
       ),
@@ -81,9 +118,55 @@ class ShoppingApp extends StatelessWidget {
   );
 }
 
-/// Hands [cubit] to the tree at once and lets [start] read its state in the
-/// background: the first frame shows the loading state instead of waiting.
-T _started<T>(T cubit, Future<void> Function(T cubit) start) {
-  unawaited(start(cubit));
-  return cubit;
+/// Finds out whether the tour of the swipes is still to show once the trip
+/// page is there to show it: the page offers it on a change of that answer.
+class _SwipeTourOffered extends StatefulWidget {
+  const new({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_SwipeTourOffered> createState() => _SwipeTourOfferedState();
+}
+
+class _SwipeTourOfferedState extends State<_SwipeTourOffered> {
+  @override
+  void initState() {
+    super.initState();
+    unawaited(context.read<SwipeTourCubit>().load());
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+/// Shown instead of the lists when the store cannot be read, rather than an
+/// empty list that would look as if everything were gone.
+class _Unreadable extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    return Scaffold(
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(40),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 16,
+            children: [
+              const Icon(Icons.error_outline, size: 48),
+              Text(
+                strings.storeUnreadable,
+                style: TextTheme.of(context).titleLarge,
+                textAlign: TextAlign.center,
+              ),
+              Text(strings.storeUnreadableHint, textAlign: TextAlign.center),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

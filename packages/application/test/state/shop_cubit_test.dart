@@ -237,5 +237,45 @@ void main() {
         ),
       ],
     );
+
+    test('puts back an aisle the shopper took off, where it was', () async {
+      final cubit = shops();
+      addTearDown(cubit.close);
+      await cubit.create(SectionName('Lidl'));
+      final before = cubit.state.active!.sections;
+      final dairy = before.firstWhere(
+        (section) => section.seededFrom == SeededSection.dairy,
+      );
+      final removal = await cubit.removeAisle(dairy.id);
+
+      await cubit.putAisleBack(removal);
+
+      expect(
+        cubit.state.active!.sections.map((section) => section.id),
+        before.map((section) => section.id),
+      );
+    });
+
+    test('brings back a usual aisle once when tapped twice', () async {
+      final cubit = shops();
+      addTearDown(cubit.close);
+      await cubit.create(SectionName('Lidl'));
+      final pets = cubit.state.active!.sections.firstWhere(
+        (section) => section.seededFrom == SeededSection.pets,
+      );
+      await cubit.removeAisle(pets.id);
+
+      await (
+        cubit.restoreAisle(SeededSection.pets),
+        cubit.restoreAisle(SeededSection.pets),
+      ).wait;
+
+      expect(
+        cubit.state.active!.sections.where(
+          (section) => section.seededFrom == SeededSection.pets,
+        ),
+        hasLength(1),
+      );
+    });
   });
 }

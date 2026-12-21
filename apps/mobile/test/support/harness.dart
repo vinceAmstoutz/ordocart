@@ -15,9 +15,13 @@ import 'recorded_speaker.dart';
 import 'scripted_speech.dart';
 import 'stopped_clock.dart';
 
-/// Starts the whole app over an in-memory store and a scripted microphone.
+/// Starts the whole app over an in-memory store, or [database], and a
+/// scripted microphone; unless [settle] is false, waits for it to show what
+/// it read.
 Future<CompositionRoot> pumpShoppingApp(
   WidgetTester tester, {
+  AppDatabase? database,
+  bool settle = true,
   ScriptedSpeech? speech,
   RecordedShortcuts? shortcuts,
   RecordedSharing? sharing,
@@ -31,7 +35,7 @@ Future<CompositionRoot> pumpShoppingApp(
   bool firstStart = false,
 }) async {
   final root = CompositionRoot(
-    database: AppDatabase.inMemory(),
+    database: database ?? AppDatabase.inMemory(),
     speech: speech ?? ScriptedSpeech(),
     shortcuts: shortcuts ?? RecordedShortcuts(),
     sharing: sharing ?? RecordedSharing(),
@@ -45,8 +49,16 @@ Future<CompositionRoot> pumpShoppingApp(
   addTearDown(root.dispose);
   // Past the first start, the tour of the swipes was already seen.
   if (!firstStart) await root.gestureSettings.sawSwipeTour();
+  // The phone itself speaks the device language, as a real phone does: a
+  // test binding left in US English would hide what only shows there.
+  final platform = tester.platformDispatcher
+    ..localeTestValue = deviceLocale
+    ..localesTestValue = [deviceLocale];
   await tester.pumpWidget(ShoppingApp(root: root, deviceLocale: deviceLocale));
-  await tester.pumpAndSettle();
+  if (settle) await tester.pumpAndSettle();
+  // Put back while the store is still open: the app hears the change.
+  addTearDown(platform.clearLocalesTestValue);
+  addTearDown(platform.clearLocaleTestValue);
   return root;
 }
 
@@ -98,6 +110,15 @@ Future<void> moveAisle(
   );
   await tester.pumpAndSettle();
 }
+
+/// Takes the aisle [name] off the shop map.
+Future<void> removeAisle(WidgetTester tester, String name) =>
+    tester.tapAndSettle(
+      find.descendant(
+        of: find.widgetWithText(ListTile, name),
+        matching: find.byTooltip('Remove aisle'),
+      ),
+    );
 
 /// Scrolls the shop map down to its last aisle and the missing ones.
 Future<void> scrollToLastAisle(WidgetTester tester) async {

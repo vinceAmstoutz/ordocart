@@ -2,6 +2,7 @@ import 'package:application/application.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ordocart/attempt.dart';
 import 'package:ordocart/l10n/generated/app_localizations.dart';
 import 'package:ordocart/layout.dart';
 import 'package:ordocart/shop/name_prompt.dart';
@@ -18,6 +19,7 @@ class AisleList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
+    final numberWidth = MediaQuery.textScalerOf(context).scale(20);
     return ReorderableListView(
       buildDefaultDragHandles: false,
       padding: clearOfFloatingButton,
@@ -39,16 +41,20 @@ class AisleList extends StatelessWidget {
                     visualDensity: VisualDensity.compact,
                     avatar: const Icon(Icons.add),
                     label: Text(strings.seededTitle(seed)),
-                    onPressed: () =>
-                        context.read<ShopCubit>().restoreAisle(seed),
+                    onPressed: () => attempt(
+                      context,
+                      () => context.read<ShopCubit>().restoreAisle(seed),
+                    ),
                   ),
               ],
             ),
           ),
         ],
       ),
-      onReorderItem: (from, to) =>
-          context.read<ShopCubit>().move(shop.sections[from].id, to: to),
+      onReorderItem: (from, to) => attempt(
+        context,
+        () => context.read<ShopCubit>().move(shop.sections[from].id, to: to),
+      ),
       children: [
         for (final (index, section) in shop.sections.indexed)
           ReorderableDelayedDragStartListener(
@@ -64,9 +70,15 @@ class AisleList extends StatelessWidget {
                   spacing: 12,
                   children: [
                     const Icon(Icons.drag_handle),
-                    SizedBox(
-                      width: 20,
-                      child: Text('${index + 1}', textAlign: TextAlign.end),
+                    // Room for two digits at any font size, and more when
+                    // needed rather than a number broken over two lines.
+                    ConstrainedBox(
+                      constraints: BoxConstraints(minWidth: numberWidth),
+                      child: Text(
+                        '${index + 1}',
+                        textAlign: TextAlign.end,
+                        softWrap: false,
+                      ),
                     ),
                   ],
                 ),
@@ -75,8 +87,7 @@ class AisleList extends StatelessWidget {
               trailing: IconButton(
                 tooltip: strings.removeAisle,
                 icon: const Icon(Icons.delete_outline),
-                onPressed: () =>
-                    context.read<ShopCubit>().removeAisle(section.id),
+                onPressed: () => _removeAisle(context, section),
               ),
             ),
           ),
@@ -90,7 +101,31 @@ class AisleList extends StatelessWidget {
     return SeededSection.values.where((seed) => !present.contains(seed));
   }
 
-  Future<void> _addAisle(BuildContext context) async {
+  /// Takes [section] off the shop at once, offering to put it back: what the
+  /// shop remembers finding there is not found there while it is gone, and
+  /// a tap made by mistake should not cost it.
+  Future<void> _removeAisle(BuildContext context, StoreSection section) =>
+      attempt(context, () async {
+        final shop = context.read<ShopCubit>();
+        final strings = AppLocalizations.of(context);
+        final messenger = ScaffoldMessenger.of(context);
+        final removal = await shop.removeAisle(section.id);
+        messenger
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(strings.aisleRemoved),
+              // Goes away on its own, as Android's offers to undo do.
+              persist: false,
+              action: SnackBarAction(
+                label: strings.undo,
+                onPressed: () => shop.putAisleBack(removal),
+              ),
+            ),
+          );
+      });
+
+  Future<void> _addAisle(BuildContext context) => attempt(context, () async {
     final shop = context.read<ShopCubit>();
     final strings = AppLocalizations.of(context);
     final name = await NamePrompt.ask(
@@ -111,5 +146,5 @@ class AisleList extends StatelessWidget {
     } else {
       await shop.addAisle(name);
     }
-  }
+  });
 }

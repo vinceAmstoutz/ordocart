@@ -9,19 +9,38 @@ on:
 permissions: {}
 
 jobs:
+  # Only the owner's own /bot command, typed as a new comment on a thread the
+  # owner or the bot opened, reaches the bot: a thread a stranger opened, a
+  # quoted or edited command, or a mere mention does not. The bot is handed
+  # the comment's id and nothing else to read.
   mention:
-    name: Hand the mention to the bot
-    if: github.event.comment.user.login == github.repository_owner && (github.event_name == 'issue_comment' || github.event.pull_request.head.repo.full_name == github.repository) && (contains(github.event.comment.body, '/bot') || contains(github.event.comment.body, '@vinceamstoutz-github-ai-bot'))
+    name: Hand the command to the bot
+    if: >-
+      github.event.action == 'created' &&
+      github.event.comment.user.login == github.repository_owner &&
+      contains(github.event.comment.body, '/bot') &&
+      (
+        (github.event_name == 'issue_comment' &&
+          (github.event.issue.user.login == github.repository_owner ||
+            github.event.issue.user.login == 'vinceamstoutz-github-ai-bot[bot]')) ||
+        (github.event_name == 'pull_request_review_comment' &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          (github.event.pull_request.user.login == github.repository_owner ||
+            github.event.pull_request.user.login == 'vinceamstoutz-github-ai-bot[bot]'))
+      )
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
     steps:
-      - name: Keep only a /bot command or a mention of the bot
+      # A command is a line of its own that starts with /bot. A quoted line
+      # starts with ">", and lines inside a fenced code block are skipped.
+      - name: Keep only a /bot command at the start of a line
         id: request
         env:
           BODY: ${{ github.event.comment.body }}
         run: |
-          if printf '%s\n' "$BODY" | LC_ALL=C.UTF-8 grep -Pq '(^|[\s\p{Cf}])/bot(\s|$)' || printf '%s\n' "$BODY" | grep -Fiq '@vinceamstoutz-github-ai-bot'; then
+          lines="$(awk '/^[[:space:]]*(```|~~~)/ { fenced = !fenced; next } !fenced' <<< "$BODY")"
+          if LC_ALL=C.UTF-8 grep -Pq '^[\s\p{Cf}]*/bot(\s|$)' <<< "$lines"; then
             echo "asked=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Start the bot's mentions workflow for this comment
@@ -47,7 +66,7 @@ jobs:
         env:
           BODY: ${{ github.event.comment.body }}
         run: |
-          if printf '%s\n' "$BODY" | LC_ALL=C.UTF-8 grep -Pq '(^|[\s\p{Cf}])/bot(\s|$)' || printf '%s\n' "$BODY" | grep -Fiq '@vinceamstoutz-github-ai-bot'; then
+          if LC_ALL=C.UTF-8 grep -Pq '(^|[\s\p{Cf}])/bot(\s|$)' <<< "$BODY" || grep -Fiq '@vinceamstoutz-github-ai-bot' <<< "$BODY"; then
             echo "asked=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Delete the comment

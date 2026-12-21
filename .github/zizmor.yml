@@ -4,8 +4,7 @@ rules:
       # Listens to issue_comment so the owner's /bot mentions reach the bot at
       # once. It runs no code from the comment and only hands its id over.
       - bot-mention.yaml
-  dependabot-cooldown:
-    ignore:
-      # The dependency freshness gate fails as soon as a release is out, so a
-      # cooldown would leave every pull request red until it ends.
-      - dependabot.yml
+  self-repository:
+    # The local toolchain action is referenced as ./.github/actions/..., the
+    # form every reviewer and linter knows, rather than the newer $/ form.
+    disable: true

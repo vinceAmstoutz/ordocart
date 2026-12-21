@@ -1,12 +1,12 @@
 # Política de privacidad de OrdoCart
 
-Fecha de entrada en vigor: 19 de diciembre de 2026
+Fecha de entrada en vigor: 21 de diciembre de 2026
 
 OrdoCart es una aplicación de listas de la compra para Android. Esta
 política explica qué ocurre con tu información cuando la usas. En resumen:
 OrdoCart no recopila nada y tus listas se quedan en tu dispositivo, salvo la
 copia de seguridad que Android hace en tu propia cuenta de Google si la
-activas.
+activas y los archivos que exportas tú mismo.
 
 ## Qué guarda OrdoCart
 
@@ -34,16 +34,37 @@ para borrarla, elimina la copia de seguridad de tu cuenta de Google.
 ## Micrófono y reconocimiento de voz
 
 Cuando tocas el micrófono, OrdoCart solicita permiso para usar el micrófono y
-el reconocimiento de voz, y utiliza el servicio de reconocimiento de voz de tu
-dispositivo (proporcionado por Google o el fabricante de tu dispositivo) para convertir lo que dices en texto. Según tu
-dispositivo y tu configuración, ese servicio puede procesar tu voz en el
-dispositivo o enviarla a los servidores de su proveedor. Ese tratamiento se
-rige por la política de privacidad del proveedor.
+utiliza el servicio de reconocimiento de voz de tu dispositivo (proporcionado
+por Google o el fabricante de tu dispositivo) para convertir lo que dices en
+texto. OrdoCart pide a ese servicio que reconozca tu voz en el dispositivo; si
+tu dispositivo no lo ofrece, el servicio puede enviarla a los servidores de su
+proveedor. Ese tratamiento se rige por la política de privacidad del
+proveedor.
 
 OrdoCart solo recibe el texto resultante, lo usa para añadir artículos o crear
 una lista, y no graba, guarda ni comparte tu voz. El micrófono solo se usa
 mientras dictas. Puedes retirar el permiso en cualquier momento en los ajustes
 de tu dispositivo; el resto de la aplicación sigue funcionando.
+
+## Lectura de la lista en voz alta
+
+Cuando pides a OrdoCart que lea lo que queda por encontrar, entrega ese texto
+al servicio de texto a voz de tu dispositivo (proporcionado por Google o el
+fabricante de tu dispositivo), que lo pronuncia. Según tu dispositivo y tu
+configuración, ese servicio puede convertir el texto en voz en el dispositivo o
+enviarlo a los servidores de su proveedor. Ese tratamiento se rige por la
+política de privacidad del proveedor. OrdoCart no envía ese texto a ningún
+otro sitio.
+
+## Exportar e importar
+
+Cuando exportas, OrdoCart escribe tus listas, artículos, tiendas y pasillos en
+un archivo, `ordocart.json`, en el lugar que elijas en el diálogo de archivos de
+tu dispositivo: una carpeta del dispositivo o un almacenamiento en la nube. El
+archivo no está cifrado: cualquier persona, y cualquier aplicación, que pueda
+abrir el lugar elegido puede leerlo, y un almacenamiento en la nube lo guarda
+según las condiciones de su proveedor. OrdoCart solo lee un archivo así cuando
+lo importas tú. Borra el archivo cuando ya no lo necesites.
 
 ## Compartir datos
 

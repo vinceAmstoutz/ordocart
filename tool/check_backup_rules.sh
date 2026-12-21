@@ -27,12 +27,20 @@ rules_named_by() {
   echo "$SOURCE/res/xml/$name.xml"
 }
 
-# Succeeds when the given part of a rules file includes the database folder.
+# Succeeds when the given part of a rules file includes the database folder and
+# excludes nothing in it: an exclude wins over an include.
 holds_database() {
-  local rules="$1" part="$2"
-  sed -n "/<$part/,/<\/$part>/p" "$rules" \
-    | grep '<include' | grep 'domain="root"' | grep -q 'path="app_flutter/"'
+  local rules="$1" part="$2" body
+  body="$(sed -n "/<$part/,/<\/$part>/p" "$rules")"
+  grep '<include' <<<"$body" | grep 'domain="root"' | grep 'path="app_flutter/"' >/dev/null \
+    || return 1
+  ! grep '<exclude' <<<"$body" | grep 'domain="root"' | grep 'path="app_flutter' >/dev/null
 }
+
+if ! grep -q 'android:allowBackup="true"' "$MANIFEST"; then
+  echo "$MANIFEST turns the backup off (android:allowBackup is not \"true\")." >&2
+  exit 1
+fi
 
 cloud="$(rules_named_by dataExtractionRules)"
 if ! holds_database "$cloud" cloud-backup; then
@@ -47,6 +55,13 @@ fi
 legacy="$(rules_named_by fullBackupContent)"
 if ! holds_database "$legacy" full-backup-content; then
   echo "$legacy leaves the database (app_flutter/) out of the Android 11 and older backup." >&2
+  exit 1
+fi
+# Android 9 to 11 skip an include so flagged when the device cannot encrypt the
+# backup end to end (no screen lock), as disableIfNoEncryptionCapabilities does
+# from Android 12.
+if grep '<include' "$legacy" | grep -v 'requireFlags="clientSideEncryption"' >/dev/null; then
+  echo "$legacy lets the Android 9 to 11 backup leave the device without end-to-end encryption." >&2
   exit 1
 fi
 

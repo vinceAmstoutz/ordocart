@@ -14,6 +14,7 @@ import 'package:application/src/ports/store_layout_repository.dart';
 import 'package:application/src/ports/text_sharing.dart';
 import 'package:application/src/state/serial_queue.dart';
 import 'package:application/src/state/trip_state.dart';
+import 'package:application/src/usecases/add_shared_text.dart';
 import 'package:application/src/usecases/add_spoken_items.dart';
 import 'package:application/src/usecases/close_trip.dart';
 import 'package:application/src/usecases/correct_item.dart';
@@ -35,6 +36,7 @@ import 'package:application/src/usecases/rename_list.dart';
 import 'package:application/src/usecases/reopen_trip.dart';
 import 'package:application/src/usecases/shop_again.dart';
 import 'package:application/src/usecases/suggest_items.dart';
+import 'package:application/src/usecases/take_back_share.dart';
 import 'package:application/src/usecases/walk_the_list.dart';
 import 'package:bloc/bloc.dart';
 import 'package:domain/domain.dart';
@@ -98,10 +100,13 @@ final class ShoppingTripCubit extends Cubit<TripState> {
        _putBack = PutItemBack(lists: lists),
        _reopen = ReopenTrip(lists: lists),
        _suggest = SuggestItems(lists: lists),
+       _takeBackShare = TakeBackShare(lists: lists),
        _past = PastLists(lists: lists),
        _shopAgain = ShopAgain(
          lists: lists,
          layouts: layouts,
+         memory: memory,
+         catalogue: catalogue,
          clock: clock,
          ids: ids,
        ),
@@ -114,20 +119,23 @@ final class ShoppingTripCubit extends Cubit<TripState> {
          clock: clock,
          ids: ids,
        ),
-       _obey = ObeySpokenCommand(
+       _add = AddSpokenItems(
          lists: lists,
          layouts: layouts,
+         memory: memory,
+         clock: clock,
+         ids: ids,
          catalogue: catalogue,
-         add: AddSpokenItems(
-           lists: lists,
-           layouts: layouts,
-           memory: memory,
-           clock: clock,
-           ids: ids,
-           catalogue: catalogue,
-         ),
        ),
-       super(const TripState.loading());
+       super(const TripState.loading()) {
+    _addSharedText = AddSharedText(lists: lists, layouts: layouts, add: _add);
+    _obey = ObeySpokenCommand(
+      lists: lists,
+      layouts: layouts,
+      catalogue: catalogue,
+      add: _add,
+    );
+  }
 
   final SerialQueue _serial = SerialQueue();
   final ShoppingListRepository _lists;
@@ -158,7 +166,9 @@ final class ShoppingTripCubit extends Cubit<TripState> {
 
   final WalkTheList _walk;
   final OpenList _openList;
-  final ObeySpokenCommand _obey;
+  final AddSpokenItems _add;
+  late final ObeySpokenCommand _obey;
+  late final AddSharedText _addSharedText;
   final PickUpItem _pickUp;
   final CorrectItem _correct;
   final RenameList _rename;
@@ -171,6 +181,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   final PutItemBack _putBack;
   final ReopenTrip _reopen;
   final SuggestItems _suggest;
+  final TakeBackShare _takeBackShare;
   final PastLists _past;
   final ShopAgain _shopAgain;
   final ReconsiderItem _reconsider;
@@ -182,7 +193,10 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   /// Reads the list being shopped.
   Future<void> load() => _load();
 
-  Future<void> _load({bool heardNothing = false}) async {
+  Future<void> _load({
+    bool heardNothing = false,
+    MicrophoneTrouble? microphoneTrouble,
+  }) async {
     final shop = await _layouts.findActive();
     final list = await _lists.openFor(shop?.id);
     emit(
@@ -193,6 +207,7 @@ final class ShoppingTripCubit extends Cubit<TripState> {
         // A change made while the shopper talks leaves the microphone on.
         isListening: _microphoneOn,
         heardNothing: heardNothing,
+        microphoneTrouble: microphoneTrouble,
       ),
     );
   }
@@ -209,15 +224,23 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   Future<void> listen(SpokenLocale locale) async {
     _microphoneOn = true;
     emit(state.listening());
-    final String? heard;
+    String? heard;
+    MicrophoneTrouble? trouble;
     try {
-      heard = await _hear(locale);
+      heard = await _speech.listen(locale);
+    } on MicrophoneUnavailable catch (unavailable) {
+      trouble = unavailable.trouble;
+    } on Exception {
+      // A failure must not leave the button stuck listening.
+      trouble = MicrophoneTrouble.failed;
     } finally {
       _microphoneOn = false;
     }
     try {
       // A recogniser may write down silence as blanks: nothing was heard.
-      await (heard == null || heard.trim().isEmpty
+      await (trouble != null
+          ? _load(microphoneTrouble: trouble)
+          : heard == null || heard.trim().isEmpty
           ? _load(heardNothing: true)
           : _answerOrType(heard, locale));
     } finally {
@@ -235,21 +258,26 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     await load();
   });
 
-  /// Does what the shopper typed or said in [locale]: puts it on the list,
-  /// opening one when none is being shopped, or removes or ticks off what
-  /// they name after "remove" or "got".
-  Future<void> type(String text, SpokenLocale locale) => _serial.run(() async {
-    await _obey(Utterance(text: text, language: locale.language));
+  /// Does what the shopper typed in [locale]: puts it on the list, opening
+  /// one when none is being shopped, or removes or ticks off what they name
+  /// after "remove" or "got". Typing, the shopper separates the things they
+  /// list themselves, so "rice cakes" stays one item.
+  Future<void> type(String text, SpokenLocale locale) =>
+      _do(Utterance(text: text, language: locale.language, typed: true));
+
+  /// Does what the shopper typed or said.
+  Future<void> _do(Utterance utterance) => _serial.run(() async {
+    await _obey(utterance);
     await load();
   });
 
   /// Answers aloud what the shopper [heard] asks, "What's left?", so they
-  /// can keep their eyes on the shelves; anything else is done as typed.
+  /// can keep their eyes on the shelves; anything else is done as said.
   /// Only a spoken question is answered: typed, it is listed as written.
   Future<void> _answerOrType(String heard, SpokenLocale locale) {
     final said = Utterance(text: heard, language: locale.language);
     if (SpokenCommand.of(said).intent != SpokenIntent.readOut) {
-      return type(heard, locale);
+      return _do(said);
     }
     return _serial.run(() async {
       final answer = whatIsLeft;
@@ -290,12 +318,30 @@ final class ShoppingTripCubit extends Cubit<TripState> {
 
   /// Puts on the list, in [locale], what other apps share as text, one
   /// thing per line, once [ready] settled what it needs, such as the shop a
-  /// new list is for.
+  /// new list is for, and hands what changed to [onAdded], for
+  /// [takeBackShare] to undo it.
   void acceptShares(
     SpokenLocale locale, {
     required Future<bool> Function() ready,
+    void Function(SharedAddition addition)? onAdded,
   }) => _shares.listen((text) async {
-    if (await ready()) await type(SharedList.of(text).typed, locale);
+    if (!await ready()) return;
+    final addition = await _addShared(text, locale);
+    if (addition != null) onAdded?.call(addition);
+  });
+
+  /// Puts on the list what [text] names, read in [locale].
+  Future<SharedAddition?> _addShared(String text, SpokenLocale locale) =>
+      _serial.run(() async {
+        final addition = await _addSharedText(text, locale.language);
+        await load();
+        return addition;
+      });
+
+  /// Undoes [addition]: the list is as it was before the share.
+  Future<void> takeBackShare(SharedAddition addition) => _serial.run(() async {
+    await _takeBackShare(addition);
+    await load();
   });
 
   /// Shows [list], what is left to find, on the home screen widget.
@@ -307,23 +353,16 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   /// Stops the microphone: what was heard so far is listed.
   Future<void> stopListening() => _speech.stop();
 
-  /// What the microphone heard, or nothing when it failed: a failure must
-  /// not leave the button stuck listening.
-  Future<String?> _hear(SpokenLocale locale) async {
-    try {
-      return await _speech.listen(locale);
-    } on Exception {
-      return null;
-    }
-  }
-
   /// Corrects [itemId] to what the shopper typed in [locale].
   Future<void> correct(
     Id<ShoppingItem> itemId,
     String text,
     SpokenLocale locale,
   ) => _serial.run(() async {
-    await _correct(itemId, Utterance(text: text, language: locale.language));
+    await _correct(
+      itemId,
+      Utterance(text: text, language: locale.language, typed: true),
+    );
     await load();
   });
 
@@ -404,11 +443,19 @@ final class ShoppingTripCubit extends Cubit<TripState> {
 
   /// Ends the trip: the list is closed and whatever the shop lacked is
   /// carried to a new one. Returns what was done, for [reopen] to undo it.
-  Future<FinishedTrip> finish() => _serial.run(() async {
-    final trip = await _closeTrip();
-    await load();
-    return trip;
-  });
+  ///
+  /// Asked again before it is done, as by a second tap, it is not done
+  /// twice: that would finish the list the leftovers were just carried to.
+  Future<FinishedTrip> finish() => _finishing ??= _serial
+      .run(() async {
+        final trip = await _closeTrip();
+        await load();
+        return trip;
+      })
+      .whenComplete(() => _finishing = null);
+
+  /// The trip being finished, while it is.
+  Future<FinishedTrip>? _finishing;
 
   /// Undoes finishing [trip]: its list is open again, as it was.
   Future<void> reopen(FinishedTrip trip) => _serial.run(() async {
@@ -416,14 +463,33 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     await load();
   });
 
+  /// Puts the suggested [label] on the list, read in [locale], unless it is
+  /// no longer suggested: tapped twice, it is put on once.
+  Future<void> addSuggestion(ItemLabel label, SpokenLocale locale) =>
+      _serial.run(() async {
+        if (!state.suggestions.contains(label)) return;
+        await _add(Utterance(text: label.value, language: locale.language));
+        await load();
+      });
+
   /// The trips already finished, newest first.
   Future<List<ShoppingList>> pastLists() => _past();
 
-  /// Puts what the finished trip [past] held back on the list being shopped.
-  Future<void> shopAgain(ShoppingList past) => _serial.run(() async {
-    await _shopAgain(past);
-    await load();
-  });
+  /// Puts what the finished trip [past] held back on the list being shopped,
+  /// filed where the shop keeps it, reading names in [locale].
+  ///
+  /// Asked again before it is done, as by a second tap, it is not done
+  /// twice: every quantity would be doubled.
+  Future<void> shopAgain(ShoppingList past, SpokenLocale locale) =>
+      _shoppingAgain ??= _serial
+          .run(() async {
+            await _shopAgain(past, locale.language);
+            await load();
+          })
+          .whenComplete(() => _shoppingAgain = null);
+
+  /// A past list being put back on the list, while it is.
+  Future<void>? _shoppingAgain;
 
   Future<void> _act(ItemAction action, Id<ShoppingItem> itemId) =>
       _serial.run(() async {

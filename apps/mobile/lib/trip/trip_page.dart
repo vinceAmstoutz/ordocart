@@ -98,7 +98,7 @@ class TripPage extends StatelessWidget {
             preferredSize: Size.fromHeight(_headerHeight(context)),
             child: BlocBuilder<ShoppingTripCubit, TripState>(
               builder: (context, trip) => Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, _below),
                 child: Row(
                   spacing: 14,
                   // In large text the ring lines up with the list's name, as
@@ -166,6 +166,23 @@ class TripPage extends StatelessWidget {
                     ),
                   ),
             ),
+            // One that could not listen says why, and what to do about it.
+            BlocListener<ShoppingTripCubit, TripState>(
+              listenWhen: (_, trip) => trip.microphoneTrouble != null,
+              listener: (context, trip) {
+                final strings = AppLocalizations.of(context);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(switch (trip.microphoneTrouble!) {
+                      MicrophoneTrouble.denied => strings.microphoneDenied,
+                      MicrophoneTrouble.unavailable =>
+                        strings.speechUnavailable,
+                      MicrophoneTrouble.failed => strings.microphoneFailed,
+                    }),
+                  ),
+                );
+              },
+            ),
           ],
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -206,9 +223,27 @@ class TripPage extends StatelessWidget {
   }
 
   /// The ring's height at the usual font size, grown by however much
-  /// taller the list's name and shop are at the shopper's font size.
+  /// taller the list's name and shop are at the shopper's font size, and by
+  /// however much the shop switcher's tap target is taller than its name.
   static double _headerHeight(BuildContext context) =>
-      BasketProgress.size + 20 + _grown(context);
+      BasketProgress.size + 10 + _grown(context) + _switcherGain(context);
+
+  /// How much taller the shop switcher's tap target is than the shop's name
+  /// with a little room around it.
+  static double _switcherGain(BuildContext context) => math.max(
+    0,
+    kMinInteractiveDimension -
+        _lineOf(
+          context,
+          Theme.of(context).textTheme.titleSmall,
+          TextScaler.noScaling,
+        ) -
+        8,
+  );
+
+  /// The room below the shop switcher, whose tap target already leaves some
+  /// around the shop's name: 10 less than without it.
+  static const double _below = 6;
 
   /// How far the ring sits below the top of the list's name to be centred
   /// on it, or null at the usual font size, where it spans name and shop.

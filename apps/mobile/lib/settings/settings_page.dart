@@ -2,7 +2,10 @@ import 'package:application/application.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ordocart/attempt.dart';
 import 'package:ordocart/l10n/generated/app_localizations.dart';
+import 'package:ordocart/settings/licenses.dart';
+import 'package:ordocart/settings/privacy_page.dart';
 import 'package:ordocart/settings/transfer_page.dart';
 
 /// Where the shopper tunes the app.
@@ -33,8 +36,11 @@ class SettingsPage extends StatelessWidget {
       value: (language.state?.followsDevice ?? true)
           ? null
           : language.state?.locale,
-      onChanged: (chosen) =>
-          chosen == null ? language.followDevice() : language.choose(chosen),
+      onChanged: (chosen) => attempt(
+        context,
+        () =>
+            chosen == null ? language.followDevice() : language.choose(chosen),
+      ),
       items: [
         DropdownMenuItem(child: Text(strings.systemLanguage)),
         for (final MapEntry(key: value, value: name) in _endonyms.entries)
@@ -69,7 +75,7 @@ class SettingsPage extends StatelessWidget {
                 ],
                 selected: {gestures.state},
                 onSelectionChanged: (chosen) =>
-                    gestures.deleteOn(chosen.single),
+                    attempt(context, () => gestures.deleteOn(chosen.single)),
               ),
             ),
           ),
@@ -82,6 +88,26 @@ class SettingsPage extends StatelessWidget {
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const TransferPage()),
             ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.privacy_tip_outlined),
+            title: Text(strings.privacyPolicy),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const PrivacyPage()),
+            ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.description_outlined),
+            title: Text(strings.licenses),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () {
+              creditBundledWorks();
+              showLicensePage(
+                context: context,
+                applicationName: strings.appTitle,
+              );
+            },
           ),
         ],
       ),

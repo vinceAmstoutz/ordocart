@@ -102,7 +102,8 @@ final Map<String, _Scene> _scenes = {
     await hold.moveTo(bakery);
     await tester.pump(const Duration(milliseconds: 50));
     await hold.moveTo(bakery + const Offset(0, 1));
-    await tester.pump(const Duration(milliseconds: 50));
+    // Long enough for the text on the cards to have changed colour.
+    await tester.pump(const Duration(milliseconds: 300));
   },
   'trip_rename_list': (tester) async {
     await _shoppedList(tester);
@@ -145,12 +146,7 @@ final Map<String, _Scene> _scenes = {
   },
   'shop_aisles': (tester) async {
     await mapShop(tester);
-    await tester.tapAndSettle(
-      find.descendant(
-        of: find.widgetWithText(ListTile, 'Pets'),
-        matching: find.byTooltip('Remove aisle'),
-      ),
-    );
+    await removeAisle(tester, 'Pets');
   },
   'shop_add_aisle': (tester) async {
     await mapShop(tester);

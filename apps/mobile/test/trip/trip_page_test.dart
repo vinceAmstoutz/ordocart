@@ -34,7 +34,24 @@ void main() {
 
       final header = tester.widget<AppBar>(find.byType(AppBar)).bottom!;
 
-      expect(header.preferredSize.height, BasketProgress.size + 20);
+      // The ring, and the shop switcher's full tap target under the name.
+      expect(header.preferredSize.height, BasketProgress.size + 30);
+    });
+
+    testWidgets('gives the shop switcher a full tap target', (tester) async {
+      await pumpShoppingApp(tester);
+      await mapShop(tester);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      final target = tester.getSize(
+        find.descendant(
+          of: find.byType(ShopSwitcher),
+          matching: find.byType(InkWell),
+        ),
+      );
+
+      expect(target.height, greaterThanOrEqualTo(kMinInteractiveDimension));
     });
 
     testWidgets('lines the basket ring up with the list name in large text', (
@@ -97,6 +114,35 @@ void main() {
 
       expect(find.text('Milk'), findsOneWidget);
       expect(find.text('Bread'), findsOneWidget);
+    });
+
+    testWidgets("lists what the shopper types on the keyboard's Done", (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester);
+
+      await tester.tapAndSettle(find.text('Type items'));
+      await tester.enterText(find.byType(TextField), 'milk');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(TextField), findsNothing);
+      expect(find.text('Milk'), findsOneWidget);
+    });
+
+    testWidgets('lists each line of a pasted list as its own item', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester);
+
+      await tester.tapAndSettle(find.text('Type items'));
+      await tester.enterText(find.byType(TextField), '- milk\n- 2 bread\neggs');
+      await tester.pump();
+      await tester.tapAndSettle(find.text('Add'));
+
+      expect(find.widgetWithText(ListTile, 'Milk'), findsOneWidget);
+      expect(find.widgetWithText(ListTile, '2 Bread'), findsOneWidget);
+      expect(find.widgetWithText(ListTile, 'Eggs'), findsOneWidget);
     });
 
     testWidgets('lists nothing when the shopper cancels typing', (
@@ -610,12 +656,7 @@ void main() {
 
       await tester.tapAndSettle(find.byTooltip('Shop map'));
       await createShop(tester, 'Leclerc');
-      await tester.tapAndSettle(
-        find.descendant(
-          of: find.widgetWithText(ListTile, 'Dairy'),
-          matching: find.byTooltip('Remove aisle'),
-        ),
-      );
+      await removeAisle(tester, 'Dairy');
       await tester.pageBack();
       await tester.pumpAndSettle();
       await tester.tapAndSettle(find.byTooltip('Shop'));
@@ -1168,6 +1209,20 @@ void main() {
       expect(find.text('Not in the shop today'), findsNothing);
     });
 
+    testWidgets('takes back that the shop lacked an item', (tester) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      await tapMicrophone(tester);
+      await tester.tapAndSettle(find.byIcon(Icons.more_vert));
+      await tester.tapAndSettle(find.text('Not in the shop today'));
+
+      await tester.tapAndSettle(find.byIcon(Icons.more_vert));
+      expect(find.text('Not in the shop today'), findsOneWidget);
+      await tester.tapAndSettle(find.text('In the shop after all'));
+
+      expect(find.text('Not in the shop today'), findsNothing);
+      expect(find.text('Start a new list'), findsNothing);
+    });
+
     testWidgets('files an item under the aisle it is found in', (tester) async {
       final speech = ScriptedSpeech();
       await pumpShoppingApp(tester, speech: speech);
@@ -1225,12 +1280,7 @@ void main() {
       final speech = ScriptedSpeech();
       await pumpShoppingApp(tester, speech: speech);
       await mapShop(tester);
-      await tester.tapAndSettle(
-        find.descendant(
-          of: find.widgetWithText(ListTile, 'Dairy'),
-          matching: find.byTooltip('Remove aisle'),
-        ),
-      );
+      await removeAisle(tester, 'Dairy');
       await tester.pageBack();
       await tester.pumpAndSettle();
       speech.heard = 'milk';
@@ -1257,12 +1307,7 @@ void main() {
       final speech = ScriptedSpeech();
       await pumpShoppingApp(tester, speech: speech);
       await mapShop(tester);
-      await tester.tapAndSettle(
-        find.descendant(
-          of: find.widgetWithText(ListTile, 'Dairy'),
-          matching: find.byTooltip('Remove aisle'),
-        ),
-      );
+      await removeAisle(tester, 'Dairy');
       await tester.pageBack();
       await tester.pumpAndSettle();
       speech.heard = 'milk';
@@ -1298,14 +1343,35 @@ void main() {
       await tapMicrophone(tester);
 
       await tester.tapAndSettle(find.byTooltip('Shop map'));
-      await tester.tapAndSettle(
-        find.descendant(
-          of: find.widgetWithText(ListTile, 'Dairy'),
-          matching: find.byTooltip('Remove aisle'),
-        ),
-      );
+      await removeAisle(tester, 'Dairy');
       await scrollToLastAisle(tester);
       await tester.tapAndSettle(find.widgetWithText(ActionChip, 'Dairy'));
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      expect(
+        find.descendant(
+          of: find.widgetWithText(Card, 'Dairy'),
+          matching: find.text('Milk'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('files again what was listed once its removal is undone', (
+      tester,
+    ) async {
+      final speech = ScriptedSpeech();
+      await pumpShoppingApp(tester, speech: speech);
+      await mapShop(tester);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      speech.heard = 'milk';
+      await tapMicrophone(tester);
+
+      await tester.tapAndSettle(find.byTooltip('Shop map'));
+      await removeAisle(tester, 'Dairy');
+      await tester.tapAndSettle(find.text('Undo'));
       await tester.pageBack();
       await tester.pumpAndSettle();
 
@@ -1331,7 +1397,7 @@ void main() {
       }
       await tester.tapAndSettle(find.byType(BackButton));
       await tester.tapAndSettle(find.text('Saisir des articles'));
-      await tester.enterText(find.byType(TextField), 'tomates pommes de terre');
+      await tester.enterText(find.byType(TextField), 'tomates,pommes de terre');
       await tester.pump();
       await tester.tapAndSettle(find.text('Ajouter'));
 

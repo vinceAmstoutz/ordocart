@@ -71,6 +71,28 @@
   "@heardNothing": {
     "description": "Shown when the microphone ended without hearing anything to list."
   },
+  "sharedAdded": "{count, plural, =1{Added 1 item from a share} other{Added {count} items from a share}}",
+  "@sharedAdded": {
+    "description": "Shown after what another app shared is put on the list, with a way to undo it.",
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "microphoneDenied": "The microphone is not allowed. Allow it in Settings > Apps > OrdoCart > Permissions.",
+  "@microphoneDenied": {
+    "description": "Shown when the shopper has not let the app use the microphone; says where to allow it."
+  },
+  "speechUnavailable": "This phone cannot recognise speech in this language by itself. Add the language in the phone's voice settings, or type the items.",
+  "@speechUnavailable": {
+    "description": "Shown when the phone cannot recognise speech in the app's language on the phone itself."
+  },
+  "microphoneFailed": "The microphone did not work. Tap it and try again.",
+  "@microphoneFailed": {
+    "description": "Shown when the microphone failed for another reason than hearing nothing."
+  },
   "finishTripQuestion": "Finish shopping?",
   "@finishTripQuestion": {
     "description": "Asks the shopper to confirm ending the trip."
@@ -114,6 +136,10 @@
   "pickUp": "In the basket",
   "reconsider": "Back to the list",
   "notStocked": "Not in the shop today",
+  "inShopAfterAll": "In the shop after all",
+  "@inShopAfterAll": {
+    "description": "Takes back that the shop lacked an item: it is to find again."
+  },
   "remove": "Delete",
   "fileUnder": "Aisle",
   "unfiled": "Not sorted yet",
@@ -217,6 +243,10 @@
     }
   },
   "notAnExport": "This file was not saved by OrdoCart",
+  "tooLargeExport": "This file is too large to be an OrdoCart export",
+  "@tooLargeExport": {
+    "description": "Shown when the file picked to import is far larger than any the app saves."
+  },
   "stillToFind": "Still to find: {items}.",
   "@stillToFind": {
     "description": "Read aloud: the items still to find, joined by commas.",
@@ -255,5 +285,39 @@
       }
     }
   },
-  "widgetEmptyHint": "Tap the microphone to add something"
+  "widgetEmptyHint": "Tap the microphone to add something",
+  "privacyPolicy": "Privacy policy",
+  "licenses": "Licenses",
+  "aisleRemoved": "Aisle removed",
+  "@aisleRemoved": {
+    "description": "Shown after an aisle is taken off the shop, with a way to undo it."
+  },
+  "exported": "Lists and shops exported",
+  "@exported": {
+    "description": "Shown once the lists and shops are saved to the file the shopper picked."
+  },
+  "exportFailed": "The lists and shops could not be exported",
+  "@exportFailed": {
+    "description": "Shown when saving the lists and shops to a file fails."
+  },
+  "importFailed": "This file could not be imported",
+  "@importFailed": {
+    "description": "Shown when adding the lists and shops of a file fails; nothing of it was added."
+  },
+  "newerExport": "A newer OrdoCart saved this file: update the app to import it",
+  "@newerExport": {
+    "description": "Shown when the file picked was saved by a newer version of the app."
+  },
+  "storeUnreadable": "Your lists could not be opened",
+  "@storeUnreadable": {
+    "description": "Title shown instead of the lists when the phone cannot read where they are stored."
+  },
+  "storeUnreadableHint": "Close OrdoCart and open it again. If this keeps happening, please report it.",
+  "@storeUnreadableHint": {
+    "description": "What to do when the lists could not be opened."
+  },
+  "changeNotSaved": "This change could not be saved",
+  "@changeNotSaved": {
+    "description": "Shown when something the shopper changed could not be stored on the phone."
+  }
 }

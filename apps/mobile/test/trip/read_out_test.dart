@@ -23,6 +23,19 @@ void main() {
       expect(find.byType(Checkbox), findsOneWidget);
     });
 
+    testWidgets('shows what is left too, for a phone without a voice', (
+      tester,
+    ) async {
+      final speech = ScriptedSpeech()..heard = 'milk';
+      await pumpShoppingApp(tester, speech: speech);
+      await tapMicrophone(tester);
+
+      speech.heard = "What's left?";
+      await tapMicrophone(tester);
+
+      expect(find.text('Still to find: Milk.'), findsOneWidget);
+    });
+
     testWidgets('leaves out what is already in the basket', (tester) async {
       final speech = ScriptedSpeech()..heard = 'milk and bread';
       final speaker = RecordedSpeaker();

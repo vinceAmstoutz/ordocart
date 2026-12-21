@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:infrastructure/infrastructure.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/harness.dart';
@@ -69,6 +70,20 @@ void main() {
       expect(find.text(mappedShop), findsOneWidget);
     });
 
+    testWidgets('shows a long shop name whole beside the shop switch', (
+      tester,
+    ) async {
+      const name = 'Hypermarché du centre commercial de la Part-Dieu';
+      await pumpShoppingApp(tester);
+      await tester.tapAndSettle(find.byTooltip('Shop map'));
+
+      await createShop(tester, name);
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Shop'), findsOneWidget);
+      expect(find.text(name), findsOneWidget);
+    });
+
     testWidgets('numbers each aisle in the order it is walked', (tester) async {
       await pumpShoppingApp(tester);
       await mapShop(tester);
@@ -79,6 +94,23 @@ void main() {
           matching: find.text('2'),
         ),
         findsOneWidget,
+      );
+    });
+
+    testWidgets('keeps a two-digit aisle number on one line in large text', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester);
+      await mapShop(tester);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(find.text('10'), 200);
+
+      expect(
+        tester.getSize(find.text('10')).height,
+        tester.getSize(find.text('9')).height,
       );
     });
 
@@ -124,6 +156,56 @@ void main() {
       );
     });
 
+    testWidgets('says when a change to the shops cannot be saved', (
+      tester,
+    ) async {
+      final database = AppDatabase.inMemory();
+      await pumpShoppingApp(tester, database: database);
+      await tester.tapAndSettle(find.byTooltip('Shop map'));
+      await tester.runAsync(
+        () => database.customStatement('DROP TABLE store_sections'),
+      );
+
+      await createShop(tester, mappedShop);
+
+      expect(find.text('This change could not be saved'), findsOneWidget);
+    });
+
+    testWidgets('says when a change to the aisles cannot be saved', (
+      tester,
+    ) async {
+      final database = AppDatabase.inMemory();
+      await pumpShoppingApp(tester, database: database);
+      await mapShop(tester);
+      await scrollToLastAisle(tester);
+      await tester.runAsync(
+        () => database.customStatement('DROP TABLE store_sections'),
+      );
+
+      await removeAisle(tester, 'Pets');
+
+      expect(find.text('This change could not be saved'), findsOneWidget);
+    });
+
+    testWidgets('says when a change to the shop cannot be saved', (
+      tester,
+    ) async {
+      final database = AppDatabase.inMemory();
+      await pumpShoppingApp(tester, database: database);
+      await mapShop(tester);
+      await tester.runAsync(
+        () => database.customStatement('DROP TABLE store_sections'),
+      );
+
+      await tester.tapAndSettle(find.byTooltip('Shop options'));
+      await tester.tapAndSettle(find.text('Rename'));
+      await tester.enterText(find.byType(TextField), 'Lidl');
+      await tester.pump();
+      await tester.tapAndSettle(find.text('Save'));
+
+      expect(find.text('This change could not be saved'), findsOneWidget);
+    });
+
     testWidgets('waits for a name before mapping a shop', (tester) async {
       await pumpShoppingApp(tester);
       await tester.tapAndSettle(find.byTooltip('Shop map'));
@@ -154,14 +236,38 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tapAndSettle(
-        find.descendant(
-          of: find.widgetWithText(ListTile, 'Pets'),
-          matching: find.byTooltip('Remove aisle'),
-        ),
-      );
+      await removeAisle(tester, 'Pets');
 
       expect(find.widgetWithText(ListTile, 'Pets'), findsNothing);
+    });
+
+    testWidgets('removes an aisle at once, saying so', (tester) async {
+      await pumpShoppingApp(tester);
+      await mapShop(tester);
+      await scrollToLastAisle(tester);
+
+      await removeAisle(tester, 'Pets');
+
+      expect(find.widgetWithText(ListTile, 'Pets'), findsNothing);
+      expect(find.text('Aisle removed'), findsOneWidget);
+    });
+
+    testWidgets('puts a removed aisle back where it was when undone', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester);
+      await mapShop(tester);
+      await removeAisle(tester, 'Dairy');
+
+      await tester.tapAndSettle(find.text('Undo'));
+
+      expect(
+        find.descendant(
+          of: find.widgetWithText(ListTile, 'Dairy'),
+          matching: find.text('5'),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('adds an aisle of its own to the shop', (tester) async {
@@ -184,12 +290,7 @@ void main() {
       await pumpShoppingApp(tester);
       await mapShop(tester);
       await scrollToLastAisle(tester);
-      await tester.tapAndSettle(
-        find.descendant(
-          of: find.widgetWithText(ListTile, 'Pets'),
-          matching: find.byTooltip('Remove aisle'),
-        ),
-      );
+      await removeAisle(tester, 'Pets');
 
       await tester.tapAndSettle(find.widgetWithText(ActionChip, 'Pets'));
 
@@ -197,16 +298,28 @@ void main() {
       expect(find.widgetWithText(ListTile, 'Pets'), findsOneWidget);
     });
 
+    testWidgets(
+      'brings back a usual aisle once when its chip is tapped twice',
+      (tester) async {
+        await pumpShoppingApp(tester);
+        await mapShop(tester);
+        await scrollToLastAisle(tester);
+        await removeAisle(tester, 'Pets');
+
+        await tester.tap(find.widgetWithText(ActionChip, 'Pets'));
+        await tester.tap(find.widgetWithText(ActionChip, 'Pets'));
+        await tester.pumpAndSettle();
+
+        await scrollToLastAisle(tester);
+        expect(find.widgetWithText(ListTile, 'Pets'), findsOneWidget);
+      },
+    );
+
     testWidgets('keeps the aisles of each shop to itself', (tester) async {
       await pumpShoppingApp(tester);
       await mapShop(tester);
       await scrollToLastAisle(tester);
-      await tester.tapAndSettle(
-        find.descendant(
-          of: find.widgetWithText(ListTile, 'Pets'),
-          matching: find.byTooltip('Remove aisle'),
-        ),
-      );
+      await removeAisle(tester, 'Pets');
 
       await createShop(tester, 'Hypermarket');
 

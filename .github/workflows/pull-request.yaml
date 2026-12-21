@@ -100,6 +100,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
       - name: Prove the check rejects a mention
         run: bash tool/check_no_claude_mention_test.sh
@@ -109,3 +110,10 @@ jobs:
         env:
           BODY: ${{ github.event.pull_request.body }}
         run: printf '%s\n' "$BODY" | bash tool/check_no_claude_mention.sh
+      # A merge that keeps the commits brings their messages to main, trailers
+      # included.
+      - name: Reject a commit message that mentions Claude
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: bash tool/check_no_claude_mention.sh "$BASE" "$HEAD"

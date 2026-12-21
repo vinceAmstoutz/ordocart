@@ -28,6 +28,17 @@ void main() {
       expect(items.map((i) => i.label.value), <String>['milk', 'bread']);
     });
 
+    test('drops the asking that opens the next thing to buy', () {
+      expect(_parse('milk and also bread').map((item) => item.label.value), [
+        'milk',
+        'bread',
+      ]);
+      expect(_parse('milk and can opener').map((item) => item.label.value), [
+        'milk',
+        'can opener',
+      ]);
+    });
+
     test('splits on a comma', () {
       final items = _parse('milk, bread, cheese');
 
@@ -52,6 +63,30 @@ void main() {
       ).single;
 
       expect(item.label, ItemLabel('yaourt 0 % de matière grasse'));
+    });
+
+    test('reads a figure too large to count as part of the name', () {
+      for (final said in ['Infinity shampoo', '1e999 shampoo']) {
+        final item = _parse(said).single;
+
+        expect(item.label.value, said);
+        expect(item.quantity, Quantity.single);
+      }
+    });
+
+    test('keeps a figure in the name when only asking follows it', () {
+      final item = _parse('7 up').single;
+
+      expect(item.label.value, '7 up');
+      expect(item.quantity, Quantity.single);
+    });
+
+    test('understands nothing more from asking said last', () {
+      expect(_parse('milk and also').map((item) => item.label.value), ['milk']);
+    });
+
+    test('understands nothing from an amount followed only by courtesy', () {
+      expect(_parse('2 please'), isEmpty);
     });
 
     test('takes a spelled-out number as the amount', () {
@@ -131,6 +166,22 @@ void main() {
 
       expect(item.quantity, Quantity(2, MeasurementUnit.litre));
       expect(item.label, ItemLabel('milk'));
+    });
+
+    test('reads a unit written against its amount', () {
+      for (final (said, amount, unit) in [
+        ('500g flour', 500.0, MeasurementUnit.gram),
+        ('1,5kg pommes', 1.5, MeasurementUnit.kilogram),
+      ]) {
+        final item = _parse(said, SpokenLanguage.french).single;
+
+        expect(item.quantity, Quantity(amount, unit), reason: said);
+        expect(item.label.value, said.split(' ').last, reason: said);
+      }
+    });
+
+    test('keeps a figure written against a word that is no unit', () {
+      expect(_parse('7up').single.label.value, '7up');
     });
 
     test('reads an abbreviated unit', () {
@@ -268,6 +319,18 @@ void main() {
       );
     });
 
+    test('reads every apostrophe a keyboard writes like a plain one', () {
+      for (final apostrophe in ['\u2018', '\u02BC']) {
+        expect(
+          _parse(
+            'j${apostrophe}ai besoin d$apostropheœufs',
+            SpokenLanguage.french,
+          ).single.label.value,
+          'œufs',
+        );
+      }
+    });
+
     test('keeps what follows the article, however the request was put', () {
       expect(
         _parse(
@@ -344,6 +407,13 @@ void main() {
 
       expect(item.label.value, 'lait');
       expect(item.quantity, Quantity(2, MeasurementUnit.litre));
+    });
+
+    test('keeps a bare figure said after the product in its name', () {
+      final item = _parse('bière 1664', SpokenLanguage.french).single;
+
+      expect(item.label.value, 'bière 1664');
+      expect(item.quantity, Quantity.single);
     });
 
     test('reads "x 2" after the product as how many to buy', () {
@@ -463,6 +533,43 @@ void main() {
       expect(item.label, ItemLabel('eggs'));
     });
 
+    test('reads half a kilo in German', () {
+      final item = _parse(
+        'ein halbes Kilo Kartoffeln',
+        SpokenLanguage.german,
+      ).single;
+
+      expect(item.quantity, Quantity(.5, MeasurementUnit.kilogram));
+      expect(item.label, ItemLabel('Kartoffeln'));
+    });
+
+    test('halves the amount said before a half in German', () {
+      final item = _parse(
+        'zwei halbe Liter Milch',
+        SpokenLanguage.german,
+      ).single;
+
+      expect(item.quantity, Quantity(1, MeasurementUnit.litre));
+      expect(item.label, ItemLabel('Milch'));
+    });
+
+    test('reads half a dozen in German', () {
+      final item = _parse(
+        'ein halbes Dutzend Eier',
+        SpokenLanguage.german,
+      ).single;
+
+      expect(item.quantity, Quantity(6, MeasurementUnit.piece));
+      expect(item.label, ItemLabel('Eier'));
+    });
+
+    test('keeps a half that measures nothing in a German name', () {
+      final item = _parse('ein halbes Brot', SpokenLanguage.german).single;
+
+      expect(item.quantity, Quantity.single);
+      expect(item.label, ItemLabel('halbes Brot'));
+    });
+
     test('counts a bottle in German', () {
       final item = _parse('eine Flasche Wein', SpokenLanguage.german).single;
 
@@ -554,6 +661,18 @@ void main() {
       expect(_parse('a bottle').single.label.value, 'bottle');
     });
 
+    test('keeps a unit word that also asks when it names the thing', () {
+      expect(_parse('can opener').single.label.value, 'can opener');
+      expect(_parse('can you add milk').single.label.value, 'milk');
+    });
+
+    test('counts a unit word that nothing follows as the thing', () {
+      final item = _parse('two bottles please').single;
+
+      expect(item.label.value, 'bottles');
+      expect(item.quantity, Quantity(2, MeasurementUnit.piece));
+    });
+
     test('keeps a unit word that no amount comes before', () {
       expect(_parse('packet soup').single.label.value, 'packet soup');
     });
@@ -585,6 +704,43 @@ void main() {
 
     test('starts a new line at each product said in a row', () {
       expect(labels('lait pain'), ['lait', 'pain']);
+    });
+
+    test('keeps a typed name of several products whole', () {
+      const typed = ProductCatalogue(
+        <SpokenLanguage, Map<String, SeededSection>>{
+          SpokenLanguage.french: <String, SeededSection>{
+            'glace': SeededSection.frozen,
+            'vanille': SeededSection.dryGoods,
+            'sandwich': SeededSection.bakery,
+            'jambon': SeededSection.butcher,
+            'beurre': SeededSection.dairy,
+          },
+          SpokenLanguage.english: <String, SeededSection>{
+            'rice': SeededSection.dryGoods,
+            'cakes': SeededSection.bakery,
+            'tuna': SeededSection.dryGoods,
+            'salad': SeededSection.produce,
+          },
+        },
+      );
+      List<String> typedLabels(String text, SpokenLanguage language) => [
+        for (final item in const UtteranceParser(
+          catalogue: typed,
+        ).parse(Utterance(text: text, language: language, typed: true)))
+          item.label.value,
+      ];
+
+      expect(typedLabels('glace vanille', SpokenLanguage.french), [
+        'glace vanille',
+      ]);
+      expect(typedLabels('sandwich jambon beurre', SpokenLanguage.french), [
+        'sandwich jambon beurre',
+      ]);
+      expect(typedLabels('rice cakes, tuna salad', SpokenLanguage.english), [
+        'rice cakes',
+        'tuna salad',
+      ]);
     });
 
     test('keeps a brand said right after its product on its line', () {

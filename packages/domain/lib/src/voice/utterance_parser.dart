@@ -21,13 +21,22 @@ class UtteranceParser {
 
   final ProductCatalogue _catalogue;
 
-  /// Returns the items understood from [utterance].
+  /// What marks a figure as a count of the product: "lardons ×2".
+  static const String _count = '×';
+
+  /// Returns the items understood from [utterance]. What was said can run
+  /// products together, "lait pain", so it is split where a product the
+  /// catalogue knows starts; what was typed is split only where the shopper
+  /// separated it, so a name such as "rice cakes" stays whole.
   List<ParsedItem> parse(Utterance utterance) {
     final lexicon = Lexicon.of(utterance.language);
 
     return <ParsedItem>[
       for (final said in _fragments(utterance, lexicon))
-        for (final fragment in _byProduct(said, utterance.language, lexicon))
+        for (final fragment
+            in utterance.typed
+                ? [said]
+                : _byProduct(said, utterance.language, lexicon))
           if (_item(fragment, utterance.language, lexicon)
               case final ParsedItem item)
             item,
@@ -43,7 +52,7 @@ class UtteranceParser {
     Lexicon lexicon,
   ) sync* {
     // Phones often write the typographic apostrophe of "j’ai".
-    final plain = utterance.text.replaceAll('\u2019', "'");
+    final plain = Lexicon.withPlainApostrophes(utterance.text);
     // A comma between two figures is a decimal one: "1,5 kg".
     for (final piece in plain.split(RegExp(r';|(?<!\d),|,(?!\d)'))) {
       yield* _withQuantitiesAttached(
@@ -144,7 +153,7 @@ class UtteranceParser {
     Lexicon lexicon,
   ) {
     final fragments = <List<String>>[<String>[]];
-    final spoken = _withoutDestination(_tokens(piece), lexicon);
+    final spoken = _withoutDestination(_tokens(piece, lexicon), lexicon);
     final tokens = _withoutRequest(spoken, language, lexicon);
     for (final (index, token) in tokens.indexed) {
       // "un kilo et demi": the half belongs to the amount before it.
@@ -159,7 +168,9 @@ class UtteranceParser {
       if (joins || opensAnother) {
         fragments.add(<String>[]);
       }
-      if (!joins) {
+      // "milk and also bread": asking that opens a thing is not part of it.
+      final asks = fragments.last.isEmpty && _asksAt(tokens, index, lexicon);
+      if (!joins && !asks) {
         fragments.last.add(token);
       }
     }
@@ -182,7 +193,9 @@ class UtteranceParser {
       lexicon.halves.contains(token.toLowerCase());
 
   /// An amount with nothing after it but its unit was said after its
-  /// product, "lait 2 litres": it is that product's quantity.
+  /// product, "lait 2 litres", or a count, "poulet x2": it is that product's
+  /// quantity. A bare figure said after a product is part of its name:
+  /// "bière 1664".
   List<List<String>> _withQuantitiesAttached(
     List<List<String>> fragments,
     Lexicon lexicon,
@@ -190,7 +203,10 @@ class UtteranceParser {
     final attached = <List<String>>[];
     for (final fragment in fragments) {
       if (attached.isNotEmpty && _isQuantityOnly(fragment, lexicon)) {
-        attached.last = [...fragment, ...attached.last];
+        attached.last =
+            fragment.length == 1 && !fragment.single.startsWith(_count)
+            ? [...attached.last, ...fragment]
+            : [...fragment, ...attached.last];
       } else {
         attached.add(fragment);
       }
@@ -240,9 +256,21 @@ class UtteranceParser {
         !_namesProductBefore(spoken, start, language, lexicon)) {
       return spoken.sublist(start);
     }
-    return spoken
-        .skipWhile((token) => lexicon.asks(token))
-        .toList(growable: false);
+    final asking = Iterable<int>.generate(spoken.length)
+        .takeWhile((index) => _asksAt(spoken, index, lexicon))
+        .length;
+    return spoken.sublist(asking);
+  }
+
+  /// Whether the word of [tokens] at [index] asks. A unit that asks, "can",
+  /// asks only when more asking follows, "can you add milk"; otherwise it
+  /// names the thing: "can opener".
+  bool _asksAt(List<String> tokens, int index, Lexicon lexicon) {
+    final token = tokens[index];
+    if (!lexicon.asks(token)) return false;
+    if (!lexicon.units.containsKey(token.toLowerCase())) return true;
+    final next = tokens.elementAtOrNull(index + 1);
+    return next != null && lexicon.asks(next);
   }
 
   /// Whether a product the catalogue knows is said before [end]: "il me faut
@@ -274,6 +302,12 @@ class UtteranceParser {
     var amount =
         _amount(tokens.first, lexicon) ?? _measuredHalf(tokens, lexicon);
     var index = amount == null ? 0 : 1;
+    // "ein halbes Kilo": a half said after the amount halves it.
+    if (amount != null &&
+        _measuredHalf(tokens.sublist(index), lexicon) != null) {
+      amount *= .5;
+      index += 1;
+    }
     // "half a dozen", "half a kilo": the article goes with what the amount
     // is a part of.
     if (amount != null && _articleBeforeMeasure(tokens, index, lexicon)) {
@@ -301,9 +335,11 @@ class UtteranceParser {
     // "two apples" does not, and treating the thing itself as a unit would
     // leave the line with nothing to buy.
     MeasurementUnit? unit;
+    String? unitWord;
     if (amount != null && index < tokens.length) {
       unit = lexicon.units[tokens[index].toLowerCase()];
       if (unit != null) {
+        unitWord = tokens[index];
         index += 1;
       }
     }
@@ -313,13 +349,26 @@ class UtteranceParser {
       index += 2;
     }
 
+    final named = _withoutLeadingFillers(tokens.sublist(index), lexicon);
     final words = [
-      for (final word in _withoutTrailingFillers(
-        _withoutLeadingFillers(tokens.sublist(index), lexicon),
-        lexicon,
-      ))
+      for (final word in _withoutTrailingFillers(named, lexicon))
         lexicon.homophones[word.toLowerCase()] ?? word,
     ];
+    // "7 up": when only asking follows the figure, the figure is part of
+    // the name.
+    if (words.isEmpty && amount != null && named.isNotEmpty) {
+      return ParsedItem(
+        label: ItemLabel(tokens.join(' ')),
+        quantity: Quantity.single,
+      );
+    }
+    // "two bottles": a unit that nothing follows is the thing counted.
+    if (words.isEmpty && unitWord != null) {
+      return ParsedItem(
+        label: ItemLabel(unitWord),
+        quantity: Quantity(amount!, MeasurementUnit.piece),
+      );
+    }
     if (words.isEmpty) {
       return null;
     }
@@ -388,7 +437,7 @@ class UtteranceParser {
   /// The half that [tokens] open with when a measure follows it, "half a
   /// kilo"; "half fat cheese" is a product.
   double? _measuredHalf(List<String> tokens, Lexicon lexicon) =>
-      lexicon.halves.contains(tokens.first.toLowerCase()) &&
+      lexicon.halves.contains(tokens.firstOrNull?.toLowerCase()) &&
           (_measures(tokens.elementAtOrNull(1), lexicon) ||
               _articleBeforeMeasure(tokens, 1, lexicon))
       ? .5
@@ -414,20 +463,41 @@ class UtteranceParser {
       };
 
   /// The amount [token] says, or null when it says none. Nobody buys zero
-  /// of something: "yaourt 0 %" names the yoghurt.
+  /// of something: "yaourt 0 %" names the yoghurt; nor an endless amount:
+  /// "Infinity shampoo" names the shampoo.
   double? _amount(String token, Lexicon lexicon) {
     final amount =
-        double.tryParse(token.replaceAll(',', '.')) ??
+        double.tryParse(token.replaceFirst(_count, '').replaceAll(',', '.')) ??
         lexicon.numbers[token.toLowerCase()];
-    return amount != null && amount > 0 ? amount : null;
+    return amount != null && amount.isFinite && amount > 0 ? amount : null;
   }
 
   /// The words of [fragment]. A count written "x 2", "x2" or "2x" is the
-  /// count 2.
-  List<String> _tokens(String fragment) => fragment
-      .replaceAll(RegExp(r'(?<!\S)[x×]\s*(?=\d)|(?<=\d)\s*[x×](?!\S)'), '')
-      .split(RegExp(r'\s+'))
-      .map((token) => token.replaceAll(RegExp(r'[.!?]+$'), ''))
-      .where((token) => token.isNotEmpty)
-      .toList(growable: false);
+  /// count "×2", and an amount written against its unit, "500g", is the
+  /// amount and the unit.
+  List<String> _tokens(String fragment, Lexicon lexicon) => [
+    for (final token
+        in fragment
+            .replaceAll(RegExp(r'(?<!\S)[x×]\s*(?=\d)'), _count)
+            .replaceAllMapped(
+              RegExp(r'(?<!\S)(\d+(?:[.,]\d+)?)\s*[x×](?!\S)'),
+              (count) => '$_count${count[1]}',
+            )
+            .split(RegExp(r'\s+'))
+            .map((token) => token.replaceAll(RegExp(r'[.!?]+$'), ''))
+            .where((token) => token.isNotEmpty))
+      ..._unglued(token, lexicon),
+  ];
+
+  /// [token] as the amount and the unit written against it, "500g", or
+  /// whole when what follows the figure is no unit: "7up".
+  List<String> _unglued(String token, Lexicon lexicon) {
+    final glued = RegExp(
+      r'^(\d+(?:[.,]\d+)?)(\p{L}+)$',
+      unicode: true,
+    ).firstMatch(token);
+    return glued != null && lexicon.units.containsKey(glued[2]!.toLowerCase())
+        ? [glued[1]!, glued[2]!]
+        : [token];
+  }
 }

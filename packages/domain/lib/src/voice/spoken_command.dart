@@ -31,7 +31,9 @@ final class SpokenCommand {
   /// without one, what is said is added.
   factory of(Utterance said) {
     final lexicon = Lexicon.of(said.language);
-    final words = said.text.trim().split(RegExp(r'\s+'));
+    final words = Lexicon.withPlainApostrophes(said.text)
+        .trim()
+        .split(RegExp(r'\s+'));
     // "can you remove": the asking words before the command are skipped.
     final asking = words.takeWhile(lexicon.asks).length;
     // "What's left?": asked as a whole, so no list item reads as one, with
@@ -39,7 +41,6 @@ final class SpokenCommand {
     String question(Iterable<String> words) => words
         .join(' ')
         .toLowerCase()
-        .replaceAll('’', "'")
         .replaceAll(RegExp('[,.;:!?¿¡]+'), '')
         .trim();
     if (lexicon.readOuts.contains(question(words)) ||
@@ -50,29 +51,54 @@ final class SpokenCommand {
       );
     }
     // "Coche, le lait": the recogniser may punctuate after the command.
-    final command = asking < words.length
-        ? words[asking].toLowerCase().replaceAll(RegExp(r'[,.;:!?]+$'), '')
-        : null;
-    final intent = lexicon.removals.contains(command)
-        ? SpokenIntent.remove
-        : lexicon.pickUps.contains(command)
-        ? SpokenIntent.pickUp
-        : lexicon.reconsiders.contains(command)
-        ? SpokenIntent.reconsider
-        : null;
-    if (intent != null) {
-      final about = words.skip(asking + 1).toList();
-      // "Hake die Milch ab": the particle closing the verb is not the item.
-      if (about.isNotEmpty &&
-          lexicon.closers.contains(
-            about.last.toLowerCase().replaceAll(RegExp(r'[,.;:!?]+$'), ''),
-          )) {
-        about.removeLast();
+    String? bare(String? word) =>
+        word?.toLowerCase().replaceAll(RegExp(r'[,.;:!?]+$'), '');
+    SpokenCommand about(SpokenIntent intent, Iterable<String> things) =>
+        SpokenCommand(
+          intent: intent,
+          utterance: Utterance(
+            text: things.join(' '),
+            language: said.language,
+            typed: said.typed,
+          ),
+        );
+    // Putting back is looked for first, so that "Milch nicht gefunden" is
+    // not read as "gefunden".
+    final commands = <(SpokenIntent, Set<String>)>[
+      (SpokenIntent.reconsider, lexicon.reconsiders),
+      (SpokenIntent.remove, lexicon.removals),
+      (SpokenIntent.pickUp, lexicon.pickUps),
+    ];
+
+    // "quita manchas" is a stain remover, not a removal of stains.
+    final named = lexicon.productsLikeCommands.contains(
+      words.skip(asking).take(2).map(bare).join(' '),
+    );
+    final command = named ? null : bare(words.elementAtOrNull(asking));
+    for (final (intent, opening) in commands) {
+      if (opening.contains(command)) {
+        final things = words.skip(asking + 1).toList();
+        // "Hake die Milch ab": the particle closing the verb is not the item.
+        if (things.isNotEmpty && lexicon.closers.contains(bare(things.last))) {
+          things.removeLast();
+        }
+        return about(intent, things);
       }
-      return SpokenCommand(
-        intent: intent,
-        utterance: Utterance(text: about.join(' '), language: said.language),
-      );
+    }
+    // "Milch abhaken": German says its command last.
+    if (lexicon.commandsLast) {
+      final things = words.skip(asking).toList();
+      final closing = things.map(bare).join(' ');
+      for (final (intent, closings) in commands) {
+        for (final command in closings) {
+          if (closing.endsWith(' $command')) {
+            return about(
+              intent,
+              things.take(things.length - command.split(' ').length),
+            );
+          }
+        }
+      }
     }
     return SpokenCommand(intent: SpokenIntent.add, utterance: said);
   }

@@ -70,5 +70,29 @@ void main() {
         Id<StoreSection>('fridge'),
       );
     });
+
+    test('recalls every aisle it remembers, in every shop', () async {
+      await memory.remember(
+        ItemLabel('Milk'),
+        Id<StoreSection>('dairy'),
+        Id<StoreLayout>('s1'),
+      );
+      await memory.remember(
+        ItemLabel('bread'),
+        Id<StoreSection>('bakery'),
+        Id<StoreLayout>('s2'),
+      );
+
+      final all = await memory.recallAll();
+
+      expect([
+        for (final aisle in all)
+          [
+            aisle.label.value,
+            aisle.sectionId.value,
+            aisle.layoutId.value,
+          ].join(' '),
+      ], unorderedEquals(['milk dairy s1', 'bread bakery s2']));
+    });
   });
 }

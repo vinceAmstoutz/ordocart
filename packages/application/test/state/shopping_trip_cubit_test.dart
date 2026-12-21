@@ -31,15 +31,17 @@ void main() {
     speaker = RecordedSpeaker();
   });
 
-  ShoppingTripCubit trip() => ShoppingTripCubit(
+  ShoppingTripCubit trip({
+    ProductCatalogue catalogue = const ProductCatalogue(
+      <SpokenLanguage, Map<String, SeededSection>>{},
+    ),
+  }) => ShoppingTripCubit(
     lists: lists,
     layouts: layouts,
     memory: InMemorySectionMemory(),
     clock: FixedClock(DateTime(2026, 12, 14)),
     ids: SequentialIds(),
-    catalogue: const ProductCatalogue(
-      <SpokenLanguage, Map<String, SeededSection>>{},
-    ),
+    catalogue: catalogue,
     speech: speech,
     shortcuts: shortcuts,
     sharing: sharing,
@@ -150,6 +152,49 @@ void main() {
         ),
       ],
     );
+
+    group('with products it knows run together', () {
+      const riceAndCakes = ProductCatalogue(
+        <SpokenLanguage, Map<String, SeededSection>>{
+          SpokenLanguage.english: <String, SeededSection>{
+            'rice': SeededSection.dryGoods,
+            'cakes': SeededSection.bakery,
+          },
+        },
+      );
+      Iterable<String> labels(ShoppingTripCubit cubit) =>
+          cubit.state.items.map((item) => item.label.value);
+
+      test('keeps a typed name of several products whole', () async {
+        final cubit = trip(catalogue: riceAndCakes);
+
+        await cubit.type('rice cakes', SpokenLocale.englishUs);
+
+        expect(labels(cubit), ['rice cakes']);
+      });
+
+      test('keeps a correction of several products whole', () async {
+        final cubit = trip(catalogue: riceAndCakes);
+        await cubit.type('rice', SpokenLocale.englishUs);
+
+        await cubit.correct(
+          cubit.state.items.single.id,
+          'rice cakes',
+          SpokenLocale.englishUs,
+        );
+
+        expect(labels(cubit), ['rice cakes']);
+      });
+
+      test('parts the products the shopper said in a row', () async {
+        speech.heard = 'rice cakes';
+        final cubit = trip(catalogue: riceAndCakes);
+
+        await cubit.listen(SpokenLocale.englishUs);
+
+        expect(labels(cubit), ['rice', 'cakes']);
+      });
+    });
 
     blocTest<ShoppingTripCubit, TripState>(
       'renames the list the way the shopper wants',
@@ -437,6 +482,43 @@ void main() {
     );
 
     blocTest<ShoppingTripCubit, TripState>(
+      'says why the microphone could not listen, not that nothing was heard',
+      build: trip,
+      setUp: () => speech.failure = const MicrophoneUnavailable(
+        MicrophoneTrouble.denied,
+      ),
+      act: (cubit) => cubit.listen(SpokenLocale.englishUs),
+      skip: 1,
+      expect: () => <Matcher>[
+        isA<TripState>()
+            .having(
+              (state) => state.microphoneTrouble,
+              'trouble',
+              MicrophoneTrouble.denied,
+            )
+            .having((state) => state.heardNothing, 'heard nothing', isFalse)
+            .having((state) => state.isListening, 'listening', isFalse),
+      ],
+    );
+
+    blocTest<ShoppingTripCubit, TripState>(
+      'says the microphone failed when it fails without saying why',
+      build: trip,
+      setUp: () => speech.failure = Exception('already listening'),
+      act: (cubit) => cubit.listen(SpokenLocale.englishUs),
+      skip: 1,
+      expect: () => <Matcher>[
+        isA<TripState>()
+            .having(
+              (state) => state.microphoneTrouble,
+              'trouble',
+              MicrophoneTrouble.failed,
+            )
+            .having((state) => state.heardNothing, 'heard nothing', isFalse),
+      ],
+    );
+
+    blocTest<ShoppingTripCubit, TripState>(
       'stops listening when what was heard cannot be listed',
       build: trip,
       setUp: () {
@@ -598,6 +680,231 @@ void main() {
       await cubit.close();
     });
 
+    test('tells how many lines a share put on the list', () async {
+      await seedMilk();
+      SharedAddition? added;
+      final cubit = trip()
+        ..acceptShares(
+          SpokenLocale.englishUs,
+          ready: () async => true,
+          onAdded: (addition) => added = addition,
+        );
+
+      shares.share('- milk\n- eggs');
+      await pumpEventQueue();
+
+      expect(added?.count, 2);
+      await cubit.close();
+    });
+
+    test('tells of no line a share left untouched', () async {
+      await seedMilkAndBread();
+      SharedAddition? added;
+      final cubit = trip()
+        ..acceptShares(
+          SpokenLocale.englishUs,
+          ready: () async => true,
+          onAdded: (addition) => added = addition,
+        );
+
+      shares.share('eggs');
+      await pumpEventQueue();
+
+      expect(added?.count, 1);
+      await cubit.close();
+    });
+
+    test('tells nothing of a share that put nothing on the list', () async {
+      await seedMilk();
+      var told = false;
+      final cubit = trip()
+        ..acceptShares(
+          SpokenLocale.englishUs,
+          ready: () async => true,
+          onAdded: (_) => told = true,
+        );
+
+      shares.share('-\n\n☐');
+      await pumpEventQueue();
+
+      expect(told, isFalse);
+      await cubit.close();
+    });
+
+    test('takes back the lines a share put on the list', () async {
+      await seedMilkAndBread();
+      final before = (await lists.findOpen()).single.items;
+      late SharedAddition added;
+      final cubit = trip()
+        ..acceptShares(
+          SpokenLocale.englishUs,
+          ready: () async => true,
+          onAdded: (addition) => added = addition,
+        );
+      shares.share('- eggs\n- jam');
+      await pumpEventQueue();
+
+      await cubit.takeBackShare(added);
+
+      expect((await lists.findOpen()).single.items, before);
+      expect(cubit.state.items.map((item) => item.id), <Id<ShoppingItem>>[
+        Id<ShoppingItem>('milk'),
+        Id<ShoppingItem>('bread'),
+      ]);
+      await cubit.close();
+    });
+
+    test('gives a line a share added to its quantity back', () async {
+      await seedMilkAndBread();
+      final before = (await lists.findOpen()).single.items;
+      late SharedAddition added;
+      final cubit = trip()
+        ..acceptShares(
+          SpokenLocale.englishUs,
+          ready: () async => true,
+          onAdded: (addition) => added = addition,
+        );
+      shares.share('- eggs\n- 2 bread');
+      await pumpEventQueue();
+
+      await cubit.takeBackShare(added);
+
+      expect((await lists.findOpen()).single.items, before);
+      await cubit.close();
+    });
+
+    test('leaves alone a line a share added to, removed since', () async {
+      await seedMilkAndBread();
+      late SharedAddition added;
+      final cubit = trip()
+        ..acceptShares(
+          SpokenLocale.englishUs,
+          ready: () async => true,
+          onAdded: (addition) => added = addition,
+        );
+      shares.share('- 2 bread');
+      await pumpEventQueue();
+      await cubit.remove(Id<ShoppingItem>('bread'));
+
+      await cubit.takeBackShare(added);
+
+      expect(
+        (await lists.findOpen()).single.items.map((item) => item.id),
+        <Id<ShoppingItem>>[Id<ShoppingItem>('milk')],
+      );
+      await cubit.close();
+    });
+
+    test(
+      'leaves no list behind when taking back a share that opened it',
+      () async {
+        late SharedAddition added;
+        final cubit = trip()
+          ..acceptShares(
+            SpokenLocale.englishUs,
+            ready: () async => true,
+            onAdded: (addition) => added = addition,
+          );
+        shares.share('- eggs\n- jam');
+        await pumpEventQueue();
+
+        await cubit.takeBackShare(added);
+
+        expect(await lists.findAll(), isEmpty);
+        expect(cubit.state.list, isNull);
+        await cubit.close();
+      },
+    );
+
+    test('keeps a list a share opened once more went on it', () async {
+      late SharedAddition added;
+      final cubit = trip()
+        ..acceptShares(
+          SpokenLocale.englishUs,
+          ready: () async => true,
+          onAdded: (addition) => added = addition,
+        );
+      shares.share('- eggs\n- jam');
+      await pumpEventQueue();
+      await cubit.type('milk', SpokenLocale.englishUs);
+
+      await cubit.takeBackShare(added);
+
+      expect(
+        (await lists.findOpen()).single.items.map((item) => item.label),
+        <ItemLabel>[ItemLabel('milk')],
+      );
+      await cubit.close();
+    });
+
+    test('keeps the empty list the shopper opened before a share', () async {
+      late SharedAddition added;
+      final cubit = trip()
+        ..acceptShares(
+          SpokenLocale.englishUs,
+          ready: () async => true,
+          onAdded: (addition) => added = addition,
+        );
+      await cubit.open();
+      shares.share('- eggs');
+      await pumpEventQueue();
+
+      await cubit.takeBackShare(added);
+
+      expect((await lists.findOpen()).single.items, isEmpty);
+      await cubit.close();
+    });
+
+    test('only ever adds what another app shares', () async {
+      await seedMilkAndBread();
+      final cubit = trip()
+        ..acceptShares(SpokenLocale.englishUs, ready: () async => true);
+
+      shares.share('remove the milk\ngot the bread');
+      await pumpEventQueue();
+
+      final items = await lists.findOpen();
+      expect(
+        items.single.items
+            .where((item) => item.status == ItemStatus.pending)
+            .map((item) => item.id),
+        containsAll([Id<ShoppingItem>('milk'), Id<ShoppingItem>('bread')]),
+      );
+      await cubit.close();
+    });
+
+    test('puts at most a hundred things from one share on the list', () async {
+      // Distinct words, none read as a number: "item ab", "item ac"...
+      String word(int n) => String.fromCharCodes([
+        'a'.codeUnitAt(0) + n ~/ 26,
+        'a'.codeUnitAt(0) + n % 26,
+      ]);
+      final cubit = trip()
+        ..acceptShares(SpokenLocale.englishUs, ready: () async => true);
+
+      shares.share(
+        [for (var n = 0; n < 150; n++) 'item ${word(n)}'].join('\n'),
+      );
+      await pumpEventQueue();
+
+      expect(cubit.state.items, hasLength(100));
+      await cubit.close();
+    });
+
+    test('reads no further than the first few thousand characters', () async {
+      final cubit = trip()
+        ..acceptShares(SpokenLocale.englishUs, ready: () async => true);
+
+      shares.share('${'x' * 5000}\nmilk');
+      await pumpEventQueue();
+
+      expect(
+        cubit.state.items.map((item) => item.label),
+        isNot(contains(ItemLabel('milk'))),
+      );
+      await cubit.close();
+    });
+
     test('reads what is shared in the language last given', () async {
       final cubit = trip()
         ..acceptShares(SpokenLocale.englishUs, ready: () async => true)
@@ -611,13 +918,19 @@ void main() {
     });
 
     test('puts nothing on the list for a share of blank lines', () async {
+      var told = false;
       final cubit = trip()
-        ..acceptShares(SpokenLocale.englishUs, ready: () async => true);
+        ..acceptShares(
+          SpokenLocale.englishUs,
+          ready: () async => true,
+          onAdded: (_) => told = true,
+        );
 
       shares.share('-\n\n☐');
       await pumpEventQueue();
 
       expect(await lists.findOpen(), isEmpty);
+      expect(told, isFalse);
       await cubit.close();
     });
 
@@ -819,6 +1132,53 @@ void main() {
       ],
     );
 
+    test(
+      'keeps what was added after finishing when finishing is undone',
+      () async {
+        await seedMilk();
+        final cubit = trip();
+        addTearDown(cubit.close);
+        await cubit.load();
+        await cubit.pickUp(Id<ShoppingItem>('milk'));
+        final finished = await cubit.finish();
+        await cubit.type('bread', SpokenLocale.englishUs);
+
+        await cubit.reopen(finished);
+
+        expect(await lists.findOpen(), hasLength(1));
+        expect(cubit.state.items.map((item) => item.label.value), [
+          'milk',
+          'bread',
+        ]);
+      },
+    );
+
+    test('finishes the trip once when finish is tapped twice', () async {
+      await seedMilk();
+      final cubit = trip();
+      addTearDown(cubit.close);
+      await cubit.markNotStocked(Id<ShoppingItem>('milk'));
+
+      final (first, second) = await (cubit.finish(), cubit.finish()).wait;
+
+      expect(second, same(first));
+      expect((await cubit.pastLists()).map((list) => list.id), [
+        Id<ShoppingList>('l1'),
+      ]);
+      expect(cubit.state.items.single.status, ItemStatus.pending);
+    });
+
+    test('finishes the trip again once finishing is undone', () async {
+      await seedMilk();
+      final cubit = trip();
+      addTearDown(cubit.close);
+      await cubit.reopen(await cubit.finish());
+
+      await cubit.finish();
+
+      expect(await lists.findOpen(), isEmpty);
+    });
+
     test('looks back on the finished trips', () async {
       await seedMilk();
       final cubit = trip();
@@ -834,9 +1194,56 @@ void main() {
       addTearDown(cubit.close);
       await cubit.finish();
 
-      await cubit.shopAgain((await cubit.pastLists()).single);
+      await cubit.shopAgain(
+        (await cubit.pastLists()).single,
+        SpokenLocale.englishUs,
+      );
 
       expect(cubit.state.items.single.label, ItemLabel('milk'));
+    });
+
+    test('shops a past list again once when tapped twice', () async {
+      await seedMilk();
+      final cubit = trip();
+      addTearDown(cubit.close);
+      await cubit.finish();
+      final past = (await cubit.pastLists()).single;
+
+      await (
+        cubit.shopAgain(past, SpokenLocale.englishUs),
+        cubit.shopAgain(past, SpokenLocale.englishUs),
+      ).wait;
+
+      expect(cubit.state.items.single.quantity, Quantity.single);
+    });
+
+    test('shops a past list again after the last time is done', () async {
+      await seedMilk();
+      final cubit = trip();
+      addTearDown(cubit.close);
+      await cubit.finish();
+      final past = (await cubit.pastLists()).single;
+
+      await cubit.shopAgain(past, SpokenLocale.englishUs);
+      await cubit.shopAgain(past, SpokenLocale.englishUs);
+
+      expect(cubit.state.items.single.quantity.amount, 2);
+    });
+
+    test('puts a suggestion on the list once when tapped twice', () async {
+      await seedMilk();
+      final cubit = trip();
+      addTearDown(cubit.close);
+      await cubit.finish();
+      expect(cubit.state.suggestions, [ItemLabel('milk')]);
+
+      await (
+        cubit.addSuggestion(ItemLabel('milk'), SpokenLocale.englishUs),
+        cubit.addSuggestion(ItemLabel('milk'), SpokenLocale.englishUs),
+      ).wait;
+
+      expect(cubit.state.items.single.label, ItemLabel('milk'));
+      expect(cubit.state.items.single.quantity, Quantity.single);
     });
 
     blocTest<ShoppingTripCubit, TripState>(

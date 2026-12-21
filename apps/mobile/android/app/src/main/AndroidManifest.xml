@@ -18,7 +18,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:launchMode="singleTop"
+            android:launchMode="singleTask"
             android:taskAffinity=""
             android:theme="@style/LaunchTheme"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
@@ -44,6 +44,20 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
+        <!-- How the home screen widget and the quick settings tile open the app
+             on one of its links, to dictate for instance. Not exported: another
+             app cannot, see OwnLinks. -->
+        <activity-alias
+            android:name=".OwnLinkEntry"
+            android:exported="false"
+            android:targetActivity=".MainActivity">
+            <!-- Flutter reads it from the component the app was opened
+                 through: the same as MainActivity's. -->
+            <meta-data
+              android:name="io.flutter.embedding.android.NormalTheme"
+              android:resource="@style/NormalTheme"
+              />
+        </activity-alias>
         <!-- The list on the home screen, with a microphone to add by voice. -->
         <receiver
             android:name=".ListWidget"
@@ -56,6 +70,11 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/list_widget_info" />
         </receiver>
+        <!-- A box ticked on the widget. Not exported: only the widget's own
+             boxes reach it, never another app. -->
+        <receiver
+            android:name=".ListWidgetTick"
+            android:exported="false" />
         <!-- A quick settings tile that opens the app to dictate. -->
         <service
             android:name=".DictateTile"

@@ -1,12 +1,19 @@
 name: TDD history
 
-# Replays every cycle in the branch with its tests but without its
-# implementation, and asserts the tests fail. Run on demand and nightly rather
-# than on every push: each cycle needs its own dependency resolution, so this
-# takes minutes, not seconds.
+# Replays every cycle that reached main since the last successful replay with
+# its tests but without its implementation, and asserts the tests fail. Run on
+# demand and nightly rather than on every push: each cycle needs its own
+# dependency resolution, so this takes minutes, not seconds.
 
 on:
   workflow_dispatch:
+    inputs:
+      base:
+        description: >-
+          Replay the commits after this one. Empty: after the commit the last
+          successful replay checked.
+        required: false
+        type: string
   schedule:
     - cron: "0 3 * * *"
 
@@ -20,6 +27,9 @@ jobs:
   replay:
     name: Every cycle was red first
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read # finds the commit the last successful replay checked
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -30,5 +40,35 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
           cache: true
+      - name: Test the replay itself
+        run: bash tool/verify_tdd_history_test.sh
+      # main checked against itself replays nothing and passes. The range
+      # starts where the last successful replay stopped, so a cycle that
+      # failed stays in it until it is fixed; with no such replay, it holds
+      # the last day's commits.
+      - name: Choose the commits to replay
+        id: range
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          REQUESTED: ${{ inputs.base }}
+        run: |
+          base="$REQUESTED"
+          if [[ -z "$base" ]]; then
+            base="$(gh run list --repo "$REPOSITORY" --workflow tdd-history.yaml \
+              --branch main --status success --limit 1 \
+              --json headSha --jq '.[0].headSha // empty')"
+          fi
+          if [[ -z "$base" ]]; then
+            base="$(git rev-list -1 --before='24 hours ago' HEAD)"
+          fi
+          if ! base="$(git rev-parse --verify --quiet "${base}^{commit}")"; then
+            echo "::error::Cannot replay from ${REQUESTED:-the last successful replay}: no such commit."
+            exit 1
+          fi
+          echo "Replaying $(git rev-list --count "$base..HEAD") commits after $base."
+          echo "base=$base" >> "$GITHUB_OUTPUT"
       - name: Replay the cycles
-        run: bash tool/verify_tdd_history.sh origin/main
+        env:
+          BASE: ${{ steps.range.outputs.base }}
+        run: bash tool/verify_tdd_history.sh "$BASE"

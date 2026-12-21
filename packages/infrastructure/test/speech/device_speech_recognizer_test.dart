@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:application/application.dart';
 import 'package:domain/domain.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +14,12 @@ import 'package:speech_to_text_platform_interface/speech_to_text_platform_interf
 class _FakeSpeechPlatform extends SpeechToTextPlatform
     with MockPlatformInterfaceMixin {
   bool available = true;
+
+  /// False when the shopper has not let the app use the microphone.
+  bool allowed = true;
+
+  @override
+  Future<bool> hasPermission() async => allowed;
 
   /// False when the device is still busy and silently refuses to start.
   bool starts = true;
@@ -27,6 +34,9 @@ class _FakeSpeechPlatform extends SpeechToTextPlatform
   String? heard;
   String? failure;
   String? listenedIn;
+
+  /// Whether the last listen asked to recognise speech on the phone itself.
+  bool? onTheDevice;
   bool stopped = false;
 
   @override
@@ -48,6 +58,7 @@ class _FakeSpeechPlatform extends SpeechToTextPlatform
     SpeechListenOptions? options,
   }) async {
     listenedIn = options?.localeId ?? localeId;
+    onTheDevice = options?.onDevice as bool?;
     if (!starts) return false;
     unawaited(
       Future<void>.microtask(() {
@@ -129,10 +140,36 @@ void main() {
       );
     });
 
-    test('hears nothing when the microphone is unavailable', () async {
+    test('says speech cannot be recognised on a phone without it', () async {
       platform.available = false;
 
-      expect(await recognizer.listen(SpokenLocale.englishUs), isNull);
+      await expectLater(
+        recognizer.listen(SpokenLocale.englishUs),
+        throwsA(
+          isA<MicrophoneUnavailable>().having(
+            (unavailable) => unavailable.trouble,
+            'trouble',
+            MicrophoneTrouble.unavailable,
+          ),
+        ),
+      );
+    });
+
+    test('says the microphone is not allowed when it is not', () async {
+      platform
+        ..available = false
+        ..allowed = false;
+
+      await expectLater(
+        recognizer.listen(SpokenLocale.englishUs),
+        throwsA(
+          isA<MicrophoneUnavailable>().having(
+            (unavailable) => unavailable.trouble,
+            'trouble',
+            MicrophoneTrouble.denied,
+          ),
+        ),
+      );
     });
 
     test('listens in the language the shopper speaks', () async {
@@ -141,6 +178,14 @@ void main() {
       await recognizer.listen(SpokenLocale.frenchFrance);
 
       expect(platform.listenedIn, 'fr_FR');
+    });
+
+    test('recognises speech on the phone itself', () async {
+      platform.heard = 'milk';
+
+      await recognizer.listen(SpokenLocale.englishUs);
+
+      expect(platform.onTheDevice, isTrue);
     });
 
     test('listens in the regional variant asked for', () async {
@@ -170,6 +215,43 @@ void main() {
         isNull,
       );
     });
+
+    for (final (error, trouble) in [
+      ('error_permission', MicrophoneTrouble.denied),
+      ('error_language_unavailable', MicrophoneTrouble.unavailable),
+      ('error_language_not_supported', MicrophoneTrouble.unavailable),
+      ('error_network', MicrophoneTrouble.failed),
+    ]) {
+      test('says why it failed when the recogniser says $error', () async {
+        platform.failure = error;
+
+        await expectLater(
+          recognizer
+              .listen(SpokenLocale.frenchFrance)
+              .timeout(const Duration(seconds: 1)),
+          throwsA(
+            isA<MicrophoneUnavailable>().having(
+              (unavailable) => unavailable.trouble,
+              'trouble',
+              trouble,
+            ),
+          ),
+        );
+      });
+    }
+
+    for (final error in ['error_speech_timeout', 'error_client']) {
+      test('hears nothing when the recogniser says $error', () async {
+        platform.failure = error;
+
+        expect(
+          await recognizer
+              .listen(SpokenLocale.frenchFrance)
+              .timeout(const Duration(seconds: 1)),
+          isNull,
+        );
+      });
+    }
 
     test('stops waiting when the device never starts listening', () async {
       platform.starts = false;

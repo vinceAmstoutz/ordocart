@@ -14,6 +14,7 @@ class TextPrompt<T extends Object> extends StatefulWidget {
     required this.confirmLabel,
     required this.read,
     this.initialText = '',
+    this.keepsLines = false,
     super.key,
   });
 
@@ -32,6 +33,10 @@ class TextPrompt<T extends Object> extends StatefulWidget {
   /// What the field holds when the prompt opens.
   final String initialText;
 
+  /// Whether the lines of a pasted text are kept apart, for [read] to tell
+  /// them apart, rather than run together.
+  final bool keepsLines;
+
   /// Shows the prompt and returns what was typed, or null when cancelled.
   static Future<T?> ask<T extends Object>(
     BuildContext context, {
@@ -40,6 +45,7 @@ class TextPrompt<T extends Object> extends StatefulWidget {
     required String confirmLabel,
     required T? Function(String text) read,
     String initialText = '',
+    bool keepsLines = false,
   }) => showDialog<T>(
     context: context,
     builder: (_) => TextPrompt<T>(
@@ -48,6 +54,7 @@ class TextPrompt<T extends Object> extends StatefulWidget {
       confirmLabel: confirmLabel,
       read: read,
       initialText: initialText,
+      keepsLines: keepsLines,
     ),
   );
 
@@ -66,6 +73,12 @@ class _TextPromptState<T extends Object> extends State<TextPrompt<T>> {
     super.dispose();
   }
 
+  /// Accepts the text typed, if it means something.
+  void _confirm() {
+    final value = widget.read(_text.text);
+    if (value != null) Navigator.of(context).pop(value);
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
@@ -75,6 +88,11 @@ class _TextPromptState<T extends Object> extends State<TextPrompt<T>> {
         controller: _text,
         autofocus: true,
         decoration: InputDecoration(labelText: widget.fieldLabel),
+        // The keyboard's Done accepts the text, as the button does.
+        textInputAction: TextInputAction.done,
+        // A single line drops the line breaks of a pasted list.
+        maxLines: widget.keepsLines ? null : 1,
+        onSubmitted: (_) => _confirm(),
       ),
       actions: [
         TextButton(
@@ -86,9 +104,7 @@ class _TextPromptState<T extends Object> extends State<TextPrompt<T>> {
           builder: (context, _) {
             final value = widget.read(_text.text);
             return FilledButton(
-              onPressed: value == null
-                  ? null
-                  : () => Navigator.of(context).pop(value),
+              onPressed: value == null ? null : _confirm,
               child: Text(widget.confirmLabel),
             );
           },

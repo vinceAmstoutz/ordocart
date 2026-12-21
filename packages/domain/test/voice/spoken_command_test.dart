@@ -15,6 +15,22 @@ void main() {
       expect(command.utterance.text, 'milk');
     });
 
+    test('keeps what the command is about typed when it was typed', () {
+      final command = SpokenCommand.of(
+        const Utterance(
+          text: 'remove rice cakes',
+          language: SpokenLanguage.english,
+          typed: true,
+        ),
+      );
+
+      expect(command.utterance.typed, isTrue);
+    });
+
+    test('keeps what the command is about spoken when it was said', () {
+      expect(_read('remove rice cakes').utterance.typed, isFalse);
+    });
+
     test('reads a question about what is left as asking to hear it', () {
       expect(_read("What's left?").intent, SpokenIntent.readOut);
     });
@@ -109,6 +125,19 @@ void main() {
       expect(command.utterance.text, 'la leche');
     });
 
+    test('adds a product whose name opens with a command word', () {
+      final command = _read('quita manchas', SpokenLanguage.spanish);
+
+      expect(command.intent, SpokenIntent.add);
+      expect(command.utterance.text, 'quita manchas');
+    });
+
+    test('adds a product named like a command after asking for it', () {
+      final command = _read('necesito quita esmalte', SpokenLanguage.spanish);
+
+      expect(command.intent, SpokenIntent.add);
+    });
+
     test('reads a removal in german', () {
       final command = _read('Lösche die Milch', SpokenLanguage.german);
 
@@ -116,11 +145,65 @@ void main() {
       expect(command.utterance.text, 'die Milch');
     });
 
+    test('reads what was found in german, said before the verb', () {
+      for (final said in ['Milch abhaken', 'Milch gefunden.']) {
+        final command = _read(said, SpokenLanguage.german);
+
+        expect(command.intent, SpokenIntent.pickUp);
+        expect(command.utterance.text, 'Milch');
+      }
+    });
+
+    test('reads what goes back to be found in german', () {
+      for (final (said, about) in [
+        ('Milch nicht gefunden', 'Milch'),
+        ('Milch zurücklegen', 'Milch'),
+        ('lege die Milch zurück', 'die Milch'),
+      ]) {
+        final command = _read(said, SpokenLanguage.german);
+
+        expect(command.intent, SpokenIntent.reconsider, reason: said);
+        expect(command.utterance.text, about, reason: said);
+      }
+    });
+
+    test('adds a name ending like a command where commands come first', () {
+      final command = _read('leche de marca', SpokenLanguage.spanish);
+
+      expect(command.intent, SpokenIntent.add);
+      expect(command.utterance.text, 'leche de marca');
+    });
+
+    test('reads a removal in german, said before the verb', () {
+      for (final said in [
+        'Milch löschen',
+        'Milch entfernen',
+        'Milch streichen',
+      ]) {
+        final command = _read(said, SpokenLanguage.german);
+
+        expect(command.intent, SpokenIntent.remove, reason: said);
+        expect(command.utterance.text, 'Milch', reason: said);
+      }
+    });
+
     test('reads what was found in french', () {
       final command = _read("j'ai pris le lait", SpokenLanguage.french);
 
       expect(command.intent, SpokenIntent.pickUp);
       expect(command.utterance.text, 'le lait');
+    });
+
+    test('reads what was found with a typographic apostrophe', () {
+      for (final apostrophe in ['\u2019', '\u2018', '\u02BC']) {
+        final command = _read(
+          'J${apostrophe}ai pris le pain',
+          SpokenLanguage.french,
+        );
+
+        expect(command.intent, SpokenIntent.pickUp);
+        expect(command.utterance.text, 'le pain');
+      }
     });
 
     test('reads a tick in german, whose verb ends on its particle', () {

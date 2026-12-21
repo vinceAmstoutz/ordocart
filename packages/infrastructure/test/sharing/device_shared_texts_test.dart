@@ -7,6 +7,18 @@ import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 SharedMediaFile _shared(String path, SharedMediaType type) =>
     SharedMediaFile(path: path, type: type);
 
+/// The plugin, when what opened the app was a share it cannot read.
+class _UnreadableShare extends ReceiveSharingIntent {
+  @override
+  Future<List<SharedMediaFile>> getInitialMedia() async => throw TypeError();
+
+  @override
+  Stream<List<SharedMediaFile>> getMediaStream() => const Stream.empty();
+
+  @override
+  Future<void> reset() async {}
+}
+
 void main() {
   late StreamController<List<SharedMediaFile>> later;
 
@@ -76,5 +88,29 @@ void main() {
 
     expect(first, isEmpty);
     expect(last, ['eggs']);
+  });
+
+  test('goes on after a share it cannot read', () async {
+    sharing();
+    final texts = <String>[];
+    DeviceSharedTexts().listen(texts.add);
+
+    // What the plugin raises on a share with no plain text.
+    later
+      ..addError(TypeError())
+      ..add([_shared('eggs', SharedMediaType.text)]);
+    await pumpEventQueue();
+
+    expect(texts, ['eggs']);
+  });
+
+  test('opens normally from a share it cannot read', () async {
+    ReceiveSharingIntent.instance = _UnreadableShare();
+    final texts = <String>[];
+
+    DeviceSharedTexts().listen(texts.add);
+    await pumpEventQueue();
+
+    expect(texts, isEmpty);
   });
 }

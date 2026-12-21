@@ -192,6 +192,75 @@ void main() {
 
       expect((await lists.findAll()).single.shopId, isNull);
     });
+
+    test('puts its open list on that of the shop walked next', () async {
+      final lists = InMemoryShoppingLists();
+      final create = CreateShop(layouts: layouts, ids: ids);
+      final gone = await create(SectionName('Corner market'));
+      final kept = await create(SectionName('Lidl'));
+      await lists.save(
+        ShoppingList.opened(
+          id: Id<ShoppingList>('lidl'),
+          name: CustomListName('Lidl'),
+          shopId: kept.id,
+        ).add(
+          ShoppingItem.pending(
+            id: Id<ShoppingItem>('milk'),
+            label: ItemLabel('milk'),
+          ),
+        ),
+      );
+      await lists.save(
+        ShoppingList.opened(
+          id: Id<ShoppingList>('corner'),
+          name: CustomListName('Corner'),
+          shopId: gone.id,
+        ).add(
+          ShoppingItem.pending(
+            id: Id<ShoppingItem>('bread'),
+            label: ItemLabel('bread'),
+          ),
+        ),
+      );
+
+      await lists.save(
+        ShoppingList.opened(
+          id: Id<ShoppingList>('last week'),
+          name: CustomListName('Last week'),
+          shopId: gone.id,
+        ).close().list,
+      );
+
+      await DeleteShop(layouts: layouts, lists: lists)(gone.id);
+
+      final open = await lists.findOpen();
+      expect(open.map((list) => list.id), [Id<ShoppingList>('lidl')]);
+      final past = (await lists.findAll()).firstWhere(
+        (list) => list.status == ListStatus.closed,
+      );
+      expect(past.shopId, isNull);
+      expect(open.single.items.map((item) => item.label.value), [
+        'milk',
+        'bread',
+      ]);
+    });
+
+    test('leaves the list of the shop walked next as it was', () async {
+      final lists = InMemoryShoppingLists();
+      final create = CreateShop(layouts: layouts, ids: ids);
+      final gone = await create(SectionName('Corner market'));
+      final kept = await create(SectionName('Lidl'));
+      final lidl = ShoppingList.opened(
+        id: Id<ShoppingList>('lidl'),
+        name: CustomListName('Lidl'),
+        shopId: kept.id,
+      );
+      await lists.save(lidl);
+
+      await DeleteShop(layouts: layouts, lists: lists)(gone.id);
+
+      expect(await lists.findAll(), [lidl]);
+    });
   });
 
   group('ChooseShop', () {

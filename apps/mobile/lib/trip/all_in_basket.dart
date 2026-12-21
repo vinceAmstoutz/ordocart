@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:ordocart/l10n/generated/app_localizations.dart';
 import 'package:ordocart/trip/finish_trip.dart';
+import 'package:ordocart/trip/one_at_a_time.dart';
 
 /// Shown once nothing is left to find: the trip is over, so the next list
 /// can start. Not a dialog, so an item ticked by mistake can still be
@@ -32,9 +33,12 @@ class AllInBasket extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 12),
-            FilledButton(
-              onPressed: () => finishTrip(context),
-              child: Text(strings.startNewList),
+            OneAtATime(
+              action: () => finishTrip(context),
+              builder: (context, onPressed) => FilledButton(
+                onPressed: onPressed,
+                child: Text(strings.startNewList),
+              ),
             ),
           ],
         ),

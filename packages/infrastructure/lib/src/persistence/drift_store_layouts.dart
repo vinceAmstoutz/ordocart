@@ -57,6 +57,9 @@ final class DriftStoreLayouts implements StoreLayoutRepository {
   Future<void> remove(Id<StoreLayout> layoutId) =>
       _database.transaction(() async {
         await (_database.delete(
+          _database.sectionMemories,
+        )..where((memory) => memory.layoutId.equals(layoutId.value))).go();
+        await (_database.delete(
           _database.storeSections,
         )..where((section) => section.layoutId.equals(layoutId.value))).go();
         await (_database.delete(
@@ -93,10 +96,9 @@ final class DriftStoreLayouts implements StoreLayoutRepository {
         StoreSection(
           id: Id<StoreSection>(row.id),
           name: SectionName(row.name),
-          seededFrom: switch (row.seededFrom) {
-            final String seed => SeededSection.values.byName(seed),
-            null => null,
-          },
+          // A kind written by a newer app reads as an aisle the shopper
+          // made.
+          seededFrom: SeededSection.values.asNameMap()[row.seededFrom],
         ),
       );
     }

@@ -8,8 +8,11 @@ A shopping list you fill by talking to it, and walk in the order the shop is
 actually laid out. Android, built with Flutter.
 
 > **Status: first release candidate.** Every feature below works end to end
-> on the device: its own storage and its own speech recognition. The app asks
-> for the microphone and nothing else, not even internet access.
+> on the device's own storage and the phone's speech recognition service. The
+> app asks for the microphone and nothing else, not even internet access. It
+> prefers recognition on the device; where the phone doesn't offer it, the
+> system recogniser may use its provider's servers (see the
+> [privacy policy](docs/privacy/en.md)).
 
 ## What it does
 
@@ -17,8 +20,9 @@ actually laid out. Android, built with Flutter.
 
 - **Speak items onto the list.** Tap the microphone and say "two kilos of
   potatoes and milk": each item lands on the open list, with its quantity. When
-  no list is open, one is created and named after the month, e.g.
-  "List - December - 2026". A brand said after its product stays on its line,
+  no list is open, one is created and named after the month, in the app's
+  language and kept short for the title bar, e.g. "Dec 2026" or "déc. 2026".
+  A brand said after its product stays on its line,
   and a product typed with a letter missing is still recognised.
 - **Say what to cross off.** "Remove milk" deletes it, "got the milk" ticks it
   into the basket and "untick the milk" puts it back, in each of the four

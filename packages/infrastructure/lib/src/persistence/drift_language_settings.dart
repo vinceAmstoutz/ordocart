@@ -16,7 +16,8 @@ final class DriftLanguageSettings implements LanguageSettings {
     final query = _database.select(_database.preferences)
       ..where((preference) => preference.key.equals(_key));
     final row = await query.getSingleOrNull();
-    return row == null ? null : SpokenLocale.values.byName(row.value);
+    // Unset, or a language written by a newer app: the device's.
+    return SpokenLocale.values.asNameMap()[row?.value];
   }
 
   @override

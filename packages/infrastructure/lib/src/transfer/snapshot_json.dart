@@ -14,20 +14,39 @@ abstract final class SnapshotJson {
     'version': _version,
     'shops': [for (final shop in snapshot.shops) _shop(shop)],
     'lists': [for (final list in snapshot.lists) _list(list)],
+    'aisles': [
+      for (final aisle in snapshot.aisles)
+        {
+          'label': aisle.label.value,
+          'sectionId': aisle.sectionId.value,
+          'shopId': aisle.layoutId.value,
+        },
+    ],
   });
 
   /// The snapshot written in [text].
   ///
-  /// Throws a [FormatException] when [text] is not a snapshot.
+  /// Throws a [FormatException] when [text] is not a snapshot, a
+  /// [NewerSnapshot] when it is one of a shape newer than this app reads.
   static Snapshot decode(String text) {
     try {
       final json = jsonDecode(text) as Map<String, Object?>;
-      if (json['version'] != _version) {
+      final version = json['version'];
+      if (version is int && version > _version) throw const NewerSnapshot();
+      if (version != _version) {
         throw const FormatException('Not an OrdoCart file');
       }
       return Snapshot(
         shops: [for (final shop in json['shops']! as List) _readShop(shop)],
         lists: [for (final list in json['lists']! as List) _readList(list)],
+        // Files written before learned aisles were kept have none.
+        aisles: switch (json['aisles']) {
+          final List<Object?> aisles => [
+            for (final aisle in aisles)
+              _readAisle(aisle! as Map<String, Object?>),
+          ],
+          _ => const <RememberedAisle>[],
+        },
       );
     } on FormatException {
       rethrow;
@@ -74,6 +93,7 @@ abstract final class SnapshotJson {
           'unit': item.quantity.unit.name,
           'status': item.status.name,
           'sectionId': item.sectionId?.value,
+          'note': item.note,
         },
     ],
   };
@@ -98,6 +118,13 @@ abstract final class SnapshotJson {
           final String seeded => SeededSection.values.byName(seeded),
           _ => null,
         },
+      );
+
+  static RememberedAisle _readAisle(Map<String, Object?> aisle) =>
+      RememberedAisle(
+        label: ItemLabel(aisle['label']! as String),
+        sectionId: Id<StoreSection>(aisle['sectionId']! as String),
+        layoutId: Id<StoreLayout>(aisle['shopId']! as String),
       );
 
   static ShoppingList _readList(Object? json) {
@@ -134,6 +161,11 @@ abstract final class SnapshotJson {
         status: ItemStatus.values.byName(item['status']! as String),
         sectionId: switch (item['sectionId']) {
           final String section => Id<StoreSection>(section),
+          _ => null,
+        },
+        // Files written before notes were kept have none.
+        note: switch (item['note']) {
+          final String note => note,
           _ => null,
         },
       );

@@ -2,6 +2,21 @@ import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:infrastructure/infrastructure.dart';
 
+/// An open list holding two litres of milk, in the basket.
+final ShoppingList _milkInBasket =
+    ShoppingList.opened(
+          id: Id<ShoppingList>('l1'),
+          name: PeriodListName(month: 12, year: 2026),
+        )
+        .add(
+          ShoppingItem.pending(
+            id: Id<ShoppingItem>('i1'),
+            label: ItemLabel('milk'),
+            quantity: Quantity(2, MeasurementUnit.litre),
+          ),
+        )
+        .pickUp(Id<ShoppingItem>('i1'));
+
 ShoppingList _list(String id) => ShoppingList.opened(
   id: Id<ShoppingList>(id),
   name: PeriodListName(month: 12, year: 2026),
@@ -223,6 +238,21 @@ void main() {
       expect(kept.items.single.label, ItemLabel('milk'));
     });
 
+    test('deletes a list with its items, keeping none', () async {
+      final milk = ShoppingItem.pending(
+        id: Id<ShoppingItem>('i1'),
+        label: ItemLabel('milk'),
+      );
+      await lists.save(_list('l1').add(milk));
+
+      await lists.discard(Id<ShoppingList>('l1'));
+
+      expect(await lists.findAll(), isEmpty);
+      // The milk went with its list: another list can now hold it.
+      await lists.save(_list('l2').add(milk));
+      expect((await lists.findAll()).single.items.single.id, milk.id);
+    });
+
     test('discards nothing when the kept list cannot be stored', () async {
       final milk = ShoppingItem.pending(
         id: Id<ShoppingItem>('i1'),
@@ -295,6 +325,58 @@ void main() {
         [for (final item in (await lists.findAll()).single.items) item.label],
         [ItemLabel('bread'), ItemLabel('milk')],
       );
+    });
+
+    test('reads an item in a state it does not know as still to find, '
+        'and the rest of the store as it stands', () async {
+      await lists.save(_milkInBasket);
+      await database.customStatement(
+        "UPDATE shopping_items SET status = 'misplaced'",
+      );
+
+      final item = (await lists.findAll()).single.items.single;
+
+      expect(item.status, ItemStatus.pending);
+      expect(item.quantity, Quantity(2, MeasurementUnit.litre));
+    });
+
+    test('reads an amount in a unit it does not know as a count, and the '
+        'rest of the store as it stands', () async {
+      await lists.save(_milkInBasket);
+      await database.customStatement(
+        "UPDATE shopping_items SET unit = 'gallon'",
+      );
+
+      final item = (await lists.findAll()).single.items.single;
+
+      expect(item.quantity, Quantity(2, MeasurementUnit.piece));
+      expect(item.status, ItemStatus.inBasket);
+    });
+
+    test('reads a list in a state it does not know as finished, with its '
+        'items', () async {
+      await lists.save(_milkInBasket);
+      await database.customStatement(
+        "UPDATE shopping_lists SET status = 'archived'",
+      );
+
+      final list = (await lists.findAll()).single;
+
+      expect(list.status, ListStatus.closed);
+      expect(list.items.single.label, ItemLabel('milk'));
+    });
+
+    test('reads an amount too large to be a number, kept by an older app, '
+        'as one', () async {
+      await lists.save(_milkInBasket);
+      await database.customStatement(
+        'UPDATE shopping_items SET amount = 1e999',
+      );
+
+      final item = (await lists.findAll()).single.items.single;
+
+      expect(item.quantity, Quantity(1, MeasurementUnit.litre));
+      expect(item.label, ItemLabel('milk'));
     });
   });
 }

@@ -28,10 +28,17 @@ class Lexicon {
     this.reconsiders = const <String>{},
     this.closers = const <String>{},
     this.readOuts = const <String>{},
+    this.commandsLast = false,
+    this.productsLikeCommands = const <String>{},
   });
 
   /// Returns the lexicon for [language].
   factory of(SpokenLanguage language) => _byLanguage[language]!;
+
+  /// [text] with the typographic apostrophes phones write, "j’ai", made
+  /// plain: "j'ai".
+  static String withPlainApostrophes(String text) =>
+      text.replaceAll(RegExp('[\u2018\u2019\u02BC]'), "'");
 
   /// Whether [token] is part of asking rather than of what is asked for;
   /// "j'ai" is by its elided pronoun.
@@ -88,8 +95,16 @@ class Lexicon {
   final Set<String> pickUps;
 
   /// Words that put a found thing back among those to find: "**untick** the
-  /// milk".
+  /// milk"; said last, they may be two: "Milch **nicht gefunden**".
   final Set<String> reconsiders;
+
+  /// Products whose name opens with a command word, lower-cased: "**quita
+  /// manchas**" is a stain remover, not a removal.
+  final Set<String> productsLikeCommands;
+
+  /// Whether a command may also be said after what it is about, as German
+  /// puts its verbs last: "Milch **abhaken**".
+  final bool commandsLast;
 
   /// Words that end a command after what it is about: "hake die Milch
   /// **ab**", the particle of a verb that splits in two.
@@ -355,6 +370,13 @@ class Lexicon {
     ),
     SpokenLanguage.spanish: Lexicon(
       removals: <String>{'quita', 'borra', 'elimina'},
+      productsLikeCommands: <String>{
+        'quita manchas',
+        'quita esmalte',
+        'quita grasas',
+        'quita cal',
+        'quita pelusas',
+      },
       pickUps: <String>{'cogí', 'compré', 'encontré', 'marca', 'marcar'},
       reconsiders: <String>{'desmarca', 'desmarcar'},
       conjunctions: <String>{'y', 'e'},
@@ -463,10 +485,31 @@ class Lexicon {
       },
     ),
     SpokenLanguage.german: Lexicon(
-      removals: <String>{'entferne', 'lösche', 'streiche'},
-      pickUps: <String>{'hake', 'markiere'},
-      reconsiders: <String>{'entmarkiere'},
+      removals: <String>{
+        'entferne',
+        'lösche',
+        'streiche',
+        'entfernen',
+        'löschen',
+        'streichen',
+      },
+      pickUps: <String>{
+        'hake',
+        'markiere',
+        'abhaken',
+        'abgehakt',
+        'gefunden',
+        'genommen',
+      },
+      halves: <String>{'halb', 'halbe', 'halbes', 'halben'},
+      reconsiders: <String>{
+        'entmarkiere',
+        'nicht gefunden',
+        'zurücklegen',
+        'zurück',
+      },
       closers: <String>{'ab'},
+      commandsLast: true,
       conjunctions: <String>{'und'},
       lists: <String>{'einkaufsliste', 'liste'},
       destinations: <String>{'auf'},
@@ -510,6 +553,8 @@ class Lexicon {
         'muss',
         'müssen',
         'hinzufügen',
+        'leg',
+        'lege',
         'vergiss',
         'nicht',
       },

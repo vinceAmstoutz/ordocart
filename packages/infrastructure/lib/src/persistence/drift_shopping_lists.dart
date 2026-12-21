@@ -59,18 +59,16 @@ final class DriftShoppingLists implements ShoppingListRepository {
       });
 
   @override
-  Future<void> discard(
-    Id<ShoppingList> discarded, {
-    required ShoppingList keeping,
-  }) => _database.transaction(() async {
-    await (_database.delete(
-      _database.shoppingItems,
-    )..where((item) => item.listId.equals(discarded.value))).go();
-    await (_database.delete(
-      _database.shoppingLists,
-    )..where((list) => list.id.equals(discarded.value))).go();
-    await save(keeping);
-  });
+  Future<void> discard(Id<ShoppingList> discarded, {ShoppingList? keeping}) =>
+      _database.transaction(() async {
+        await (_database.delete(
+          _database.shoppingItems,
+        )..where((item) => item.listId.equals(discarded.value))).go();
+        await (_database.delete(
+          _database.shoppingLists,
+        )..where((list) => list.id.equals(discarded.value))).go();
+        if (keeping != null) await save(keeping);
+      });
 
   Future<Map<String, List<ShoppingItem>>> _itemsByList() async {
     final query = _database.select(_database.shoppingItems)
@@ -112,8 +110,15 @@ final class DriftShoppingLists implements ShoppingListRepository {
   ShoppingItem _toItem(ShoppingItemRow row) => ShoppingItem.restored(
     id: Id<ShoppingItem>(row.id),
     label: ItemLabel(row.label),
-    quantity: Quantity(row.amount, MeasurementUnit.values.byName(row.unit)),
-    status: ItemStatus.values.byName(row.status),
+    quantity: Quantity(
+      // An older app kept an amount too large to be a number: one.
+      row.amount.isFinite ? row.amount : 1,
+      // A unit written by a newer app is read as a count.
+      MeasurementUnit.values.asNameMap()[row.unit] ?? MeasurementUnit.piece,
+    ),
+    // A state written by a newer app is read as still to find, rather than
+    // losing the whole store to it.
+    status: ItemStatus.values.asNameMap()[row.status] ?? ItemStatus.pending,
     sectionId: switch (row.sectionId) {
       final String section => Id<StoreSection>(section),
       null => null,
@@ -137,7 +142,9 @@ final class DriftShoppingLists implements ShoppingListRepository {
       ShoppingList.restored(
         id: Id<ShoppingList>(row.id),
         name: _toName(row),
-        status: ListStatus.values.byName(row.status),
+        // A state written by a newer app is read as finished: the list
+        // stays in the history, out of the way of the one being shopped.
+        status: ListStatus.values.asNameMap()[row.status] ?? ListStatus.closed,
         items: items,
         shopId: switch (row.shopId) {
           final String shop => Id<StoreLayout>(shop),

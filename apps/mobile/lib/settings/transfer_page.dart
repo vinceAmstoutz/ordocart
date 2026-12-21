@@ -12,43 +12,59 @@ class TransferPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(strings.exportAndImport)),
-      body: ListView(
-        children: [
-          ListTile(
-            leading: const Icon(Icons.upload_file),
-            title: Text(strings.exportEverything),
-            onTap: () => context.read<TransferCubit>().export(),
+    return BlocListener<TransferCubit, TransferState>(
+      listener: _tell,
+      child: Scaffold(
+        appBar: AppBar(title: Text(strings.exportAndImport)),
+        // Neither way is offered while a file picker is open.
+        body: BlocBuilder<TransferCubit, TransferState>(
+          builder: (context, transfer) => ListView(
+            children: [
+              ListTile(
+                leading: const Icon(Icons.upload_file),
+                title: Text(strings.exportEverything),
+                enabled: transfer is! TransferWorking,
+                onTap: () => context.read<TransferCubit>().export(),
+              ),
+              ListTile(
+                leading: const Icon(Icons.download),
+                title: Text(strings.importEverything),
+                enabled: transfer is! TransferWorking,
+                onTap: () => context.read<TransferCubit>().import(),
+              ),
+            ],
           ),
-          ListTile(
-            leading: const Icon(Icons.download),
-            title: Text(strings.importEverything),
-            onTap: () => _import(context),
-          ),
-        ],
+        ),
       ),
     );
   }
 
-  /// Adds the lists and shops of a file, then shows them and says how many.
-  Future<void> _import(BuildContext context) async {
+  /// Says how saving or adding a file went; once a file is added, shows its
+  /// lists and shops first.
+  Future<void> _tell(BuildContext context, TransferState transfer) async {
     final strings = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final trip = context.read<ShoppingTripCubit>();
-    final shop = context.read<ShopCubit>();
-    final Imported? imported;
-    try {
-      imported = await context.read<TransferCubit>().import();
-    } on FormatException {
-      messenger.showSnackBar(SnackBar(content: Text(strings.notAnExport)));
-      return;
+    void say(String message) =>
+        messenger.showSnackBar(SnackBar(content: Text(message)));
+    switch (transfer) {
+      case TransferExported():
+        say(strings.exported);
+      case TransferImported(:final imported):
+        final trip = context.read<ShoppingTripCubit>();
+        final shop = context.read<ShopCubit>();
+        await trip.load();
+        await shop.load();
+        say(strings.imported(imported.lists, imported.shops));
+      case TransferFailed(:final reason):
+        say(switch (reason) {
+          TransferFailure.notSaved => strings.exportFailed,
+          TransferFailure.notAnExport => strings.notAnExport,
+          TransferFailure.tooLarge => strings.tooLargeExport,
+          TransferFailure.newerExport => strings.newerExport,
+          TransferFailure.notAdded => strings.importFailed,
+        });
+      case TransferIdle() || TransferWorking():
+        break;
     }
-    if (imported == null) return;
-    await trip.load();
-    await shop.load();
-    messenger.showSnackBar(
-      SnackBar(content: Text(strings.imported(imported.lists, imported.shops))),
-    );
   }
 }

@@ -9,8 +9,9 @@ import 'package:application/src/usecases/create_shop.dart';
 import 'package:application/src/usecases/delete_shop.dart';
 import 'package:application/src/usecases/duplicate_shop.dart';
 import 'package:application/src/usecases/move_section.dart';
-import 'package:application/src/usecases/remove_section.dart';
+import 'package:application/src/usecases/put_aisle_back.dart';
 import 'package:application/src/usecases/rename_shop.dart';
+import 'package:application/src/usecases/take_aisle_off.dart';
 import 'package:bloc/bloc.dart';
 import 'package:domain/domain.dart';
 
@@ -27,7 +28,8 @@ final class ShopCubit extends Cubit<ShopState> {
        _moveSection = MoveSection(layouts: layouts),
        _chooseShop = ChooseShop(layouts: layouts),
        _addSection = AddSection(layouts: layouts, ids: ids),
-       _removeSection = RemoveSection(layouts: layouts),
+       _takeAisleOff = TakeAisleOff(layouts: layouts, lists: lists),
+       _putAisleBack = PutAisleBack(layouts: layouts, lists: lists),
        _renameShop = RenameShop(layouts: layouts),
        _duplicateShop = DuplicateShop(layouts: layouts, ids: ids),
        _deleteShop = DeleteShop(layouts: layouts, lists: lists),
@@ -39,7 +41,8 @@ final class ShopCubit extends Cubit<ShopState> {
   final MoveSection _moveSection;
   final ChooseShop _chooseShop;
   final AddSection _addSection;
-  final RemoveSection _removeSection;
+  final TakeAisleOff _takeAisleOff;
+  final PutAisleBack _putAisleBack;
   final RenameShop _renameShop;
   final DuplicateShop _duplicateShop;
   final DeleteShop _deleteShop;
@@ -78,8 +81,11 @@ final class ShopCubit extends Cubit<ShopState> {
     await load();
   });
 
-  /// Puts the usual aisle [seed] back into the shop being walked, walked last.
+  /// Puts the usual aisle [seed] back into the shop being walked, walked
+  /// last, unless it is back already, as after a second tap.
   Future<void> restoreAisle(SeededSection seed) => _serial.run(() async {
+    final sections = state.active!.sections;
+    if (sections.any((section) => section.seededFrom == seed)) return;
     await _addSection(
       state.active!.id,
       SectionName(seed.name),
@@ -88,9 +94,19 @@ final class ShopCubit extends Cubit<ShopState> {
     await load();
   });
 
-  /// Takes [sectionId] off the shop being walked.
-  Future<void> removeAisle(Id<StoreSection> sectionId) => _serial.run(() async {
-    await _removeSection(state.active!.id, sectionId);
+  /// Takes [sectionId] off the shop being walked. Returns what was taken
+  /// off, for [putAisleBack] to undo it.
+  Future<AisleRemoval> removeAisle(Id<StoreSection> sectionId) =>
+      _serial.run(() async {
+        final removal = await _takeAisleOff(state.active!.id, sectionId);
+        await load();
+        return removal;
+      });
+
+  /// Undoes [removal]: the aisle is back where it was, with what was found
+  /// and filed there.
+  Future<void> putAisleBack(AisleRemoval removal) => _serial.run(() async {
+    await _putAisleBack(removal);
     await load();
   });
 

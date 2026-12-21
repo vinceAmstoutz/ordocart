@@ -2,6 +2,7 @@ package tech.vinceamstoutz.ordocart
 
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -10,8 +11,8 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
-import es.antonborri.home_widget.HomeWidgetLaunchIntent
 import org.json.JSONArray
+import org.json.JSONObject
 import es.antonborri.home_widget.HomeWidgetPlugin
 import es.antonborri.home_widget.HomeWidgetProvider
 
@@ -32,18 +33,16 @@ class ListWidget : HomeWidgetProvider() {
     }
 
     companion object {
-        /** What a ticked box sends the widget. */
-        const val TICK = "tech.vinceamstoutz.ordocart.TICK"
-    }
-
-    /** A box ticked: the item is off the widget at once, and off the list when the app next opens. */
-    override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != TICK) return super.onReceive(context, intent)
-        val id = intent.data?.lastPathSegment ?: return
-        val widgetData = HomeWidgetPlugin.getData(context)
-        Ticks.add(widgetData, id)
-        val manager = AppWidgetManager.getInstance(context)
-        onUpdate(context, manager, manager.getAppWidgetIds(ComponentName(context, ListWidget::class.java)), widgetData)
+        /** Draws every widget on the home screen again, from [widgetData]. */
+        fun redraw(context: Context, widgetData: SharedPreferences) {
+            val manager = AppWidgetManager.getInstance(context)
+            ListWidget().onUpdate(
+                context,
+                manager,
+                manager.getAppWidgetIds(ComponentName(context, ListWidget::class.java)),
+                widgetData,
+            )
+        }
     }
 
     /** Resized: as many rows as now fit. */
@@ -95,10 +94,7 @@ class ListWidget : HomeWidgetProvider() {
         widgetData.getString("speak", null)?.let {
             views.setContentDescription(R.id.list_widget_speak, it)
         }
-        views.setOnClickPendingIntent(
-            R.id.list_widget_root,
-            HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java),
-        )
+        views.setOnClickPendingIntent(R.id.list_widget_root, OwnLinks.opening(context))
         views.setOnClickPendingIntent(
             R.id.list_widget_speak,
             Dictation.opening(context),
@@ -115,14 +111,13 @@ class ListWidget : HomeWidgetProvider() {
         // What else can be done with it, from the item's menu in the app.
         row.setOnClickPendingIntent(
             R.id.list_widget_item_menu,
-            HomeWidgetLaunchIntent.getActivity(
-                context,
-                MainActivity::class.java,
-                Uri.parse("ordocart://item/${Uri.encode(item.id)}"),
-            ),
+            OwnLinks.opening(context, Uri.parse("ordocart://item/${Uri.encode(item.id)}")),
         )
         // Told apart by their link, so each box ticks its own item.
-        val tick = Intent(context, ListWidget::class.java).setAction(TICK).setData(Uri.parse("ordocart://tick/${Uri.encode(item.id)}"))
+        val tick =
+            Intent(context, ListWidgetTick::class.java)
+                .setAction(ListWidgetTick.ACTION)
+                .setData(Uri.parse("ordocart://tick/${Uri.encode(item.id)}"))
         row.setOnClickPendingIntent(
             R.id.list_widget_item_tick,
             PendingIntent.getBroadcast(context, 0, tick, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT),
@@ -153,14 +148,49 @@ internal data class Item(val id: String, val text: String, val tick: String, val
     companion object {
         /** What the app handed over, in order, but for what was ticked here since. */
         fun listed(widgetData: SharedPreferences): List<Item> {
-            val items = JSONArray(widgetData.getString("items", null) ?: "[]")
+            val items = jsonList(widgetData, "items")
             val ticked = Ticks.of(widgetData)
             return (0 until items.length())
-                .map { index ->
-                    val item = items.getJSONObject(index)
-                    Item(item.getString("id"), item.getString("text"), item.getString("tick"), item.getString("menu"))
-                }.filter { it.id !in ticked }
+                .mapNotNull { index -> items.optJSONObject(index)?.let { read(it) } }
+                .filter { it.id !in ticked }
         }
+
+        /** [item] as the app handed it over, or nothing when it is not whole. */
+        private fun read(item: JSONObject): Item? {
+            val fields = listOf("id", "text", "tick", "menu").map { item.opt(it) as? String ?: return null }
+            return Item(fields[0], fields[1], fields[2], fields[3])
+        }
+    }
+}
+
+/**
+ * The JSON list kept under [key]; an empty one when there is none or it cannot
+ * be read, as when another version of the app wrote it differently.
+ */
+internal fun jsonList(widgetData: SharedPreferences, key: String): JSONArray =
+    runCatching { JSONArray(widgetData.getString(key, null) ?: "[]") }.getOrDefault(JSONArray())
+
+/**
+ * A box ticked on the widget: the item is off the widget at once, and off the
+ * list when the app next opens. Not exported, unlike the widget itself: only
+ * the widget's own boxes, handed to the home screen as pending intents, reach
+ * it.
+ */
+class ListWidgetTick : BroadcastReceiver() {
+    companion object {
+        /** What a ticked box sends. */
+        const val ACTION = "tech.vinceamstoutz.ordocart.TICK"
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != ACTION) return
+        val id = intent.data?.lastPathSegment ?: return
+        val widgetData = HomeWidgetPlugin.getData(context)
+        // Only an item the widget shows, and once: what is kept is never
+        // longer than the list.
+        if (Item.listed(widgetData).none { it.id == id }) return
+        Ticks.add(widgetData, id)
+        ListWidget.redraw(context, widgetData)
     }
 }
 
@@ -173,8 +203,8 @@ internal object Ticks {
 
     /** What was ticked, oldest first. */
     fun of(widgetData: SharedPreferences): List<String> {
-        val ticked = JSONArray(widgetData.getString(KEY, null) ?: "[]")
-        return (0 until ticked.length()).map { ticked.getString(it) }
+        val ticked = jsonList(widgetData, KEY)
+        return (0 until ticked.length()).mapNotNull { ticked.opt(it) as? String }
     }
 
     /** Keeps that [id] was ticked. */

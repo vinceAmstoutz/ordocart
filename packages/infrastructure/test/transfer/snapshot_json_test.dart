@@ -24,7 +24,8 @@ Snapshot _everything() {
           )
           .add(ShoppingItem.pending(id: card, label: ItemLabel('card')))
           .pickUp(milk)
-          .markNotStocked(card),
+          .markNotStocked(card)
+          .note(milk, 'oat, 1 L'),
       ShoppingList.opened(
         id: Id<ShoppingList>('l0'),
         name: CustomListName('Party'),
@@ -47,6 +48,13 @@ Snapshot _everything() {
         ],
       ),
     ],
+    aisles: [
+      RememberedAisle(
+        label: ItemLabel('milk'),
+        sectionId: Id<StoreSection>('dairy'),
+        layoutId: Id<StoreLayout>('s1'),
+      ),
+    ],
   );
 }
 
@@ -61,6 +69,15 @@ List<String> _spelled(Snapshot snapshot) => [
     'shop ${shop.id.value} ${shop.name.value}',
     for (final section in shop.sections) _aisleLine(section),
   ],
+  for (final aisle in snapshot.aisles)
+    [
+      'learned',
+      aisle.label.value,
+      'in',
+      aisle.sectionId.value,
+      'of',
+      aisle.layoutId.value,
+    ].join(' '),
 ];
 
 String _listLine(ShoppingList list) {
@@ -75,7 +92,7 @@ String _listLine(ShoppingList list) {
 String _itemLine(ShoppingItem item) =>
     '  item ${item.id.value} ${item.label.value} ${item.quantity.amount} '
     '${item.quantity.unit.name} ${item.status.name} '
-    'in ${item.sectionId?.value}';
+    'in ${item.sectionId?.value} noted ${item.note}';
 
 String _aisleLine(StoreSection section) =>
     '  aisle ${section.id.value} ${section.name.value} '
@@ -91,11 +108,43 @@ void main() {
       expect(_spelled(read), _spelled(snapshot));
     });
 
+    test('reads a file written before notes were kept', () {
+      const text =
+          '{"version": 1, "shops": [], "lists": [{"id": "l1", '
+          '"status": "open", "month": 12, "year": 2026, "items": [{"id": '
+          '"i1", "label": "milk", "amount": 1, "unit": "piece", '
+          '"status": "pending"}]}]}';
+
+      expect(SnapshotJson.decode(text).lists.single.items.single.note, isNull);
+    });
+
+    test('tells a file made by a newer app from one it never made', () {
+      expect(
+        () => SnapshotJson.decode('{"version": 2, "shops": [], "lists": []}'),
+        throwsA(isA<NewerSnapshot>()),
+      );
+      expect(
+        () => SnapshotJson.decode('{"version": 0, "shops": [], "lists": []}'),
+        throwsA(isNot(isA<NewerSnapshot>())),
+      );
+    });
+
+    test('reads a file written before learned aisles were kept', () {
+      const text = '{"version": 1, "shops": [], "lists": []}';
+
+      expect(SnapshotJson.decode(text).aisles, isEmpty);
+    });
+
     for (final (kind, text) in [
       ('text that is not JSON', 'milk, eggs'),
       ('JSON of another shape', '[1, 2]'),
       ('a file of another version', '{"version": 2, "shops": [], "lists": []}'),
       ('a file missing its lists', '{"version": 1, "shops": []}'),
+      (
+        'a learned aisle without its shop',
+        '{"version": 1, "shops": [], "lists": [], '
+            '"aisles": [{"label": "milk", "sectionId": "dairy"}]}',
+      ),
       (
         'a shop without an id',
         '{"version": 1, "lists": [], '
@@ -111,6 +160,13 @@ void main() {
         '{"version": 1, "shops": [], "lists": [{"id": "l1", '
             '"status": "open", "month": 12, "year": 2026, "items": [{"id": '
             '"i1", "label": "milk", "amount": 0, "unit": "piece", '
+            '"status": "pending"}]}]}',
+      ),
+      (
+        'an item wanted more times than a number counts',
+        '{"version": 1, "shops": [], "lists": [{"id": "l1", '
+            '"status": "open", "month": 12, "year": 2026, "items": [{"id": '
+            '"i1", "label": "shampoo", "amount": 1e999, "unit": "piece", '
             '"status": "pending"}]}]}',
       ),
     ]) {

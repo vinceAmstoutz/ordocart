@@ -43,9 +43,8 @@ class CloseTrip {
     }
 
     final closure = open.close();
-    await _lists.save(closure.list);
-
     if (closure.notStocked.isEmpty) {
+      await _lists.save(closure.list);
       return FinishedTrip(list: open);
     }
 
@@ -71,7 +70,8 @@ class CloseTrip {
       );
     }
 
-    await _lists.save(next);
+    // Together: a trip finished without its leftovers carried loses them.
+    await _lists.saveAll([closure.list, next]);
     return FinishedTrip(list: open, carried: next);
   }
 }

@@ -16,11 +16,11 @@
 // Usage:  dart run tool/run_mutation.dart [--since <ref>] [--package <name>]
 //                                          [--list]
 //
-// --since mutates only the hand-written lib/ files changed since <ref>, which
-// is how a pull request is checked in minutes rather than the whole codebase;
-// a package with none changed is skipped. --package mutates that package
-// alone, so CI can run one job per package side by side. --list prints what
-// would be mutated and mutates nothing.
+// --since mutates only the hand-written lib/ files changed since <ref>, and
+// those whose tests changed, which is how a pull request is checked in minutes
+// rather than the whole codebase; a package with none changed is skipped.
+// --package mutates that package alone, so CI can run one job per package side
+// by side. --list prints what would be mutated and mutates nothing.
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
@@ -86,36 +86,77 @@ Future<List<_Scope>> _scopes(String? since, String? only) async {
   return <_Scope>[
     for (final MapEntry(key: name as String, value: gate as YamlMap)
         in packages.entries)
-      if (only == null || name == only)
-        _Scope(
-          name,
-          gate['minMsi'] as num,
-          gate['command'] as String? ?? 'dart test',
-          since == null
-              ? [p.join('packages', name, 'lib')]
-              : await _changedSources(p.join('packages', name, 'lib'), since),
-          whole: since == null,
-        ),
+      if (only == null || name == only) await _scope(name, gate, since),
   ];
 }
 
-/// The hand-written Dart files under [lib] changed since [since] and still
-/// there.
-Future<List<String>> _changedSources(String lib, String since) async {
+Future<_Scope> _scope(String name, YamlMap gate, String? since) async {
+  final package = p.join('packages', name);
+  final lib = p.join(package, 'lib');
+  final sources = since == null ? null : await _sourcesToMutate(package, since);
+  return _Scope(
+    name,
+    gate['minMsi'] as num,
+    gate['command'] as String? ?? 'dart test',
+    sources ?? [lib],
+    whole: sources == null,
+  );
+}
+
+/// The hand-written lib/ files of [package] to mutate for the changes since
+/// [since], or null when the whole of lib/ must be.
+///
+/// A changed source is mutated, and so is the source each changed or deleted
+/// test covers: a pull request that only weakens a test changes no source,
+/// yet lowers what the suite would catch. A test's source is the lib/ file
+/// at the same path, directly or under lib/src/, without the `_test` suffix.
+/// A changed test/ file that names no source, a shared fake for instance, can
+/// weaken any test of the package, so the whole of lib/ is mutated.
+Future<List<String>?> _sourcesToMutate(String package, String since) async {
+  final lib = p.join(package, 'lib');
+  final sources = <String>{
+    for (final file in await _changed(lib, since, deleted: false))
+      if (_handWritten.hasMatch(file)) file,
+  };
+  for (final test in await _changed(p.join(package, 'test'), since)) {
+    final relative = p.relative(test, from: p.join(package, 'test'));
+    if (!relative.endsWith('_test.dart')) {
+      return null;
+    }
+    final name = '${relative.substring(0, relative.length - 10)}.dart';
+    final covered = <String>[
+      p.join(lib, name),
+      p.join(lib, 'src', name),
+    ].where((file) => File(file).existsSync());
+    if (covered.isEmpty) {
+      return null;
+    }
+    sources.addAll(covered);
+  }
+  return sources.toList();
+}
+
+/// The files under [directory] changed since [since]; deleted ones too,
+/// unless [deleted] is false.
+Future<List<String>> _changed(
+  String directory,
+  String since, {
+  bool deleted = true,
+}) async {
   final diff = await Process.run('git', <String>[
     'diff',
     '--name-only',
-    '--diff-filter=d',
+    if (!deleted) '--diff-filter=d',
     '$since...HEAD',
     '--',
-    lib,
+    directory,
   ]);
   if (diff.exitCode != 0) {
     throw ProcessException('git', ['diff'], '${diff.stderr}', diff.exitCode);
   }
   return [
     for (final file in (diff.stdout as String).split('\n'))
-      if (_handWritten.hasMatch(file)) file,
+      if (file.isNotEmpty) file,
   ];
 }
 

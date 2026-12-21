@@ -26,14 +26,7 @@ class ItemTile extends StatelessWidget {
     data: item,
     onDragStarted: () => CarriedItem.of(context).value = item,
     onDragEnd: (_) => CarriedItem.of(context).value = null,
-    feedback: Material(
-      elevation: 6,
-      borderRadius: BorderRadius.circular(12),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Text(AppLocalizations.of(context).itemTitle(item)),
-      ),
-    ),
+    feedback: _Carried(item),
     childWhenDragging: Opacity(opacity: .4, child: _tile(context)),
     child: _tile(context),
   );
@@ -130,10 +123,17 @@ class ItemTile extends StatelessWidget {
                 value: () => _moveToShop(context, otherShops),
                 child: Text(strings.moveToShop),
               ),
-              PopupMenuItem(
-                value: () => trip.markNotStocked(item.id),
-                child: Text(strings.notStocked),
-              ),
+              // Flagged, it can be taken back: the shop had it after all.
+              if (item.status == ItemStatus.unavailable)
+                PopupMenuItem(
+                  value: () => trip.reconsider(item.id),
+                  child: Text(strings.inShopAfterAll),
+                )
+              else
+                PopupMenuItem(
+                  value: () => trip.markNotStocked(item.id),
+                  child: Text(strings.notStocked),
+                ),
               PopupMenuItem(
                 value: () => _remove(context),
                 child: Text(strings.remove),
@@ -250,4 +250,32 @@ class _SwipeAction extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// The item as it is carried under the finger: lifted off the cards, and
+/// on a dark phone, where a shadow does not show, drawn light to stand out.
+class _Carried extends StatelessWidget {
+  const new(this.item);
+
+  final ShoppingItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    return Material(
+      elevation: 6,
+      color: dark ? theme.colorScheme.inverseSurface : null,
+      borderRadius: BorderRadius.circular(12),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Text(
+          AppLocalizations.of(context).itemTitle(item),
+          style: dark
+              ? TextStyle(color: theme.colorScheme.onInverseSurface)
+              : null,
+        ),
+      ),
+    );
+  }
 }

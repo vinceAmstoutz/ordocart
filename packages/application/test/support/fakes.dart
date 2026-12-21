@@ -17,9 +17,10 @@ class InMemoryShoppingLists implements ShoppingListRepository {
   /// A list whose writes fail, as a full disk would make them.
   Id<ShoppingList>? unwritable;
 
+  /// Newest first, as stored: a list saved again keeps its place.
   @override
   Future<List<ShoppingList>> findAll() async =>
-      _byId.values.toList(growable: false);
+      _byId.values.toList(growable: false).reversed.toList(growable: false);
 
   @override
   Future<List<ShoppingList>> findOpen() async => _byId.values
@@ -51,10 +52,10 @@ class InMemoryShoppingLists implements ShoppingListRepository {
   @override
   Future<void> discard(
     Id<ShoppingList> discarded, {
-    required ShoppingList keeping,
+    ShoppingList? keeping,
   }) async {
     _byId.remove(discarded.value);
-    await save(keeping);
+    if (keeping != null) await save(keeping);
   }
 }
 
@@ -106,8 +107,52 @@ class InMemorySectionMemory implements SectionMemory {
     _byKey[_key(label, layoutId)] = sectionId;
   }
 
+  @override
+  Future<List<RememberedAisle>> recallAll() async => [
+    for (final MapEntry(:key, :value) in _byKey.entries)
+      RememberedAisle(
+        label: ItemLabel(key.split('::').last),
+        sectionId: value,
+        layoutId: Id<StoreLayout>(key.split('::').first),
+      ),
+  ];
+
   String _key(ItemLabel label, Id<StoreLayout> layoutId) =>
       '${layoutId.value}::${label.value.toLowerCase()}';
+}
+
+/// Changes to the in-memory stores made together: what work that fails
+/// changed is undone, as a database rolls a transaction back.
+class InMemoryTransaction implements Transaction {
+  /// Creates the transaction over [_lists], [_layouts] and [_memory].
+  new(this._lists, this._layouts, this._memory);
+
+  final InMemoryShoppingLists _lists;
+  final InMemoryStoreLayouts _layouts;
+  final InMemorySectionMemory _memory;
+
+  @override
+  Future<T> run<T>(Future<T> Function() work) async {
+    final lists = {..._lists._byId};
+    final layouts = {..._layouts._byId};
+    final active = _layouts._activeId;
+    final memory = {..._memory._byKey};
+    try {
+      return await work();
+    } on Object {
+      _lists._byId
+        ..clear()
+        ..addAll(lists);
+      _layouts._byId
+        ..clear()
+        ..addAll(layouts);
+      _layouts._activeId = active;
+      _memory._byKey
+        ..clear()
+        ..addAll(memory);
+      rethrow;
+    }
+  }
 }
 
 /// A clock stopped at a chosen moment.
@@ -220,11 +265,38 @@ class KeptFile implements SnapshotFile {
   /// backed out.
   Snapshot? picked;
 
-  @override
-  Future<void> save(Snapshot snapshot) async => saved = snapshot;
+  /// Whether the shopper backs out of naming the file to save.
+  bool backsOut = false;
+
+  /// What saving or opening throws, as a full disk or a foreign file would.
+  Exception? failure;
+
+  /// Holds saving and opening until completed, as the file dialogs do while
+  /// the shopper picks.
+  Completer<void>? dialog;
+
+  /// How many times the shopper was asked to pick a file.
+  int asked = 0;
 
   @override
-  Future<Snapshot?> open() async => picked;
+  Future<bool> save(Snapshot snapshot) async {
+    await _pick();
+    if (backsOut) return false;
+    saved = snapshot;
+    return true;
+  }
+
+  @override
+  Future<Snapshot?> open() async {
+    await _pick();
+    return picked;
+  }
+
+  Future<void> _pick() async {
+    asked++;
+    await dialog?.future;
+    if (failure case final failure?) throw failure;
+  }
 }
 
 /// A voice that keeps what it was asked to say instead of saying it.
