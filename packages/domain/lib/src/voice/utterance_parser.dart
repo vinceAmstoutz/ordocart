@@ -21,6 +21,9 @@ class UtteranceParser {
 
   final ProductCatalogue _catalogue;
 
+  /// What marks a figure as a count of the product: "lardons ×2".
+  static const String _count = '×';
+
   /// Returns the items understood from [utterance]. What was said can run
   /// products together, "lait pain", so it is split where a product the
   /// catalogue knows starts; what was typed is split only where the shopper
@@ -190,7 +193,9 @@ class UtteranceParser {
       lexicon.halves.contains(token.toLowerCase());
 
   /// An amount with nothing after it but its unit was said after its
-  /// product, "lait 2 litres": it is that product's quantity.
+  /// product, "lait 2 litres", or a count, "poulet x2": it is that product's
+  /// quantity. A bare figure said after a product is part of its name:
+  /// "bière 1664".
   List<List<String>> _withQuantitiesAttached(
     List<List<String>> fragments,
     Lexicon lexicon,
@@ -198,7 +203,10 @@ class UtteranceParser {
     final attached = <List<String>>[];
     for (final fragment in fragments) {
       if (attached.isNotEmpty && _isQuantityOnly(fragment, lexicon)) {
-        attached.last = [...fragment, ...attached.last];
+        attached.last =
+            fragment.length == 1 && !fragment.single.startsWith(_count)
+            ? [...attached.last, ...fragment]
+            : [...fragment, ...attached.last];
       } else {
         attached.add(fragment);
       }
@@ -459,20 +467,21 @@ class UtteranceParser {
   /// "Infinity shampoo" names the shampoo.
   double? _amount(String token, Lexicon lexicon) {
     final amount =
-        double.tryParse(token.replaceAll(',', '.')) ??
+        double.tryParse(token.replaceFirst(_count, '').replaceAll(',', '.')) ??
         lexicon.numbers[token.toLowerCase()];
     return amount != null && amount.isFinite && amount > 0 ? amount : null;
   }
 
   /// The words of [fragment]. A count written "x 2", "x2" or "2x" is the
-  /// count 2, and an amount written against its unit, "500g", is the amount
-  /// and the unit.
+  /// count "×2", and an amount written against its unit, "500g", is the
+  /// amount and the unit.
   List<String> _tokens(String fragment, Lexicon lexicon) => [
     for (final token
         in fragment
-            .replaceAll(
-              RegExp(r'(?<!\S)[x×]\s*(?=\d)|(?<=\d)\s*[x×](?!\S)'),
-              '',
+            .replaceAll(RegExp(r'(?<!\S)[x×]\s*(?=\d)'), _count)
+            .replaceAllMapped(
+              RegExp(r'(?<!\S)(\d+(?:[.,]\d+)?)\s*[x×](?!\S)'),
+              (count) => '$_count${count[1]}',
             )
             .split(RegExp(r'\s+'))
             .map((token) => token.replaceAll(RegExp(r'[.!?]+$'), ''))

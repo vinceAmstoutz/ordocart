@@ -409,6 +409,13 @@ void main() {
       expect(item.quantity, Quantity(2, MeasurementUnit.litre));
     });
 
+    test('keeps a bare figure said after the product in its name', () {
+      final item = _parse('bière 1664', SpokenLanguage.french).single;
+
+      expect(item.label.value, 'bière 1664');
+      expect(item.quantity, Quantity.single);
+    });
+
     test('reads "x 2" after the product as how many to buy', () {
       final item = _parse('poulet rôti x 2', SpokenLanguage.french).single;
 
