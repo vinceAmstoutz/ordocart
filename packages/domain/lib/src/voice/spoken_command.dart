@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:domain/src/voice/lexicon.dart';
 import 'package:domain/src/voice/utterance.dart';
 import 'package:meta/meta.dart';
@@ -53,15 +51,8 @@ final class SpokenCommand {
       );
     }
     // "Coche, le lait": the recogniser may punctuate after the command.
-    String bare(String word) =>
-        word.toLowerCase().replaceAll(RegExp(r'[,.;:!?]+$'), '');
-    SpokenIntent? commanded(String? word) => lexicon.removals.contains(word)
-        ? SpokenIntent.remove
-        : lexicon.pickUps.contains(word)
-        ? SpokenIntent.pickUp
-        : lexicon.reconsiders.contains(word)
-        ? SpokenIntent.reconsider
-        : null;
+    String? bare(String? word) =>
+        word?.toLowerCase().replaceAll(RegExp(r'[,.;:!?]+$'), '');
     SpokenCommand about(SpokenIntent intent, Iterable<String> things) =>
         SpokenCommand(
           intent: intent,
@@ -71,22 +62,37 @@ final class SpokenCommand {
             typed: said.typed,
           ),
         );
+    // Putting back is looked for first, so that "Milch nicht gefunden" is
+    // not read as "gefunden".
+    final commands = <(SpokenIntent, Set<String>)>[
+      (SpokenIntent.reconsider, lexicon.reconsiders),
+      (SpokenIntent.remove, lexicon.removals),
+      (SpokenIntent.pickUp, lexicon.pickUps),
+    ];
 
     // "quita manchas" is a stain remover, not a removal of stains.
     final named = lexicon.productsLikeCommands.contains(
       words.skip(asking).take(2).map(bare).join(' '),
     );
-    final first = named || asking >= words.length
-        ? null
-        : commanded(bare(words[asking]));
-    if (first != null) return about(first, words.skip(asking + 1));
-    // "Milch abhaken": German says its command last, in up to two words,
-    // the longer deciding: "Milch nicht gefunden".
+    final command = named ? null : bare(words.elementAtOrNull(asking));
+    for (final (intent, opening) in commands) {
+      if (opening.contains(command)) {
+        return about(intent, words.skip(asking + 1));
+      }
+    }
+    // "Milch abhaken": German says its command last.
     if (lexicon.commandsLast) {
-      for (final length in [2, 1]) {
-        final from = math.max(asking, words.length - length);
-        final last = commanded(words.sublist(from).map(bare).join(' '));
-        if (last != null) return about(last, words.sublist(asking, from));
+      final things = words.skip(asking).toList();
+      final closing = things.map(bare).join(' ');
+      for (final (intent, closings) in commands) {
+        for (final command in closings) {
+          if (closing.endsWith(' $command')) {
+            return about(
+              intent,
+              things.take(things.length - command.split(' ').length),
+            );
+          }
+        }
       }
     }
     return SpokenCommand(intent: SpokenIntent.add, utterance: said);
