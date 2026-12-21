@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:application/application.dart';
+import 'package:drift/drift.dart';
 import 'package:infrastructure/src/persistence/app_database.dart';
 import 'package:quick_actions/quick_actions.dart';
 
@@ -38,18 +39,21 @@ class DeviceLauncherShortcuts implements LauncherShortcuts {
     ]);
   }
 
-  /// The type kept from an earlier run, or a new one on the first.
+  /// The type kept from an earlier run, or one drawn and kept on the first.
   Future<String> _secretType() async {
-    final query = _database.select(_database.preferences)
-      ..where((preference) => preference.key.equals(_key));
-    final kept = await query.getSingleOrNull();
-    if (kept != null) return kept.value;
     final random = Random.secure();
     final bits = List<int>.generate(16, (_) => random.nextInt(256));
-    final type = 'dictate.${base64Url.encode(bits).replaceAll('=', '')}';
+    final drawn = 'dictate.${base64Url.encode(bits).replaceAll('=', '')}';
+    // Kept only if none is yet, so that offers racing on the first run all
+    // read back the one that was kept first.
     await _database
         .into(_database.preferences)
-        .insert(PreferencesCompanion.insert(key: _key, value: type));
-    return type;
+        .insert(
+          PreferencesCompanion.insert(key: _key, value: drawn),
+          mode: InsertMode.insertOrIgnore,
+        );
+    final query = _database.select(_database.preferences)
+      ..where((preference) => preference.key.equals(_key));
+    return (await query.getSingle()).value;
   }
 }

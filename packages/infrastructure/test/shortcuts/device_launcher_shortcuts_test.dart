@@ -8,14 +8,17 @@ class _RecordingLauncher extends QuickActionsPlatform
     with MockPlatformInterfaceMixin {
   QuickActionHandler? handler;
   List<ShortcutItem> offered = <ShortcutItem>[];
+  final List<String> types = <String>[];
 
   @override
   Future<void> initialize(QuickActionHandler handler) async =>
       this.handler = handler;
 
   @override
-  Future<void> setShortcutItems(List<ShortcutItem> items) async =>
-      offered = items;
+  Future<void> setShortcutItems(List<ShortcutItem> items) async {
+    offered = items;
+    types.addAll(items.map((item) => item.type));
+  }
 }
 
 void main() {
@@ -108,5 +111,16 @@ void main() {
     await DeviceLauncherShortcuts(other).offerDictation('Speak', () {});
 
     expect(launcher.offered.single.type, isNot(mine));
+  });
+
+  test('offers a single shortcut when first offered twice at once', () async {
+    // The title is offered again as soon as the language is known.
+    await Future.wait(<Future<void>>[
+      DeviceLauncherShortcuts(database).offerDictation('Speak', () {}),
+      DeviceLauncherShortcuts(database).offerDictation('Sprich', () {}),
+    ]);
+    await DeviceLauncherShortcuts(database).offerDictation('Speak', () {});
+
+    expect(launcher.types.toSet(), hasLength(1));
   });
 }
