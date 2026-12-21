@@ -173,6 +173,13 @@ void main() {
       );
     });
 
+    test('reads an untick in german', () {
+      final command = _read('entmarkiere die Milch', SpokenLanguage.german);
+
+      expect(command.intent, SpokenIntent.reconsider);
+      expect(command.utterance.text, 'die Milch');
+    });
+
     test('reads a command the recogniser wrote punctuation after', () {
       final command = _read('Coche, le lait.', SpokenLanguage.french);
 
