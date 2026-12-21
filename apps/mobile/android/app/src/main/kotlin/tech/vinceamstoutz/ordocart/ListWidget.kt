@@ -12,6 +12,7 @@ import android.view.View
 import android.widget.RemoteViews
 import es.antonborri.home_widget.HomeWidgetLaunchIntent
 import org.json.JSONArray
+import org.json.JSONObject
 import es.antonborri.home_widget.HomeWidgetPlugin
 import es.antonborri.home_widget.HomeWidgetProvider
 
@@ -153,16 +154,27 @@ internal data class Item(val id: String, val text: String, val tick: String, val
     companion object {
         /** What the app handed over, in order, but for what was ticked here since. */
         fun listed(widgetData: SharedPreferences): List<Item> {
-            val items = JSONArray(widgetData.getString("items", null) ?: "[]")
+            val items = jsonList(widgetData, "items")
             val ticked = Ticks.of(widgetData)
             return (0 until items.length())
-                .map { index ->
-                    val item = items.getJSONObject(index)
-                    Item(item.getString("id"), item.getString("text"), item.getString("tick"), item.getString("menu"))
-                }.filter { it.id !in ticked }
+                .mapNotNull { index -> items.optJSONObject(index)?.let { read(it) } }
+                .filter { it.id !in ticked }
+        }
+
+        /** [item] as the app handed it over, or nothing when it is not whole. */
+        private fun read(item: JSONObject): Item? {
+            val fields = listOf("id", "text", "tick", "menu").map { item.opt(it) as? String ?: return null }
+            return Item(fields[0], fields[1], fields[2], fields[3])
         }
     }
 }
+
+/**
+ * The JSON list kept under [key]; an empty one when there is none or it cannot
+ * be read, as when another version of the app wrote it differently.
+ */
+internal fun jsonList(widgetData: SharedPreferences, key: String): JSONArray =
+    runCatching { JSONArray(widgetData.getString(key, null) ?: "[]") }.getOrDefault(JSONArray())
 
 /**
  * The items ticked on the widget, by id, for the app to tick off its list
@@ -173,8 +185,8 @@ internal object Ticks {
 
     /** What was ticked, oldest first. */
     fun of(widgetData: SharedPreferences): List<String> {
-        val ticked = JSONArray(widgetData.getString(KEY, null) ?: "[]")
-        return (0 until ticked.length()).map { ticked.getString(it) }
+        val ticked = jsonList(widgetData, KEY)
+        return (0 until ticked.length()).mapNotNull { ticked.opt(it) as? String }
     }
 
     /** Keeps that [id] was ticked. */

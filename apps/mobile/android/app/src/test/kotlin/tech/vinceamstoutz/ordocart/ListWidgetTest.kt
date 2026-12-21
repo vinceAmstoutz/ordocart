@@ -98,6 +98,26 @@ class ListWidgetTest {
     }
 
     @Test
+    fun saysWhatToDoWhenItCannotReadItsItems() {
+        val widget = drawn("items" to "Milk\nEggs")
+
+        assertEquals(emptyList<String>(), widget.rows())
+        assertEquals(View.VISIBLE, widget.findViewById<View>(R.id.list_widget_empty).visibility)
+    }
+
+    @Test
+    fun leavesOutAnItemItCannotRead() {
+        val items = JSONArray(items("Eggs")).put(JSONObject().put("id", "old").put("text", "Milk")).put("Bread")
+
+        assertEquals(listOf("Eggs"), drawn("items" to items.toString()).rows())
+    }
+
+    @Test
+    fun showsEveryItemWhenItCannotReadWhatWasTicked() {
+        assertEquals(listOf("Milk", "Eggs"), drawn("items" to items("Milk", "Eggs"), "ticked" to "id-0").rows())
+    }
+
+    @Test
     fun opensTheAppOnAnItemWhenItsMenuIsTapped() {
         val rows = drawn("items" to items("Milk", "Eggs")).findViewById<ViewGroup>(R.id.list_widget_items)
 
