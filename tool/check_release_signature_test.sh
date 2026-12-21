@@ -2,7 +2,8 @@
 #
 # Tests tool/check_release_signature.sh, which reads the signing certificate of
 # a built Android App Bundle (AAB). An APK carries only v2+ signatures,
-# which keytool cannot read.
+# which keytool cannot read. Only the upload certificate whose SHA-256 is
+# pinned is accepted: any other key, however official it looks, is refused.
 
 set -Eeuo pipefail
 
@@ -25,21 +26,47 @@ signed_archive() {
   echo "$WORK/$name.aab"
 }
 
-upload="$(signed_archive upload 'CN=OrdoCart Upload, O=OrdoCart, C=FR')"
-bash "$CHECK" "$upload" >/dev/null 2>&1 \
-  || fail 'an archive signed with an upload key is accepted'
+# The SHA-256 fingerprint of the key that signed the archive called $1, as
+# keytool prints it: upper case, colon-separated.
+fingerprint() {
+  keytool -list -keystore "$WORK/$1.jks" -storepass password -alias key 2>/dev/null \
+    | sed -n 's/^Certificate fingerprint (SHA-256): //p'
+}
 
-bash "$CHECK" "$upload" 2>/dev/null | grep -q 'CN=OrdoCart Upload' \
+upload="$(signed_archive upload 'CN=OrdoCart Upload, O=OrdoCart, C=FR')"
+pinned="$(fingerprint upload)"
+[[ -n "$pinned" ]] || fail 'the test reads the fingerprint of its upload key'
+
+bash "$CHECK" "$upload" "$pinned" >/dev/null 2>&1 \
+  || fail 'an archive signed with the pinned upload key is accepted'
+
+grep -q 'CN=OrdoCart Upload' <<< "$(bash "$CHECK" "$upload" "$pinned" 2>/dev/null)" \
   || fail 'an accepted archive names the owner of its certificate'
 
+# Play Console shows the fingerprint without colons, in lower case.
+bash "$CHECK" "$upload" "$(tr -d ':' <<< "$pinned" | tr '[:upper:]' '[:lower:]')" >/dev/null 2>&1 \
+  || fail 'the pinned fingerprint is read without colons and in any case'
+
+UPLOAD_CERT_SHA256="$pinned" bash "$CHECK" "$upload" >/dev/null 2>&1 \
+  || fail 'the pinned fingerprint is read from UPLOAD_CERT_SHA256'
+
+if bash "$CHECK" "$upload" >/dev/null 2>&1; then
+  fail 'an archive is refused when no fingerprint is pinned'
+fi
+
+other="$(signed_archive other 'CN=Anyone At All')"
+if bash "$CHECK" "$other" "$pinned" >/dev/null 2>&1; then
+  fail 'an archive signed with any other release key is rejected'
+fi
+
 debug="$(signed_archive debug 'CN=Android Debug, O=Android, C=US')"
-if bash "$CHECK" "$debug" >/dev/null 2>&1; then
-  fail 'an archive signed with the Android debug key is rejected'
+if bash "$CHECK" "$debug" "$(fingerprint debug)" >/dev/null 2>&1; then
+  fail 'an archive signed with the Android debug key is rejected, even if pinned'
 fi
 
 printf 'content' > "$WORK/file.txt"
 (cd "$WORK" && jar cf unsigned.aab file.txt)
-if bash "$CHECK" "$WORK/unsigned.aab" >/dev/null 2>&1; then
+if bash "$CHECK" "$WORK/unsigned.aab" "$pinned" >/dev/null 2>&1; then
   fail 'an unsigned archive is rejected'
 fi
 

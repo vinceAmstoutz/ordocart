@@ -408,6 +408,7 @@ jobs:
       # pull requests get no secrets) a throwaway key still proves the wiring.
       # The store upload key only exists in the release workflow.
       - name: Configure the signing key
+        id: signing
         env:
           SNAPSHOT_KEYSTORE_BASE64: ${{ secrets.SNAPSHOT_KEYSTORE_BASE64 }}
           SNAPSHOT_KEYSTORE_PASSWORD: ${{ secrets.SNAPSHOT_KEYSTORE_PASSWORD }}
@@ -429,12 +430,20 @@ jobs:
             "storePassword=$password" \
             "keyAlias=$alias" \
             "keyPassword=$password" > apps/mobile/android/key.properties
+          fingerprint="$(keytool -list -keystore "$RUNNER_TEMP/upload.jks" \
+            -storepass "$password" -alias "$alias" \
+            | sed -n 's/^Certificate fingerprint (SHA-256): //p')"
+          echo "sha256=$fingerprint" >> "$GITHUB_OUTPUT"
       # The App Bundle is what Google Play receives. Unlike an APK, which
       # carries only v2+ signatures, it is JAR-signed, so keytool can read it.
       - name: Build release App Bundle
         working-directory: apps/mobile
         run: flutter build appbundle --release
+      # Pinned to the key just configured: this proves the wiring, the release
+      # workflow pins the upload certificate itself.
       - name: Check the release App Bundle signature
+        env:
+          UPLOAD_CERT_SHA256: ${{ steps.signing.outputs.sha256 }}
         run: bash tool/check_release_signature.sh apps/mobile/build/app/outputs/bundle/release/app-release.aab
       # The privacy policy promises the app never asks for internet access.
       - name: Check the release App Bundle asks for no internet access
