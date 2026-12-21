@@ -143,7 +143,10 @@ void main() {
     final huge = _HugeFile();
     dialogs.picked = huge;
 
-    await expectLater(DeviceSnapshotFile().open(), throwsFormatException);
+    await expectLater(
+      DeviceSnapshotFile().open(),
+      throwsA(isA<SnapshotTooLarge>()),
+    );
     // Ten megabytes are read, and the one that goes past them.
     expect(huge.megabytesRead, 11);
   });

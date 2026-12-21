@@ -37,7 +37,7 @@ class DeviceSnapshotFile implements SnapshotFile {
     await for (final chunk in file.readAsByteStream()) {
       bytes.add(chunk);
       if (bytes.length > largestFile) {
-        throw const FormatException('Too big to be an OrdoCart file');
+        throw const SnapshotTooLarge();
       }
     }
     return bytes.takeBytes();
