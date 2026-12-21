@@ -8,7 +8,10 @@ A shopping list you fill by talking to it, and walk in the order the shop is
 actually laid out. Android, built with Flutter.
 
 > **Status: first release candidate.** Every feature below works end to end
-> on the device's own storage and speech recognition.
+> on the device's own storage and the phone's speech recognition service. The
+> app prefers recognition on the device; where the phone doesn't offer it,
+> the system recogniser may use its provider's servers (see the
+> [privacy policy](docs/privacy/en.md)).
 
 ## What it does
 
