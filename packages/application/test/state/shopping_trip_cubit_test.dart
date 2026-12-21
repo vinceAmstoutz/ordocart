@@ -754,6 +754,47 @@ void main() {
       await cubit.close();
     });
 
+    test('gives a line a share added to its quantity back', () async {
+      await seedMilkAndBread();
+      final before = (await lists.findOpen()).single.items;
+      late SharedAddition added;
+      final cubit = trip()
+        ..acceptShares(
+          SpokenLocale.englishUs,
+          ready: () async => true,
+          onAdded: (addition) => added = addition,
+        );
+      shares.share('- eggs\n- 2 bread');
+      await pumpEventQueue();
+
+      await cubit.takeBackShare(added);
+
+      expect((await lists.findOpen()).single.items, before);
+      await cubit.close();
+    });
+
+    test('leaves alone a line a share added to, removed since', () async {
+      await seedMilkAndBread();
+      late SharedAddition added;
+      final cubit = trip()
+        ..acceptShares(
+          SpokenLocale.englishUs,
+          ready: () async => true,
+          onAdded: (addition) => added = addition,
+        );
+      shares.share('- 2 bread');
+      await pumpEventQueue();
+      await cubit.remove(Id<ShoppingItem>('bread'));
+
+      await cubit.takeBackShare(added);
+
+      expect(
+        (await lists.findOpen()).single.items.map((item) => item.id),
+        <Id<ShoppingItem>>[Id<ShoppingItem>('milk')],
+      );
+      await cubit.close();
+    });
+
     test('only ever adds what another app shares', () async {
       await seedMilkAndBread();
       final cubit = trip()

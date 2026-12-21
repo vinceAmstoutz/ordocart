@@ -9,17 +9,30 @@ class TakeBackShare {
 
   final ShoppingListRepository _lists;
 
-  /// Takes what [addition] put on its list off it again.
+  /// Takes what [addition] put on its list off it again, and gives the
+  /// lines it added to their quantity back, unless that trip is over: a
+  /// finished list is left as it was bought.
   Future<void> call(SharedAddition addition) async {
     for (final list in await _lists.findOpen()) {
       if (list.id == addition.listId) {
         await _lists.save(
-          addition.added.fold<ShoppingList>(
-            list,
-            (list, id) => list.remove(id),
+          addition.merged.fold<ShoppingList>(
+            addition.added.fold<ShoppingList>(
+              list,
+              (list, id) => list.remove(id),
+            ),
+            _restored,
           ),
         );
       }
     }
+  }
+
+  /// Returns [list] with [line] as it was before the share, in its place,
+  /// unless it has been removed since.
+  ShoppingList _restored(ShoppingList list, ShoppingItem line) {
+    final at = list.items.indexWhere((item) => item.id == line.id);
+    if (at < 0) return list;
+    return list.remove(line.id).putBack(line, at: at);
   }
 }
