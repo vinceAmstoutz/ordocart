@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:application/application.dart';
@@ -24,7 +25,9 @@ class DeviceSnapshotFile implements SnapshotFile {
   Future<Snapshot?> open() async {
     final file = await FilePicker.pickFile();
     if (file == null) return null;
-    return SnapshotJson.decode(utf8.decode(await _bytesOf(file)));
+    final bytes = await _bytesOf(file);
+    // Years of lists take a while to read: the screen keeps answering.
+    return await Isolate.run(() => SnapshotJson.decode(utf8.decode(bytes)));
   }
 
   /// The bytes of [file], refused past [largestFile]: no file the app saved
