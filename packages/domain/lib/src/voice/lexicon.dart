@@ -26,6 +26,7 @@ class Lexicon {
     this.removals = const <String>{},
     this.pickUps = const <String>{},
     this.reconsiders = const <String>{},
+    this.closers = const <String>{},
     this.readOuts = const <String>{},
     this.commandsLast = false,
     this.productsLikeCommands = const <String>{},
@@ -104,6 +105,10 @@ class Lexicon {
   /// Whether a command may also be said after what it is about, as German
   /// puts its verbs last: "Milch **abhaken**".
   final bool commandsLast;
+
+  /// Words that end a command after what it is about: "hake die Milch
+  /// **ab**", the particle of a verb that splits in two.
+  final Set<String> closers;
 
   /// Whole questions asking to hear what is left to find, lower-cased and
   /// without punctuation: "**what's left**".
@@ -488,9 +493,22 @@ class Lexicon {
         'löschen',
         'streichen',
       },
-      pickUps: <String>{'abhaken', 'abgehakt', 'gefunden', 'genommen'},
+      pickUps: <String>{
+        'hake',
+        'markiere',
+        'abhaken',
+        'abgehakt',
+        'gefunden',
+        'genommen',
+      },
       halves: <String>{'halb', 'halbe', 'halbes', 'halben'},
-      reconsiders: <String>{'nicht gefunden', 'zurücklegen', 'zurück'},
+      reconsiders: <String>{
+        'entmarkiere',
+        'nicht gefunden',
+        'zurücklegen',
+        'zurück',
+      },
+      closers: <String>{'ab'},
       commandsLast: true,
       conjunctions: <String>{'und'},
       lists: <String>{'einkaufsliste', 'liste'},

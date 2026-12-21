@@ -77,7 +77,12 @@ final class SpokenCommand {
     final command = named ? null : bare(words.elementAtOrNull(asking));
     for (final (intent, opening) in commands) {
       if (opening.contains(command)) {
-        return about(intent, words.skip(asking + 1));
+        final things = words.skip(asking + 1).toList();
+        // "Hake die Milch ab": the particle closing the verb is not the item.
+        if (things.isNotEmpty && lexicon.closers.contains(bare(things.last))) {
+          things.removeLast();
+        }
+        return about(intent, things);
       }
     }
     // "Milch abhaken": German says its command last.
