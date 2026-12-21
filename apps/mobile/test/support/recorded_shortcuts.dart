@@ -4,7 +4,7 @@ import 'package:application/application.dart';
 class RecordedShortcuts implements LauncherShortcuts {
   /// A launcher whose shortcut [opened] the app: it is used as soon as it is
   /// offered, as the launcher hands over the shortcut that started the app.
-  RecordedShortcuts({this.opened = false});
+  new({this.opened = false});
 
   /// Whether the shortcut started the app.
   final bool opened;
