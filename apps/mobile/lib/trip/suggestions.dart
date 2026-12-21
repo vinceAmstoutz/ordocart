@@ -30,8 +30,8 @@ class Suggestions extends StatelessWidget {
             // Keyed by what it lists, so its tap guard stays with it.
             OneAtATime(
               key: ValueKey(label),
-              action: () => context.read<ShoppingTripCubit>().type(
-                label.value,
+              action: () => context.read<ShoppingTripCubit>().addSuggestion(
+                label,
                 context.spokenLocale,
               ),
               builder: (context, onPressed) => ActionChip(
