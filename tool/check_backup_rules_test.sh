@@ -71,4 +71,16 @@ if bash "$CHECK" "$off" >/dev/null 2>&1; then
   fail 'an app that turns the backup off is rejected'
 fi
 
+excluded="$(app_backing_up excluded "$DATABASE
+        <exclude domain=\"root\" path=\"app_flutter/ordocart.sqlite\" />")"
+if bash "$CHECK" "$excluded" >/dev/null 2>&1; then
+  fail 'an app whose cloud backup excludes the database file is rejected'
+fi
+
+legacy_excluded="$(app_backing_up legacy_excluded "$DATABASE" "$DATABASE
+    <exclude domain=\"root\" path=\"app_flutter/\" />")"
+if bash "$CHECK" "$legacy_excluded" >/dev/null 2>&1; then
+  fail 'an app whose Android 11 backup excludes the database is rejected'
+fi
+
 echo 'check_backup_rules_test: ok'
