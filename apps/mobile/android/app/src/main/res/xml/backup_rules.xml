@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Android 11 and older. Same rule as data_extraction_rules.xml: back up the
-     Drift database. Checked by tool/check_backup_rules.sh. -->
+     Drift database, on Android 9 to 11 only when the device encrypts it end to
+     end (a screen lock is set). Checked by tool/check_backup_rules.sh. -->
 <full-backup-content>
-    <include domain="root" path="app_flutter/" />
+    <include domain="root" path="app_flutter/" requireFlags="clientSideEncryption" />
 </full-backup-content>

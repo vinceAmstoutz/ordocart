@@ -57,5 +57,12 @@ if ! holds_database "$legacy" full-backup-content; then
   echo "$legacy leaves the database (app_flutter/) out of the Android 11 and older backup." >&2
   exit 1
 fi
+# Android 9 to 11 skip an include so flagged when the device cannot encrypt the
+# backup end to end (no screen lock), as disableIfNoEncryptionCapabilities does
+# from Android 12.
+if grep '<include' "$legacy" | grep -v 'requireFlags="clientSideEncryption"' >/dev/null; then
+  echo "$legacy lets the Android 9 to 11 backup leave the device without end-to-end encryption." >&2
+  exit 1
+fi
 
 echo "$SOURCE backs the database up."

@@ -12,14 +12,17 @@ trap 'rm -rf "$WORK"' EXIT
 fail() { echo "FAIL: $1" >&2; exit 1; }
 
 readonly DATABASE='<include domain="root" path="app_flutter/" />'
+# The same, for Android 9 to 11: only when the device encrypts it end to end.
+readonly ENCRYPTED='<include domain="root" path="app_flutter/" requireFlags="clientSideEncryption" />'
 
 # Builds a source tree whose Android 12+ cloud backup holds the given rule, and
-# whose Android 11 and older backup holds the second one (the first by default).
+# whose Android 11 and older backup holds the second one (the database, only
+# when encrypted end to end, by default).
 # The cloud backup is skipped on a device that cannot encrypt it end to end,
 # unless the fourth argument says otherwise. The fifth one is the manifest's
 # android:allowBackup.
 app_backing_up() {
-  local name="$1" rule="$2" legacy="${3:-$2}"
+  local name="$1" rule="$2" legacy="${3:-$ENCRYPTED}"
   local cloud="${4-disableIfNoEncryptionCapabilities=\"true\"}"
   local allowed="${5:-true}"
   mkdir -p "$WORK/$name/res/xml"
@@ -61,12 +64,12 @@ if bash "$CHECK" "$legacy" >/dev/null 2>&1; then
   fail 'an app whose Android 11 backup leaves the database out is rejected'
 fi
 
-plain="$(app_backing_up plain "$DATABASE" "$DATABASE" '')"
+plain="$(app_backing_up plain "$DATABASE" "$ENCRYPTED" '')"
 if bash "$CHECK" "$plain" >/dev/null 2>&1; then
   fail 'an app whose cloud backup may go unencrypted is rejected'
 fi
 
-off="$(app_backing_up off "$DATABASE" "$DATABASE" 'disableIfNoEncryptionCapabilities="true"' false)"
+off="$(app_backing_up off "$DATABASE" "$ENCRYPTED" 'disableIfNoEncryptionCapabilities="true"' false)"
 if bash "$CHECK" "$off" >/dev/null 2>&1; then
   fail 'an app that turns the backup off is rejected'
 fi
@@ -77,10 +80,15 @@ if bash "$CHECK" "$excluded" >/dev/null 2>&1; then
   fail 'an app whose cloud backup excludes the database file is rejected'
 fi
 
-legacy_excluded="$(app_backing_up legacy_excluded "$DATABASE" "$DATABASE
+legacy_excluded="$(app_backing_up legacy_excluded "$DATABASE" "$ENCRYPTED
     <exclude domain=\"root\" path=\"app_flutter/\" />")"
 if bash "$CHECK" "$legacy_excluded" >/dev/null 2>&1; then
   fail 'an app whose Android 11 backup excludes the database is rejected'
+fi
+
+legacy_plain="$(app_backing_up legacy_plain "$DATABASE" "$DATABASE")"
+if bash "$CHECK" "$legacy_plain" >/dev/null 2>&1; then
+  fail 'an app whose Android 9 to 11 backup may go unencrypted is rejected'
 fi
 
 echo 'check_backup_rules_test: ok'
