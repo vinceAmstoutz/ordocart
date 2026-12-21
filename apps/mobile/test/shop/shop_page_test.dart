@@ -252,6 +252,24 @@ void main() {
       expect(find.text('Aisle removed'), findsOneWidget);
     });
 
+    testWidgets('puts a removed aisle back where it was when undone', (
+      tester,
+    ) async {
+      await pumpShoppingApp(tester);
+      await mapShop(tester);
+      await removeAisle(tester, 'Dairy');
+
+      await tester.tapAndSettle(find.text('Undo'));
+
+      expect(
+        find.descendant(
+          of: find.widgetWithText(ListTile, 'Dairy'),
+          matching: find.text('5'),
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('adds an aisle of its own to the shop', (tester) async {
       await pumpShoppingApp(tester);
       await mapShop(tester);

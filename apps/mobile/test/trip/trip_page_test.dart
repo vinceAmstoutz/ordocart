@@ -1358,6 +1358,32 @@ void main() {
       );
     });
 
+    testWidgets('files again what was listed once its removal is undone', (
+      tester,
+    ) async {
+      final speech = ScriptedSpeech();
+      await pumpShoppingApp(tester, speech: speech);
+      await mapShop(tester);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      speech.heard = 'milk';
+      await tapMicrophone(tester);
+
+      await tester.tapAndSettle(find.byTooltip('Shop map'));
+      await removeAisle(tester, 'Dairy');
+      await tester.tapAndSettle(find.text('Undo'));
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      expect(
+        find.descendant(
+          of: find.widgetWithText(Card, 'Dairy'),
+          matching: find.text('Milk'),
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('files what was listed in a shop with no aisles once it '
         'has its usual one', (tester) async {
       await pumpShoppingApp(tester, deviceLocale: const Locale('fr', 'FR'));

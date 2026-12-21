@@ -101,14 +101,15 @@ class AisleList extends StatelessWidget {
     return SeededSection.values.where((seed) => !present.contains(seed));
   }
 
-  /// Takes [section] off the shop at once, saying so: what the shop
-  /// remembers finding there is not found there while it is gone.
+  /// Takes [section] off the shop at once, offering to put it back: what the
+  /// shop remembers finding there is not found there while it is gone, and
+  /// a tap made by mistake should not cost it.
   Future<void> _removeAisle(BuildContext context, StoreSection section) =>
       attempt(context, () async {
         final shop = context.read<ShopCubit>();
         final strings = AppLocalizations.of(context);
         final messenger = ScaffoldMessenger.of(context);
-        await shop.removeAisle(section.id);
+        final removal = await shop.removeAisle(section.id);
         messenger
           ..hideCurrentSnackBar()
           ..showSnackBar(
@@ -116,6 +117,10 @@ class AisleList extends StatelessWidget {
               content: Text(strings.aisleRemoved),
               // Goes away on its own, as Android's offers to undo do.
               persist: false,
+              action: SnackBarAction(
+                label: strings.undo,
+                onPressed: () => shop.putAisleBack(removal),
+              ),
             ),
           );
       });
