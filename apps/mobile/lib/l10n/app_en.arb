@@ -270,5 +270,9 @@
   "removeAisleForgets": "Where things were found in it is forgotten.",
   "@removeAisleForgets": {
     "description": "Body of the dialog confirming that an aisle is taken off the shop"
+  },
+  "exported": "Lists and shops exported",
+  "@exported": {
+    "description": "Shown once the lists and shops are saved to the file the shopper picked."
   }
 }

@@ -92,5 +92,6 @@
   "privacyPolicy": "Politique de confidentialité",
   "licenses": "Licences",
   "removeAisleQuestion": "Retirer {name} ?",
-  "removeAisleForgets": "Ce qui y a été trouvé est oublié."
+  "removeAisleForgets": "Ce qui y a été trouvé est oublié.",
+  "exported": "Listes et magasins exportés"
 }

@@ -24,6 +24,15 @@ void main() {
       expect(file.saved!.lists.single.items.single.label.value, 'milk');
     });
 
+    testWidgets('says the file was saved', (tester) async {
+      await pumpShoppingApp(tester);
+      await openExportAndImport(tester);
+
+      await tester.tapAndSettle(find.text('Export lists and shops'));
+
+      expect(find.text('Lists and shops exported'), findsOneWidget);
+    });
+
     testWidgets('adds the lists of a file to those on the phone', (
       tester,
     ) async {
