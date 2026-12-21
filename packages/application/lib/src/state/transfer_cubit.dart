@@ -41,8 +41,10 @@ final class TransferCubit extends Cubit<TransferState> {
   final ImportEverything _import;
 
   /// Saves every list and shop to the file the shopper picks, and says how
-  /// it went.
+  /// it went; does nothing while a file is being saved or read, as after a
+  /// second tap.
   Future<void> export() async {
+    if (state is TransferWorking) return;
     emit(const TransferWorking());
     try {
       final saved = await _export();

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:application/application.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:domain/domain.dart';
@@ -73,6 +75,20 @@ void main() {
         ),
       ],
     );
+
+    test('asks for one file when saving is tapped twice', () async {
+      final cubit = transfer();
+      addTearDown(cubit.close);
+      file.dialog = Completer<void>();
+
+      final first = cubit.export();
+      final second = cubit.export();
+      file.dialog!.complete();
+      await (first, second).wait;
+
+      expect(file.asked, 1);
+      expect(cubit.state, isA<TransferExported>());
+    });
 
     test('adds the lists of a file and says how many', () async {
       file.picked = Snapshot(
