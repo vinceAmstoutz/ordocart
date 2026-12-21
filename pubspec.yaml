@@ -46,7 +46,7 @@ melos:
       description: Generate the drift database code and the localisations.
       run: |
         set -e
-        melos exec --scope=infrastructure -- dart run build_runner build --delete-conflicting-outputs
+        melos exec --scope=infrastructure -- dart run build_runner build
         melos exec --scope=ordocart -- flutter gen-l10n
 
     # ---------------------------------------------------------------- format

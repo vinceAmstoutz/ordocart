@@ -59,7 +59,7 @@ run_suite() {
   (
     cd "$1" || exit 1
     if grep -q "build_runner" pubspec.yaml; then
-      dart run build_runner build --delete-conflicting-outputs || exit 1
+      dart run build_runner build || exit 1
     fi
     if [[ -f l10n.yaml ]]; then
       flutter gen-l10n || exit 1
