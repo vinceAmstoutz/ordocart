@@ -34,6 +34,9 @@ class _FakeSpeechPlatform extends SpeechToTextPlatform
   String? heard;
   String? failure;
   String? listenedIn;
+
+  /// Whether the last listen asked to recognise speech on the phone itself.
+  bool? onTheDevice;
   bool stopped = false;
 
   @override
@@ -55,6 +58,7 @@ class _FakeSpeechPlatform extends SpeechToTextPlatform
     SpeechListenOptions? options,
   }) async {
     listenedIn = options?.localeId ?? localeId;
+    onTheDevice = options?.onDevice as bool?;
     if (!starts) return false;
     unawaited(
       Future<void>.microtask(() {
@@ -174,6 +178,14 @@ void main() {
       await recognizer.listen(SpokenLocale.frenchFrance);
 
       expect(platform.listenedIn, 'fr_FR');
+    });
+
+    test('recognises speech on the phone itself', () async {
+      platform.heard = 'milk';
+
+      await recognizer.listen(SpokenLocale.englishUs);
+
+      expect(platform.onTheDevice, isTrue);
     });
 
     test('listens in the regional variant asked for', () async {

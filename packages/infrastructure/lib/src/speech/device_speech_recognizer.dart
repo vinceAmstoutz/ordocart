@@ -57,6 +57,9 @@ final class DeviceSpeechRecognizer implements SpeechRecognizer {
         localeId: locale.tag,
         partialResults: false,
         listenMode: ListenMode.dictation,
+        // Kept on the phone where it can recognise speech itself; elsewhere
+        // the recogniser is asked to prefer working offline.
+        onDevice: true,
       ),
     );
     unawaited(
