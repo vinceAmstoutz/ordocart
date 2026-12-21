@@ -130,9 +130,11 @@ import 'package:test/test.dart';
 /// Probe: a failing test that must fail the run, wherever it sits.
 void main() => test('gate probe', () => fail('gate probe'));
 DART
+# The compact reporter marks the failure "[E]"; on GitHub Actions, dart test
+# picks its github reporter, which writes "(failed)".
 expect_rejection "tests reject a failing test in a pure Dart package" \
   "MELOS_PACKAGES=domain melos run test" \
-  1 '_gate_probe_failing_test\.dart: gate probe \[E\]'
+  1 'gate probe (\[E\]|\(failed\))'
 rm -f "$VIOLATION"
 
 # ------------------------------------------------------------------ coverage
