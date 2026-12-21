@@ -337,13 +337,19 @@ class UtteranceParser {
       index += 2;
     }
 
+    final named = _withoutLeadingFillers(tokens.sublist(index), lexicon);
     final words = [
-      for (final word in _withoutTrailingFillers(
-        _withoutLeadingFillers(tokens.sublist(index), lexicon),
-        lexicon,
-      ))
+      for (final word in _withoutTrailingFillers(named, lexicon))
         lexicon.homophones[word.toLowerCase()] ?? word,
     ];
+    // "7 up": when only asking follows the figure, the figure is part of
+    // the name.
+    if (words.isEmpty && amount != null && named.isNotEmpty) {
+      return ParsedItem(
+        label: ItemLabel(tokens.join(' ')),
+        quantity: Quantity.single,
+      );
+    }
     if (words.isEmpty) {
       return null;
     }

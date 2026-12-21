@@ -63,6 +63,21 @@ void main() {
       }
     });
 
+    test('keeps a figure in the name when only asking follows it', () {
+      final item = _parse('7 up').single;
+
+      expect(item.label.value, '7 up');
+      expect(item.quantity, Quantity.single);
+    });
+
+    test('understands nothing more from asking said last', () {
+      expect(_parse('milk and also').map((item) => item.label.value), ['milk']);
+    });
+
+    test('understands nothing from an amount followed only by courtesy', () {
+      expect(_parse('2 please'), isEmpty);
+    });
+
     test('takes a spelled-out number as the amount', () {
       final item = _parse('three apples').single;
 
