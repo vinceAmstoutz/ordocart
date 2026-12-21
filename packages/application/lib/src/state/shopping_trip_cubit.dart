@@ -448,6 +448,15 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     await load();
   });
 
+  /// Puts the suggested [label] on the list, read in [locale], unless it is
+  /// no longer suggested: tapped twice, it is put on once.
+  Future<void> addSuggestion(ItemLabel label, SpokenLocale locale) =>
+      _serial.run(() async {
+        if (!state.suggestions.contains(label)) return;
+        await _add(Utterance(text: label.value, language: locale.language));
+        await load();
+      });
+
   /// The trips already finished, newest first.
   Future<List<ShoppingList>> pastLists() => _past();
 

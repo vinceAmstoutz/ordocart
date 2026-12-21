@@ -967,6 +967,22 @@ void main() {
       expect(cubit.state.items.single.quantity.amount, 2);
     });
 
+    test('puts a suggestion on the list once when tapped twice', () async {
+      await seedMilk();
+      final cubit = trip();
+      addTearDown(cubit.close);
+      await cubit.finish();
+      expect(cubit.state.suggestions, [ItemLabel('milk')]);
+
+      await (
+        cubit.addSuggestion(ItemLabel('milk'), SpokenLocale.englishUs),
+        cubit.addSuggestion(ItemLabel('milk'), SpokenLocale.englishUs),
+      ).wait;
+
+      expect(cubit.state.items.single.label, ItemLabel('milk'));
+      expect(cubit.state.items.single.quantity, Quantity.single);
+    });
+
     blocTest<ShoppingTripCubit, TripState>(
       'walks the list again once what waited for an aisle is filed',
       build: trip,
