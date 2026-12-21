@@ -102,6 +102,8 @@ final class ShoppingTripCubit extends Cubit<TripState> {
        _shopAgain = ShopAgain(
          lists: lists,
          layouts: layouts,
+         memory: memory,
+         catalogue: catalogue,
          clock: clock,
          ids: ids,
        ),
@@ -419,11 +421,13 @@ final class ShoppingTripCubit extends Cubit<TripState> {
   /// The trips already finished, newest first.
   Future<List<ShoppingList>> pastLists() => _past();
 
-  /// Puts what the finished trip [past] held back on the list being shopped.
-  Future<void> shopAgain(ShoppingList past) => _serial.run(() async {
-    await _shopAgain(past);
-    await load();
-  });
+  /// Puts what the finished trip [past] held back on the list being shopped,
+  /// filed where the shop keeps it, reading names in [locale].
+  Future<void> shopAgain(ShoppingList past, SpokenLocale locale) =>
+      _serial.run(() async {
+        await _shopAgain(past, locale.language);
+        await load();
+      });
 
   Future<void> _act(ItemAction action, Id<ShoppingItem> itemId) =>
       _serial.run(() async {

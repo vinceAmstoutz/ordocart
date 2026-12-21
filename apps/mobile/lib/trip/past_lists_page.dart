@@ -3,6 +3,7 @@ import 'package:domain/domain.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordocart/l10n/generated/app_localizations.dart';
+import 'package:ordocart/spoken_locale_of.dart';
 import 'package:ordocart/trip/item_title.dart';
 import 'package:ordocart/trip/list_title.dart';
 
@@ -23,7 +24,10 @@ class _PastListsPageState extends State<PastListsPage> {
 
   /// Puts [past] back on the list, then shows that list.
   Future<void> _shopAgain(ShoppingList past) async {
-    await context.read<ShoppingTripCubit>().shopAgain(past);
+    await context.read<ShoppingTripCubit>().shopAgain(
+      past,
+      context.spokenLocale,
+    );
     if (mounted) Navigator.of(context).pop();
   }
 

@@ -855,7 +855,10 @@ void main() {
       addTearDown(cubit.close);
       await cubit.finish();
 
-      await cubit.shopAgain((await cubit.pastLists()).single);
+      await cubit.shopAgain(
+        (await cubit.pastLists()).single,
+        SpokenLocale.englishUs,
+      );
 
       expect(cubit.state.items.single.label, ItemLabel('milk'));
     });

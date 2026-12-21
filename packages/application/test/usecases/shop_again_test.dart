@@ -7,18 +7,27 @@ import '../support/fakes.dart';
 void main() {
   late InMemoryShoppingLists lists;
   late InMemoryStoreLayouts layouts;
-  late ShopAgain shopAgain;
+  late InMemorySectionMemory memory;
+  late ShopAgain again;
 
   setUp(() {
     lists = InMemoryShoppingLists();
     layouts = InMemoryStoreLayouts();
-    shopAgain = ShopAgain(
+    memory = InMemorySectionMemory();
+    again = ShopAgain(
       lists: lists,
       layouts: layouts,
+      memory: memory,
+      catalogue: const ProductCatalogue(
+        <SpokenLanguage, Map<String, SeededSection>>{},
+      ),
       clock: FixedClock(DateTime(2026, 8, 30)),
       ids: SequentialIds(),
     );
   });
+
+  Future<ShoppingList> shopAgain(ShoppingList past) =>
+      again(past, SpokenLanguage.english);
 
   /// A trip finished with [quantity] milk in the basket, found in [aisle] of
   /// [shop], with [note] jotted down about it.
@@ -45,12 +54,18 @@ void main() {
     return past.note(milk, note).pickUp(milk).close().list;
   }
 
-  /// Walks into a shop called [name], with no aisles mapped.
-  Future<Id<StoreLayout>> walkInto(String name) async {
+  /// Walks into a shop called [name], with [aisles] mapped.
+  Future<Id<StoreLayout>> walkInto(
+    String name, {
+    List<String> aisles = const [],
+  }) async {
     final shop = StoreLayout(
       id: Id<StoreLayout>(name),
       name: SectionName(name),
-      sections: const <StoreSection>[],
+      sections: [
+        for (final aisle in aisles)
+          StoreSection(id: Id<StoreSection>(aisle), name: SectionName(aisle)),
+      ],
     );
     await layouts.save(shop);
     await layouts.activate(shop.id);
@@ -105,5 +120,26 @@ void main() {
 
       expect(list.items.single.sectionId, isNull);
     });
+
+    test(
+      'files what was found in another shop where this one keeps it',
+      () async {
+        final shop = await walkInto('Corner shop', aisles: ['fridge']);
+        await memory.remember(
+          ItemLabel('milk'),
+          Id<StoreSection>('fridge'),
+          shop,
+        );
+
+        final list = await shopAgain(
+          pastTrip(
+            shop: Id<StoreLayout>('Market'),
+            aisle: Id<StoreSection>('dairy'),
+          ),
+        );
+
+        expect(list.items.single.sectionId, Id<StoreSection>('fridge'));
+      },
+    );
   });
 }
