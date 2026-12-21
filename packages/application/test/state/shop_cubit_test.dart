@@ -237,5 +237,27 @@ void main() {
         ),
       ],
     );
+
+    test('brings back a usual aisle once when tapped twice', () async {
+      final cubit = shops();
+      addTearDown(cubit.close);
+      await cubit.create(SectionName('Lidl'));
+      final pets = cubit.state.active!.sections.firstWhere(
+        (section) => section.seededFrom == SeededSection.pets,
+      );
+      await cubit.removeAisle(pets.id);
+
+      await (
+        cubit.restoreAisle(SeededSection.pets),
+        cubit.restoreAisle(SeededSection.pets),
+      ).wait;
+
+      expect(
+        cubit.state.active!.sections.where(
+          (section) => section.seededFrom == SeededSection.pets,
+        ),
+        hasLength(1),
+      );
+    });
   });
 }

@@ -78,8 +78,11 @@ final class ShopCubit extends Cubit<ShopState> {
     await load();
   });
 
-  /// Puts the usual aisle [seed] back into the shop being walked, walked last.
+  /// Puts the usual aisle [seed] back into the shop being walked, walked
+  /// last, unless it is back already, as after a second tap.
   Future<void> restoreAisle(SeededSection seed) => _serial.run(() async {
+    final sections = state.active!.sections;
+    if (sections.any((section) => section.seededFrom == seed)) return;
     await _addSection(
       state.active!.id,
       SectionName(seed.name),
