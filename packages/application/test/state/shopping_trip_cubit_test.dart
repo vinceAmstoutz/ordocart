@@ -616,6 +616,38 @@ void main() {
       await cubit.close();
     });
 
+    test('puts at most a hundred things from one share on the list', () async {
+      // Distinct words, none read as a number: "item ab", "item ac"...
+      String word(int n) => String.fromCharCodes([
+        'a'.codeUnitAt(0) + n ~/ 26,
+        'a'.codeUnitAt(0) + n % 26,
+      ]);
+      final cubit = trip()
+        ..acceptShares(SpokenLocale.englishUs, ready: () async => true);
+
+      shares.share(
+        [for (var n = 0; n < 150; n++) 'item ${word(n)}'].join('\n'),
+      );
+      await pumpEventQueue();
+
+      expect(cubit.state.items, hasLength(100));
+      await cubit.close();
+    });
+
+    test('reads no further than the first few thousand characters', () async {
+      final cubit = trip()
+        ..acceptShares(SpokenLocale.englishUs, ready: () async => true);
+
+      shares.share('${'x' * 5000}\nmilk');
+      await pumpEventQueue();
+
+      expect(
+        cubit.state.items.map((item) => item.label),
+        isNot(contains(ItemLabel('milk'))),
+      );
+      await cubit.close();
+    });
+
     test('reads what is shared in the language last given', () async {
       final cubit = trip()
         ..acceptShares(SpokenLocale.englishUs, ready: () async => true)

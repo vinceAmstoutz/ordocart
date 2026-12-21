@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:application/src/ports/clock.dart';
 import 'package:application/src/ports/home_screen_widget.dart';
@@ -303,15 +304,23 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     if (await ready()) await _addShared(text, locale);
   });
 
+  /// How much of a shared text is read, in characters: a list is far
+  /// shorter, and a whole book shared by mistake must not be listed.
+  static const int _sharedCharacters = 4000;
+
+  /// How many things of a shared text are put on the list at most.
+  static const int _sharedThings = 100;
+
   /// Puts on the list what [text] names, read in [locale]. Shared text is
   /// only ever added: a note that reads "remove the milk" is not an order.
-  Future<void> _addShared(String text, SpokenLocale locale) =>
-      _serial.run(() async {
-        await _add(
-          Utterance(text: SharedList.of(text).typed, language: locale.language),
-        );
-        await load();
-      });
+  Future<void> _addShared(String text, SpokenLocale locale) => _serial.run(
+    () async {
+      final read = text.substring(0, min(text.length, _sharedCharacters));
+      final things = SharedList.of(read).items.take(_sharedThings);
+      await _add(Utterance(text: things.join(', '), language: locale.language));
+      await load();
+    },
+  );
 
   /// Shows [list], what is left to find, on the home screen widget.
   Future<void> showOnHomeScreen(HomeScreenList list) => _homeScreen.show(list);
