@@ -33,5 +33,17 @@ void main() {
         findsOneWidget,
       );
     });
+
+    testWidgets('shops a past list again once', (tester) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      await tapMicrophone(tester);
+      await tester.tapAndSettle(find.byType(Checkbox));
+      await tester.tapAndSettle(find.text('Start a new list'));
+      await tester.tapAndSettle(find.byTooltip('Past lists'));
+
+      await doubleTap(tester, find.byTooltip('Shop again'));
+
+      expect(find.widgetWithText(ListTile, 'Milk'), findsOneWidget);
+    });
   });
 }
