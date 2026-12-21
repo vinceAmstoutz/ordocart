@@ -265,8 +265,15 @@ class KeptFile implements SnapshotFile {
   /// backed out.
   Snapshot? picked;
 
+  /// Whether the shopper backs out of naming the file to save.
+  bool backsOut = false;
+
   @override
-  Future<void> save(Snapshot snapshot) async => saved = snapshot;
+  Future<bool> save(Snapshot snapshot) async {
+    if (backsOut) return false;
+    saved = snapshot;
+    return true;
+  }
 
   @override
   Future<Snapshot?> open() async => picked;

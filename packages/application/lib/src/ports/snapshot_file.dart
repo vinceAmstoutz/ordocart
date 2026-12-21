@@ -30,8 +30,9 @@ final class NewerSnapshot extends FormatException {
 /// A file the shopper picks on the phone, to save a snapshot to or read one
 /// from.
 abstract interface class SnapshotFile {
-  /// Writes [snapshot] to a file the shopper picks.
-  Future<void> save(Snapshot snapshot);
+  /// Writes [snapshot] to a file the shopper picks; says whether it was
+  /// written, which it is not when they back out.
+  Future<bool> save(Snapshot snapshot);
 
   /// Reads the snapshot in a file the shopper picks, or null when they pick
   /// none.

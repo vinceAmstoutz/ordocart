@@ -35,6 +35,9 @@ class _FileDialogs extends FilePickerPlatform with MockPlatformInterfaceMixin {
 
   PlatformFile? picked;
 
+  /// Whether the shopper backs out of naming the file to save.
+  bool backsOut = false;
+
   @override
   Future<Uri?> saveFile({
     required String fileName,
@@ -49,6 +52,7 @@ class _FileDialogs extends FilePickerPlatform with MockPlatformInterfaceMixin {
     Object? linuxOptions,
     Object? webOptions,
   }) async {
+    if (backsOut) return null;
     saved = (fileName: fileName, mimeType: mimeType, text: utf8.decode(bytes));
     return Uri.parse('content://downloads/$fileName');
   }
@@ -88,11 +92,17 @@ void main() {
   });
 
   test('saves the snapshot as a JSON file the shopper names', () async {
-    await DeviceSnapshotFile().save(_oneList);
+    expect(await DeviceSnapshotFile().save(_oneList), isTrue);
 
     expect(dialogs.saved?.fileName, 'ordocart.json');
     expect(dialogs.saved?.mimeType, 'application/json');
     expect(dialogs.saved?.text, SnapshotJson.encode(_oneList));
+  });
+
+  test('says nothing was saved when the shopper backs out', () async {
+    dialogs.backsOut = true;
+
+    expect(await DeviceSnapshotFile().save(_oneList), isFalse);
   });
 
   test('reads the snapshot in the file the shopper picks', () async {

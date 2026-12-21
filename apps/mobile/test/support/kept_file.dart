@@ -13,7 +13,10 @@ class KeptFile implements SnapshotFile {
   bool unreadable = false;
 
   @override
-  Future<void> save(Snapshot snapshot) async => saved = snapshot;
+  Future<bool> save(Snapshot snapshot) async {
+    saved = snapshot;
+    return true;
+  }
 
   @override
   Future<Snapshot?> open() async {

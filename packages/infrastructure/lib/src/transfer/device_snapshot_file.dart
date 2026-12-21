@@ -8,11 +8,13 @@ import 'package:infrastructure/src/transfer/snapshot_json.dart';
 /// can sit in any folder or cloud drive they use.
 class DeviceSnapshotFile implements SnapshotFile {
   @override
-  Future<void> save(Snapshot snapshot) => FilePicker.saveFile(
-    fileName: 'ordocart.json',
-    bytes: utf8.encode(SnapshotJson.encode(snapshot)),
-    mimeType: 'application/json',
-  );
+  Future<bool> save(Snapshot snapshot) async =>
+      await FilePicker.saveFile(
+        fileName: 'ordocart.json',
+        bytes: utf8.encode(SnapshotJson.encode(snapshot)),
+        mimeType: 'application/json',
+      ) !=
+      null;
 
   @override
   Future<Snapshot?> open() async {
