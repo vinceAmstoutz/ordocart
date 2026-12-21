@@ -939,6 +939,34 @@ void main() {
       expect(cubit.state.items.single.label, ItemLabel('milk'));
     });
 
+    test('shops a past list again once when tapped twice', () async {
+      await seedMilk();
+      final cubit = trip();
+      addTearDown(cubit.close);
+      await cubit.finish();
+      final past = (await cubit.pastLists()).single;
+
+      await (
+        cubit.shopAgain(past, SpokenLocale.englishUs),
+        cubit.shopAgain(past, SpokenLocale.englishUs),
+      ).wait;
+
+      expect(cubit.state.items.single.quantity, Quantity.single);
+    });
+
+    test('shops a past list again after the last time is done', () async {
+      await seedMilk();
+      final cubit = trip();
+      addTearDown(cubit.close);
+      await cubit.finish();
+      final past = (await cubit.pastLists()).single;
+
+      await cubit.shopAgain(past, SpokenLocale.englishUs);
+      await cubit.shopAgain(past, SpokenLocale.englishUs);
+
+      expect(cubit.state.items.single.quantity.amount, 2);
+    });
+
     blocTest<ShoppingTripCubit, TripState>(
       'walks the list again once what waited for an aisle is filed',
       build: trip,

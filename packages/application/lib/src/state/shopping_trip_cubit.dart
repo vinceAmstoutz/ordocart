@@ -453,11 +453,19 @@ final class ShoppingTripCubit extends Cubit<TripState> {
 
   /// Puts what the finished trip [past] held back on the list being shopped,
   /// filed where the shop keeps it, reading names in [locale].
+  ///
+  /// Asked again before it is done, as by a second tap, it is not done
+  /// twice: every quantity would be doubled.
   Future<void> shopAgain(ShoppingList past, SpokenLocale locale) =>
-      _serial.run(() async {
-        await _shopAgain(past, locale.language);
-        await load();
-      });
+      _shoppingAgain ??= _serial
+          .run(() async {
+            await _shopAgain(past, locale.language);
+            await load();
+          })
+          .whenComplete(() => _shoppingAgain = null);
+
+  /// A past list being put back on the list, while it is.
+  Future<void>? _shoppingAgain;
 
   Future<void> _act(ItemAction action, Id<ShoppingItem> itemId) =>
       _serial.run(() async {
