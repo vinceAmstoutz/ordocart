@@ -5,9 +5,11 @@ import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:infrastructure/infrastructure.dart';
+import 'package:sqlite3/sqlite3.dart';
 
 /// The lists as the first release stored them, before lists had a shop.
-const String _firstReleaseLists = '''
+const String _firstReleaseLists =
+    '''
 CREATE TABLE shopping_lists (
   id TEXT NOT NULL PRIMARY KEY,
   status TEXT NOT NULL,
@@ -25,11 +27,7 @@ CREATE TABLE shopping_items (
   status TEXT NOT NULL,
   section_id TEXT
 );
-CREATE TABLE store_layouts (
-  id TEXT NOT NULL PRIMARY KEY,
-  name TEXT NOT NULL,
-  is_active BOOLEAN NOT NULL DEFAULT FALSE
-);
+$_shops
 INSERT INTO shopping_lists VALUES ('l1', 'open', 12, 2026, NULL);
 INSERT INTO shopping_lists VALUES ('l0', 'closed', 11, 2026, NULL);
 PRAGMA user_version = 1;
@@ -67,6 +65,26 @@ INSERT INTO shopping_items
   VALUES ('i1', 'l1', 0, 'milk', 1, 'piece', 'pending', NULL);
 PRAGMA user_version = 2;
 ''';
+
+/// The shops table of every release.
+const String _shops = '''
+CREATE TABLE store_layouts (
+  id TEXT NOT NULL PRIMARY KEY,
+  name TEXT NOT NULL,
+  is_active BOOLEAN NOT NULL DEFAULT FALSE
+);
+''';
+
+/// A first-release store missing its shops table, so that handing its open
+/// list to a shop fails half way through the upgrade.
+final String _firstReleaseWithoutShops = _firstReleaseLists.replaceFirst(
+  _shops,
+  '',
+);
+
+/// The store kept in [raw], opened by the app; [raw] stays open after.
+AppDatabase _openedOver(Database raw) =>
+    AppDatabase(NativeDatabase.opened(raw, closeUnderlyingOnClose: false));
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -155,6 +173,30 @@ void main() {
       await lists.save(open.note(Id<ShoppingItem>('i1'), 'lactose-free'));
 
       expect((await lists.findOpen()).single.items.single.note, 'lactose-free');
+    });
+
+    test('runs an upgrade cut short by a failing step again on the next '
+        'launch', () async {
+      final raw = sqlite3.openInMemory()..execute(_firstReleaseWithoutShops);
+      addTearDown(raw.close);
+      final failed = _openedOver(raw);
+      await expectLater(
+        DriftShoppingLists(failed).findAll(),
+        throwsA(isA<SqliteException>()),
+      );
+      await failed.close();
+
+      raw.execute(_shops);
+      final database = _openedOver(raw);
+      addTearDown(database.close);
+
+      expect(
+        [
+          for (final list in await DriftShoppingLists(database).findAll())
+            list.id.value,
+        ],
+        ['l0', 'l1'],
+      );
     });
   });
 }

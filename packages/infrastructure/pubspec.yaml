@@ -40,5 +40,6 @@ dev_dependencies:
   quick_actions_platform_interface: ^1.1.0
   share_plus_platform_interface: ^7.2.0
   speech_to_text_platform_interface: ^2.5.0
+  sqlite3: ^3.9.3
   very_good_analysis: ^11.1.0
   wakelock_plus_platform_interface: ^1.7.0
