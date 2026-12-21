@@ -26,6 +26,7 @@ class Lexicon {
     this.removals = const <String>{},
     this.pickUps = const <String>{},
     this.reconsiders = const <String>{},
+    this.closers = const <String>{},
     this.readOuts = const <String>{},
   });
 
@@ -89,6 +90,10 @@ class Lexicon {
   /// Words that put a found thing back among those to find: "**untick** the
   /// milk".
   final Set<String> reconsiders;
+
+  /// Words that end a command after what it is about: "hake die Milch
+  /// **ab**", the particle of a verb that splits in two.
+  final Set<String> closers;
 
   /// Whole questions asking to hear what is left to find, lower-cased and
   /// without punctuation: "**what's left**".
@@ -459,6 +464,8 @@ class Lexicon {
     ),
     SpokenLanguage.german: Lexicon(
       removals: <String>{'entferne', 'lösche', 'streiche'},
+      pickUps: <String>{'hake'},
+      closers: <String>{'ab'},
       conjunctions: <String>{'und'},
       lists: <String>{'einkaufsliste', 'liste'},
       destinations: <String>{'auf'},
