@@ -168,6 +168,22 @@ void main() {
       expect(item.label, ItemLabel('milk'));
     });
 
+    test('reads a unit written against its amount', () {
+      for (final (said, amount, unit) in [
+        ('500g flour', 500.0, MeasurementUnit.gram),
+        ('1,5kg pommes', 1.5, MeasurementUnit.kilogram),
+      ]) {
+        final item = _parse(said, SpokenLanguage.french).single;
+
+        expect(item.quantity, Quantity(amount, unit), reason: said);
+        expect(item.label.value, said.split(' ').last, reason: said);
+      }
+    });
+
+    test('keeps a figure written against a word that is no unit', () {
+      expect(_parse('7up').single.label.value, '7up');
+    });
+
     test('reads an abbreviated unit', () {
       expect(
         _parse('500 g flour').single.quantity,

@@ -150,7 +150,7 @@ class UtteranceParser {
     Lexicon lexicon,
   ) {
     final fragments = <List<String>>[<String>[]];
-    final spoken = _withoutDestination(_tokens(piece), lexicon);
+    final spoken = _withoutDestination(_tokens(piece, lexicon), lexicon);
     final tokens = _withoutRequest(spoken, language, lexicon);
     for (final (index, token) in tokens.indexed) {
       // "un kilo et demi": the half belongs to the amount before it.
@@ -465,11 +465,30 @@ class UtteranceParser {
   }
 
   /// The words of [fragment]. A count written "x 2", "x2" or "2x" is the
-  /// count 2.
-  List<String> _tokens(String fragment) => fragment
-      .replaceAll(RegExp(r'(?<!\S)[x×]\s*(?=\d)|(?<=\d)\s*[x×](?!\S)'), '')
-      .split(RegExp(r'\s+'))
-      .map((token) => token.replaceAll(RegExp(r'[.!?]+$'), ''))
-      .where((token) => token.isNotEmpty)
-      .toList(growable: false);
+  /// count 2, and an amount written against its unit, "500g", is the amount
+  /// and the unit.
+  List<String> _tokens(String fragment, Lexicon lexicon) => [
+    for (final token
+        in fragment
+            .replaceAll(
+              RegExp(r'(?<!\S)[x×]\s*(?=\d)|(?<=\d)\s*[x×](?!\S)'),
+              '',
+            )
+            .split(RegExp(r'\s+'))
+            .map((token) => token.replaceAll(RegExp(r'[.!?]+$'), ''))
+            .where((token) => token.isNotEmpty))
+      ..._unglued(token, lexicon),
+  ];
+
+  /// [token] as the amount and the unit written against it, "500g", or
+  /// whole when what follows the figure is no unit: "7up".
+  List<String> _unglued(String token, Lexicon lexicon) {
+    final glued = RegExp(
+      r'^(\d+(?:[.,]\d+)?)(\p{L}+)$',
+      unicode: true,
+    ).firstMatch(token);
+    return glued != null && lexicon.units.containsKey(glued[2]!.toLowerCase())
+        ? [glued[1]!, glued[2]!]
+        : [token];
+  }
 }
