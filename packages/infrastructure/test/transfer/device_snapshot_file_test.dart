@@ -21,11 +21,32 @@ final class _PickedFile extends PlatformFile {
   Uri get uri => Uri.parse('content://downloads/ordocart.json');
 
   @override
-  Future<Uint8List> readAsBytes() async => utf8.encode(_text);
+  Stream<Uint8List> readAsByteStream() =>
+      Stream<Uint8List>.value(utf8.encode(_text));
 
   @override
   Object? noSuchMethod(Invocation invocation) =>
       throw UnsupportedError('Only the bytes of a picked file are read.');
+}
+
+/// A file far bigger than any the app saves, read a megabyte at a time.
+final class _HugeFile extends _PickedFile {
+  new() : super('');
+
+  /// How many megabytes were read from it.
+  int megabytesRead = 0;
+
+  @override
+  Future<Uint8List> readAsBytes() =>
+      throw StateError('The whole file was read at once.');
+
+  @override
+  Stream<Uint8List> readAsByteStream() async* {
+    while (true) {
+      megabytesRead++;
+      yield Uint8List(1024 * 1024);
+    }
+  }
 }
 
 /// The phone's file dialogs, keeping what was saved and handing back what
@@ -115,5 +136,24 @@ void main() {
 
   test('reads nothing when the shopper picks no file', () async {
     expect(await DeviceSnapshotFile().open(), isNull);
+  });
+
+  test('refuses a file too big to be one it saved, without reading it '
+      'all', () async {
+    final huge = _HugeFile();
+    dialogs.picked = huge;
+
+    await expectLater(DeviceSnapshotFile().open(), throwsFormatException);
+    // Ten megabytes are read, and the one that goes past them.
+    expect(huge.megabytesRead, 11);
+  });
+
+  test('reads a file as big as it takes', () async {
+    final json = SnapshotJson.encode(_oneList);
+    dialogs.picked = _PickedFile(json.padRight(DeviceSnapshotFile.largestFile));
+
+    final read = await DeviceSnapshotFile().open();
+
+    expect(read?.lists.single.id, Id<ShoppingList>('l1'));
   });
 }
