@@ -136,10 +136,19 @@ void main() {
       );
     });
 
-    test('hears nothing when the microphone is unavailable', () async {
+    test('says speech cannot be recognised on a phone without it', () async {
       platform.available = false;
 
-      expect(await recognizer.listen(SpokenLocale.englishUs), isNull);
+      await expectLater(
+        recognizer.listen(SpokenLocale.englishUs),
+        throwsA(
+          isA<MicrophoneUnavailable>().having(
+            (unavailable) => unavailable.trouble,
+            'trouble',
+            MicrophoneTrouble.unavailable,
+          ),
+        ),
+      );
     });
 
     test('says the microphone is not allowed when it is not', () async {
