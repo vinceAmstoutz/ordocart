@@ -1,6 +1,7 @@
 import 'package:application/application.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:infrastructure/infrastructure.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordocart/trip/swipe_tour.dart';
 
@@ -50,6 +51,19 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Milk'), findsNothing);
+    });
+
+    testWidgets('say when the side picked cannot be saved', (tester) async {
+      final database = AppDatabase.inMemory();
+      await pumpShoppingApp(tester, database: database);
+      await tester.tapAndSettle(find.byTooltip('Settings'));
+      await tester.runAsync(
+        () => database.customStatement('DROP TABLE preferences'),
+      );
+
+      await tester.tapAndSettle(find.text('Swipe right'));
+
+      expect(find.text('This change could not be saved'), findsOneWidget);
     });
 
     testWidgets('show deleting on the side the shopper picks', (tester) async {

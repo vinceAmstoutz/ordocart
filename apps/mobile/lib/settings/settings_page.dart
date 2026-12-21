@@ -2,6 +2,7 @@ import 'package:application/application.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ordocart/attempt.dart';
 import 'package:ordocart/l10n/generated/app_localizations.dart';
 import 'package:ordocart/settings/licenses.dart';
 import 'package:ordocart/settings/privacy_page.dart';
@@ -35,8 +36,11 @@ class SettingsPage extends StatelessWidget {
       value: (language.state?.followsDevice ?? true)
           ? null
           : language.state?.locale,
-      onChanged: (chosen) =>
-          chosen == null ? language.followDevice() : language.choose(chosen),
+      onChanged: (chosen) => attempt(
+        context,
+        () =>
+            chosen == null ? language.followDevice() : language.choose(chosen),
+      ),
       items: [
         DropdownMenuItem(child: Text(strings.systemLanguage)),
         for (final MapEntry(key: value, value: name) in _endonyms.entries)
@@ -71,7 +75,7 @@ class SettingsPage extends StatelessWidget {
                 ],
                 selected: {gestures.state},
                 onSelectionChanged: (chosen) =>
-                    gestures.deleteOn(chosen.single),
+                    attempt(context, () => gestures.deleteOn(chosen.single)),
               ),
             ),
           ),
