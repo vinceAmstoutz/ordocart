@@ -27,7 +27,7 @@ shell: ## Open a shell inside the toolchain
 
 .PHONY: verify
 verify: ## Run every quality gate, in CI order
-	$(RUN) "melos bootstrap && melos run verify"
+	$(RUN) "melos bootstrap --enforce-lockfile && melos run verify"
 
 .PHONY: format
 format: ## Rewrite sources in canonical format

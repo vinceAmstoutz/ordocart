@@ -24,7 +24,7 @@ services:
   verify:
     <<: *defaults
     command: >-
-      bash -lc "melos bootstrap && melos run verify"
+      bash -lc "melos bootstrap --enforce-lockfile && melos run verify"
 
   # Fast inner loop while writing a red test: `docker compose run --rm test`
   test:
