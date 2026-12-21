@@ -350,5 +350,18 @@ void main() {
       expect(list.status, ListStatus.closed);
       expect(list.items.single.label, ItemLabel('milk'));
     });
+
+    test('reads an amount too large to be a number, kept by an older app, '
+        'as one', () async {
+      await lists.save(_milkInBasket);
+      await database.customStatement(
+        'UPDATE shopping_items SET amount = 1e999',
+      );
+
+      final item = (await lists.findAll()).single.items.single;
+
+      expect(item.quantity, Quantity(1, MeasurementUnit.litre));
+      expect(item.label, ItemLabel('milk'));
+    });
   });
 }

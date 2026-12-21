@@ -113,7 +113,8 @@ final class DriftShoppingLists implements ShoppingListRepository {
     id: Id<ShoppingItem>(row.id),
     label: ItemLabel(row.label),
     quantity: Quantity(
-      row.amount,
+      // An older app kept an amount too large to be a number: one.
+      row.amount.isFinite ? row.amount : 1,
       // A unit written by a newer app is read as a count.
       MeasurementUnit.values.asNameMap()[row.unit] ?? MeasurementUnit.piece,
     ),
