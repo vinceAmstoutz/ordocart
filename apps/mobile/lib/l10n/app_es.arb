@@ -23,6 +23,7 @@
   "pickUp": "En el carrito",
   "reconsider": "Devolver a la lista",
   "notStocked": "No hay en la tienda hoy",
+  "inShopAfterAll": "Al final sí hay en la tienda",
   "remove": "Eliminar",
   "fileUnder": "Pasillo",
   "unfiled": "Sin ordenar",

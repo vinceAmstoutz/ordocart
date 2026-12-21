@@ -130,10 +130,17 @@ class ItemTile extends StatelessWidget {
                 value: () => _moveToShop(context, otherShops),
                 child: Text(strings.moveToShop),
               ),
-              PopupMenuItem(
-                value: () => trip.markNotStocked(item.id),
-                child: Text(strings.notStocked),
-              ),
+              // Flagged, it can be taken back: the shop had it after all.
+              if (item.status == ItemStatus.unavailable)
+                PopupMenuItem(
+                  value: () => trip.reconsider(item.id),
+                  child: Text(strings.inShopAfterAll),
+                )
+              else
+                PopupMenuItem(
+                  value: () => trip.markNotStocked(item.id),
+                  child: Text(strings.notStocked),
+                ),
               PopupMenuItem(
                 value: () => _remove(context),
                 child: Text(strings.remove),

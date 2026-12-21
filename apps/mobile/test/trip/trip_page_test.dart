@@ -1192,6 +1192,20 @@ void main() {
       expect(find.text('Not in the shop today'), findsNothing);
     });
 
+    testWidgets('takes back that the shop lacked an item', (tester) async {
+      await pumpShoppingApp(tester, speech: ScriptedSpeech()..heard = 'milk');
+      await tapMicrophone(tester);
+      await tester.tapAndSettle(find.byIcon(Icons.more_vert));
+      await tester.tapAndSettle(find.text('Not in the shop today'));
+
+      await tester.tapAndSettle(find.byIcon(Icons.more_vert));
+      expect(find.text('Not in the shop today'), findsOneWidget);
+      await tester.tapAndSettle(find.text('In the shop after all'));
+
+      expect(find.text('Not in the shop today'), findsNothing);
+      expect(find.text('Start a new list'), findsNothing);
+    });
+
     testWidgets('files an item under the aisle it is found in', (tester) async {
       final speech = ScriptedSpeech();
       await pumpShoppingApp(tester, speech: speech);

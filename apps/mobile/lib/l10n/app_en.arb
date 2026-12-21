@@ -126,6 +126,10 @@
   "pickUp": "In the basket",
   "reconsider": "Back to the list",
   "notStocked": "Not in the shop today",
+  "inShopAfterAll": "In the shop after all",
+  "@inShopAfterAll": {
+    "description": "Takes back that the shop lacked an item: it is to find again."
+  },
   "remove": "Delete",
   "fileUnder": "Aisle",
   "unfiled": "Not sorted yet",
