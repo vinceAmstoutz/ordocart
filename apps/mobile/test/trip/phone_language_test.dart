@@ -53,7 +53,7 @@ void main() {
       );
 
       shares.share('- deux pommes');
-      await tester.pumpAndSettle();
+      await acceptShare(tester);
 
       expect(find.widgetWithText(ListTile, '2 Pommes'), findsOneWidget);
     });
@@ -66,6 +66,7 @@ void main() {
         shares: OfferedShares(opened: '- deux pommes'),
         deviceLocale: const Locale('fr', 'FR'),
       );
+      await acceptShare(tester);
 
       expect(find.widgetWithText(ListTile, '2 Pommes'), findsOneWidget);
     });

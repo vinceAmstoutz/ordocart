@@ -8,6 +8,7 @@
   "itemInJars": "{count, plural, =1{1 pot · {label}} other{{count} pots · {label}}}",
   "itemInBags": "{count, plural, =1{1 sachet · {label}} other{{count} sachets · {label}}}",
   "heardNothing": "Rien entendu. Touchez le micro et réessayez.",
+  "addSharedQuestion": "Mettre sur la liste ce qui a été partagé ?",
   "microphoneDenied": "Le micro n’est pas autorisé. Autorisez-le dans Paramètres > Applications > OrdoCart > Autorisations.",
   "speechUnavailable": "Ce téléphone ne sait pas reconnaître la voix dans cette langue par lui-même. Ajoutez la langue dans les paramètres vocaux du téléphone, ou saisissez les articles.",
   "microphoneFailed": "Le micro n’a pas fonctionné. Touchez-le et réessayez.",

@@ -13,11 +13,23 @@ void main() {
       await pumpShoppingApp(tester, shares: shares);
 
       shares.share('- milk\n- 2 bread\n- eggs');
-      await tester.pumpAndSettle();
+      await acceptShare(tester);
 
       expect(find.widgetWithText(ListTile, 'Milk'), findsOneWidget);
       expect(find.widgetWithText(ListTile, '2 Bread'), findsOneWidget);
       expect(find.widgetWithText(ListTile, 'Eggs'), findsOneWidget);
+    });
+
+    testWidgets('lists nothing when the shopper says not to', (tester) async {
+      final shares = OfferedShares();
+      await pumpShoppingApp(tester, shares: shares);
+
+      shares.share('- milk');
+      await tester.pumpAndSettle();
+      expect(find.text('Put what was shared on the list?'), findsOneWidget);
+      await tester.tapAndSettle(find.text('Cancel'));
+
+      expect(find.widgetWithText(ListTile, 'Milk'), findsNothing);
     });
 
     testWidgets('asks which shop it is for when there are several', (
@@ -32,7 +44,7 @@ void main() {
       await tester.pumpAndSettle();
 
       shares.share('- bread');
-      await tester.pumpAndSettle();
+      await acceptShare(tester);
       await tester.tapAndSettle(
         find.descendant(
           of: find.byType(ShopPicker),
@@ -54,7 +66,7 @@ void main() {
       await tester.pumpAndSettle();
 
       shares.share('- deux pommes');
-      await tester.pumpAndSettle();
+      await acceptShare(tester);
 
       expect(find.widgetWithText(ListTile, '2 Pommes'), findsOneWidget);
     });

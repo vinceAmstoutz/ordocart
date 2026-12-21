@@ -71,6 +71,10 @@
   "@heardNothing": {
     "description": "Shown when the microphone ended without hearing anything to list."
   },
+  "addSharedQuestion": "Put what was shared on the list?",
+  "@addSharedQuestion": {
+    "description": "Asks before putting on the list what another app shared."
+  },
   "microphoneDenied": "The microphone is not allowed. Allow it in Settings > Apps > OrdoCart > Permissions.",
   "@microphoneDenied": {
     "description": "Shown when the shopper has not let the app use the microphone; says where to allow it."

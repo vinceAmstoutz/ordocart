@@ -1,6 +1,7 @@
 import 'package:application/application.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ordocart/l10n/generated/app_localizations.dart';
 import 'package:ordocart/trip/shop_choice.dart';
 
 /// Puts on the list what other apps share to this one as text, a list in a
@@ -34,8 +35,32 @@ class _SharedTextState extends State<SharedText> {
     if (language == null) return;
     context.read<ShoppingTripCubit>().acceptShares(
       language.locale,
-      ready: () => shopChosenFor(context),
+      ready: () async =>
+          await _confirmed() && mounted && await shopChosenFor(context),
     );
+  }
+
+  /// Whether the shopper wants what was shared on the list: another app
+  /// can share anything, at any time.
+  Future<bool> _confirmed() async {
+    final strings = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(strings.addSharedQuestion),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(strings.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(strings.add),
+          ),
+        ],
+      ),
+    );
+    return confirmed ?? false;
   }
 
   @override
