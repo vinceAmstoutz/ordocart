@@ -238,6 +238,21 @@ void main() {
       expect(kept.items.single.label, ItemLabel('milk'));
     });
 
+    test('deletes a list with its items, keeping none', () async {
+      final milk = ShoppingItem.pending(
+        id: Id<ShoppingItem>('i1'),
+        label: ItemLabel('milk'),
+      );
+      await lists.save(_list('l1').add(milk));
+
+      await lists.discard(Id<ShoppingList>('l1'));
+
+      expect(await lists.findAll(), isEmpty);
+      // The milk went with its list: another list can now hold it.
+      await lists.save(_list('l2').add(milk));
+      expect((await lists.findAll()).single.items.single.id, milk.id);
+    });
+
     test('discards nothing when the kept list cannot be stored', () async {
       final milk = ShoppingItem.pending(
         id: Id<ShoppingItem>('i1'),
