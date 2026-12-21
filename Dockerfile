@@ -25,9 +25,11 @@ RUN apt-get update \
        ca-certificates curl git lcov unzip xz-utils \
     && rm -rf /var/lib/apt/lists/*
 
+# /workspace/.dart_tool exists in the image so the named volume Compose mounts
+# there starts out owned by the user, not by root.
 RUN groupadd -g "${GID}" flutter \
     && useradd -m -u "${UID}" -g "${GID}" flutter \
-    && mkdir -p /workspace "${FLUTTER_HOME}" "${PUB_CACHE}" \
+    && mkdir -p /workspace/.dart_tool "${FLUTTER_HOME}" "${PUB_CACHE}" \
     && chown -R "${UID}:${GID}" /workspace "${FLUTTER_HOME}" /home/flutter
 
 USER flutter

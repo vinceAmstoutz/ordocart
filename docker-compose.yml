@@ -9,7 +9,8 @@ x-toolchain: &defaults
   volumes:
     - .:/workspace:cached
     # Named volumes, so a `pub get` survives container recreation and the host
-    # tree stays free of build artefacts.
+    # tree stays free of build artefacts. A new volume takes the owner of the
+    # image directory it is mounted on, which the Dockerfile gives the user.
     - pub-cache:/home/flutter/.pub-cache
     - dart-tool:/workspace/.dart_tool
 
@@ -20,17 +21,18 @@ services:
     stdin_open: true
     tty: true
 
-  # Every gate, in CI order: `docker compose run --rm verify`
+  # Every gate, in CI order: `docker compose run --rm verify`. `bash -c`, not a
+  # login shell: /etc/profile would reset PATH and lose Flutter and melos.
   verify:
     <<: *defaults
     command: >-
-      bash -lc "melos bootstrap --enforce-lockfile && melos run verify"
+      bash -c "melos bootstrap --enforce-lockfile && melos run verify"
 
   # Fast inner loop while writing a red test: `docker compose run --rm test`
   test:
     <<: *defaults
     command: >-
-      bash -lc "melos bootstrap && melos run test"
+      bash -c "melos bootstrap && melos run test"
 
 volumes:
   pub-cache:

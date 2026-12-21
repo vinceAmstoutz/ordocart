@@ -3,8 +3,11 @@
 # green run in CI mean the same thing. No local Flutter install is required.
 
 SHELL := /bin/bash
-COMPOSE := UID=$(shell id -u) GID=$(shell id -g) docker compose
-RUN := $(COMPOSE) run --rm --quiet-pull toolchain bash -lc
+# Through env: bash keeps UID read-only, so a plain UID=... prefix would fail
+# and leave the image built for uid 1000 whatever the host user is.
+COMPOSE := env UID=$(shell id -u) GID=$(shell id -g) docker compose
+# Not a login shell: /etc/profile would reset PATH and lose Flutter and melos.
+RUN := $(COMPOSE) run --rm --quiet-pull toolchain bash -c
 
 .DEFAULT_GOAL := help
 
