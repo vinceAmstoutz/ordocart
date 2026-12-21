@@ -17,8 +17,8 @@ actually laid out. Android, built with Flutter.
 
 - **Speak items onto the list.** Tap the microphone and say "two kilos of
   potatoes and milk": each item lands on the open list, with its quantity. When
-  no list is open, one is created and named after the month, e.g.
-  "List - December - 2026".
+  no list is open, one is created and named after the month, in the app's
+  language and kept short for the title bar, e.g. "Dec 2026" or "déc. 2026".
 - **Four languages, five voices.** French, English, Spanish and German, from
   static translation files (`apps/mobile/lib/l10n`). The microphone listens in
   fr_FR, en_GB, en_US, es_ES or de_DE. The device locale is preselected at
