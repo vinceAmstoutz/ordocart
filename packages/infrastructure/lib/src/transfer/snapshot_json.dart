@@ -14,6 +14,14 @@ abstract final class SnapshotJson {
     'version': _version,
     'shops': [for (final shop in snapshot.shops) _shop(shop)],
     'lists': [for (final list in snapshot.lists) _list(list)],
+    'aisles': [
+      for (final aisle in snapshot.aisles)
+        {
+          'label': aisle.label.value,
+          'sectionId': aisle.sectionId.value,
+          'shopId': aisle.layoutId.value,
+        },
+    ],
   });
 
   /// The snapshot written in [text].
@@ -28,6 +36,14 @@ abstract final class SnapshotJson {
       return Snapshot(
         shops: [for (final shop in json['shops']! as List) _readShop(shop)],
         lists: [for (final list in json['lists']! as List) _readList(list)],
+        // Files written before learned aisles were kept have none.
+        aisles: switch (json['aisles']) {
+          final List<Object?> aisles => [
+            for (final aisle in aisles)
+              _readAisle(aisle! as Map<String, Object?>),
+          ],
+          _ => const <RememberedAisle>[],
+        },
       );
     } on FormatException {
       rethrow;
@@ -99,6 +115,13 @@ abstract final class SnapshotJson {
           final String seeded => SeededSection.values.byName(seeded),
           _ => null,
         },
+      );
+
+  static RememberedAisle _readAisle(Map<String, Object?> aisle) =>
+      RememberedAisle(
+        label: ItemLabel(aisle['label']! as String),
+        sectionId: Id<StoreSection>(aisle['sectionId']! as String),
+        layoutId: Id<StoreLayout>(aisle['shopId']! as String),
       );
 
   static ShoppingList _readList(Object? json) {

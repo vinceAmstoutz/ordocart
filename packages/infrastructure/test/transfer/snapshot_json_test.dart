@@ -48,6 +48,13 @@ Snapshot _everything() {
         ],
       ),
     ],
+    aisles: [
+      RememberedAisle(
+        label: ItemLabel('milk'),
+        sectionId: Id<StoreSection>('dairy'),
+        layoutId: Id<StoreLayout>('s1'),
+      ),
+    ],
   );
 }
 
@@ -62,6 +69,15 @@ List<String> _spelled(Snapshot snapshot) => [
     'shop ${shop.id.value} ${shop.name.value}',
     for (final section in shop.sections) _aisleLine(section),
   ],
+  for (final aisle in snapshot.aisles)
+    [
+      'learned',
+      aisle.label.value,
+      'in',
+      aisle.sectionId.value,
+      'of',
+      aisle.layoutId.value,
+    ].join(' '),
 ];
 
 String _listLine(ShoppingList list) {
@@ -102,11 +118,22 @@ void main() {
       expect(SnapshotJson.decode(text).lists.single.items.single.note, isNull);
     });
 
+    test('reads a file written before learned aisles were kept', () {
+      const text = '{"version": 1, "shops": [], "lists": []}';
+
+      expect(SnapshotJson.decode(text).aisles, isEmpty);
+    });
+
     for (final (kind, text) in [
       ('text that is not JSON', 'milk, eggs'),
       ('JSON of another shape', '[1, 2]'),
       ('a file of another version', '{"version": 2, "shops": [], "lists": []}'),
       ('a file missing its lists', '{"version": 1, "shops": []}'),
+      (
+        'a learned aisle without its shop',
+        '{"version": 1, "shops": [], "lists": [], '
+            '"aisles": [{"label": "milk", "sectionId": "dairy"}]}',
+      ),
       (
         'a shop without an id',
         '{"version": 1, "lists": [], '
