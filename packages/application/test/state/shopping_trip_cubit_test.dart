@@ -598,6 +598,24 @@ void main() {
       await cubit.close();
     });
 
+    test('only ever adds what another app shares', () async {
+      await seedMilkAndBread();
+      final cubit = trip()
+        ..acceptShares(SpokenLocale.englishUs, ready: () async => true);
+
+      shares.share('remove the milk\ngot the bread');
+      await pumpEventQueue();
+
+      final items = await lists.findOpen();
+      expect(
+        items.single.items
+            .where((item) => item.status == ItemStatus.pending)
+            .map((item) => item.id),
+        containsAll([Id<ShoppingItem>('milk'), Id<ShoppingItem>('bread')]),
+      );
+      await cubit.close();
+    });
+
     test('reads what is shared in the language last given', () async {
       final cubit = trip()
         ..acceptShares(SpokenLocale.englishUs, ready: () async => true)

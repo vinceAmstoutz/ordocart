@@ -116,20 +116,22 @@ final class ShoppingTripCubit extends Cubit<TripState> {
          clock: clock,
          ids: ids,
        ),
-       _obey = ObeySpokenCommand(
+       _add = AddSpokenItems(
          lists: lists,
          layouts: layouts,
+         memory: memory,
+         clock: clock,
+         ids: ids,
          catalogue: catalogue,
-         add: AddSpokenItems(
-           lists: lists,
-           layouts: layouts,
-           memory: memory,
-           clock: clock,
-           ids: ids,
-           catalogue: catalogue,
-         ),
        ),
-       super(const TripState.loading());
+       super(const TripState.loading()) {
+    _obey = ObeySpokenCommand(
+      lists: lists,
+      layouts: layouts,
+      catalogue: catalogue,
+      add: _add,
+    );
+  }
 
   final SerialQueue _serial = SerialQueue();
   final ShoppingListRepository _lists;
@@ -160,7 +162,8 @@ final class ShoppingTripCubit extends Cubit<TripState> {
 
   final WalkTheList _walk;
   final OpenList _openList;
-  final ObeySpokenCommand _obey;
+  final AddSpokenItems _add;
+  late final ObeySpokenCommand _obey;
   final PickUpItem _pickUp;
   final CorrectItem _correct;
   final RenameList _rename;
@@ -297,8 +300,18 @@ final class ShoppingTripCubit extends Cubit<TripState> {
     SpokenLocale locale, {
     required Future<bool> Function() ready,
   }) => _shares.listen((text) async {
-    if (await ready()) await type(SharedList.of(text).typed, locale);
+    if (await ready()) await _addShared(text, locale);
   });
+
+  /// Puts on the list what [text] names, read in [locale]. Shared text is
+  /// only ever added: a note that reads "remove the milk" is not an order.
+  Future<void> _addShared(String text, SpokenLocale locale) =>
+      _serial.run(() async {
+        await _add(
+          Utterance(text: SharedList.of(text).typed, language: locale.language),
+        );
+        await load();
+      });
 
   /// Shows [list], what is left to find, on the home screen widget.
   Future<void> showOnHomeScreen(HomeScreenList list) => _homeScreen.show(list);
