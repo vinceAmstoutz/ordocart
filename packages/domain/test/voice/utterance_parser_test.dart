@@ -543,6 +543,16 @@ void main() {
       expect(item.label, ItemLabel('Kartoffeln'));
     });
 
+    test('halves the amount said before a half in German', () {
+      final item = _parse(
+        'zwei halbe Liter Milch',
+        SpokenLanguage.german,
+      ).single;
+
+      expect(item.quantity, Quantity(1, MeasurementUnit.litre));
+      expect(item.label, ItemLabel('Milch'));
+    });
+
     test('reads half a dozen in German', () {
       final item = _parse(
         'ein halbes Dutzend Eier',
