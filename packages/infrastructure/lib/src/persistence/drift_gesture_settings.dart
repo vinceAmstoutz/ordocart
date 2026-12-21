@@ -12,10 +12,9 @@ final class DriftGestureSettings implements GestureSettings {
   final AppDatabase _database;
 
   @override
-  Future<SwipeSide> deleteSide() async {
-    final value = await _read(_deleteSide);
-    return value == null ? SwipeSide.left : SwipeSide.values.byName(value);
-  }
+  Future<SwipeSide> deleteSide() async =>
+      // Unset, or a side written by a newer app: the left.
+      SwipeSide.values.asNameMap()[await _read(_deleteSide)] ?? SwipeSide.left;
 
   @override
   Future<void> deleteOn(SwipeSide side) => _write(_deleteSide, side.name);

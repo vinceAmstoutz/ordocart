@@ -35,5 +35,14 @@ void main() {
 
       expect(await settings.hasSeenSwipeTour(), isTrue);
     });
+
+    test('deletes on the left when the side kept is one it does not '
+        'know', () async {
+      await database.customStatement(
+        "INSERT INTO preferences VALUES ('deleteSide', 'up')",
+      );
+
+      expect(await settings.deleteSide(), SwipeSide.left);
+    });
   });
 }
