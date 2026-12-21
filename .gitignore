@@ -28,6 +28,13 @@ apps/mobile/android/.gradle/
 apps/mobile/android/local.properties
 apps/mobile/android/key.properties
 
+# Signing keys, certificates and local secrets never belong in the repository
+*.jks
+*.keystore
+*.p12
+*.pem
+.env*
+
 # Editors / OS
 .idea/
 .vscode/
