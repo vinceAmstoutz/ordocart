@@ -819,6 +819,27 @@ void main() {
       ],
     );
 
+    test(
+      'keeps what was added after finishing when finishing is undone',
+      () async {
+        await seedMilk();
+        final cubit = trip();
+        addTearDown(cubit.close);
+        await cubit.load();
+        await cubit.pickUp(Id<ShoppingItem>('milk'));
+        final finished = await cubit.finish();
+        await cubit.type('bread', SpokenLocale.englishUs);
+
+        await cubit.reopen(finished);
+
+        expect(await lists.findOpen(), hasLength(1));
+        expect(cubit.state.items.map((item) => item.label.value), [
+          'milk',
+          'bread',
+        ]);
+      },
+    );
+
     test('looks back on the finished trips', () async {
       await seedMilk();
       final cubit = trip();

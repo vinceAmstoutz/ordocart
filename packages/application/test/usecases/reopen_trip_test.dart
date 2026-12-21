@@ -53,5 +53,46 @@ void main() {
         bread.id,
       ]);
     });
+
+    test('takes in a list opened for the shop since, nothing having been '
+        'carried', () async {
+      final bread = ShoppingItem.pending(
+        id: Id<ShoppingItem>('bread'),
+        label: ItemLabel('bread'),
+      );
+      await lists.save(carried.add(bread));
+
+      await reopenTrip(FinishedTrip(list: finished));
+
+      final open = await lists.findOpen();
+      expect(open.map((list) => list.id), [finished.id]);
+      expect(open.single.items.map((item) => item.id), [bread.id]);
+    });
+
+    test(
+      "leaves alone another shop's list, nothing having been carried",
+      () async {
+        final elsewhere = carried.walkedIn(Id<StoreLayout>('bakery'));
+        await lists.save(elsewhere);
+
+        await reopenTrip(FinishedTrip(list: finished));
+
+        expect(await lists.findOpen(), unorderedEquals([elsewhere, finished]));
+      },
+    );
+
+    test('undone twice, the list is as it was', () async {
+      final withMilk = finished.add(
+        ShoppingItem.pending(
+          id: Id<ShoppingItem>('milk'),
+          label: ItemLabel('milk'),
+        ),
+      );
+
+      await reopenTrip(FinishedTrip(list: withMilk));
+      await reopenTrip(FinishedTrip(list: withMilk));
+
+      expect(await lists.findOpen(), [withMilk]);
+    });
   });
 }
