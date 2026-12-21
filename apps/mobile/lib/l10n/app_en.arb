@@ -71,6 +71,18 @@
   "@heardNothing": {
     "description": "Shown when the microphone ended without hearing anything to list."
   },
+  "microphoneDenied": "The microphone is not allowed. Allow it in Settings > Apps > OrdoCart > Permissions.",
+  "@microphoneDenied": {
+    "description": "Shown when the shopper has not let the app use the microphone; says where to allow it."
+  },
+  "speechUnavailable": "This phone cannot recognise speech in this language by itself. Add the language in the phone's voice settings, or type the items.",
+  "@speechUnavailable": {
+    "description": "Shown when the phone cannot recognise speech in the app's language on the phone itself."
+  },
+  "microphoneFailed": "The microphone did not work. Tap it and try again.",
+  "@microphoneFailed": {
+    "description": "Shown when the microphone failed for another reason than hearing nothing."
+  },
   "finishTripQuestion": "Finish shopping?",
   "@finishTripQuestion": {
     "description": "Asks the shopper to confirm ending the trip."

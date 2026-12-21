@@ -14,9 +14,15 @@ class ScriptedSpeech implements SpeechRecognizer {
   /// The locale of the last [listen].
   SpokenLocale? listenedIn;
 
+  /// When set, [listen] fails for this reason.
+  MicrophoneTrouble? trouble;
+
   @override
   Future<String?> listen(SpokenLocale locale) {
     listenedIn = locale;
+    if (trouble case final MicrophoneTrouble trouble) {
+      return Future.error(MicrophoneUnavailable(trouble));
+    }
     return pending?.future ?? Future.syncValue(heard);
   }
 

@@ -166,6 +166,23 @@ class TripPage extends StatelessWidget {
                     ),
                   ),
             ),
+            // One that could not listen says why, and what to do about it.
+            BlocListener<ShoppingTripCubit, TripState>(
+              listenWhen: (_, trip) => trip.microphoneTrouble != null,
+              listener: (context, trip) {
+                final strings = AppLocalizations.of(context);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(switch (trip.microphoneTrouble!) {
+                      MicrophoneTrouble.denied => strings.microphoneDenied,
+                      MicrophoneTrouble.unavailable =>
+                        strings.speechUnavailable,
+                      MicrophoneTrouble.failed => strings.microphoneFailed,
+                    }),
+                  ),
+                );
+              },
+            ),
           ],
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
