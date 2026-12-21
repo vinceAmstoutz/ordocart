@@ -337,5 +337,18 @@ void main() {
       expect(item.quantity, Quantity(2, MeasurementUnit.piece));
       expect(item.status, ItemStatus.inBasket);
     });
+
+    test('reads a list in a state it does not know as finished, with its '
+        'items', () async {
+      await lists.save(_milkInBasket);
+      await database.customStatement(
+        "UPDATE shopping_lists SET status = 'archived'",
+      );
+
+      final list = (await lists.findAll()).single;
+
+      expect(list.status, ListStatus.closed);
+      expect(list.items.single.label, ItemLabel('milk'));
+    });
   });
 }

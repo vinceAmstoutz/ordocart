@@ -143,7 +143,9 @@ final class DriftShoppingLists implements ShoppingListRepository {
       ShoppingList.restored(
         id: Id<ShoppingList>(row.id),
         name: _toName(row),
-        status: ListStatus.values.byName(row.status),
+        // A state written by a newer app is read as finished: the list
+        // stays in the history, out of the way of the one being shopped.
+        status: ListStatus.values.asNameMap()[row.status] ?? ListStatus.closed,
         items: items,
         shopId: switch (row.shopId) {
           final String shop => Id<StoreLayout>(shop),
