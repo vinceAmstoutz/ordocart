@@ -42,6 +42,10 @@ enum TransferFailure {
   /// The file picked is not one the app saved.
   notAnExport,
 
+  /// The file picked is far too large to be one the app saved: it was not
+  /// read.
+  tooLarge,
+
   /// A newer version of the app saved the file: updating reads it.
   newerExport,
 

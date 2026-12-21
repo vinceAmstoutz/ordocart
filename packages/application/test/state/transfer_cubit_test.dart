@@ -159,6 +159,11 @@ void main() {
         TransferFailure.newerExport,
       ),
       (
+        'one too large to be an export',
+        const SnapshotTooLarge(),
+        TransferFailure.tooLarge,
+      ),
+      (
         'one that cannot be read',
         const FileSystemFull(),
         TransferFailure.notAdded,

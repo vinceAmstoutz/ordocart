@@ -69,6 +69,8 @@ final class TransferCubit extends Cubit<TransferState> {
         imported == null ? const TransferIdle() : TransferImported(imported),
       );
       return imported;
+    } on SnapshotTooLarge {
+      emit(const TransferFailed(TransferFailure.tooLarge));
     } on NewerSnapshot {
       emit(const TransferFailed(TransferFailure.newerExport));
     } on FormatException {

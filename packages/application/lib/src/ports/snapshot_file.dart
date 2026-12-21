@@ -27,6 +27,13 @@ final class NewerSnapshot extends FormatException {
   const new() : super('Saved by a newer OrdoCart');
 }
 
+/// Raised when a file is far larger than any the app saves: it is not read,
+/// so it cannot use up the phone's memory.
+final class SnapshotTooLarge extends FormatException {
+  /// Creates the failure.
+  const new() : super('Too large to be an OrdoCart file');
+}
+
 /// A file the shopper picks on the phone, to save a snapshot to or read one
 /// from.
 abstract interface class SnapshotFile {
@@ -38,6 +45,7 @@ abstract interface class SnapshotFile {
   /// none.
   ///
   /// Throws a [FormatException] when the file is not one the app saved, a
-  /// [NewerSnapshot] when a newer version of the app saved it.
+  /// [SnapshotTooLarge] when it is too large to be one, a [NewerSnapshot]
+  /// when a newer version of the app saved it.
   Future<Snapshot?> open();
 }
