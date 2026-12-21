@@ -464,7 +464,7 @@ class Lexicon {
     ),
     SpokenLanguage.german: Lexicon(
       removals: <String>{'entferne', 'lösche', 'streiche'},
-      pickUps: <String>{'hake'},
+      pickUps: <String>{'hake', 'markiere'},
       closers: <String>{'ab'},
       conjunctions: <String>{'und'},
       lists: <String>{'einkaufsliste', 'liste'},

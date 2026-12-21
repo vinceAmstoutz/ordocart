@@ -130,6 +130,13 @@ void main() {
       expect(command.utterance.text, 'die Milch');
     });
 
+    test('reads a tick in german said with one word', () {
+      final command = _read('markiere die Milch', SpokenLanguage.german);
+
+      expect(command.intent, SpokenIntent.pickUp);
+      expect(command.utterance.text, 'die Milch');
+    });
+
     test('reads a tick in french', () {
       final command = _read('coche le lait', SpokenLanguage.french);
 
