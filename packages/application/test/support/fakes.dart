@@ -268,15 +268,35 @@ class KeptFile implements SnapshotFile {
   /// Whether the shopper backs out of naming the file to save.
   bool backsOut = false;
 
+  /// What saving or opening throws, as a full disk or a foreign file would.
+  Exception? failure;
+
+  /// Holds saving and opening until completed, as the file dialogs do while
+  /// the shopper picks.
+  Completer<void>? dialog;
+
+  /// How many times the shopper was asked to pick a file.
+  int asked = 0;
+
   @override
   Future<bool> save(Snapshot snapshot) async {
+    await _pick();
     if (backsOut) return false;
     saved = snapshot;
     return true;
   }
 
   @override
-  Future<Snapshot?> open() async => picked;
+  Future<Snapshot?> open() async {
+    await _pick();
+    return picked;
+  }
+
+  Future<void> _pick() async {
+    asked++;
+    await dialog?.future;
+    if (failure case final failure?) throw failure;
+  }
 }
 
 /// A voice that keeps what it was asked to say instead of saying it.

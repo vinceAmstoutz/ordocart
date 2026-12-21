@@ -19,9 +19,10 @@ class ExportEverything {
   final SectionMemory _memory;
   final SnapshotFile _file;
 
-  /// Writes the snapshot to the file the shopper picks.
-  Future<void> call() async {
-    await _file.save(
+  /// Writes the snapshot to the file the shopper picks; says whether it
+  /// was written, which it is not when they back out.
+  Future<bool> call() async {
+    return await _file.save(
       Snapshot(
         lists: await _lists.findAll(),
         shops: await _layouts.findAll(),

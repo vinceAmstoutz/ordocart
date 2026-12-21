@@ -1,4 +1,5 @@
 import 'package:application/application.dart';
+import 'package:bloc_test/bloc_test.dart';
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
 
@@ -43,6 +44,36 @@ void main() {
       expect(file.saved!.lists.single.id, Id<ShoppingList>('l1'));
     });
 
+    blocTest<TransferCubit, TransferState>(
+      'says the lists were saved',
+      build: transfer,
+      act: (cubit) => cubit.export(),
+      expect: () => [isA<TransferWorking>(), isA<TransferExported>()],
+    );
+
+    blocTest<TransferCubit, TransferState>(
+      'says nothing when the shopper backs out of saving',
+      build: transfer,
+      setUp: () => file.backsOut = true,
+      act: (cubit) => cubit.export(),
+      expect: () => [isA<TransferWorking>(), isA<TransferIdle>()],
+    );
+
+    blocTest<TransferCubit, TransferState>(
+      'says the lists could not be saved',
+      build: transfer,
+      setUp: () => file.failure = const FileSystemFull(),
+      act: (cubit) => cubit.export(),
+      expect: () => [
+        isA<TransferWorking>(),
+        isA<TransferFailed>().having(
+          (state) => state.reason,
+          'reason',
+          TransferFailure.notSaved,
+        ),
+      ],
+    );
+
     test('adds the lists of a file and says how many', () async {
       file.picked = Snapshot(
         lists: [
@@ -59,4 +90,9 @@ void main() {
       expect(await cubit.import(), (lists: 1, shops: 0));
     });
   });
+}
+
+/// What a phone with no room left throws.
+class FileSystemFull implements Exception {
+  const new();
 }
